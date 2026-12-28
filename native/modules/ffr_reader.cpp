@@ -729,6 +729,8 @@ void Reader::ReadMap(GameState& s) {
             return clarity.size() < 256;
         });
         if (land) {
+            Story story;
+            const bool told = ReadStory(story);
             // Map<int, MapLandCaptureData(0x70)>: key 0, value 8, element 0x80
             ForEachMap(g_, land + kLandCaptureMap, 0x80, [&](uint64_t e) {
                 const int32_t key = g_.Get<int32_t>(e);
@@ -744,8 +746,10 @@ void Reader::ReadMap(GameState& s) {
                             is.texture = SoftPath(t + 8);
                             return is.texture.empty();
                         });
-                        if (!is.texture.empty() && is.bw > 0 && is.bh > 0 && is.bw < 1e8 && is.bh < 1e8 && is.texture.find("/MapCapture/Wld/") != std::string::npos)
+                        if (!is.texture.empty() && is.bw > 0 && is.bh > 0 && is.bw < 1e8 && is.bh < 1e8 && is.texture.find("/MapCapture/Wld/") != std::string::npos) {
+                            ReadShown(a + 8, told ? &story : nullptr, is);
                             m.world_islands.push_back(is);
+                        }
                         return m.world_islands.size() < 64;
                     });
                     return true;
@@ -769,6 +773,7 @@ void Reader::ReadMap(GameState& s) {
                     if (is.texture.empty() || !(is.bw > 0 && is.bh > 0 && is.bw < 1e8 && is.bh < 1e8)) return true;
                     if (is.area == m.area_id) m.texture = is.texture, m.wx = is.wx, m.wy = is.wy, m.bw = is.bw, m.bh = is.bh;
                     if (is.texture.find("/MapCapture/Wld/") != std::string::npos) {
+                        ReadShown(v, told ? &story : nullptr, is);
                         m.islands.push_back(is);
                     } else if (m.layers.size() < 32) {
                         // only what the game's minimap shows: an area it lists with some opacity (the current one always)
@@ -784,9 +789,9 @@ void Reader::ReadMap(GameState& s) {
         }
     }
     // The world map: its areas are the islands' captures. Some islands have story variants at the same place (Wld_7 / 17 / 18,
-    // near-identical pictures): one per place, the first.
+    // near-identical pictures): one per place, the first the game shows, else the first.
     auto uniq = [](std::vector<Island>& v) {
-        std::sort(v.begin(), v.end(), [](const Island& a, const Island& b) { return a.area < b.area; });
+        std::sort(v.begin(), v.end(), [](const Island& a, const Island& b) { return a.shown != b.shown ? a.shown : a.area < b.area; });
         std::vector<Island> u;
         for (auto& is : v) {
             bool dup = false;
@@ -828,6 +833,41 @@ void Reader::ReadMap(GameState& s) {
 
 namespace {
 const char* IconForTag(const std::string& tag);
+}
+
+bool Reader::ReadStory(Story& st) {
+    const uint64_t save = Alive(save_mgr_) ? g_.Get<uint64_t>(save_mgr_.addr + kSaveMgrGameSave) : 0;
+    if (!save) return false;
+    if (save != shown_save_) shown_save_ = save, land_shown_.clear();
+    const TArr pg = g_.Get<TArr>(save + kSaveProgress), fl = g_.Get<TArr>(save + kSaveProgress + 0x10);
+    if (!pg.data || pg.num <= 0 || pg.num > 4096 || !fl.data || fl.num <= 0 || fl.num > 65536) return false;
+    st.progress.resize(size_t(pg.num)), st.flags.resize(size_t(fl.num));
+    return g_.Read(pg.data, st.progress.data(), st.progress.size() * 4) && g_.Read(fl.data, st.flags.data(), st.flags.size());
+}
+
+bool Reader::Story::Holds(const std::string& cond) const {
+    if (cond.empty()) return true;
+    bool ok = false;
+    return EvalCondition(cond, [&](int i) { return i >= 0 && i < int(progress.size()) ? progress[size_t(i)] : 0; },
+                         [&](int i) { return i >= 0 && i < int(flags.size()) && flags[size_t(i)] != 0; }, ok) && ok;
+}
+
+// A landmass of the world map as the game's own map lists it: LandCaptureData.DisplayData (+0x90, MapAreaDisplayData).
+// VisibleCondition (FString +0x8), judged by the game's world map each time it opens (1.0.1: 0x436aa50), in the syntax of the field
+// objects' conditions. One not found yet may show all the same (it has no condition, or one the story meets early): the game decides.
+void Reader::ReadShown(uint64_t capture, const Story* story, Island& is) {
+    struct { uint64_t data; int32_t num, max; } fs{};
+    const auto last = land_shown_.find(is.area);
+    if (g_.Read(capture + 0x98, &fs, sizeof fs)) {
+        const std::string cond = fs.num > 1 ? FStringAt(capture + 0x98, 512) : std::string();
+        const bool read = fs.num <= 1 || !cond.empty();
+        if (read && (cond.empty() || story)) {
+            is.shown = cond.empty() || story->Holds(cond);
+            land_shown_[is.area] = is.shown;
+            return;
+        }
+    }
+    is.shown = last != land_shown_.end() && last->second;  // (not readable now: as it was; never judged yet: not shown)
 }
 
 // The world map's spots besides its places (CPP_UI_WldMapSubsystem.FieldObjectListDA +0x38: DA_CollectedFiedObject,
@@ -894,16 +934,10 @@ void Reader::ReadDwellings(MapState& m) {
             return m.dwellings.size() < 64;
         });
     if (dwelling_rows_.empty()) return;
-    const TArr pg = g_.Get<TArr>(save + kSaveProgress), fl = g_.Get<TArr>(save + kSaveProgress + 0x10);
-    if (!pg.data || pg.num <= 0 || pg.num > 4096 || !fl.data || fl.num <= 0 || fl.num > 65536) return;
-    std::vector<int32_t> progress(size_t(pg.num));
-    std::vector<uint8_t> flags(size_t(fl.num));
-    if (!g_.Read(pg.data, progress.data(), progress.size() * 4) || !g_.Read(fl.data, flags.data(), flags.size())) return;
-    auto prog = [&](int i) { return i >= 0 && i < int(progress.size()) ? progress[size_t(i)] : 0; };
-    auto flag = [&](int i) { return i >= 0 && i < int(flags.size()) && flags[size_t(i)] != 0; };
+    Story story;
+    if (!ReadStory(story)) return;
     for (auto& r : dwelling_rows_) {
-        bool ok = r.cond.empty();  // (a row without a condition is always shown)
-        if (!(ok || (EvalCondition(r.cond, prog, flag, ok) && ok))) continue;
+        if (!story.Holds(r.cond)) continue;  // (a row without a condition is always shown)
         if (!r.icon.empty()) m.dwellings.push_back({r.x, r.y, r.icon});
         if (r.area > 0) m.areas.push_back({r.x, r.y, r.area});
     }

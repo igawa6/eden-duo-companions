@@ -355,3 +355,15 @@ name pool from startup: `Sound.UI.Cursor`, `Sound.UI.Cancel`, `Sound.UI.Error`, 
 - Map Home: the host eases a map view home (zoom 1, no pan) and holds the module's window still meanwhile, then eases the window
   to the module's newest. Taking a pinch into the module's zoom on Home made that second ease zoom back in after the first zoomed
   out, so Home keeps the module's zoom (+/- while following) and a pinch is let go.
+- Companion 1.0.13 (the world map's land): the field map's LandCapture entries each carry a condition (`VisibleCondition`, an FString
+  at LandCaptureData +0x98, over the story progress and flags), and the game's own map lists only the landmasses whose condition
+  holds (its view model, routine 0x436aa50 in 1.0.1). The reader does the same (Reader::ReadShown): a landmass never judged stays
+  hidden, and the last good answer is kept while the save cannot be read. All the islands still make up the map's coordinates.
+  The land is always drawn as tiles smoothed for the zoom; the one picture per island (`isl:`) is gone. The host's picture memory
+  is 64 MiB, least recently used first out, and a picture shrunk by the host has no smoothing: with both, a map zoomed out flickered.
+- Companion 1.0.13 (touch): the host makes no tap of a finger that moved more than 12 px (under a millimetre on the Thor). So
+  gen_manifest.py's finger() puts an unseen handle to drag and a drop place of the same size under each plain button (let go on the
+  same button: pressed; the drop runs only for its own handle's `@drag_payload`), and an unseen `pan_zoom` rect
+  (`ffr_touch_<name>`) under each area whose tap point the module reads: `@view_touch_down/x/y:<id>` (runtime 25) is its finger from
+  the moment it lands, about one tick behind, which StepTouch follows, taps by itself when the host does not, and shows as the
+  search's enlarged key. Not on the rows of a scroll region nor on the party's cards: a drag there is a scroll or a page turn.

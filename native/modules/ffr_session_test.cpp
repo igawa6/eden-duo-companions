@@ -46,6 +46,16 @@ GateHost Published(Instance& in, int64_t hide_quests = 0, int64_t hide_interacti
     return h;
 }
 
+// The same with the world map's view as the host drew it: its centre and px per map unit
+GateHost Viewed(Instance& in, double cx, double cy, double ppw, int64_t hide_quests = 0, int64_t hide_interactive = 0) {
+    GateHost h;
+    h.hide_quests = hide_quests, h.hide_interactive = hide_interactive;
+    h.values["@map_view_cx:ffr_world"] = cx, h.values["@map_view_cy:ffr_world"] = cy, h.values["@map_view_ppw:ffr_world"] = ppw;
+    in.ticks = 1;
+    Sample(&in, &h.api);
+    return h;
+}
+
 std::map<std::string, int64_t> Gates(Instance& in, int64_t turn_view = 0) {
     GateHost h;
     h.turn_view = turn_view;
@@ -589,11 +599,53 @@ void SessionChecks() {
     world.state.map.dwellings = {{120, 120, "ICON_MAP_L_Beast"}};
     world.state.map.areas = {{120, 120, 200}};
     world.frame = Frame(world.state.map);
-    on = Published(world, 0, 0);
-    assert(groups(on) == Groups({"isl", "lm", "lmn", "esp", "area", "goal"}));
-    assert(groups(Published(world, 1, 0)) == Groups({"isl", "lm", "lmn", "esp", "area"}));
-    assert(groups(Published(world, 0, 1)) == Groups({"isl", "goal"}));
-    assert(groups(Published(world, 1, 1)) == Groups({"isl"}));
+    on = Viewed(world, 2048, 2048, 0.2);
+    assert(groups(on) == Groups({"wt", "lm", "lmn", "tag", "esp", "area", "goal"}));
+    assert(groups(Viewed(world, 2048, 2048, 0.2, 1, 0)) == Groups({"wt", "lm", "lmn", "tag", "esp", "area"}));
+    assert(groups(Viewed(world, 2048, 2048, 0.2, 0, 1)) == Groups({"wt", "goal"}));
+    assert(groups(Viewed(world, 2048, 2048, 0.2, 1, 1)) == Groups({"wt"}));
+
+    // The land: tiles at every zoom, whatever the switches. A new level's tiles go over the last complete ones, which leave only
+    // once every new tile has been made and asked for a while (kTileSettle), so the land never blinks; a zoom held between two
+    // levels keeps the one it has. A landmass the game does not show (Island::shown) is not drawn, and moves nothing.
+    {
+        auto tiles_of = [](const GateHost& h) {
+            std::set<std::string> out;
+            for (const auto& [k, v] : h.texts) if (k.rfind("ffr.map.wt", 0) == 0) out.insert(v.substr(std::strlen(kKeys)));
+            return out;
+        };
+        auto level = [](const std::string& key) { int lv = -1; unsigned long long g = 0; std::sscanf(key.c_str(), "wt:%llu:%d", &g, &lv); return lv; };
+        auto made = [&](const std::set<std::string>& t) { for (auto& k : t) world.tiles.made.insert(k); };
+        const auto far = tiles_of(Viewed(world, 2048, 2048, 0.2));
+        assert(!far.empty() && far.size() <= size_t(kTilesPerLv) && level(*far.begin()) == level(*far.rbegin()));
+        made(far);
+        for (int i = 0; i < kTileSettle; ++i) assert(tiles_of(Viewed(world, 2048, 2048, 0.2)) == far);
+        const auto both_levels = tiles_of(Viewed(world, 2048, 2048, 0.8));
+        std::set<std::string> near;
+        for (auto& k : both_levels) if (level(k) != level(*far.begin())) near.insert(k);
+        assert(!near.empty() && near.size() < both_levels.size());  // (the far ones still under the near ones)
+        for (int i = 0; i < 3 * kTileSettle; ++i) assert(tiles_of(Viewed(world, 2048, 2048, 0.8)) == both_levels);  // (not made: they stay)
+        made(near);
+        for (int i = 0; i + 1 < kTileSettle; ++i) assert(tiles_of(Viewed(world, 2048, 2048, 0.8)) == both_levels);  // (made, not yet surely there)
+        Viewed(world, 2048, 2048, 0.8);
+        assert(tiles_of(Viewed(world, 2048, 2048, 0.8)) == near);
+        // around the middle between two levels: no change to and fro
+        const double mid = std::pow(2.0, 2.5 + kTileBias) * kTilePx / kWorldN;
+        Viewed(world, 2048, 2048, mid * 0.8);
+        const int held = world.tile_lv;
+        for (double z : {1.03, 0.98, 1.05, 0.97}) Viewed(world, 2048, 2048, mid * z), assert(world.tile_lv == held);
+        Viewed(world, 2048, 2048, mid * 1.2);
+        assert(world.tile_lv == held + 1);
+        ffr::MapState two = world.state.map;
+        two.islands.push_back({10, "FFRS/Content/UI/Textures/MapCapture/Wld/Wld_10.uasset", 2000, 0, 500, 500, false});
+        const MapFrame hid = Frame(two);
+        two.islands[1].shown = true;
+        const MapFrame all = Frame(two);
+        assert(hid.mode == 2 && hid.isl_boxes.size() == 1 && all.isl_boxes.size() == 2 && hid.isl_sig != all.isl_sig);
+        assert(hid.k == all.k && hid.ox == all.ox && hid.oy == all.oy);  // (the pins stay where they were as one appears)
+        for (auto& is : two.islands) is.shown = false;
+        assert(Frame(two).mode == 2 && Frame(two).isl_boxes.empty());
+    }
 
     // Spoilers: a place of the game's catalog it does not show yet stays off the map, card included, until the player turns
     // Places on; then it shows in lavender, its card saying it is not found yet, with the game's danger level. Turned off again:
@@ -624,8 +676,8 @@ void SessionChecks() {
     spoil.card = 3040;
     assert(sp_with(spoil, 0).ints["ffr.map.card"] == 0);  // (no card for a place not shown)
     auto sp_shown = sp_with(spoil, 1);
-    assert(spoil.reveal == kRevealPlaces && sp_places(sp_shown).size() == 2 && sp_shown.texts["ffr.map.lm1.src"] == "module:ffr:lm:u1t");
-    assert(sp_shown.texts["ffr.map.lmn1.src"] == "module:ffr:lmn:u:Kolobos Ruins" && sp_shown.texts["ffr.map.spoil_src"] == "module:ffr:tog:s:1");
+    assert(spoil.reveal == kRevealPlaces && sp_places(sp_shown).size() == 2 && sp_shown.texts["ffr.map.lm1.src"] == "module:ffr:lm:u0t");
+    assert(sp_shown.texts["ffr.map.tag1.src"] == "module:ffr:lms:u:Kolobos Ruins" && sp_shown.texts["ffr.map.spoil_src"] == "module:ffr:tog:s:1");
     assert(sp_shown.ints["ffr.map.card"] == 1 && sp_shown.ints["ffr.map.card_go"] == 0);
     assert(sp_shown.texts["ffr.map.card_src"] == "module:ffr:card:U:Place:7:Kolobos Ruins");
     auto sp_again = sp_with(spoil, 0);
@@ -696,7 +748,7 @@ void SessionChecks() {
     auto lt_card = lt_with(loot, 0, 0, true);
     assert(lt_card.ints["ffr.map.card"] == 1 && lt_card.ints["ffr.map.card_go"] == 0);
     assert(lt_card.texts["ffr.map.card_src"] == "module:ffr:loot:IC:1:0:1:Name A");
-    assert(lt_pins(lt_card)[kMaxMarks] == "module:ffr:pickup:I3:1");
+    assert(lt_pins(lt_card)[kMaxMarks] == "module:ffr:pickup:I2:1");  // (the cursor marks it: its picture does not change)
     assert(OnAction(&loot, "mark", 0) == EDEN_DSMOD_TRUE && loot.loot == nullptr && loot.card == 3000);  // (a place: its card instead)
     assert(OnAction(&loot, "mark", kMaxMarks) == EDEN_DSMOD_TRUE && loot.loot && loot.card == -1);
     assert(OnAction(&loot, "mark", -1) == EDEN_DSMOD_TRUE && !loot.loot);
@@ -959,9 +1011,9 @@ void SessionChecks() {
         for (char ch : text) {
             int64_t at = -1;
             if (ch == ' ') at = sr_at(ffr::kSearchSpace);
-            for (int r = 0; r < int(std::size(ffr::kSearchKeys)); ++r)
-                for (int c = 0; c < int(ffr::kSearchKeys[r].size()); ++c)
-                    if (ffr::kSearchKeys[r][size_t(c)] == std::toupper(static_cast<unsigned char>(ch))) at = sr_at(ffr::SearchKey(r, c));
+            for (int r = 0; r < ffr::kSearchKeyRows; ++r)
+                for (int c = 0; c < int(ffr::SearchKeys(r, false).size()); ++c)
+                    if (ffr::SearchKeys(r, false)[size_t(c)] == std::toupper(static_cast<unsigned char>(ch))) at = sr_at(ffr::SearchKey(r, c));
             assert(at >= 0 && OnAction(&in, "stap", at) == EDEN_DSMOD_TRUE);
         }
     };
@@ -1014,13 +1066,14 @@ void SessionChecks() {
     assert(pl_held.search_hits.size() == 2);
     assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchErase)) == EDEN_DSMOD_TRUE && pl_held.search_query == "Tablet Shard ");
     assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchSpace)) == EDEN_DSMOD_FALSE);  // (one space between words)
-    assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchNext)) == EDEN_DSMOD_FALSE);  // (one page)
+    // (five found, four rows: a second page, and no third)
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchNext)) == EDEN_DSMOD_TRUE && pl_held.search_page == 1);
+    assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchNext)) == EDEN_DSMOD_FALSE);
     sr = in_with(pl_held, kRevealShards);
     assert(MapPicture(&pl_held, sr.texts["ffr.map.search_src"].substr(std::strlen(kKeys)), nullptr, sr_none));
     assert(MapPicture(&pl_held, "tog:f:1", nullptr, sr_none));
     // Turning Collected items off removed the completed shard while the search was open.
-    assert(pl_held.search_hits.size() == 4);
-    assert(OnAction(&pl_held, "stap", sr_at(ffr::SearchRow(4))) == EDEN_DSMOD_FALSE);
+    assert(pl_held.search_hits.size() == 4 && pl_held.search_page == 0);  // (and its second page with it)
     assert(OnAction(&pl_held, "stap", sr_at(ffr::SearchRow(3))) == EDEN_DSMOD_TRUE);  // (the last: one of the ruins')
     // a result chosen: the panel shut, its place's card with its Inside list open, the view centred there until Home
     {
@@ -1066,6 +1119,67 @@ void SessionChecks() {
     assert(OnAction(&pl_held, "spoil", 0) == EDEN_DSMOD_TRUE && pl_held.spoil_open && !pl_held.search_open);
     assert(OnAction(&pl_held, "search", 0) == EDEN_DSMOD_TRUE && !pl_held.spoil_open);
     assert(OnAction(&pl_held, "stap", sr_at(ffr::kSearchClose)) == EDEN_DSMOD_TRUE && !pl_held.search_open);
+    // A finger on the panel, as the host has it from the moment it lands: its key shown large, following it from key to key; lifted
+    // without the host's tap (it rolled too far for one), the key shown is typed; with it, typed once. A swipe over the rows turns
+    // the page and picks none. On another page a finger that went far picks nothing.
+    {
+        Instance fg;
+        MapState(fg, true, false, -1);
+        fg.frame = Frame(fg.state.map);
+        assert(OnAction(&fg, "search", 0) == EDEN_DSMOD_TRUE);
+        auto finger = [&](Instance& in, const char* pad, double x, double y, bool down = true) {
+            GateHost h;
+            static bool on;
+            static std::string name;
+            static double fx, fy;
+            on = down, name = std::string(":ffr_touch_") + pad, fx = x, fy = y;
+            h.api.get_i64 = [](void*, const char* k, int64_t fallback) -> int64_t { return "@view_touch_down" + name == k ? on : fallback; };
+            h.api.get_f64 = [](void*, const char* k, double fallback) -> double {
+                return on && "@view_touch_x" + name == k ? fx : on && "@view_touch_y" + name == k ? fy : fallback;
+            };
+            in.ticks = 1;
+            Sample(&in, &h.api);
+            return h;
+        };
+        const int px = kTouchPads[0].x, py = kTouchPads[0].y;
+        auto key = [&](int r, int c) { const auto k = ffr::SearchKey(r, c); return std::pair<double, double>(px + k.x + k.w / 2, py + k.y + k.h / 2); };
+        auto [qx, qy] = key(0, 0);
+        auto [wx, wy] = key(0, 1);
+        auto f1 = finger(fg, "stap", qx, qy);
+        assert(f1.ints["ffr.map.skey"] == 1 && f1.texts["ffr.map.skey_src"] == "module:ffr:skey:Q" && fg.search_query.empty());
+        assert(f1.ints["ffr.map.skey_y"] < ffr::SearchKey(0, 0).y && f1.ints["ffr.map.skey_x"] >= 0);
+        assert(finger(fg, "stap", wx, wy).texts["ffr.map.skey_src"] == "module:ffr:skey:W");
+        auto f2 = finger(fg, "stap", 0, 0, false);
+        assert(fg.search_query == "W" && f2.texts["ffr.map.skey_src"] == "module:ffr:skey:W");
+        finger(fg, "stap", qx, qy);
+        assert(OnAction(&fg, "stap", sr_at(ffr::SearchKey(0, 0))) == EDEN_DSMOD_TRUE);
+        finger(fg, "stap", 0, 0, false);
+        assert(fg.search_query == "Wq");
+        // (between two keys, at a row's end, and the 123 key's digits)
+        assert(ffr::SearchAt(0, ffr::SearchKey(1, 0).y + 5).column == 0 && ffr::SearchAt(ffr::kSearchW - 1, ffr::SearchKey(1, 0).y + 5).column == 8);
+        assert(OnAction(&fg, "stap", sr_at(ffr::kSearchDigits)) == EDEN_DSMOD_TRUE && fg.search_digits);
+        assert(OnAction(&fg, "stap", sr_at(ffr::SearchKey(0, 0))) == EDEN_DSMOD_TRUE && fg.search_query == "Wq1");
+        for (int y = 0; y < ffr::kSearchH; y += 3)
+            for (int x = 0; x < ffr::kSearchW; x += 3) assert(y < 96 || ffr::SearchAt(x, y).kind != ffr::SearchTap::kNone);
+        // rows: a swipe up is the next page
+        fg.search_hits.assign(6, 0), fg.search_all.assign(1, SearchHit{});
+        const auto row = ffr::SearchRow(3);
+        finger(fg, "stap", px + 100, py + row.y + 20), finger(fg, "stap", px + 104, py + row.y - 90);
+        finger(fg, "stap", 0, 0, false);
+        assert(fg.search_open && fg.card == -1);
+        // a battle's or a page's area: a finger that rolled a little still picks; one that swept across does not
+        Instance qi;
+        qi.state = Loaded();
+        qi.view.tab = ffr::kTabQuests;
+        const double cy = ffr::kQuestCatY - 6, cx = ffr::kW - 100;  // (Side, just above its drawn edge)
+        qi.view.quest_cat = 0;
+        finger(qi, "qtapc", cx, cy), finger(qi, "qtapc", cx + 30, cy + 20), finger(qi, "qtapc", 0, 0, false);
+        assert(qi.view.quest_cat == 1);
+        qi.view.quest_cat = 0;
+        finger(qi, "qtapc", cx, cy), finger(qi, "qtapc", cx - 300, cy), finger(qi, "qtapc", cx, cy), finger(qi, "qtapc", 0, 0, false);
+        assert(qi.view.quest_cat == 0);
+    }
+
     // in a town: its own pickups found there (its map, not the world's); one chosen: its card on the town's map, centred there
     lt_with(lt_town, 1, 0);
     assert(OnAction(&lt_town, "search", 0) == EDEN_DSMOD_TRUE);

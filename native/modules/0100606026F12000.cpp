@@ -48,13 +48,12 @@ uint64_t NowMs() {
 
 // The map widgets' coordinates (the manifest's areas): a town or dungeon in a 4096 square, the world in a 16384 square, y up.
 constexpr double kTownN = 4096, kWorldN = 4096;
-// Islands draw as markers of a few world sizes (the manifest's island groups, one per size, a square root of two apart); each
-// picture is scaled into the smallest class that holds it, so none loses much resolution.
-constexpr double kIslandSizes[] = {1024, 724, 512, 362, 256, 181};
+// The world's scale: its widest island's capture is at most this wide in the square (map units)
+constexpr double kIslandMax = 1024;
 // The town picture's margin left and right of the capture's square (map units; the manifest's TOWN_PAD): the menu background
 // there, so a view as wide as the widget stays on the picture.
 constexpr int kTownPad = 904;
-constexpr int kIslandClasses = 6, kIslandsPerClass = 12, kMaxIcons = 64, kMaxGoals = 16;  // (the manifest's MAX_GOALS)
+constexpr int kMaxIcons = 64, kMaxGoals = 16;  // (the manifest's MAX_GOALS)
 constexpr int kMaxMarks = 128;  // the world map's places (the manifest's MAX_MARKS): the game's own, then the catalog's (spoilers)
 // What the player asked the map to show beyond what the game has shown them (ffr_pages.h kSpoilerRows: a persisted flag each)
 constexpr unsigned kRevealPlaces = 1u << 0;  // the places the game does not show yet (Landmark::known false)
@@ -68,8 +67,9 @@ constexpr int kMaxLoot = 128;
 // The Inside list: a place's contents over the map, above its card and its Inside row (the manifest's INSIDE_*), its rows in the
 // host's scroll region under its header, a picture each (a section's heading, or a pickup)
 constexpr int kInsideX = ffr::kMapX + 440, kInsideY = ffr::kMapY + 114, kInsideW = 620;
-constexpr int kInsideH = ffr::kMapY + ffr::kMapH - 16 - 124 - 48 - 8 - kInsideY;
-constexpr int kInsideHeadH = 64, kInsideRowH = 72, kInsideMaxRows = 48, kInsideListH = kInsideH - kInsideHeadH - 2;
+constexpr int kInsideBarH = 84;  // the row over the card that opens it, the whole of it a button
+constexpr int kInsideH = ffr::kMapY + ffr::kMapH - 16 - 124 - kInsideBarH - 8 - kInsideY;
+constexpr int kInsideHeadH = 76, kInsideRowH = 80, kInsideMaxRows = 48, kInsideListH = kInsideH - kInsideHeadH - 2;
 constexpr int kInsideFitRows = kInsideListH / kInsideRowH;
 // A floor's preview in the Inside list's panel (a row tapped): Back to the list and the previous and next of its pickups in the
 // header, the pickup's row, then its floor's picture with it (and the others the map shows there) in its box. Relative to the panel.
@@ -77,21 +77,26 @@ struct PanelRect {
     int x, y, w, h;
     constexpr bool Hit(int px, int py) const { return x <= px && px < x + w && y <= py && py < y + h; }
 };
-constexpr PanelRect kPreviewBack{8, 8, 132, 48}, kPreviewPrev{474, 8, 64, 48}, kPreviewNext{546, 8, 64, 48};
+constexpr PanelRect kPreviewBack{6, 6, 142, 64}, kPreviewPrev{414, 6, 96, 64}, kPreviewNext{518, 6, 96, 64};
 constexpr PanelRect kPreviewBox{12, kInsideHeadH + kInsideRowH + 6, kInsideW - 24, kInsideH - kInsideHeadH - kInsideRowH - 18};  // (the most a list that fits holds: the manifest's in_fit<rows> blocks)
 constexpr int kLootSnap = 1000000;  // the cursor on a pickup (Instance::snap, pin): this plus its index (a place's: its map id)
-constexpr int kMaxSpoilNames = 24;  // their name tags at once (those in view nearest its centre: see the marks' publishing)
+constexpr int kMaxSpoilNames = 40;  // their name tags at once (those in view nearest its centre: see the marks' publishing)
 constexpr int kMaxDots = 256;  // a town's people to talk to (the manifest's MAX_DOTS; the host draws up to 4096 of a group)
 constexpr int kMaxDwellings = 24;  // the world map's spots: dwellings, marked points, doors, the airship (the manifest's MAX_DWELLINGS)
 constexpr double kAreaSizes[] = {1024, 512, 256};  // the area circles' world sizes (the manifest's AREA_SIZES)
 constexpr int kAreaClasses = 3, kAreasPerClass = 6, kAreaPx = 512;
 constexpr int kPulsePx = 256;  // the encounter sensor's ring picture
-// The world map's detail tiles: the host draws its pictures nearest-neighbour, so an island's capture turns blocky once the view
-// magnifies it. Past kTileFromPpw (canvas px per map unit) the module draws the islands itself instead, smoothed, in square tiles
-// of kTilePx pixels; the tile's world size halves per level (level L: kWorldN / 2^L), and the level is the one whose tiles show
-// at 0.7-1.4 times their own size, so each is drawn close to 1:1. Only tiles in view that touch an island are made.
-constexpr int kTilePx = 512, kTileLv0 = 3, kTileLevels = 6, kTilesPerLv = 20;
-constexpr double kTileFromPpw = 1.0;
+// The world map's land: the host draws its pictures nearest-neighbour, so an island's own capture turns blocky magnified and
+// shimmers shrunk. The module draws the islands itself instead at every zoom, smoothed, in square tiles of kTilePx pixels; the tile's
+// world size halves per level (level L: kWorldN / 2^L), and the level is the one whose tiles show close to their own size (0.8-1.6
+// times), changed only once the zoom is kTileStick of a level past the middle, so a zoom held between two does not swap them back and
+// forth. Only tiles in view that touch an island are made. (A whole capture per island was past the host's 64 MiB of module
+// pictures zoomed out, with the pins and names: it dropped and reloaded them over and over, the flicker.)
+constexpr int kTilePx = 512, kTileLv0 = 0, kTileLevels = 9, kTilesPerLv = 20, kTileSettle = 10;
+constexpr double kTileBias = 0.2, kTileStick = 0.12;
+// A place's name tag: a square picture centred on its pin, small for a short name (the manifest's tag and lmn groups)
+constexpr int kTagSmall = 224, kTagLarge = 320;
+constexpr size_t kTagShort = 14;
 constexpr double kSnapPx = 72;  // the world map's cursor snaps onto a place this close to it (canvas px), lets go at 1.5 times that
 // The map's own zoom (the +/- buttons; the map always follows the player at it; 1 = a town's whole picture, the world's usual window), kept
 // per kind of map for the next visit
@@ -109,10 +114,10 @@ struct MapFrame {
     int cap_px = 1024;
     double v[4] = {};                         // the default view: x0 y0 x1 y1
     struct Pin { double x, y; std::string src; int cls = 0; bool main = true; double z = 0; };
-    std::vector<Pin> islands, icons, dots, goal;  // dots: the people to talk to, their own group under the icons
+    std::vector<Pin> icons, dots, goal;  // dots: the people to talk to, their own group under the icons
     std::vector<Pin> dwellings;  // the world map's spots the game marks: dwellings, marked points, doors, the airship
     std::vector<Pin> areas;      // the circles around some of them (cls: the size class, kAreaSizes)
-    struct Isl { double cx, cy, side; std::string tex; };  // every island's capture square in map units (the detail tiles)
+    struct Isl { double cx, cy, side; std::string tex; };  // every island's capture square in map units, those the game shows (the tiles)
     std::vector<Isl> isl_boxes;
     uint64_t isl_sig = 0;
     std::vector<Pin> marks;     // the world map's places (the reader's landmarks), their picture chosen when published
@@ -128,9 +133,9 @@ struct MapFrame {
     double Y(double ly) const { return n - (ly - oy) * k; }
 };
 
-// The world map's coordinates from its islands: every island's capture covers a square of side max(bw, bh) around its location.
-// They draw as markers of a few world sizes (kIslandSizes), each picture scaled inside its own square (the module pads it: "isl:"
-// keys). False when there is none.
+// The world map's coordinates from its islands: every island's capture covers a square of side max(bw, bh) around its location. The
+// square holds all of them, so that it does not move as the story brings one; only those the game shows are drawn. False when there
+// is none.
 bool WorldInto(MapFrame& f, const std::vector<ffr::Island>& isl) {
     double x0 = 1e18, y0 = 1e18, x1 = -1e18, y1 = -1e18, smax = 0;
     for (auto& is : isl) {
@@ -142,24 +147,14 @@ bool WorldInto(MapFrame& f, const std::vector<ffr::Island>& isl) {
     if (smax <= 0) return false;
     const double span = std::max(x1 - x0, y1 - y0);
     f.mode = 2, f.n = kWorldN;
-    f.k = std::min(kWorldN * 0.92 / span, kIslandSizes[0] / smax);
+    f.k = std::min(kWorldN * 0.92 / span, kIslandMax / smax);
     f.ox = (x0 + x1) / 2 - kWorldN / 2 / f.k, f.oy = (y0 + y1) / 2 - kWorldN / 2 / f.k;
-    int per[kIslandClasses] = {};
     for (auto& is : isl) {
+        if (!is.shown) continue;
         const double sz = std::max(is.bw, is.bh) * f.k;
         f.isl_boxes.push_back({f.X(is.wx), f.Y(is.wy), sz, is.texture});
         for (char ch : is.texture) f.isl_sig = f.isl_sig * 131 + uint8_t(ch);
         f.isl_sig = f.isl_sig * 1000003 + uint64_t(std::llround(f.X(is.wx) * 8)) * 7 + uint64_t(std::llround(f.Y(is.wy) * 8)) + uint64_t(sz);
-        int c = 0;
-        while (c + 1 < kIslandClasses && kIslandSizes[c + 1] >= sz) ++c;
-        if (per[c] >= kIslandsPerClass) continue;
-        ++per[c];
-        // The picture: 1.5 times its class's world size in pixels, at most 1024 (the capture's own size). The host holds 64 MiB of
-        // module pictures and drops the oldest loaded first, in use or not: the whole world's islands must stay well
-        // under that, or its pictures reload over and over (the flicker).
-        char frac[64];
-        std::snprintf(frac, sizeof frac, "%d:%.3f", int(std::min(1024.0, 1.5 * kIslandSizes[c])), std::min(1.0, sz / kIslandSizes[c]));
-        f.islands.push_back({f.X(is.wx), f.Y(is.wy), std::string(kKeys) + "isl:" + frac + ":" + is.texture, c});
     }
     return true;
 }
@@ -611,6 +606,17 @@ struct Instance {
     std::vector<SearchHit> search_all;
     std::vector<size_t> search_hits;
     int search_page = 0, search_serial = 0;
+    bool search_digits = false;  // 123: the digits in the letters' first row
+    int pop_row = -1, pop_column = 0;  // the key typed last, shown large until pop_until
+    uint64_t pop_until = 0;
+    // The finger on one of the manifest's touch pads (kTouchPads), as the host last had it, in canvas px. The host makes no tap of a
+    // finger that rolled more than 12 px (under a millimetre): the module takes that one itself as it lifts (StepTouch).
+    struct Touch {
+        int pad = -1;          // -1: no finger on one
+        int x = 0, y = 0, x0 = 0, y0 = 0;
+        double far = 0;        // how far it went from where it landed
+        bool taken = false;    // the host's tap came: nothing left to do
+    } touch;
     std::string search_sig;  // what its picture shows (RunSearch): a new picture only when that changes
     // A search result chosen: the map's view centred there (focus_kind: 0 the town or dungeon, 1 the world; -1 none) until Home
     int focus_kind = -1;
@@ -637,6 +643,7 @@ struct Instance {
     double pin_cx = NAN, pin_cy = NAN, cur_x = NAN, cur_y = NAN;
     uint64_t pin_settle = 0;    // a search result's pin: held while the view eases there (until it arrives, or this time)
     std::vector<std::array<std::string, 3>> cur_keys;
+    std::set<int> spoil_tags;   // the spoilers' places whose names show (map ids)
     // The detail tiles (kTilePx): the islands they are drawn from, for LoadImage (its own mutex; gen in every key, so a new
     // island set is new keys), which tiles have been made, and on the sampling side the wanted set and the last complete one
     struct Tiles {
@@ -644,10 +651,11 @@ struct Instance {
         uint64_t gen = 0, sig = 0;
         std::vector<MapFrame::Isl> isl;
         std::set<std::string> made;
+        std::map<std::string, int> misses;  // a tile asked for while a capture of its could not be read yet, how many times
         std::map<std::string, std::vector<ffr::Image>> mips;  // a capture halved 1, 2, .. times (LoadImage, assets.mu held)
     } tiles;
-    bool tiles_on = false;
-    int tiles_ready = 0;                                       // ticks the wanted set has been complete
+    int tile_lv = -1;                                          // the level shown (-1 none yet)
+    std::map<std::string, int> tile_ticks;                     // the tiles wanted: for how many ticks on end, made (the host has them)
     std::vector<std::pair<int, MapFrame::Pin>> tiles_prev;    // the last complete set (level, pin): kept while a new one loads
     std::vector<std::array<std::string, 3>> tile_keys[kTileLevels];
     Travel travel;
@@ -716,7 +724,7 @@ struct Instance {
     ffr::WorldMenu wm;
     ffr::UiState ui;              // who has the game's controls (read while a card shows or a travel runs)
     uint64_t ui_ms = 0;
-    std::vector<std::array<std::string, 3>> icon_keys, dot_keys, goal_keys, arrow_keys, mark_keys, name_keys, loot_keys, dwelling_keys, island_keys[kIslandClasses], area_keys[kAreaClasses];
+    std::vector<std::array<std::string, 3>> icon_keys, dot_keys, goal_keys, arrow_keys, mark_keys, name_keys, loot_keys, name_small_keys, dwelling_keys, area_keys[kAreaClasses];
     double zoom[2] = {1.0, 1.0};  // the following zoom: town, world
     int reset = -1;               // Home: the map view the host is to send home on this sample (enforce), -1 none
     uint64_t serial = 0, last_key = 0, map_serial = 0;
@@ -997,7 +1005,7 @@ void RunSearch(Instance* in, bool keep_page = false) {
     const int pages = std::max(1, int((in->search_hits.size() + ffr::kSearchRows - 1) / ffr::kSearchRows));
     const int page = keep_page ? std::min(in->search_page, pages - 1) : 0;
     // what the panel draws: its query, how many, and its page's rows
-    std::string sig = (in->view.hide_interactive ? "h" : "") + in->search_query + "\n" + std::to_string(in->search_all.size()) + ":" + std::to_string(in->search_hits.size()) + ":" + std::to_string(page);
+    std::string sig = (in->view.hide_interactive ? "h" : "") + in->search_query + "\n" + std::to_string(in->search_all.size()) + ":" + std::to_string(in->search_hits.size()) + ":" + std::to_string(page) + (in->search_digits ? "#" : "");
     for (size_t r = size_t(page) * ffr::kSearchRows; r < in->search_hits.size() && r < size_t(page + 1) * ffr::kSearchRows; ++r) {
         const SearchHit& h = in->search_all[in->search_hits[r]];
         sig += "\n" + h.name + "|" + h.where + "|" + std::to_string(h.got) + std::string(1, h.icon) + (h.known ? "k" : "u");
@@ -1574,9 +1582,73 @@ void UpdateHeader(Instance* in, const EdenDsmodHostApi* host, std::time_t now, f
     }
 }
 
+// The areas whose taps the module places itself (the manifest's ffr_touch_<name>, each under its tap area): the action, and where the
+// area starts. The host says where a finger on one is from the moment it lands (runtime 25).
+struct TouchPad { const char *name, *action; int x, y; };
+constexpr int InsideRowsY(int rows) { return kInsideY + kInsideH - std::min(kInsideH, kInsideHeadH + rows * kInsideRowH + 8) + kInsideHeadH; }
+constexpr TouchPad kTouchPads[] = {
+    {"stap", "stap", ffr::kMapX + 16, ffr::kMapY + 8}, {"btap", "btap", 0, ffr::kBattleY}, {"itap", "itap", 0, ffr::kItemListY},
+    {"qtap", "qtap", 0, ffr::kQuestCatY - ffr::kTapPad}, {"qtapc", "qtapc", ffr::kQuestTextX, ffr::kQuestCatY - ffr::kTapPad},
+    {"qtapd", "qtapd", ffr::kQuestTextX, ffr::kQuestTrackY - ffr::kTapPad}, {"inview", "inview", kInsideX, kInsideY},
+    {"intap1", "intap", kInsideX, InsideRowsY(1)}, {"intap2", "intap", kInsideX, InsideRowsY(2)}, {"intap3", "intap", kInsideX, InsideRowsY(3)},
+    {"intap4", "intap", kInsideX, InsideRowsY(4)}, {"intap5", "intap", kInsideX, InsideRowsY(5)}};
+static_assert(kInsideFitRows == 5);
+constexpr double kRoll = 72;  // a finger that went no further than this (5 mm) meant the place, not a swipe
+
+EdenDsmodBool OnAction(void* p, const char* action, int64_t arg);
+
+// A finger on a pad: followed, and on lifting without the host's tap, tapped where it lifted (the search's keys: whichever it slid to,
+// as shown large over it), or a swipe: the search's rows and the quests' list turn a page
+void StepTouch(Instance* in, const EdenDsmodHostApi* host) {
+    if (!host->get_i64 || !host->get_f64) return;
+    static const auto kNames = [] {
+        std::vector<std::array<std::string, 3>> v;
+        for (const TouchPad& t : kTouchPads) {
+            const std::string id = std::string(":ffr_touch_") + t.name;
+            v.push_back({"@view_touch_down" + id, "@view_touch_x" + id, "@view_touch_y" + id});
+        }
+        return v;
+    }();
+    std::string action;
+    int64_t arg = 0;
+    {
+        std::lock_guard<std::mutex> lk(in->state_mu);
+        Instance::Touch& t = in->touch;
+        int pad = -1;
+        for (size_t i = 0; i < kNames.size() && pad < 0; ++i)
+            if (host->get_i64(host->userdata, kNames[i][0].c_str(), 0) != 0) pad = int(i);
+        if (pad >= 0) {
+            const double x = host->get_f64(host->userdata, kNames[size_t(pad)][1].c_str(), NAN), y = host->get_f64(host->userdata, kNames[size_t(pad)][2].c_str(), NAN);
+            if (!std::isfinite(x) || !std::isfinite(y)) return;
+            if (pad != t.pad) t = Instance::Touch{pad, int(x), int(y), int(x), int(y), 0, false};
+            t.x = int(x), t.y = int(y), t.far = std::max(t.far, std::hypot(x - t.x0, y - t.y0));
+            return;
+        }
+        if (t.pad < 0) return;
+        const TouchPad& at = kTouchPads[t.pad];
+        const Instance::Touch was = t;
+        t = Instance::Touch{};
+        if (was.taken) return;
+        const int dy = was.y - was.y0;
+        const std::string name = at.name;
+        const bool rows = name == "stap" && ffr::SearchAt(was.x0 - at.x, was.y0 - at.y).kind == ffr::SearchTap::kRow;
+        const bool keys = name == "stap" && !rows && was.y0 - at.y >= ffr::kSearchKeyY - 4;
+        if (rows && std::abs(dy) >= 60) {
+            action = "spage", arg = dy < 0 ? 1 : -1;
+        } else if (name == "qtap" && std::abs(dy) >= 60) {
+            action = "scroll", arg = dy < 0 ? 1 : -1;
+        } else if (keys || was.far <= kRoll) {
+            action = at.action;
+            arg = int64_t(uint64_t(uint32_t(was.x - at.x)) << 32 | uint32_t(was.y - at.y));
+        }
+    }
+    if (!action.empty()) OnAction(in, action.c_str(), arg);
+}
+
 void Sample(void* p, const EdenDsmodHostApi* host) {
     auto* in = static_cast<Instance*>(p);
     in->host.userdata = host->userdata;
+    StepTouch(in, host);
     ++in->ticks;
     if (in->ticks % 6 == 1) {  // a full read ~10 times a second
         ffr::GameState s;
@@ -1857,7 +1929,9 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                 const bool colosseum = l && std::find(l->ids.begin(), l->ids.end(), 2016) != l->ids.end();
                 const bool cave = l && (l->type == 1 || std::strcmp(PlaceKind(*l, PlaceName(in, *l)), "Cave") == 0);
                 const char ic = colosseum ? 'o' : cave ? 'c' : l && l->type == 4 ? 's' : 't';
-                marks[i].src = std::string(kKeys) + "lm:" + st + (id == in->card ? "1" : "0") + ic;
+                // (never drawn as selected: the cursor's ring marks it. A picture of its own would leave the pin blank while it loads,
+                // each time the cursor moves onto a place)
+                marks[i].src = std::string(kKeys) + "lm:" + st + "0" + ic;
                 // what it holds that the map shows: a bubble, how many are left (collected or not unknown), a check once all are
                 if (i < f.mark_inside.size() && !f.mark_inside[i].empty()) {
                     const auto& inside = f.mark_inside[i];
@@ -1865,32 +1939,41 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                     marks[i].src += ":" + (left ? std::to_string(left) : std::string("c"));
                 }
             }
-            // each place's name in a tag under its pin, coloured like the pin (an unnamed place gets none). A spoiler's tag only in
-            // view, and only the kMaxSpoilNames nearest the view's centre: each tag is a large picture, and the host holds 64 MiB of
-            // them (past that it drops pictures in use, the islands' too, and the map flickers)
-            std::vector<MapFrame::Pin> names = f.marks;
+            // each place's name in a tag under its pin, coloured like the pin (an unnamed place gets none): those in view or near it.
+            // Of the spoilers' only the kMaxSpoilNames nearest the view's centre, one shown already kept over one a little nearer (the
+            // host holds 64 MiB of pictures: past that it drops some in use, and the map flickers)
+            std::vector<MapFrame::Pin> names = f.marks, small = f.marks;
             std::vector<std::pair<double, size_t>> spoil_names;  // (distance from the view's centre, mark)
             const bool view_known = std::isfinite(mcx) && std::isfinite(mcy) && std::isfinite(ppw) && ppw > 0;
+            std::vector<std::string> tag(names.size());
             for (size_t i = 0; i < names.size(); ++i) {
+                names[i].src.clear(), small[i].src.clear();
                 const ffr::Landmark* l = nullptr;
                 for (auto& x : ms.landmarks) if (x.map_id == f.mark_ids[i]) l = &x;
-                const char st = marks[i].src.size() > std::strlen(kKeys) + 3 ? marks[i].src[std::strlen(kKeys) + 3] : 'd';
+                const char st = marks[i].src[std::strlen(kKeys) + 3];
                 const bool ghost = i < f.mark_ghost.size() && f.mark_ghost[i];  // (a place not found, shown for what it holds: no name)
                 const std::string nm = l && !ghost ? PlaceName(in, *l) : std::string();
-                names[i].src = nm.empty() ? std::string() : std::string(kKeys) + "lmn:" + st + ":" + nm;
-                if (st != 'u' || names[i].src.empty()) continue;
+                if (nm.empty()) continue;
                 const double dx = (names[i].x - mcx) * ppw, dy = (names[i].y - mcy) * ppw;
-                if (view_known && std::fabs(dx) < ffr::kMapW / 2.0 + 120 && std::fabs(dy) < ffr::kMapH / 2.0 + 60) spoil_names.push_back({dx * dx + dy * dy, i});
-                names[i].src.clear();
+                if (view_known && (std::fabs(dx) > ffr::kMapW / 2.0 + 300 || std::fabs(dy) > ffr::kMapH / 2.0 + 200)) continue;
+                tag[i] = std::string(1, st) + ":" + nm;
+                if (st != 'u') continue;
+                const double d = std::hypot(dx, dy) * (in->spoil_tags.count(f.mark_ids[i]) ? 0.8 : 1.0);
+                if (view_known) spoil_names.push_back({d, i});
+                else tag[i].clear();
             }
             std::sort(spoil_names.begin(), spoil_names.end());
-            for (size_t j = 0; j < spoil_names.size() && j < size_t(kMaxSpoilNames); ++j) {
+            in->spoil_tags.clear();
+            for (size_t j = 0; j < spoil_names.size(); ++j) {
                 const size_t i = spoil_names[j].second;
-                const ffr::Landmark* l = nullptr;
-                for (auto& x : ms.landmarks) if (x.map_id == f.mark_ids[i]) l = &x;
-                if (l) names[i].src = std::string(kKeys) + "lmn:u:" + PlaceName(in, *l);
+                if (j < size_t(kMaxSpoilNames)) in->spoil_tags.insert(f.mark_ids[i]);
+                else tag[i].clear();
             }
+            for (size_t i = 0; i < names.size(); ++i)
+                if (!tag[i].empty())  // (tag: <state>:<name>)
+                    (tag[i].size() - 2 <= kTagShort ? small[i] : names[i]).src = std::string(kKeys) + (tag[i].size() - 2 <= kTagShort ? "lms:" : "lmn:") + tag[i];
             pins(names, in->name_keys, "lmn", kMaxMarks);
+            pins(small, in->name_small_keys, "tag", kMaxMarks);
             pins(marks, in->mark_keys, "lm", kMaxMarks);
         }
         // Visible pickups follow the places in the same group. Collected pins use the grey icon.
@@ -1901,69 +1984,65 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
                 if (!LootShown(in->reveal, in->state.collected, l)) continue;  // (nothing published: no pin)
                 const bool got = LootCollected(in->state.collected, l);
                 char key[48];
-                std::snprintf(key, sizeof key, "pickup:%c%d:%d", LootStyleOf(l.item->kind).key, int(l.item == in->loot) + 2 * int(got), int(l.item->icon));
+                std::snprintf(key, sizeof key, "pickup:%c%d:%d", LootStyleOf(l.item->kind).key, int(f.mode != 2 && l.item == in->loot) + 2 * int(got), int(l.item->icon));
                 host->publish_f64(host->userdata, in->loot_keys[i][0].c_str(), l.x);
                 host->publish_f64(host->userdata, in->loot_keys[i][1].c_str(), l.y);
                 host->publish_text(host->userdata, in->loot_keys[i][2].c_str(), (std::string(kKeys) + key).c_str());
             }
         }
-        // The detail tiles once the view magnifies the islands' captures (see kTilePx); the islands' own pictures go once a set
-        // of tiles is complete
-        bool tiled = false;
-        if (f.mode == 2 && std::isfinite(mcx) && std::isfinite(mcy) && std::isfinite(ppw) && ppw > 0 && !f.isl_boxes.empty()) {
-            in->tiles_on = ppw > kTileFromPpw * (in->tiles_on ? 0.95 : 1.05);
-            if (in->tiles_on) {
-                if (f.isl_sig != in->tiles.sig) {
-                    std::lock_guard<std::mutex> tk(in->tiles.mu);
-                    in->tiles.sig = f.isl_sig, in->tiles.isl = f.isl_boxes, ++in->tiles.gen, in->tiles.made.clear();
-                    in->tiles_prev.clear(), in->tiles_ready = 0;
-                }
-                const int lv = std::clamp(int(std::lround(std::log2(ppw * kWorldN / kTilePx))), kTileLv0, kTileLv0 + kTileLevels - 1);
-                const double size = kWorldN / double(1 << lv);
-                const double hw = ffr::kMapW / 2.0 / ppw + size * 0.15, hh = ffr::kMapH / 2.0 / ppw + size * 0.15;
-                const int n = 1 << lv;
-                const int tx0 = std::max(0, int(std::floor((mcx - hw) / size))), tx1 = std::min(n - 1, int(std::floor((mcx + hw) / size)));
-                const int ty0 = std::max(0, int(std::floor((mcy - hh) / size))), ty1 = std::min(n - 1, int(std::floor((mcy + hh) / size)));
-                std::vector<MapFrame::Pin> want;
-                bool ready = true;
-                {
-                    std::lock_guard<std::mutex> tk(in->tiles.mu);
-                    for (int ty = ty0; ty <= ty1; ++ty)
-                        for (int tx = tx0; tx <= tx1 && int(want.size()) < kTilesPerLv; ++tx) {
-                            const double x0 = tx * size, y0 = ty * size;
-                            bool land = false;  // (open sea: no tile, the ocean behind the map shows)
-                            for (auto& b : f.isl_boxes)
-                                if (b.cx + b.side / 2 > x0 && b.cx - b.side / 2 < x0 + size && b.cy + b.side / 2 > y0 && b.cy - b.side / 2 < y0 + size) { land = true; break; }
-                            if (!land) continue;
-                            char key[96];
-                            std::snprintf(key, sizeof key, "wt:%llu:%d:%d:%d", (unsigned long long)in->tiles.gen, lv, tx, ty);
-                            if (!in->tiles.made.count(key + 0)) ready = false;
-                            want.push_back({x0 + size / 2, y0 + size / 2, std::string(kKeys) + key, lv});
-                        }
-                }
-                in->tiles_ready = ready ? in->tiles_ready + 1 : 0;
-                if (in->tiles_ready >= 3) {  // (made a few ticks ago: the host has it on screen by now)
-                    in->tiles_prev.clear();
-                    for (auto& p : want) in->tiles_prev.push_back({lv, p});
-                }
-                // the last complete set under the wanted one (its gaps fill as the new tiles come), each level in its own group
-                std::vector<MapFrame::Pin> per[kTileLevels];
-                for (auto& p : want) per[lv - kTileLv0].push_back(p);
-                for (auto& [l, p] : in->tiles_prev) {
-                    auto& v = per[l - kTileLv0];
-                    if (int(v.size()) < kTilesPerLv && std::none_of(v.begin(), v.end(), [&](const MapFrame::Pin& q) { return q.src == p.src; })) v.push_back(p);
-                }
-                for (int l = 0; l < kTileLevels; ++l) pins(per[l], in->tile_keys[l], ("wt" + std::to_string(l + kTileLv0) + "_").c_str(), kTilesPerLv);
-                tiled = !in->tiles_prev.empty();
-            } else {
-                in->tiles_prev.clear(), in->tiles_ready = 0;
+        // The land in tiles (see kTilePx): the wanted set, over the last complete one until every tile of it has been wanted and made
+        // for kTileSettle ticks on end (the host drops a picture not asked for, so one made long ago may have to load again)
+        if (f.mode == 2 && std::isfinite(mcx) && std::isfinite(mcy) && std::isfinite(ppw) && ppw > 0) {
+            if (f.isl_sig != in->tiles.sig) {
+                std::lock_guard<std::mutex> tk(in->tiles.mu);
+                in->tiles.sig = f.isl_sig, in->tiles.isl = f.isl_boxes, ++in->tiles.gen, in->tiles.made.clear(), in->tiles.misses.clear();
+                in->tiles_prev.clear(), in->tile_ticks.clear();
             }
-        }
-        for (int c = 0; c < kIslandClasses && !tiled; ++c) {
-            std::vector<MapFrame::Pin> v;
-            for (auto& p : f.islands)
-                if (p.cls == c) v.push_back(p);
-            pins(v, in->island_keys[c], ("isl" + std::to_string(c) + "_").c_str(), kIslandsPerClass);
+            const double at = std::log2(ppw * kWorldN / kTilePx) - kTileBias;
+            if (in->tile_lv < 0 || std::fabs(at - in->tile_lv) > 0.5 + kTileStick) in->tile_lv = int(std::lround(std::clamp(at, 0.0, 30.0)));
+            const int lv = in->tile_lv = std::clamp(in->tile_lv, kTileLv0, kTileLv0 + kTileLevels - 1);
+            const double size = kWorldN / double(1 << lv);
+            const double hw = ffr::kMapW / 2.0 / ppw + size * 0.15, hh = ffr::kMapH / 2.0 / ppw + size * 0.15;
+            const int n = 1 << lv;
+            const int tx0 = std::max(0, int(std::floor((mcx - hw) / size))), tx1 = std::min(n - 1, int(std::floor((mcx + hw) / size)));
+            const int ty0 = std::max(0, int(std::floor((mcy - hh) / size))), ty1 = std::min(n - 1, int(std::floor((mcy + hh) / size)));
+            std::vector<MapFrame::Pin> want;
+            std::map<std::string, int> ticks;
+            bool ready = true;
+            {
+                std::lock_guard<std::mutex> tk(in->tiles.mu);
+                for (int ty = ty0; ty <= ty1; ++ty)
+                    for (int tx = tx0; tx <= tx1 && int(want.size()) < kTilesPerLv; ++tx) {
+                        const double x0 = tx * size, y0 = ty * size;
+                        bool land = false;  // (open sea: no tile, the ocean behind the map shows)
+                        for (auto& b : f.isl_boxes)
+                            if (b.cx + b.side / 2 > x0 && b.cx - b.side / 2 < x0 + size && b.cy + b.side / 2 > y0 && b.cy - b.side / 2 < y0 + size) { land = true; break; }
+                        if (!land) continue;
+                        char key[96];
+                        std::snprintf(key, sizeof key, "wt:%llu:%d:%d:%d", (unsigned long long)in->tiles.gen, lv, tx, ty);
+                        const auto was = in->tile_ticks.find(key);
+                        const int held = in->tiles.made.count(key) ? (was == in->tile_ticks.end() ? 0 : was->second) + 1 : 0;
+                        ticks[key] = held;
+                        if (held < kTileSettle) ready = false;
+                        want.push_back({x0 + size / 2, y0 + size / 2, std::string(kKeys) + key, lv});
+                    }
+            }
+            in->tile_ticks = std::move(ticks);
+            if (ready) {
+                in->tiles_prev.clear();
+                for (auto& p : want) in->tiles_prev.push_back({lv, p});
+            }
+            // the last complete set under the wanted one (its gaps fill as the new tiles come), each level in its own group, what is
+            // still in view of it
+            std::vector<MapFrame::Pin> per[kTileLevels];
+            for (auto& p : want) per[lv - kTileLv0].push_back(p);
+            for (auto& [l, p] : in->tiles_prev) {
+                auto& v = per[l - kTileLv0];
+                const double half = kWorldN / double(1 << l) / 2;
+                if (std::fabs(p.x - mcx) > half + ffr::kMapW / 2.0 / ppw || std::fabs(p.y - mcy) > half + ffr::kMapH / 2.0 / ppw) continue;
+                if (int(v.size()) < kTilesPerLv && std::none_of(v.begin(), v.end(), [&](const MapFrame::Pin& q) { return q.src == p.src; })) v.push_back(p);
+            }
+            for (int l = 0; l < kTileLevels; ++l) pins(per[l], in->tile_keys[l], ("wt" + std::to_string(l + kTileLv0) + "_").c_str(), kTilesPerLv);
         }
         if (f.mode == 2 && markers)
             for (int c = 0; c < kAreaClasses; ++c) {
@@ -2053,7 +2132,8 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
     // The scope switch (World > this place) in a town or dungeon with a world map to show, Back while the world shows, and the
     // card of the place tapped on the world map (its fast travel and how it goes)
     {
-        const bool scope = on_map && in->frame.mode == 1 && in->wframe.mode == 2;
+        // (none of these while the search panel lies over them: a finger on its keys must not find them beneath)
+        const bool scope = on_map && in->frame.mode == 1 && in->wframe.mode == 2 && !in->search_open;
         const std::string place = ms.name.empty() ? "Here" : ms.name;
         host->publish_i64(host->userdata, "ffr.map.scope", scope);
         host->publish_i64(host->userdata, "ffr.map.back", scope && show_world);
@@ -2074,7 +2154,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         if (!sel && shown_at != f.mark_ids.end())
             for (auto& x : ms.landmarks) if (x.map_id == in->card) cl = &x;
         const bool ghost = cl && ci < f.mark_ghost.size() && f.mark_ghost[ci];
-        const bool card = on_map && f.mode == 2 && cl;
+        const bool card = on_map && f.mode == 2 && cl && !in->search_open;
         const uint64_t now = NowMs();
         if (card && !in->travel.Busy() && now - in->ui_ms > 150) {  // is the player free in the field? (the button follows it)
             in->ui_ms = now;
@@ -2096,7 +2176,7 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
             else if (!in->ui.Free()) st = 'B';
             else st = 'T';
         }
-        host->publish_i64(host->userdata, "ffr.map.card", card || sel);
+        host->publish_i64(host->userdata, "ffr.map.card", card || (sel && !in->search_open));
         host->publish_i64(host->userdata, "ffr.map.card_go", card && (st == 'T' || st == 'F') && !in->travel.Busy());
         host->publish_i64(host->userdata, "ffr.map.card_cancel", card && st == 'O');
         // what it holds that the map shows, in a row over the card: each kind's icon and how many (collected of how many, where the
@@ -2251,6 +2331,24 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         host->publish_i64(host->userdata, "ffr.map.search_open", on_map && in->search_open);
         if (on_map) host->publish_text(host->userdata, "ffr.map.search_btn_src", (std::string(kKeys) + "tog:f:" + (in->focus_kind >= 0 ? "1" : "0")).c_str());
         if (on_map && in->search_open) host->publish_text(host->userdata, "ffr.map.search_src", (std::string(kKeys) + "search:" + std::to_string(in->search_serial)).c_str());
+        // the key under the finger, large over it (else the one typed a moment ago)
+        int row = -1, column = 0;
+        if (on_map && in->search_open) {
+            const Instance::Touch& t = in->touch;
+            if (t.pad == 0 && t.y0 - kTouchPads[0].y >= ffr::kSearchKeyY - 4) {
+                const ffr::SearchTap at = ffr::SearchAt(t.x - kTouchPads[0].x, t.y - kTouchPads[0].y);
+                if (at.kind == ffr::SearchTap::kKey) row = at.row, column = at.column;
+            } else if (NowMs() < in->pop_until) {
+                row = in->pop_row, column = in->pop_column;
+            }
+        }
+        host->publish_i64(host->userdata, "ffr.map.skey", row >= 0);
+        if (row >= 0) {
+            const ffr::SearchRect at = ffr::SearchKeyPop(row, column);
+            host->publish_i64(host->userdata, "ffr.map.skey_x", at.x);
+            host->publish_i64(host->userdata, "ffr.map.skey_y", at.y);
+            host->publish_text(host->userdata, "ffr.map.skey_src", (std::string(kKeys) + "skey:" + ffr::SearchKeys(row, in->search_digits)[size_t(column)]).c_str());
+        }
     }
     if (on_map) host->publish_text(host->userdata, "ffr.map.hide_quests_src", (std::string(kKeys) + "tog:q:" + (in->view.hide_quests ? "0" : "1")).c_str());
     if (on_map) host->publish_text(host->userdata, "ffr.map.hide_interactive_src", (std::string(kKeys) + "tog:i:" + (in->view.hide_interactive ? "0" : "1")).c_str());
@@ -2265,12 +2363,12 @@ void Sample(void* p, const EdenDsmodHostApi* host) {
         const bool monsters = nm > 0, loot = nl > 0;
         const bool dm_open = monsters && in->view.drawer_monsters, dl_open = loot && in->view.drawer_loot;
         const bool dm_fits = nm * ffr::kDrawerRowH <= ffr::kDrawerListH, dl_fits = nl * ffr::kDrawerRowH <= ffr::kDrawerListH;
-        host->publish_i64(host->userdata, "ffr.map.dm", monsters);
+        host->publish_i64(host->userdata, "ffr.map.dm", monsters && !in->search_open);
         host->publish_i64(host->userdata, "ffr.map.dm_open", dm_open);
         host->publish_i64(host->userdata, "ffr.map.dm_fit", dm_open && dm_fits);
         host->publish_i64(host->userdata, "ffr.map.dm_more", dm_open && !dm_fits);
         host->publish_i64(host->userdata, "ffr.map.dm.n", nm);
-        host->publish_i64(host->userdata, "ffr.map.dl", loot);
+        host->publish_i64(host->userdata, "ffr.map.dl", loot && !in->search_open);
         host->publish_i64(host->userdata, "ffr.map.dl_open", dl_open);
         host->publish_i64(host->userdata, "ffr.map.dl_fit", dl_open && dl_fits);
         host->publish_i64(host->userdata, "ffr.map.dl_more", dl_open && !dl_fits);
@@ -2439,6 +2537,7 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
     std::lock_guard<std::mutex> lk(in->state_mu);
     ffr::View& v = in->view;
     const std::string a = action ? action : "";
+    in->touch.taken = true;  // (the host's own tap: StepTouch leaves this finger alone)
     if (a == "tab") {
         if (in->state.in_battle || arg < 0 || arg >= ffr::kTabCount) return EDEN_DSMOD_FALSE;
         if (arg == ffr::kTabMap && !v.map_ok) return EDEN_DSMOD_FALSE;  // no map picture here (MapAvailable)
@@ -2527,11 +2626,20 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         if (in->search_open) v.drawer_monsters = v.drawer_loot = false, in->spoil_open = false, in->inside_open = false, RunSearch(in);
         Play(in, in->search_open ? kSndCursor : kSndCancel);
         ++in->map_serial;
-    } else if (a == "stap") {  // a tap on the search panel: the point packed as x << 32 | y, relative to it (ffr_map_search.h)
+    } else if (a == "stap" || a == "spage") {  // the search panel: a tap, its point packed as x << 32 | y, relative to it
+        // (ffr_map_search.h); spage: a swipe over its rows, the next page (1) or the one before (-1)
         if (!in->search_open || v.tab != ffr::kTabMap) return EDEN_DSMOD_FALSE;
-        const int x = int(int32_t(uint64_t(arg) >> 32)), y = int(int32_t(uint64_t(arg) & 0xffffffffu));
         std::string& q = in->search_query;
-        const int pages = std::max(1, int((in->search_hits.size() + ffr::kSearchRows - 1) / ffr::kSearchRows));
+        auto turn = [&](int by) {
+            const int page = in->search_page + by, pages = std::max(1, int((in->search_hits.size() + ffr::kSearchRows - 1) / ffr::kSearchRows));
+            if (page < 0 || page >= pages) return EDEN_DSMOD_FALSE;
+            in->search_page = page;
+            RunSearch(in, true);
+            Play(in, kSndCursor);
+            ++in->map_serial;
+            return EDEN_DSMOD_TRUE;
+        };
+        if (a == "spage") return turn(arg > 0 ? 1 : -1);
         auto typed = [&](const std::string& next) {
             if (next == q) return EDEN_DSMOD_FALSE;
             q = next;
@@ -2540,43 +2648,41 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
             ++in->map_serial;
             return EDEN_DSMOD_TRUE;
         };
-        if (ffr::kSearchClose.Hit(x, y)) {
+        const ffr::SearchTap t = ffr::SearchAt(int(int32_t(uint64_t(arg) >> 32)), int(int32_t(uint64_t(arg) & 0xffffffffu)));
+        switch (t.kind) {
+        case ffr::SearchTap::kNone: return EDEN_DSMOD_FALSE;  // (the field: nothing)
+        case ffr::SearchTap::kClose:
             in->search_open = false;
             Play(in, kSndCancel);
             ++in->map_serial;
             return EDEN_DSMOD_TRUE;
+        case ffr::SearchTap::kPrev: return turn(-1);
+        case ffr::SearchTap::kNext: return turn(1);
+        case ffr::SearchTap::kRow: {
+            const size_t at = size_t(in->search_page * ffr::kSearchRows + t.row);
+            if (at >= in->search_hits.size()) return EDEN_DSMOD_FALSE;
+            const SearchHit h = in->search_all[in->search_hits[at]];
+            if (!SearchFocus(in, h)) return EDEN_DSMOD_FALSE;
+            Play(in, kSndCursor);
+            return EDEN_DSMOD_TRUE;
         }
-        if (ffr::kSearchPrev.Hit(x, y) || ffr::kSearchNext.Hit(x, y)) {
-            const int page = in->search_page + (ffr::kSearchNext.Hit(x, y) ? 1 : -1);
-            if (page < 0 || page >= pages) return EDEN_DSMOD_FALSE;
-            in->search_page = page;
+        case ffr::SearchTap::kDigits:
+            in->search_digits = !in->search_digits;
             RunSearch(in, true);
             Play(in, kSndCursor);
             ++in->map_serial;
             return EDEN_DSMOD_TRUE;
+        case ffr::SearchTap::kClear: return typed("");
+        case ffr::SearchTap::kErase: return q.empty() ? EDEN_DSMOD_FALSE : typed(q.substr(0, q.size() - 1));
+        case ffr::SearchTap::kSpace: return q.empty() || q.back() == ' ' || q.size() >= ffr::kSearchQueryMax ? EDEN_DSMOD_FALSE : typed(q + ' ');
+        case ffr::SearchTap::kKey: break;
         }
-        for (int r = 0; r < ffr::kSearchRows; ++r)
-            if (ffr::SearchRow(r).Hit(x, y)) {
-                const size_t at = size_t(in->search_page * ffr::kSearchRows + r);
-                if (at >= in->search_hits.size()) return EDEN_DSMOD_FALSE;
-                const SearchHit h = in->search_all[in->search_hits[at]];
-                if (!SearchFocus(in, h)) return EDEN_DSMOD_FALSE;
-                Play(in, kSndCursor);
-                return EDEN_DSMOD_TRUE;
-            }
-        if (ffr::kSearchClear.Hit(x, y)) return typed("");
-        if (ffr::kSearchErase.Hit(x, y)) return q.empty() ? EDEN_DSMOD_FALSE : typed(q.substr(0, q.size() - 1));
-        if (ffr::kSearchSpace.Hit(x, y)) return q.empty() || q.back() == ' ' || q.size() >= ffr::kSearchQueryMax ? EDEN_DSMOD_FALSE : typed(q + ' ');
-        for (int r = 0; r < int(std::size(ffr::kSearchKeys)); ++r)
-            for (int c = 0; c < int(ffr::kSearchKeys[r].size()); ++c)
-                if (ffr::SearchKey(r, c).Hit(x, y)) {
-                    if (q.size() >= ffr::kSearchQueryMax) return EDEN_DSMOD_FALSE;
-                    const char ch = ffr::kSearchKeys[r][size_t(c)];
-                    // (as typed: a capital at the start and after a space, else small)
-                    const bool cap = q.empty() || q.back() == ' ';
-                    return typed(q + char(ch >= 'A' && ch <= 'Z' && !cap ? ch + ('a' - 'A') : ch));
-                }
-        return EDEN_DSMOD_FALSE;  // (the field, the panel's frame: nothing)
+        if (q.size() >= ffr::kSearchQueryMax) return EDEN_DSMOD_FALSE;
+        in->pop_row = t.row, in->pop_column = t.column, in->pop_until = NowMs() + 160;  // (a quick tap shows its key large too)
+        const char ch = ffr::SearchKeys(t.row, in->search_digits)[size_t(t.column)];
+        // (as typed: a capital at the start and after a space, else small)
+        const bool cap = q.empty() || q.back() == ' ';
+        return typed(q + char(ch >= 'A' && ch <= 'Z' && !cap ? ch + ('a' - 'A') : ch));
     } else if (a == "mrow") {  // a monster's row in the drawer (the host names the row): the Bestiary card of the monster it showed
         if (v.tab != ffr::kTabMap || !v.drawer_monsters || arg < 0 || arg >= int64_t(in->drawer_ids.size())) return EDEN_DSMOD_FALSE;
         OpenBestiary(in, in->drawer_ids[size_t(arg)]);
@@ -2776,7 +2882,7 @@ EdenDsmodBool OnAction(void* p, const char* action, int64_t arg) {
         ++in->map_serial;
     } else if (a == "qtap" || a == "qtapc" || a == "qtapd") {  // the Quests tab: the tap point packed as x << 32 | y, relative to its area
         // the areas' corners: qtap the tabs and the list (from the left), qtapc the tabs' right part, qtapd Track
-        const int ox = a == "qtap" ? 0 : ffr::kQuestTextX, oy = a == "qtapd" ? ffr::kQuestTrackY : ffr::kQuestCatY;
+        const int ox = a == "qtap" ? 0 : ffr::kQuestTextX, oy = (a == "qtapd" ? ffr::kQuestTrackY : ffr::kQuestCatY) - ffr::kTapPad;
         const int x = int(int32_t(uint64_t(arg) >> 32)) + ox, y = int(int32_t(uint64_t(arg) & 0xffffffffu)) + oy;
         const ffr::QuestsTap t = ffr::QuestsHit(in->state, v, x, y);
         const auto quests = ffr::QuestsOf(in->state, v.quest_cat);
@@ -3091,18 +3197,6 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         if (!any) return false;
         return send(c);
     }
-    if (k.rfind("isl:", 0) == 0) {  // isl:<picture size>:<fraction of the marker square>:<texture>
-        const size_t c1 = k.find(':', 4), colon = c1 == std::string::npos ? c1 : k.find(':', c1 + 1);
-        if (colon == std::string::npos) return false;
-        const int n = std::clamp(std::atoi(k.substr(4, c1 - 4).c_str()), 64, 1024);
-        const double frac = std::clamp(std::atof(k.substr(c1 + 1, colon - c1 - 1).c_str()), 0.05, 1.0);
-        const ffr::Image* im = img(k.substr(colon + 1));
-        if (!im) return false;
-        const int d = int(std::lround(n * frac));
-        ffr::Canvas c(n, n);
-        c.Blit(*im, (n - d) / 2, (n - d) / 2, d, d);
-        return send(c);
-    }
     if (k.rfind("wt:", 0) == 0) {  // wt:<gen>:<level>:<tx>:<ty>: a detail tile of the world map (kTilePx), its islands smoothed
         unsigned long long gen = 0;
         int lv = 0, tx = 0, ty = 0;
@@ -3115,20 +3209,22 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         }
         const double size = kWorldN / double(1 << lv), scale = kTilePx / size, x0 = tx * size, ytop = (ty + 1) * size;
         ffr::Canvas c(kTilePx, kTilePx);
+        bool missing = false;
         for (auto& b : isl) {
             const double h = b.side / 2;
             if (b.cx + h <= x0 || b.cx - h >= x0 + size || b.cy + h <= ytop - size || b.cy - h >= ytop) continue;
-            const ffr::Image* im = img(b.tex);
-            if (!im) continue;
             // the tile's pixel grid is the world's at this level (x0 * scale is a whole number of tiles), so neighbours meet exactly
             const long long ax = std::llround(b.cx * scale - h * scale), ay = std::llround((kWorldN - b.cy) * scale - h * scale);
             const int dx = int(ax - std::llround(x0 * scale)), dy = int(ay - std::llround((kWorldN - ytop) * scale));
             const int d = std::max(1, int(std::llround(b.side * scale)));
             // Drawn much smaller than the capture, a bilinear blit would skip texels and shimmer: halve it first (2x2 boxes) until
-            // it is less than twice the size drawn
+            // it is less than twice the size drawn (the halves are kept: the capture itself is then not read again for a small one)
             auto& mips = in->tiles.mips[b.tex];
-            const ffr::Image* src = im;
-            for (size_t m = 0; src->w >= 2 * d && src->w >= 4; ++m) {
+            size_t level = 0;  // (0 the capture, m its m-th half)
+            while (level < mips.size() && mips[level].w >= d) ++level;
+            const ffr::Image* src = level ? &mips[level - 1] : img(b.tex);
+            if (!src) { missing = true; continue; }
+            for (size_t m = level; src->w >= 2 * d && src->w >= 4; ++m) {
                 if (mips.size() <= m) {
                     if (in->tiles.mips.size() > 32) break;  // (bounded: a handful of islands)
                     const ffr::Image& a = *src;
@@ -3152,7 +3248,9 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         }
         {
             std::lock_guard<std::mutex> tk(in->tiles.mu);
-            if (gen == in->tiles.gen) in->tiles.made.insert(k);
+            if (gen != in->tiles.gen) return false;
+            if (missing && ++in->tiles.misses[k] <= 8) return false;  // (the host asks again; after a while without it)
+            in->tiles.made.insert(k);
         }
         return send(c);
     }
@@ -3386,10 +3484,10 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         }
         return send(c);
     }
-    if (k.rfind("lmn:", 0) == 0 && k.size() > 6) {  // lmn:<h | t | d>:<name>: a place's name tag, under its pin (centred)
+    if ((k.rfind("lmn:", 0) == 0 || k.rfind("lms:", 0) == 0) && k.size() > 6) {  // lmn | lms:<h | t | u | d>:<name>: a place's name tag, under its pin (centred)
         const char st = k[4];
         const std::string name = k.substr(6);
-        const int n = 320;  // square (the host's markers are); the pin (60 px) sits at the centre, the tag just below it
+        const int n = k[2] == 's' ? kTagSmall : kTagLarge;  // square (the host's markers are); the pin (60 px) sits at the centre, the tag just below it
         ffr::Canvas c(n, n);
         const ffr::Font& f = in->assets.bold;
         const float px = 22, tw = std::min(float(n - 28), f.Measure(name, px));
@@ -3403,26 +3501,26 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
     if (k.rfind("scope:", 0) == 0) {  // scope:<1 world shown | 0 the place>:<place name>: World > Village of Kol
         const bool world = field(k, 1).rfind("1", 0) == 0;
         const std::string place = field(k, 2);
-        const int w = 560, h = 72, split = 196;
+        const int w = 560, h = 84, split = 196;
         ffr::Canvas c(w, h);
         pill(c, 0, 0, w, h, kFrameBlue);
         pill(c, 2, 2, w - 4, h - 4, kNavy);
         if (world) pill(c, 6, 6, split - 6, h - 12, kGold);
         else pill(c, split + 22, 6, w - split - 28, h - 12, kGold);
         const ffr::Font& f = in->assets.bold;
-        c.Text(f, "World", split / 2 + 3, 47, 30, world ? kNavy : kInk, ffr::Align::Center);
-        c.Triangle(split + 4, 26, split + 4, 46, split + 15, 36, kDim);  // the breadcrumb's chevron: the place is in the world
-        c.Text(f, place, (split + 22 + w - 6) / 2, 47, 30, world ? kInk : kNavy, ffr::Align::Center, float(w - split - 60));
+        c.Text(f, "World", split / 2 + 3, 53, 31, world ? kNavy : kInk, ffr::Align::Center);
+        c.Triangle(split + 4, 32, split + 4, 52, split + 15, 42, kDim);  // the breadcrumb's chevron: the place is in the world
+        c.Text(f, place, (split + 22 + w - 6) / 2, 53, 31, world ? kInk : kNavy, ffr::Align::Center, float(w - split - 60));
         return send(c);
     }
     if (k.rfind("back:", 0) == 0) {  // back:<place name>: the way back to the player
-        const int w = 420, h = 76;
+        const int w = 420, h = 88;
         ffr::Canvas c(w, h);
         pill(c, 0, 0, w, h, ffr::C(0xFF8A6A1E));
         pill(c, 3, 3, w - 6, h - 6, kGold);
-        c.Triangle(30, 38, 48, 24, 48, 52, kNavy);  // an arrow pointing back
-        c.Fill(46, 33, 18, 10, kNavy);
-        c.Text(in->assets.bold, "Back to " + field(k, 1), 80, 49, 30, kNavy, ffr::Align::Left, float(w - 104));
+        c.Triangle(30, 44, 48, 30, 48, 58, kNavy);  // an arrow pointing back
+        c.Fill(46, 39, 18, 10, kNavy);
+        c.Text(in->assets.bold, "Back to " + field(k, 1), 80, 55, 31, kNavy, ffr::Align::Left, float(w - 104));
         return send(c);
     }
     // pickup:<style><state: 1 selected, 2 collected>:<icon>: a pickup's pin. loot:<style><C collected, N not, ? unknown>:<icon>:
@@ -3476,22 +3574,25 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
     }
     if (k.rfind("inside:", 0) == 0 && k.size() > 9) {  // inside:<list open 0 | 1>:<key><collected | ?>/<count>[=<name>],...: the row
         // over a place's card, what it holds; on its right, its list's button
-        const int w = 620, h = 48;
+        const int w = 620, h = kInsideBarH, mid = h / 2;
         ffr::Canvas c(w, h);
         c.Fill(0, 0, w, h, kFrameBlue);
         c.Fill(2, 2, w - 4, h - 2, ffr::C(0xFF0E1A23));
-        c.Text(in->assets.regular, "Inside", 18, 32, 22, kDim, ffr::Align::Left);
+        c.GradientV(2, 2, w - 4, h - 2, ffr::C(0xFF1B2C38), ffr::C(0xFF0E1A23));
         const bool open = k[7] == '1';
-        {  // the list's button: Show all (opens it, above), Hide
-            const char* label = open ? "Hide" : "Show all";
-            const float lw = in->assets.bold.Measure(label, 22);
-            c.Text(in->assets.bold, label, w - 46 - lw, 32, 22, kFrameBlue, ffr::Align::Left);
-            if (open) c.Triangle(w - 36, 18, w - 16, 18, w - 26, 30, kFrameBlue);
-            else c.Triangle(w - 36, 30, w - 16, 30, w - 26, 18, kFrameBlue);
+        {  // the list's button, as the card's: Show all (opens it, above), Hide
+            const int bw = 200, bh = 64, bx = w - 216, by = mid - bh / 2 + 1;
+            pill(c, float(bx), float(by), float(bw), float(bh), kFrameBlue);
+            pill(c, float(bx + 3), float(by + 3), float(bw - 6), float(bh - 6), kNavy);
+            c.Text(in->assets.bold, open ? "Hide" : "Show all", bx + bw / 2 - 16, by + bh / 2 + 10, 28, kInk, ffr::Align::Center);
+            const float ax = float(bx + bw - 34), ay = float(by + bh / 2);
+            if (open) c.Triangle(ax - 11, ay - 6, ax + 11, ay - 6, ax, ay + 8, kFrameBlue);
+            else c.Triangle(ax - 11, ay + 7, ax + 11, ay + 7, ax, ay - 7, kFrameBlue);
         }
-        float x = 96;
+        float x = 18;
         size_t at = 9;
-        while (at < k.size() && x < w - 200) {
+        c.SetClip(2, 2, w - 224, h - 2);  // (short of the button)
+        while (at < k.size() && x < w - 260) {
             size_t end = k.find(',', at);
             if (end == std::string::npos) end = k.size();
             const std::string t = k.substr(at, end - at);
@@ -3506,17 +3607,18 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
                 {'R', ffr::LootIcon::Item}, {'V', ffr::LootIcon::Vision}, {'P', ffr::LootIcon::Pot}};
             ffr::LootIcon icon = ffr::LootIcon::Item;
             for (auto& [kk, ic] : kIcon) if (kk == sty->key) icon = ic;
-            c.Disc(x + 16, 24, 17, all ? ffr::C(0xFF8C8C8C) : ffr::C(sty->argb));
-            c.Disc(x + 16, 24, 14, all ? ffr::C(0xFF2E3338) : kNavy);
-            if (sty->key == 'C') DrawChest(c, int(x + 16), 24, 24, all);
-            else DrawLootSymbol(c, in->assets, icon, int(x + 16), 24, 24);
-            x += 40;
+            c.Disc(x + 21, float(mid), 22, all ? ffr::C(0xFF8C8C8C) : ffr::C(sty->argb));
+            c.Disc(x + 21, float(mid), 19, all ? ffr::C(0xFF2E3338) : kNavy);
+            if (sty->key == 'C') DrawChest(c, int(x + 21), mid, 31, all);
+            else DrawLootSymbol(c, in->assets, icon, int(x + 21), mid, 31);
+            x += 50;
             // a Vision Crystal: its name; else how many (collected of how many, where the save says)
             const std::string label = eq != std::string::npos ? t.substr(eq + 1) : got == "?" ? "\xC3\x97" + n : got + "/" + n;
-            const float tw = in->assets.bold.Measure(label, 24);
-            c.Text(in->assets.bold, label, x, 33, 24, all ? kDim : kInk, ffr::Align::Left);
-            x += tw + 22;
+            const float room = float(w - 232) - x, tw = std::min(room, in->assets.bold.Measure(label, 27));
+            if (room > 20) c.Text(in->assets.bold, label, x, float(mid + 10), 27, all ? kDim : kInk, ffr::Align::Left, room);
+            x += tw + 16;
         }
+        c.ResetClip();
         return send(c);
     }
     // The Inside list. inp:<collected>:<known of them>:<count>:<rows | ->:<place>: its panel; rows (a list that fits: drawn in it,
@@ -3558,9 +3660,9 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const char* status = got == 1 ? "Collected" : got == 0 ? "Not collected" : "";
         const float sw = *status ? in->assets.regular.Measure(status, 21) : 0;
         const bool kind = it.kind != ffr::kTabletShards;  // (a Tablet Shard is named as its kind: one line)
-        c.Text(in->assets.bold, name, ox + 88, oy + (kind ? 34 : 46), 26, done ? kDim : kInk, ffr::Align::Left, kInsideW - 120 - sw);
-        if (kind) c.Text(in->assets.regular, fc.how ? fc.how : sty.label, ox + 88, oy + 60, 19, kDim, ffr::Align::Left, kInsideW - 120 - sw);
-        if (*status) c.Text(in->assets.regular, status, ox + kInsideW - 28 - sw, oy + 46, 21, done ? kDim : kGold, ffr::Align::Left);
+        c.Text(in->assets.bold, name, ox + 88, oy + (kind ? 38 : 50), 27, done ? kDim : kInk, ffr::Align::Left, kInsideW - 120 - sw);
+        if (kind) c.Text(in->assets.regular, fc.how ? fc.how : sty.label, ox + 88, oy + 65, 20, kDim, ffr::Align::Left, kInsideW - 120 - sw);
+        if (*status) c.Text(in->assets.regular, status, ox + kInsideW - 28 - sw, oy + 50, 21, done ? kDim : kGold, ffr::Align::Left);
         return true;
     };
     if (k.rfind("inp:", 0) == 0) {
@@ -3582,8 +3684,8 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         const ffr::Font& title = in->assets.title.ok() ? in->assets.title : in->assets.bold;
         const std::string count = sure > 0 ? std::to_string(have) + " of " + std::to_string(sure) + " collected" : std::to_string(n) + (n == 1 ? " item" : " items");
         const float cw = in->assets.regular.Measure(count, 22);
-        c.Text(title, field(k, 5), 20, y0 + 42, 30, kGold, ffr::Align::Left, kInsideW - 60 - cw);
-        c.Text(in->assets.regular, count, kInsideW - 20 - cw, y0 + 40, 22, kDim, ffr::Align::Left);
+        c.Text(title, field(k, 5), 20, y0 + 49, 32, kGold, ffr::Align::Left, kInsideW - 60 - cw);
+        c.Text(in->assets.regular, count, kInsideW - 20 - cw, y0 + 47, 22, kDim, ffr::Align::Left);
         c.Fill(14, y0 + kInsideHeadH - 2, kInsideW - 28, 1, ffr::C(0xFF2A3A46));
         for (size_t i = 0; i < toks.size(); ++i) inside_row(c, 2, y0 + kInsideHeadH + int(i) * kInsideRowH, toks[i]);
         return send(c);
@@ -3608,21 +3710,21 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
             c.Frame(r.x, r.y, r.w, r.h, 2, on ? line : ffr::C(0x602A3A46));
         };
         button(kPreviewBack, true);
-        c.Triangle(kPreviewBack.x + 18.f, kPreviewBack.y + 24.f, kPreviewBack.x + 30.f, kPreviewBack.y + 13.f, kPreviewBack.x + 30.f, kPreviewBack.y + 35.f, kInk);
-        c.Text(in->assets.bold, "List", kPreviewBack.x + 42.f, kPreviewBack.y + 33.f, 24, kInk, ffr::Align::Left);
+        c.Triangle(kPreviewBack.x + 18.f, kPreviewBack.y + 32.f, kPreviewBack.x + 34.f, kPreviewBack.y + 18.f, kPreviewBack.x + 34.f, kPreviewBack.y + 46.f, kInk);
+        c.Text(in->assets.bold, "List", kPreviewBack.x + 48.f, kPreviewBack.y + 42.f, 28, kInk, ffr::Align::Left);
         const bool prev = pos > 1, next = pos < of;
         button(kPreviewPrev, prev), button(kPreviewNext, next);
         {
             const float py = kPreviewPrev.y + kPreviewPrev.h / 2.f, lx = kPreviewPrev.x + kPreviewPrev.w / 2.f, rx = kPreviewNext.x + kPreviewNext.w / 2.f;
-            c.Triangle(lx - 8, py, lx + 6, py - 12, lx + 6, py + 12, prev ? kInk : ffr::C(0xFF4A5A66));
-            c.Triangle(rx + 8, py, rx - 6, py - 12, rx - 6, py + 12, next ? kInk : ffr::C(0xFF4A5A66));
+            c.Triangle(lx - 12, py, lx + 9, py - 17, lx + 9, py + 17, prev ? kInk : ffr::C(0xFF4A5A66));
+            c.Triangle(rx + 12, py, rx - 9, py - 17, rx - 9, py + 17, next ? kInk : ffr::C(0xFF4A5A66));
         }
         const ffr::Font& title = in->assets.title.ok() ? in->assets.title : in->assets.bold;
         const float tx = kPreviewBack.x + kPreviewBack.w + 16.f, troom = float(kPreviewPrev.x - 12) - tx;
-        c.Text(title, place, tx, 32, 26, kGold, ffr::Align::Left, troom);
+        c.Text(title, place, tx, 37, 26, kGold, ffr::Align::Left, troom);
         std::string sub = std::to_string(pos) + " of " + std::to_string(of);
         if (areas > 1 && area > 0) sub = "Area " + std::to_string(area) + "  \xC2\xB7  " + sub;
-        c.Text(in->assets.regular, sub, tx, 54, 18, kDim, ffr::Align::Left, troom);
+        c.Text(in->assets.regular, sub, tx, 62, 19, kDim, ffr::Align::Left, troom);
         c.Fill(14, kInsideHeadH - 2, kInsideW - 28, 1, line);
         inside_row(c, 2, kInsideHeadH, "r" + std::to_string(sel) + "." + std::to_string(got));
         // the floor
@@ -3713,9 +3815,10 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         std::vector<SearchHit> rows;
         size_t found = 0, all = 0;
         int page = 0;
-        bool hidden = false;
+        bool hidden = false, digits = false;
         {
             std::lock_guard<std::mutex> lk(in->state_mu);
+            digits = in->search_digits;
             q = in->search_query, found = in->search_hits.size(), all = in->search_all.size(), page = in->search_page;
             hidden = in->view.hide_interactive;
             for (size_t r = size_t(page) * ffr::kSearchRows; r < found && r < size_t(page + 1) * ffr::kSearchRows; ++r)
@@ -3736,32 +3839,35 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         {
             const ffr::SearchRect& f = ffr::kSearchField;
             box(f, ffr::C(0xFF07121A), q.empty() ? line : kGold);
-            const float mx = f.x + 32.f, my = f.y + f.h / 2.f - 3;
+            const float mx = f.x + 36.f, my = f.y + f.h / 2.f - 3;
             c.Ring(mx, my, 9, 13, kDim);
             c.Triangle(mx + 8, my + 6, mx + 11, my + 3, mx + 21, my + 15, kDim), c.Triangle(mx + 8, my + 6, mx + 21, my + 15, mx + 18, my + 18, kDim);
-            const float tx = f.x + 62.f, base = f.y + f.h / 2.f + 10, room = float(f.w - 80);
+            std::string tally = found ? std::to_string(found) + (found == 1 ? " result" : " results") : "";
+            if (pages > 1) tally = std::to_string(page + 1) + " / " + std::to_string(pages) + "  \xC2\xB7  " + tally;
+            const float aside = tally.empty() ? 0 : reg.Measure(tally, 22) + 24;
+            if (!tally.empty()) c.Text(reg, tally, f.x + f.w - aside + 4, f.y + f.h / 2.f + 8, 22, kDim, ffr::Align::Left);
+            const float tx = f.x + 70.f, base = f.y + f.h / 2.f + 11, room = float(f.w - 88) - aside;
             if (q.empty()) {
-                c.Text(reg, "Search places and items", tx, base, 26, kDim, ffr::Align::Left, room);
+                c.Text(reg, "Search places and items", tx, base, 30, kDim, ffr::Align::Left, room);
                 c.Fill(int(tx) - 2, f.y + 12, 3, f.h - 24, kGold);
             } else {
                 // (the end of a long query in view, its caret after it)
-                const float w = bold.Measure(q, 28);
+                const float w = bold.Measure(q, 32);
                 const float x0 = w > room - 8 ? tx + room - 8 - w : tx;
                 c.SetClip(int(tx), f.y, int(room), f.h);
-                c.Text(bold, q, x0, base, 28, kInk, ffr::Align::Left);
+                c.Text(bold, q, x0, base, 32, kInk, ffr::Align::Left);
                 c.ResetClip();
                 c.Fill(int(std::min(x0 + w, tx + room - 6)) + 3, f.y + 12, 3, f.h - 24, kGold);
             }
         }
         box(ffr::kSearchClose, key_bg, line);
-        label(ffr::kSearchClose, "Close", 24, kInk);
+        label(ffr::kSearchClose, "Close", 30, kInk);
         // the rows: what matches, or why there is nothing
         const ffr::SearchRect top = ffr::SearchRow(0), bottom = ffr::SearchRow(ffr::kSearchRows - 1);
-        c.Fill(top.x, top.y - 8, top.w, 1, line);
         auto note = [&](const std::string& head, const std::string& more) {
             const float cy = (top.y + bottom.y + bottom.h) / 2.f;
-            c.Text(bold, head, ffr::kSearchW / 2.f, cy - 6, 28, kInk, ffr::Align::Center, ffr::kSearchW - 80.f);
-            if (!more.empty()) c.Text(reg, more, ffr::kSearchW / 2.f, cy + 30, 21, kDim, ffr::Align::Center, ffr::kSearchW - 80.f);
+            c.Text(bold, head, top.x + top.w / 2.f, cy - 6, 30, kInk, ffr::Align::Center, top.w - 40.f);
+            if (!more.empty()) c.Text(reg, more, top.x + top.w / 2.f, cy + 32, 22, kDim, ffr::Align::Center, top.w - 40.f);
         };
         if (hidden) {
             note("Interactive is off", "The map shows no places or items: turn Interactive on to search them");
@@ -3775,7 +3881,7 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
             const SearchHit& h = rows[i];
             const ffr::SearchRect r = ffr::SearchRow(int(i));
             const int cy = r.y + r.h / 2;
-            c.Fill(r.x, r.y + r.h + 1, r.w, 1, line);
+            c.Fill(r.x, r.y, r.w, r.h, ffr::C(0xFF13222D)), c.Frame(r.x, r.y, r.w, r.h, 1, line);
             const bool done = h.got == 1;
             std::string name = h.name, sub = h.where;
             ffr::Rgba ring = kFrameBlue;
@@ -3797,8 +3903,8 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
             const char* status = h.what == SearchHit::kPlace ? "" : h.got == 1 ? "Collected" : h.got == 0 ? "Not collected" : "";
             const float sw = *status ? reg.Measure(status, 21) : 0;
             const float room = r.w - 84 - 48 - (sw ? sw + 16 : 0);
-            c.Text(bold, name, r.x + 78.f, r.y + 28.f, 26, done ? kDim : kInk, ffr::Align::Left, room);
-            c.Text(reg, sub, r.x + 78.f, r.y + 54.f, 19, kDim, ffr::Align::Left, room);
+            c.Text(bold, name, r.x + 78.f, r.y + 36.f, 28, done ? kDim : kInk, ffr::Align::Left, room);
+            c.Text(reg, sub, r.x + 78.f, r.y + 65.f, 20, kDim, ffr::Align::Left, room);
             if (*status) c.Text(reg, status, r.x + r.w - 40 - sw, cy + 8.f, 21, done ? kDim : kGold, ffr::Align::Left);
             // (a chevron: it opens on the map)
             const float ax = r.x + r.w - 20.f;
@@ -3807,35 +3913,43 @@ bool MapPicture(Instance* in, const std::string& k, void* receiver, EdenDsmodIma
         // the pages
         {
             const bool prev = page > 0, next = page + 1 < pages;
-            box(ffr::kSearchPrev, prev ? key_bg : ffr::C(0x80142836), prev ? line : ffr::C(0x602A3A46));
-            box(ffr::kSearchNext, next ? key_bg : ffr::C(0x80142836), next ? line : ffr::C(0x602A3A46));
-            label(ffr::kSearchPrev, "Prev", 22, prev ? kInk : ffr::C(0xFF4A5A66));
-            label(ffr::kSearchNext, "Next", 22, next ? kInk : ffr::C(0xFF4A5A66));
-            if (found) {
-                std::string t = std::to_string(found) + (found == 1 ? " result" : " results");
-                if (pages > 1) t += "  \xC2\xB7  Page " + std::to_string(page + 1) + " of " + std::to_string(pages);
-                c.Text(reg, t, ffr::kSearchW / 2.f, ffr::kSearchPrev.y + 31.f, 22, kDim, ffr::Align::Center);
-            }
+            const ffr::Rgba off = ffr::C(0x80142836), off_edge = ffr::C(0x602A3A46), faint = ffr::C(0xFF4A5A66);
+            const ffr::SearchRect &u = ffr::kSearchPrev, &d = ffr::kSearchNext;
+            box(u, prev ? key_bg : off, prev ? line : off_edge), box(d, next ? key_bg : off, next ? line : off_edge);
+            const float ux = u.x + u.w / 2.f, uy = u.y + u.h / 2.f, dy = d.y + d.h / 2.f;
+            c.Triangle(ux, uy - 16, ux - 20, uy + 12, ux + 20, uy + 12, prev ? kInk : faint);
+            c.Triangle(ux, dy + 16, ux - 20, dy - 12, ux + 20, dy - 12, next ? kInk : faint);
         }
         // the keyboard
-        c.Fill(20, ffr::SearchKey(0, 0).y - 8, ffr::kSearchW - 40, 1, line);
-        for (int r = 0; r < int(std::size(ffr::kSearchKeys)); ++r)
-            for (int col = 0; col < int(ffr::kSearchKeys[r].size()); ++col) {
+        c.Fill(12, ffr::kSearchKeyY - 6, ffr::kSearchW - 24, 1, line);
+        for (int r = 0; r < ffr::kSearchKeyRows; ++r)
+            for (int col = 0; col < int(ffr::SearchKeys(r, digits).size()); ++col) {
                 const ffr::SearchRect kr = ffr::SearchKey(r, col);
                 box(kr, key_bg, line);
-                label(kr, std::string(1, ffr::kSearchKeys[r][size_t(col)]), 26, kInk);
+                label(kr, std::string(1, ffr::SearchKeys(r, digits)[size_t(col)]), 38, kInk);
             }
-        box(ffr::kSearchClear, key_bg, line), label(ffr::kSearchClear, "Clear", 22, q.empty() ? kDim : kInk);
-        box(ffr::kSearchSpace, key_bg, line), label(ffr::kSearchSpace, "Space", 22, kDim);
+        box(ffr::kSearchDigits, key_bg, digits ? kGold : line), label(ffr::kSearchDigits, digits ? "ABC" : "123", 28, digits ? kGold : kInk);
+        box(ffr::kSearchClear, key_bg, line), label(ffr::kSearchClear, "Clear", 28, q.empty() ? kDim : kInk);
+        box(ffr::kSearchSpace, key_bg, line), label(ffr::kSearchSpace, "Space", 28, kDim);
         box(ffr::kSearchErase, key_bg, line);
         {  // backspace: a key-shaped arrow pointing left
             const ffr::SearchRect& e = ffr::kSearchErase;
             const float ex = e.x + e.w / 2.f, ey = e.y + e.h / 2.f;
             const ffr::Rgba col = q.empty() ? kDim : kInk;
-            c.Triangle(ex - 30, ey, ex - 14, ey - 14, ex - 14, ey + 14, col);
-            c.Fill(int(ex - 14), int(ey - 14), 44, 28, col);
-            c.Text(bold, "\xC3\x97", ex + 8, ey + 9, 26, key_bg, ffr::Align::Center);
+            c.Triangle(ex - 40, ey, ex - 18, ey - 19, ex - 18, ey + 19, col);
+            c.Fill(int(ex - 18), int(ey - 19), 58, 38, col);
+            c.Text(bold, "\xC3\x97", ex + 11, ey + 12, 36, key_bg, ffr::Align::Center);
         }
+        return send(c);
+    }
+    if (k.rfind("skey:", 0) == 0 && k.size() == 6) {  // skey:<key>: the search's key under the finger, large, pointing down at it
+        const int w = ffr::kSearchPopW, h = ffr::kSearchPopH, foot = 24;
+        ffr::Canvas c(w, h);
+        c.Triangle(w / 2.f - 30, float(h - foot - 3), w / 2.f + 30, float(h - foot - 3), w / 2.f, float(h), kGold);
+        c.Fill(0, 0, w, h - foot, kGold);
+        c.Fill(4, 4, w - 8, h - foot - 8, kNavy);
+        c.GradientV(4, 4, w - 8, h - foot - 8, ffr::C(0xFF2A5568), ffr::C(0xFF14303E));
+        c.Text(in->assets.bold, k.substr(5), w / 2.f, (h - foot) / 2.f + 30, 84, kInk, ffr::Align::Center);
         return send(c);
     }
     if (k.rfind("card:", 0) == 0) {  // card:<state>:<kind>:<danger, -1 none>:<name>: a place tapped on the world map, and its fast travel
