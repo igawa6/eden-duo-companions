@@ -42,6 +42,7 @@
 #   010062B01525C000-Persona4Golden-<ver>.dsmod.zip (opt-in GAMES=p4g)
 #   0100BC300CB48000-Spira-<ver>.dsmod.zip (opt-in GAMES=spira)
 #   0100535012974000-Hades-<ver>.dsmod.zip (opt-in GAMES=hades)
+#   0100D9F01D474000-RhythmHeavenGroove-<ver>.dsmod.zip (no module, opt-in GAMES=rhg)
 #   010057D006492000-OctopathTraveler-<ver>.dsmod.zip (opt-in GAMES=ot1)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
@@ -616,5 +617,9 @@ if want hades; then
   pkg Hades Hades "${HADES_VERSION:-1.0.0}" --min-runtime 25 \
     --module "linux-x86_64=$HADES_LINUX_SO" --module "android-arm64-v8a=$HADES_ANDROID_SO" \
     $(build_ids Hades)
+fi
+if want rhg; then
+  # Base game (03FF4A3BEC96BDE3), data file and patches only.
+  pkg RhythmHeavenGroove RhythmHeavenGroove "${RHG_VERSION:-1.0.0}" --min-runtime 17
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)
