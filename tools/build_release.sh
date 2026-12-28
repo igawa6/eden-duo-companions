@@ -41,6 +41,7 @@
 #   0100C1F0051B6000-DonkeyKongCountryTropicalFreeze-<ver>.dsmod.zip (opt-in GAMES=dkctf)
 #   010062B01525C000-Persona4Golden-<ver>.dsmod.zip (opt-in GAMES=p4g)
 #   0100BC300CB48000-Spira-<ver>.dsmod.zip (opt-in GAMES=spira)
+#   0100535012974000-Hades-<ver>.dsmod.zip (opt-in GAMES=hades)
 #   010057D006492000-OctopathTraveler-<ver>.dsmod.zip (opt-in GAMES=ot1)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
@@ -95,6 +96,7 @@
 #   P4G_ANDROID_SO                      Persona 4 Golden (dsmod-p4g, Android only, opt-in GAMES=p4g)
 #   SPIRA_ANDROID_SO                    FINAL FANTASY X/X-2 HD Remaster (tools/spira/build.py, Android only, opt-in GAMES=spira)
 #   SPIRA_VERSION defaults to 1.1.0.
+#   HADES_LINUX_SO / HADES_ANDROID_SO   Hades (dsmod-hades, opt-in GAMES=hades)
 #   OT1_LINUX_SO / OT1_ANDROID_SO       OCTOPATH TRAVELER (dsmod-octopath-traveler, opt-in GAMES=ot1)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
@@ -244,6 +246,9 @@ if want spira; then
 fi
 if want ot1; then
   : "${OT1_LINUX_SO:?set OT1_LINUX_SO}" "${OT1_ANDROID_SO:?set OT1_ANDROID_SO}"
+fi
+if want hades; then
+  : "${HADES_LINUX_SO:?set HADES_LINUX_SO}" "${HADES_ANDROID_SO:?set HADES_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -604,5 +609,12 @@ if want ot1; then
   pkg OctopathTraveler OctopathTraveler "${OT1_VERSION:-1.0.0}" --min-runtime 25 \
     --module "linux-x86_64=$OT1_LINUX_SO" --module "android-arm64-v8a=$OT1_ANDROID_SO" \
     --build-id 67DACC049CEEE8585B1583336C565B4300000000000000000000000000000000
+fi
+if want hades; then
+  # Base v0 (C7C02B758C0E1840) and update v589824 (D41357A3DA356B09). Read-only; art and texts come from the player's RomFS.
+  # shellcheck disable=SC2046
+  pkg Hades Hades "${HADES_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "linux-x86_64=$HADES_LINUX_SO" --module "android-arm64-v8a=$HADES_ANDROID_SO" \
+    $(build_ids Hades)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

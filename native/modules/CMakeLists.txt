@@ -2096,6 +2096,32 @@ if(BUILD_TESTING AND NOT ANDROID)
             hades2_lua.cpp hades2_lua.h hades2_sjson.cpp hades2_sjson.h)
 endif()
 
+# Hades (base C7C02B758C0E1840 + update 1.0.38233 D41357A3DA356B09): Lua 5.2 VM reader, SJSON texts,
+# GUI.pkg XNBw art. Self-contained: hades1_lua/sjson/pkg/art started as copies of the Hades II
+# companion's files and are kept apart from them.
+file(GLOB HADES1_LZ4_DIR LIST_DIRECTORIES true "${EDEN_CPM_CACHE}/lz4/*/lib")
+list(LENGTH HADES1_LZ4_DIR hades1_lz4_count)
+if(NOT hades1_lz4_count EQUAL 1)
+    message(FATAL_ERROR "Expected one lz4 source in ${EDEN_CPM_CACHE}/lz4; configure the compatible Eden Duo checkout first")
+endif()
+dsmod_add_module(dsmod-hades EXCLUDE_FROM_ALL TITLE 0100535012974000
+    SOURCES 0100535012974000.cpp hades1_reader.cpp hades1_reader.h hades1_ui.inc
+        hades1_lua.cpp hades1_lua.h hades1_sjson.cpp hades1_sjson.h
+        hades1_art.cpp hades1_art.h hades1_pkg.cpp hades1_pkg.h third_party/stb_truetype.h
+        "${HADES1_LZ4_DIR}/lz4.c"
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    INCLUDE_DIRECTORIES "${HADES1_LZ4_DIR}" "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+target_compile_options(dsmod-hades PRIVATE -Wall -Wextra -Werror)
+if(ANDROID)
+    target_link_libraries(dsmod-hades PRIVATE log)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-hades-reader KEEP_ASSERTS
+        SOURCES hades1_reader_test.cpp hades1_reader.cpp hades1_reader.h hades1_ui.inc
+            hades1_lua.cpp hades1_lua.h hades1_sjson.cpp hades1_sjson.h)
+endif()
+
 # FANTASY LIFE i: The Girl Who Steals Time (game 2.2.0 only, all 32 bytes of the build ID compared; Unreal Engine 4.27). The
 # module finds FNamePool/GUObjectArray (known roots for 2.2.0, else a scan of main), reads the player, party, quests and Lives
 # through UE reflection, and decodes the minimap, logo, text and font from the player's own paks at runtime. Its only writes
