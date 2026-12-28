@@ -5507,6 +5507,28 @@ struct Module {
         return false;
     }
 
+    // the same 2 ms a tick, with a rest after a pass in vain: Peanuts Native cannot read what Qualcomm's driver has placed,
+    // and a whole pass every tick held the page at 6 frames a second
+    u64 step_scan{}, step_rest{};
+    bool StepFileSoon(const EdenDsmodHostApi& host, u64 tick) {
+        if (StepFileValid(host, step_file))
+            return true;
+        if (tick < step_rest)
+            return false;
+        const u64 begin = host.get_heap_begin(host.userdata) & ~u64{0xFFF}, end = host.get_heap_end(host.userdata);
+        if (step_scan < begin || step_scan >= end)
+            step_scan = begin;
+        const auto until = std::chrono::steady_clock::now() + std::chrono::milliseconds(2);
+        for (int n = 0; step_scan < end; step_scan += 0x1000) {
+            if (++n % 64 == 0 && std::chrono::steady_clock::now() > until)
+                return false;
+            if (StepFileValid(host, step_scan))
+                return step_file = step_scan, true;
+        }
+        step_rest = tick + 600;
+        return false;
+    }
+
     // all or nothing: every word must read as expected before any is written
     bool BasilPatch(const EdenDsmodHostApi& host, u64 file, std::span<const StepWord> words, bool on) {
         if (!host.write_memory || !file)
@@ -6578,6 +6600,7 @@ struct Module {
     std::vector<std::vector<KirbyColour::ModelWrite>> colour_writes;
     bool colour_model_read{}, colour_known{};
     u64 colour_base{}, colour_cursor{}, colour_refused{}, colour_tick{};
+    int colour_vain{}, colour_rest{}; // passes over the heap without the model, and the ticks until the next
     int colour_want{}, colour_written{-1}, colour_file{-1};
     bool colour_storing{};
     // Research: a colour to try (user:colourtest.txt, "skin=RRGGBB cheeks=RRGGBB shoes=RRGGBB [outline=RRGGBB] [eyes=RRGGBB] [eyestop=RRGGBB] [highlight=RRGGBB] [rainbow=1]"), put on in place of the
@@ -6707,7 +6730,7 @@ struct Module {
     // the type objects ([+8] = the blob) and Exec's method object ([+0x20] = its code) are found once a boot, a
     // millisecond's worth of heap a tick from the first stage on
     void SmokeSearch(const EdenDsmodHostApi& host) {
-        if (!play_on || smoke_tick < smoke_retry || (smoke_easy_type && SmokeReady(host)) || !FindStepFile(host))
+        if (!play_on || smoke_tick < smoke_retry || (smoke_easy_type && SmokeReady(host)) || !StepFileSoon(host, smoke_tick))
             return;
         const u64 lo = host.get_heap_begin(host.userdata), hi = host.get_heap_end(host.userdata);
         if (!smoke_scan)
@@ -6931,6 +6954,13 @@ struct Module {
                std::memcmp(mark, KirbyColour::ModelMarkWords.data(), 4 * KirbyColour::ModelMarkWords.size()) == 0;
     }
 
+    // Peanuts Native draws a shader we write into only when its launcher translated our changes (shader_changes.json, the
+    // library named by PN_COMPANION_SHLIB); without them Kirby would be his outline alone, so his shaders stay the game's
+    static bool ShadersDrawn() {
+        static const bool drawn = !std::getenv("NX_BUILD_TAG") || std::getenv("PN_COMPANION_SHLIB");
+        return drawn;
+    }
+
     void ColourModelStep(const EdenDsmodHostApi& host) {
         if (!options_known || !host.write_memory)
             return;
@@ -6947,13 +6977,15 @@ struct Module {
         // (a colour on trial takes the file's place: written as preset 1000 + its version)
         const int target = colour_test ? 1000 + colour_test_version : colour_held >= 0 ? colour_held : colour_want;
         // the game's own pink needs nothing until another colour was put on this boot
-        if (target == 0 && colour_written < 0)
+        if ((target == 0 && colour_written < 0) || !ShadersDrawn())
             return;
         if (!ModelAt(host, colour_base)) {
             colour_base = 0;
             // (the world map's Kirby is this model too, already there before any stage)
-            if (!play_on && !wmap_live)
+            if (!play_on && !wmap_live) {
+                colour_vain = colour_rest = 0;
                 return;
+            }
             // the hero's model points at its resource's FMDL (not Kirby's when the hero is another character, in the
             // Arenas); without one the heap is searched, a slice a tick
             if (const u64 fmdl = KirbyModelField(host, 0x80); fmdl > 0xF0) {
@@ -6961,14 +6993,22 @@ struct Module {
                     return;
                 colour_base = fmdl - 0xF0;
             }
+            if (colour_rest > 0 && !colour_base) {
+                --colour_rest;
+                return;
+            }
             const u64 begin = host.get_heap_begin(host.userdata) & ~u64{0xFFF}, end = host.get_heap_end(host.userdata);
             if (colour_cursor < begin || colour_cursor >= end)
                 colour_cursor = begin;
             for (int n = 0; n < 16384 && colour_cursor < end && !colour_base; ++n, colour_cursor += 0x1000)
                 if (colour_cursor != colour_refused && ModelAt(host, colour_cursor))
                     colour_base = colour_cursor;
-            if (!colour_base)
+            if (!colour_base) {
+                if (colour_cursor >= end && ++colour_vain > 8)
+                    colour_rest = 600;
                 return;
+            }
+            colour_vain = colour_rest = 0;
             if (host.log)
                 host.log(host.userdata, EDEN_DSMOD_LOG_INFO, ("Kirby DSMod colour: Kirby's model at " + KirbyHex(colour_base)).c_str());
         } else if (++colour_tick % 30 != 0 && colour_written == target)
@@ -7480,7 +7520,7 @@ struct Module {
         if (yy_ptr_ranges.empty())
             yy_ptr_pass = false;
         // (twice as fast while the eyes are ours: a Kirby not yet written has black ones, his buffers holding NaN there)
-        const bool eyes = KirbyColour::HasEyes(preset);
+        const bool eyes = KirbyColour::HasEyes(preset) && ShadersDrawn();
         for (int n = 0; n < (eyes ? 2 : 1) && !yy_hot_objs.empty(); ++n) {
             const u64 from = yy_hot_objs[static_cast<std::size_t>(yy_watch / 4 % yy_hot_objs.size())] + yy_watch % 4 * (Hot / 4);
             for (u64 page = from; page < from + Hot / 4; page += 0x1000)
