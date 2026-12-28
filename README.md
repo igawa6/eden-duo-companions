@@ -2015,6 +2015,10 @@ Contributed by [revvv991](https://github.com/revvv991). Code: GPL-3.0-or-later. 
 
 `0100BC300CB48000` · English collection 1.0.0 (`1CE9F39DDB8A1A93`) · Spira 1.1.0 · runtime 25 · Android `arm64-v8a`
 
+| X-2 Home | X ally status | X-2 battle report |
+|:---:|:---:|:---:|
+| <img src="screenshots/final-fantasy-x/x2-home.png" width="220" alt="FINAL FANTASY X/X-2: X-2 Home"> | <img src="screenshots/final-fantasy-x/x-ally.png" width="220" alt="FINAL FANTASY X/X-2: X ally status"> | <img src="screenshots/final-fantasy-x/x2-battle.png" width="220" alt="FINAL FANTASY X/X-2: X-2 battle report"> |
+
 **Spira** opens the selected game's Home screen when the collection loads X or X-2. It reads portraits, menu textures and lettering from your game.
 
 - **Home and Party** show area, HP, MP and recent battle changes. Tap an ally to inspect their status and gear.
