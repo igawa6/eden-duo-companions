@@ -83,6 +83,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 63 | [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze) | `0100C1F0051B6000` | 1.0.2 (v131072) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/donkey-kong-country-tropical-freeze-1.0.0) | ⭐<br><a href="https://github.com/Sauce4117"><img src="https://img.shields.io/badge/Sauce4117-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sauce4117"></a> |
 | 64 | [Persona 4 Golden](#persona-4-golden) | `010062B01525C000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona-4-golden-1.0.0) | ⭐<br><a href="https://github.com/revvv991"><img src="https://img.shields.io/badge/revvv991-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="revvv991"></a> |
 | 65 | [FINAL FANTASY X/X-2 HD Remaster](#final-fantasy-x-x-2-hd-remaster) | `0100BC300CB48000` | 1.0.0 (English) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-x-x-2-hd-remaster-1.1.0) | ⭐<br><a href="https://github.com/Borealising"><img src="https://img.shields.io/badge/Borealising-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Borealising"></a> |
+| 66 | [OCTOPATH TRAVELER](#octopath-traveler) | `010057D006492000` | 1.0.5 (v327680) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/octopath-traveler-1.0.0) | ⭐<br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -2026,6 +2027,36 @@ The companion only reads the game; your save is not changed. Journal checks and 
 
 The companion ships no game art: portraits, menu textures, lettering and room floors are read from your own copy of the game.
 Contributed by [Borealising](https://github.com/Borealising). GPLv3. [Build, previews and test coverage](packages/Spira/README.md)
+
+</details>
+
+---
+
+<a id="octopath-traveler"></a>
+
+## OCTOPATH TRAVELER
+
+<details>
+<summary>Details</summary>
+
+`010057D006492000` · Update 1.0.5 `v327680` (`67DACC049CEEE858`) · companion 1.0.0 · runtime 25 · English
+
+Four pages in the game's own style, and a battle screen that opens by itself.
+
+**This companion changes your game.** Battle commands by touch are on from the start. Using items and changing gear by touch are off until you switch them on. All of them run the game's own code, so what they do is written to your save the next time the game saves. The companion also adds a small helper to the running game when it starts. Keep a backup of your save.
+
+- **Journey.** Where you are, your party, and what this area has: the current objective, danger level, chests, shops with their prices, and what your travelers can do with each person.
+- **Treasure finder.** An arrow and a distance to every unopened chest here, and a radar. Off until you turn it on.
+- **Party.** Gear and attributes, the skills of both jobs and the bag, with the game's own descriptions.
+- **Tales.** Each traveler's chapters and your side stories, as far as you have come.
+- **Map.** The world map with where you are, where the story leads and what each visited place has.
+- **Battle.** HP, shields, known weaknesses and turn order, with the commands by touch.
+- **Items and gear by touch.** Heal with an item or change gear from the companion. Both are off by default.
+- **Spoilers.** Unopened chests, what people hold, enemy HP, undiscovered weaknesses and where to meet travelers stay hidden until you ask for them.
+- **Compatibility.** Update 1.0.5 only. Tested by the author on an AYN Thor with Peanuts Native, early in the first chapter with up to two travelers; see the [package README](packages/OctopathTraveler/README.md) for what has not been checked yet.
+
+The companion ships no game art or text: pictures, fonts and names come from your own game at runtime.
+Contributed by [GeigeeTech](https://github.com/GeigeeTech). Code: GPL-3.0-or-later. [Build and test](packages/OctopathTraveler/README.md)
 
 </details>
 

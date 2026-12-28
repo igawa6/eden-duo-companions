@@ -41,6 +41,7 @@
 #   0100C1F0051B6000-DonkeyKongCountryTropicalFreeze-<ver>.dsmod.zip (opt-in GAMES=dkctf)
 #   010062B01525C000-Persona4Golden-<ver>.dsmod.zip (opt-in GAMES=p4g)
 #   0100BC300CB48000-Spira-<ver>.dsmod.zip (opt-in GAMES=spira)
+#   010057D006492000-OctopathTraveler-<ver>.dsmod.zip (opt-in GAMES=ot1)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -94,10 +95,11 @@
 #   P4G_ANDROID_SO                      Persona 4 Golden (dsmod-p4g, Android only, opt-in GAMES=p4g)
 #   SPIRA_ANDROID_SO                    FINAL FANTASY X/X-2 HD Remaster (tools/spira/build.py, Android only, opt-in GAMES=spira)
 #   SPIRA_VERSION defaults to 1.1.0.
+#   OT1_LINUX_SO / OT1_ANDROID_SO       OCTOPATH TRAVELER (dsmod-octopath-traveler, opt-in GAMES=ot1)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.2
-# FFR_VERSION to 1.0.12, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.1, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0, DQ11_VERSION to 1.1.0 and DKCTF_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.12, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.0, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.1, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0, DQ11_VERSION to 1.1.0, DKCTF_VERSION to 1.0.0 and OT1_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -239,6 +241,9 @@ if want p4g; then
 fi
 if want spira; then
   : "${SPIRA_ANDROID_SO:?set SPIRA_ANDROID_SO}"
+fi
+if want ot1; then
+  : "${OT1_LINUX_SO:?set OT1_LINUX_SO}" "${OT1_ANDROID_SO:?set OT1_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -592,5 +597,12 @@ if want spira; then
   pkg Spira Spira "${SPIRA_VERSION:-1.1.0}" --min-runtime 25 \
     --module "android-arm64-v8a=$SPIRA_ANDROID_SO" \
     $(build_ids Spira)
+fi
+if want ot1; then
+  # Game 1.0.5 (main build 67DACC049CEEE858). Art, fonts, tables and texts are read at run time from the player's own game, so
+  # nothing of it ships. Items and gear by touch and the battle commands go through a helper in the package's patches. min_runtime 25.
+  pkg OctopathTraveler OctopathTraveler "${OT1_VERSION:-1.0.0}" --min-runtime 25 \
+    --module "linux-x86_64=$OT1_LINUX_SO" --module "android-arm64-v8a=$OT1_ANDROID_SO" \
+    --build-id 67DACC049CEEE8585B1583336C565B4300000000000000000000000000000000
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)
