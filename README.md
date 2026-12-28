@@ -83,6 +83,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 63 | [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze) | `0100C1F0051B6000` | 1.0.2 (v131072) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/donkey-kong-country-tropical-freeze-1.0.0) | ⭐<br><a href="https://github.com/Sauce4117"><img src="https://img.shields.io/badge/Sauce4117-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sauce4117"></a> |
 | 64 | [Persona 4 Golden](#persona-4-golden) | `010062B01525C000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona-4-golden-1.0.0) | ⭐<br><a href="https://github.com/revvv991"><img src="https://img.shields.io/badge/revvv991-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="revvv991"></a> |
 | 65 | [FINAL FANTASY X/X-2 HD Remaster](#final-fantasy-x-x-2-hd-remaster) | `0100BC300CB48000` | 1.0.0 (English) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-x-x-2-hd-remaster-1.1.0) | ⭐<br><a href="https://github.com/Borealising"><img src="https://img.shields.io/badge/Borealising-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Borealising"></a> |
+| 66 | [Rhythm Heaven Groove](#rhythm-heaven-groove) | `0100D9F01D474000` | Base (no update) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/rhythm-heaven-groove-1.0.0) | ⭐<br><a href="https://github.com/yizerah">yizerah</a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -2026,6 +2027,37 @@ The companion only reads the game; your save is not changed. Journal checks and 
 
 The companion ships no game art: portraits, menu textures, lettering and room floors are read from your own copy of the game.
 Contributed by [Borealising](https://github.com/Borealising). GPLv3. [Build, previews and test coverage](packages/Spira/README.md)
+
+</details>
+
+---
+
+<a id="rhythm-heaven-groove"></a>
+
+## Rhythm Heaven Groove
+
+<details>
+<summary>Screenshots and details</summary>
+
+`0100D9F01D474000` · base game, no update (`03FF4A3BEC96BDE3`) · companion 1.0.0 · runtime 17 · English
+
+| Timing | Off the beat | Stage select |
+|:---:|:---:|:---:|
+| <img src="screenshots/rhythm-heaven-groove/timing.png" width="260"> | <img src="screenshots/rhythm-heaven-groove/off-beat.png" width="260"> | <img src="screenshots/rhythm-heaven-groove/stage-select.png" width="260"> |
+
+| In a stage | Settings |
+|:---:|:---:|
+| <img src="screenshots/rhythm-heaven-groove/in-stage.png" width="260"> | <img src="screenshots/rhythm-heaven-groove/settings.png" width="260"> |
+
+See how early or late each press was, next to the beat.
+
+- **Timing.** A star bursts where the press landed: left is early, right is late. Presses on the beat burst in rainbow colours.
+- **Milliseconds** for stages and remixes, and a short history of the last presses.
+- **Music note goal** (optional). The score against the goal the stage asks for, and whether the note is still possible.
+- **Stage select** (optional). The saved score, the score to aim for and how many plays at that score it takes.
+- **Settings.** Each element can be switched on or off, with a short explanation of the note, score and target. Milliseconds, history and guide are on by default; the rest are off.
+
+The companion patches the running game's code to record each press; see the [package README](packages/RhythmHeavenGroove/README.md). It ships no game art or text. Code: GPL-3.0-or-later.
 
 </details>
 

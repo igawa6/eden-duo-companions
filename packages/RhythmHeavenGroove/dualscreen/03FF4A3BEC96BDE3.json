@@ -1,0 +1,224 @@
+{
+ "points": {
+  "n": {
+   "type": "u32",
+   "addr": "main+0x10AB140"
+  },
+  "v": {
+   "type": "s32",
+   "addr": "main+0x10AB144",
+   "count": 9,
+   "stride": 4
+  },
+  "thr_raw": {
+   "type": "u32",
+   "addr": "main+0x10AB180"
+  },
+  "menu": {
+   "type": "u32",
+   "addr": "main+0x10AB184"
+  },
+  "spell": {
+   "type": "u32",
+   "addr": "main+0x10AB188"
+  },
+  "mgr": {
+   "type": "u32",
+   "addr": "main+0x10B5A30"
+  },
+  "step": {
+   "type": "u32",
+   "ptr": [
+    "main+0x10B5A30",
+    "0x58",
+    "0x30"
+   ]
+  },
+  "score": {
+   "type": "s32",
+   "ptr": [
+    "main+0x10B5A30",
+    "0x478"
+   ]
+  },
+  "full": {
+   "type": "s32",
+   "ptr": [
+    "main+0x10B5A30",
+    "0x47C"
+   ]
+  },
+  "barely": {
+   "type": "s32",
+   "ptr": [
+    "main+0x10B5A30",
+    "0x15C"
+   ],
+   "count": 50,
+   "stride": 16
+  },
+  "miss": {
+   "type": "s32",
+   "ptr": [
+    "main+0x10B5A30",
+    "0x160"
+   ],
+   "count": 50,
+   "stride": 16
+  }
+ },
+ "patches": [
+  {
+   "at": "main+0x8A40",
+   "write": [
+    "F0008508",
+    "91051108",
+    "3CC00100",
+    "3CC10101",
+    "3C804100",
+    "3C814101",
+    "B9000101",
+    "B85FC109",
+    "11000529",
+    "B81FC109",
+    "D65F03C0"
+   ],
+   "why": "record each judged input's timing offset"
+  },
+  {
+   "at": "main+0x1363C4",
+   "write": [
+    "B96A2A63",
+    "B0007BA8",
+    "1400006E"
+   ],
+   "why": "record the stage's full-score ratio"
+  },
+  {
+   "at": "main+0x136584",
+   "write": [
+    "B9018103",
+    "B901851F",
+    "14000362"
+   ],
+   "why": "record the stage's full-score ratio"
+  },
+  {
+   "at": "main+0x136674",
+   "write": [
+    "AA0003F5",
+    "29404410",
+    "14000016"
+   ],
+   "why": "record the highlighted game's score"
+  },
+  {
+   "at": "main+0x1366D4",
+   "write": [
+    "7100061F",
+    "1A9117F1",
+    "1400006E"
+   ],
+   "why": "record the highlighted game's score"
+  },
+  {
+   "at": "main+0x136894",
+   "write": [
+    "90006310",
+    "F9402E10",
+    "14000246"
+   ],
+   "why": "record the highlighted game's score"
+  },
+  {
+   "at": "main+0x1371B4",
+   "write": [
+    "8B31D210",
+    "B9459E10",
+    "1400006A"
+   ],
+   "why": "record the highlighted game's score"
+  },
+  {
+   "at": "main+0x137364",
+   "write": [
+    "11000610",
+    "33101E30",
+    "14000012"
+   ],
+   "why": "record the highlighted game's score"
+  },
+  {
+   "at": "main+0x1373B4",
+   "write": [
+    "90007BB1",
+    "B9018630",
+    "14000072"
+   ],
+   "why": "record the highlighted game's score"
+  },
+  {
+   "at": "main+0x137584",
+   "write": [
+    "B901423F",
+    "140262F7"
+   ],
+   "why": "record the highlighted game's score"
+  },
+  {
+   "at": "main+0x137A74",
+   "write": [
+    "A9BB7BFD",
+    "90007BB0",
+    "14000122"
+   ],
+   "why": "clear the input history on a new screen, mark Beatspell"
+  },
+  {
+   "at": "main+0x137F04",
+   "write": [
+    "B901421F",
+    "71005C1F",
+    "1400006A"
+   ],
+   "why": "clear the input history on a new screen, mark Beatspell"
+  },
+  {
+   "at": "main+0x1380B4",
+   "write": [
+    "1A9F17F1",
+    "B9018A11",
+    "140D4222"
+   ],
+   "why": "clear the input history on a new screen, mark Beatspell"
+  },
+  {
+   "at": "main+0x137310",
+   "write": [
+    "17FFFC2D"
+   ],
+   "why": "record the stage's full-score ratio"
+  },
+  {
+   "at": "main+0x1D0160",
+   "write": [
+    "17FD9945"
+   ],
+   "why": "record the highlighted game's score"
+  },
+  {
+   "at": "main+0x488940",
+   "write": [
+    "17F2BC4D"
+   ],
+   "why": "clear the input history on a new screen, mark Beatspell"
+  },
+  {
+   "at": "main+0x8664",
+   "write": [
+    "D503201F"
+   ],
+   "why": "keep the stored ratio through the statistics reset"
+  }
+ ]
+}
