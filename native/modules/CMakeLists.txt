@@ -2603,3 +2603,25 @@ if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
     set_tests_properties(dsmod-p4g-manifest PROPERTIES SKIP_RETURN_CODE 77)
 endif()
 # --- end dsmod-p4g ---
+
+# --- Unicorn Overlord (dsmod-uo) ---
+# Western v1.05 (C841FFE2717FF03A). Decodes Minimap_BG.ftx and all 62 playable hero portraits
+# (CharaImg/CharaImg*.ftx) live at runtime from Unicorn.CPK / UnicornPatch.CPK.
+set(UO_MODULE_SOURCES
+    010069401ADB8000.cpp
+    uo_cpk.h
+    uo_data.h)
+dsmod_add_module(dsmod-uo EXCLUDE_FROM_ALL
+    TITLE 010069401ADB8000
+    SOURCES ${UO_MODULE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+target_compile_options(dsmod-uo PRIVATE -Wall -Wextra -Werror)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-uo-module KEEP_ASSERTS
+        SOURCES uo_module_test.cpp ${UO_MODULE_SOURCES})
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    add_test(NAME dsmod-uo-manifest
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/unicorn-overlord/gen_manifest.py" --check)
+endif()
+# --- end dsmod-uo ---

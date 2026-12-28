@@ -1,0 +1,110 @@
+{
+ "build_id": "C841FFE2717FF03A13990480C51DA73F091C04FA000000000000000000000000",
+ "points": {
+  "pt_gold": {
+   "type": "u32",
+   "ptr": [
+    "main+0x28FE100",
+    "0xF8",
+    "0x0"
+   ],
+   "offset": "0x20"
+  },
+  "pt_fame": {
+   "type": "u32",
+   "ptr": [
+    "main+0x28FE100",
+    "0xF8",
+    "0x0"
+   ],
+   "offset": "0x24"
+  },
+  "pt_honors_sl11": {
+   "type": "u16",
+   "ptr": [
+    "main+0x28FE100",
+    "0xF8",
+    "0x0"
+   ],
+   "offset": "0x184"
+  },
+  "pt_chara_count": {
+   "type": "u32",
+   "ptr": [
+    "main+0x28FE100",
+    "0xF8",
+    "0x0"
+   ],
+   "offset": "0x63984"
+  },
+  "pt_pinned_quest": {
+   "type": "s32",
+   "ptr": [
+    "main+0x28FE100",
+    "0xF8",
+    "0x0"
+   ],
+   "offset": "0x4231A0"
+  },
+  "pt_clock_frames": {
+   "type": "u64",
+   "ptr": [
+    "main+0x2904348",
+    "0x0"
+   ],
+   "offset": "0xAD78"
+  },
+  "pt_in_stage": {
+   "type": "u64",
+   "ptr": [
+    "main+0x2904348",
+    "0x0"
+   ],
+   "offset": "0xAEC8"
+  },
+  "pt_player_x": {
+   "type": "f32",
+   "ptr": [
+    "main+0x2904348",
+    "0xAE40",
+    "0x3F8",
+    "0x0"
+   ],
+   "offset": "0xB0"
+  },
+  "pt_player_y": {
+   "type": "f32",
+   "ptr": [
+    "main+0x2904348",
+    "0xAE40",
+    "0x3F8",
+    "0x0"
+   ],
+   "offset": "0xB8"
+  },
+  "pt_valor_gauge": {
+   "type": "u32",
+   "ptr": [
+    "main+0x2904948",
+    "0x0"
+   ],
+   "offset": "0x9E4"
+  },
+  "pt_valor": {
+   "type": "u32",
+   "ptr": [
+    "main+0x2904948",
+    "0x0"
+   ],
+   "offset": "0x9E8"
+  },
+  "pt_stage_timer": {
+   "type": "u64",
+   "ptr": [
+    "main+0x2904948",
+    "0x0"
+   ],
+   "offset": "0x9B8"
+  }
+ }
+}

@@ -86,6 +86,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 66 | [OCTOPATH TRAVELER](#octopath-traveler) | `010057D006492000` | 1.0.5 (v327680) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/octopath-traveler-1.0.0) | ⭐<br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
 | 67 | [Hades](#hades) | `0100535012974000` | Base, v589824 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-1.0.0) | ⭐<br><a href="https://github.com/nathacks"><img src="https://img.shields.io/badge/nathacks-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="nathacks"></a> |
 | 68 | [Rhythm Heaven Groove](#rhythm-heaven-groove) | `0100D9F01D474000` | Base (no update) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/rhythm-heaven-groove-1.0.0) | ⭐<br><a href="https://github.com/yizerah"><img src="https://img.shields.io/badge/yizerah-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="yizerah"></a> |
+| 69 | [Unicorn Overlord](#unicorn-overlord) | `010069401ADB8000` | 1.05 (v262144) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/unicorn-overlord-1.0.0) | ⭐<br><a href="https://github.com/AwsomeFox"><img src="https://img.shields.io/badge/AwsomeFox-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="AwsomeFox"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -2131,6 +2132,37 @@ The companion patches the running game's code to record each press; see the [pac
 - **Compatibility.** The base game without updates. Tested by the author on an AYN Thor with Eden Duo 1.4.2 and Peanuts Native; not every stage and remix has been played.
 
 Contributed by [yizerah](https://github.com/yizerah). Code: GPL-3.0-or-later. [Build and test](tools/rhythm-heaven-groove/README.md)
+
+</details>
+
+---
+
+<a id="unicorn-overlord"></a>
+
+## Unicorn Overlord
+
+<details>
+<summary>Screenshots and details</summary>
+
+`010069401ADB8000` · Western v1.05 (`C841FFE2717FF03A`) · companion 1.0.0 · runtime 18
+
+| Overworld Map | Live Stage Battle | Squads & Portraits | Tap-to-Pin Quests |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/unicorn-overlord/01-map.png" width="220" alt="Unicorn Overlord: Overworld Map"> | <img src="screenshots/unicorn-overlord/02-battle.png" width="220" alt="Unicorn Overlord: Live Stage Battle"> | <img src="screenshots/unicorn-overlord/03-squads.png" width="220" alt="Unicorn Overlord: Squads"> | <img src="screenshots/unicorn-overlord/04-quests.png" width="220" alt="Unicorn Overlord: Quests"> |
+
+A second screen for Fevrith exploration, Stage Battles, squad building, Rapport tracking, and live quest management. Decodes the game's hand-painted world map (`GUI/Minimap_BG.ftx`) and all 62 playable hero portraits (`CharaImg/CharaImg*.ftx`) live at runtime from your own RomFS CPK archives.
+
+- **Interactive Overworld & Battle Map.** Touch pan/pinch-zoom over Vanillaware's Fevrith map with 6 live Overworld layers (**All**, **Deliver**, **Towns**, **Quests**, **Tasks**, **Rapport**) plotting discovered towns needing deliveries, restored towns, forts, pinned & active quests, cemeteries/stone slabs/shrines/quarries/bridges/field tasks, treasure spots & collectibles, and ready Rapport conversations. During Stage Battles, automatically zooms tightly onto the battlefield showing Ally & Enemy Command Posts, garrisons, watchtowers, bridges, barricades, stage collectibles, and live moving squads with HP bars.
+- **Live Stage Battle HUD.** Auto-switches on entering a Stage Battle (toggleable in Settings) with live Valor/Gauge bars, Stage Clock countdown synced to the game's time limit dial, split-screen tactical minimap, and deployed squad HP & Stamina cards with leader portraits.
+- **Squads & Synergy Advisor.** Inspect all 10 unit formations (3×2 Front/Back grid with runtime-decoded portraits, AP/PP, roles, and intra-squad Rapport links), live composition advice (frontline tank, healer, anti-armor, anti-flier, leader mobility), and a Class Counter Matrix toggle.
+- **Allies, Rapport & Spoiler Shield.** Filter recruited, benched, promotable, and unrecruited heroes; track Ready Now and near-level-up Rapport conversations against the game's in-memory Rapport table. Spoiler Shield (ON by default) hides unrecruited hero names, portraits, and hints.
+- **Tap-to-Pin Active Quests & Optional Minimap Hide.** Tap any active quest row on the Quests tab to switch your active quest live in-game (updating the top-screen `ZR` objective HUD and Map Gold Star pin), or enable **Hide Top-Screen Minimap** in Settings (`Off` / `Map Tab` / `Map + Battle`) to cleanly hide the top-right minimap box while viewing the bottom-screen map.
+
+The companion ships no game art: the map texture, hero portraits, class definitions, Rapport tables, stage limits, and quest data are decoded at runtime from your own copy of the game.
+
+- **Compatibility.** Western v1.05 (`010069401ADB8000`, `C841FFE2717FF03A`). Tested by the author on an AYN Thor with Peanuts Native and on desktop `eden-cli`.
+
+Contributed by [AwsomeFox](https://github.com/AwsomeFox). Code: GPL-3.0-or-later. [Pages, writes and safety](packages/UnicornOverlord/README.md) · [Build and test](tools/unicorn-overlord/README.md)
 
 </details>
 

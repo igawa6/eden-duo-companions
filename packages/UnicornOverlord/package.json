@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "type": "dual-screen-mod",
+  "title_id": "010069401ADB8000",
+  "name": "Unicorn Overlord",
+  "version": "1.0.0",
+  "requires_module": true,
+  "module": {
+    "abi": 1,
+    "build_ids": [
+      "C841FFE2717FF03A13990480C51DA73F091C04FA000000000000000000000000"
+    ]
+  },
+  "min_runtime": 18
+}

@@ -1,0 +1,9902 @@
+{
+ "version": 1,
+ "min_runtime": 18,
+ "title_id": "010069401ADB8000",
+ "title": "Unicorn Overlord",
+ "canvas": [
+  1240,
+  1080
+ ],
+ "background": "#FF0B101D",
+ "font": "file:font.mfnt",
+ "font_atlas": "file:font.png",
+ "map": {
+  "areas": {
+   "overworld": {
+    "image": "module:uo/minimap_bg",
+    "min": [
+     0,
+     0
+    ],
+    "max": [
+     1920,
+     1080
+    ],
+    "clamp_view": true,
+    "labels": [
+     {
+      "text": "Bastorias",
+      "x": 1030,
+      "y": 870,
+      "text_scale": 4,
+      "color": "#FFD8ECFF",
+      "outline_color": "#FF08101C",
+      "outline": 2
+     },
+     {
+      "text": "Albion",
+      "x": 430,
+      "y": 640,
+      "text_scale": 4,
+      "color": "#FFFFEAA8",
+      "outline_color": "#FF08101C",
+      "outline": 2
+     },
+     {
+      "text": "Cornia",
+      "x": 1070,
+      "y": 540,
+      "text_scale": 4,
+      "color": "#FFC8FFB8",
+      "outline_color": "#FF08101C",
+      "outline": 2
+     },
+     {
+      "text": "Elheim",
+      "x": 660,
+      "y": 240,
+      "text_scale": 4,
+      "color": "#FF98FFE0",
+      "outline_color": "#FF08101C",
+      "outline": 2
+     },
+     {
+      "text": "Drakenhold",
+      "x": 1410,
+      "y": 290,
+      "text_scale": 4,
+      "color": "#FFFFC4A0",
+      "outline_color": "#FF08101C",
+      "outline": 2
+     }
+    ],
+    "dynamic_markers": [
+     {
+      "group": "forts",
+      "count": 32,
+      "x": "map.fort{i}.x",
+      "y": "map.fort{i}.y",
+      "kind": "map.fort{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_fort",
+      "size": 26,
+      "anchor": [
+       0.5,
+       0.5
+      ]
+     },
+     {
+      "group": "towns",
+      "count": 48,
+      "x": "map.town{i}.x",
+      "y": "map.town{i}.y",
+      "kind": "map.town{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_town",
+      "size": 28,
+      "anchor": [
+       0.5,
+       0.5
+      ]
+     },
+     {
+      "group": "collect",
+      "count": 32,
+      "x": "map.col{i}.x",
+      "y": "map.col{i}.y",
+      "kind": "map.col{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_col",
+      "size": 24,
+      "anchor": [
+       0.5,
+       0.5
+      ]
+     },
+     {
+      "group": "tasks",
+      "count": 32,
+      "x": "map.task{i}.x",
+      "y": "map.task{i}.y",
+      "kind": "map.task{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_task",
+      "size": 30,
+      "anchor": [
+       0.5,
+       0.5
+      ]
+     },
+     {
+      "group": "deliveries",
+      "count": 32,
+      "x": "map.del{i}.x",
+      "y": "map.del{i}.y",
+      "kind": "map.del{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_del",
+      "size": 34,
+      "anchor": [
+       0.5,
+       0.5
+      ]
+     },
+     {
+      "group": "rapport",
+      "count": 16,
+      "x": "map.rap{i}.x",
+      "y": "map.rap{i}.y",
+      "kind": "map.rap{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_rapport",
+      "size": 32,
+      "anchor": [
+       0.5,
+       0.5
+      ]
+     },
+     {
+      "group": "quests",
+      "count": 24,
+      "x": "map.q{i}.x",
+      "y": "map.q{i}.y",
+      "kind": "map.q{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_q",
+      "size": 36,
+      "anchor": [
+       0.5,
+       0.5
+      ]
+     },
+     {
+      "group": "pinned_quest",
+      "count": 4,
+      "x": "map.pq{i}.x",
+      "y": "map.pq{i}.y",
+      "kind": "map.pq{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_pq",
+      "size": 44,
+      "anchor": [
+       0.5,
+       0.5
+      ]
+     }
+    ]
+   },
+   "battle": {
+    "image": "module:uo/minimap_bg",
+    "min": [
+     0,
+     0
+    ],
+    "max": [
+     1920,
+     1080
+    ],
+    "clamp_view": true,
+    "dynamic_markers": [
+     {
+      "group": "bat_struct",
+      "count": 24,
+      "x": "map.bst{i}.x",
+      "y": "map.bst{i}.y",
+      "kind": "map.bst{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_bst",
+      "size": 24,
+      "anchor": [
+       0.5,
+       0.5
+      ]
+     },
+     {
+      "group": "bat_collect",
+      "count": 24,
+      "x": "map.bcol{i}.x",
+      "y": "map.bcol{i}.y",
+      "kind": "map.bcol{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_col",
+      "size": 26,
+      "anchor": [
+       0.5,
+       0.5
+      ]
+     },
+     {
+      "group": "bat_base_e",
+      "count": 24,
+      "x": "map.bbe{i}.x",
+      "y": "map.bbe{i}.y",
+      "kind": "map.bbe{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_bbe",
+      "size": 32,
+      "anchor": [
+       0.5,
+       0.5
+      ]
+     },
+     {
+      "group": "bat_base_a",
+      "count": 24,
+      "x": "map.bba{i}.x",
+      "y": "map.bba{i}.y",
+      "kind": "map.bba{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_bba",
+      "size": 32,
+      "anchor": [
+       0.5,
+       0.5
+      ]
+     },
+     {
+      "group": "bat_hq_e",
+      "count": 4,
+      "x": "map.bhqe{i}.x",
+      "y": "map.bhqe{i}.y",
+      "kind": "map.bhqe{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_bhqe",
+      "size": 38,
+      "anchor": [
+       0.5,
+       0.5
+      ]
+     },
+     {
+      "group": "bat_hq_a",
+      "count": 4,
+      "x": "map.bhqa{i}.x",
+      "y": "map.bhqa{i}.y",
+      "kind": "map.bhqa{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_bhqa",
+      "size": 38,
+      "anchor": [
+       0.5,
+       0.5
+      ]
+     },
+     {
+      "group": "enemies",
+      "count": 24,
+      "x": "map.eu{i}.x",
+      "y": "map.eu{i}.y",
+      "kind": "map.eu{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_enemy",
+      "size": 24,
+      "anchor": [
+       0.5,
+       0.5
+      ],
+      "bar_bind": "map.eu{i}.hp",
+      "bar_max_bind": "map.eu{i}.hp_max",
+      "bar_color": "#FFFF5A64",
+      "bar_bg": "#C0000000",
+      "bar_h": 5
+     },
+     {
+      "group": "allies",
+      "count": 12,
+      "x": "map.au{i}.x",
+      "y": "map.au{i}.y",
+      "kind": "map.au{i}.show",
+      "hide_when_kind": 0,
+      "icon_src_bind": "map.pin_ally",
+      "size": 28,
+      "anchor": [
+       0.5,
+       0.5
+      ],
+      "bar_bind": "map.au{i}.hp",
+      "bar_max_bind": "map.au{i}.hp_max",
+      "bar_color": "#FF5CE094",
+      "bar_bg": "#C0000000",
+      "bar_h": 6
+     }
+    ]
+   }
+  }
+ },
+ "module": {
+  "abi": 1,
+  "build_ids": [
+   "C841FFE2717FF03A13990480C51DA73F091C04FA000000000000000000000000"
+  ],
+  "required": true
+ },
+ "data_files": {
+  "C841FFE2717FF03A": "C841FFE2717FF03A.json"
+ },
+ "flags": {
+  "hide_spoilers": true,
+  "show_tips": true,
+  "show_rapport_locs": false,
+  "auto_battle": true,
+  "hide_top_minimap": 0
+ },
+ "persist_flags": [
+  "hide_spoilers",
+  "show_tips",
+  "show_rapport_locs",
+  "auto_battle",
+  "hide_top_minimap"
+ ],
+ "settings": [
+  {
+   "flag": "auto_battle",
+   "label": "Auto-Switch to Battle HUD",
+   "type": "toggle",
+   "choices": [
+    "Off",
+    "On"
+   ],
+   "default": true
+  },
+  {
+   "flag": "hide_top_minimap",
+   "label": "Hide Top-Screen Minimap",
+   "type": "choice",
+   "choices": [
+    "Off",
+    "Map Tab",
+    "Map + Battle"
+   ],
+   "default": 0
+  },
+  {
+   "flag": "hide_spoilers",
+   "label": "Spoiler Shield (Hide Names & Hints)",
+   "type": "toggle",
+   "choices": [
+    "Off",
+    "On"
+   ],
+   "default": true
+  },
+  {
+   "flag": "show_tips",
+   "label": "Show Synergy & Guide Tips",
+   "type": "toggle",
+   "choices": [
+    "Off",
+    "On"
+   ],
+   "default": true
+  },
+  {
+   "flag": "show_rapport_locs",
+   "label": "Show Rapport Map Distances",
+   "type": "toggle",
+   "choices": [
+    "Off",
+    "On"
+   ],
+   "default": false
+  }
+ ],
+ "actions": {
+  "go_overview": {
+   "kind": "page",
+   "page": "overview",
+   "transition": "fade",
+   "duration_ms": 120
+  },
+  "go_map": {
+   "kind": "page",
+   "page": "map",
+   "transition": "fade",
+   "duration_ms": 120
+  },
+  "go_battle": {
+   "kind": "page",
+   "page": "battle",
+   "transition": "fade",
+   "duration_ms": 120
+  },
+  "go_squads": {
+   "kind": "page",
+   "page": "squads",
+   "transition": "fade",
+   "duration_ms": 120
+  },
+  "go_allies": {
+   "kind": "page",
+   "page": "allies",
+   "transition": "fade",
+   "duration_ms": 120
+  },
+  "go_rapport": {
+   "kind": "page",
+   "page": "rapport",
+   "transition": "fade",
+   "duration_ms": 120
+  },
+  "go_quests": {
+   "kind": "page",
+   "page": "quests",
+   "transition": "fade",
+   "duration_ms": 120
+  },
+  "go_guide": {
+   "kind": "page",
+   "page": "guide",
+   "transition": "fade",
+   "duration_ms": 120
+  },
+  "open_settings": {
+   "kind": "page",
+   "page": "@settings",
+   "transition": "fade",
+   "duration_ms": 150
+  },
+  "toggle_spoilers": {
+   "kind": "flag",
+   "flag": "hide_spoilers"
+  },
+  "map_reset_ow": {
+   "kind": "view_reset",
+   "view": "map_ow_full"
+  },
+  "map_reset_bat": {
+   "kind": "view_reset",
+   "view": "map_bat_full"
+  },
+  "battle_prev": {
+   "kind": "module",
+   "action": "battle_page",
+   "argument": -1
+  },
+  "battle_next": {
+   "kind": "module",
+   "action": "battle_page",
+   "argument": 1
+  },
+  "sq_view_toggle": {
+   "kind": "module",
+   "action": "squad_view_toggle",
+   "argument": 1
+  },
+  "ally_f0": {
+   "kind": "module",
+   "action": "ally_filter",
+   "argument": 0
+  },
+  "ally_f1": {
+   "kind": "module",
+   "action": "ally_filter",
+   "argument": 1
+  },
+  "ally_f2": {
+   "kind": "module",
+   "action": "ally_filter",
+   "argument": 2
+  },
+  "ally_f3": {
+   "kind": "module",
+   "action": "ally_filter",
+   "argument": 3
+  },
+  "ally_prev": {
+   "kind": "module",
+   "action": "ally_page",
+   "argument": -1
+  },
+  "ally_next": {
+   "kind": "module",
+   "action": "ally_page",
+   "argument": 1
+  },
+  "rap_f0": {
+   "kind": "module",
+   "action": "rapport_filter",
+   "argument": 0
+  },
+  "rap_f1": {
+   "kind": "module",
+   "action": "rapport_filter",
+   "argument": 1
+  },
+  "rap_f2": {
+   "kind": "module",
+   "action": "rapport_filter",
+   "argument": 2
+  },
+  "rap_prev": {
+   "kind": "module",
+   "action": "rapport_page",
+   "argument": -1
+  },
+  "rap_next": {
+   "kind": "module",
+   "action": "rapport_page",
+   "argument": 1
+  },
+  "q_f0": {
+   "kind": "module",
+   "action": "quest_filter",
+   "argument": 0
+  },
+  "q_f1": {
+   "kind": "module",
+   "action": "quest_filter",
+   "argument": 1
+  },
+  "q_f2": {
+   "kind": "module",
+   "action": "quest_filter",
+   "argument": 2
+  },
+  "q_f3": {
+   "kind": "module",
+   "action": "quest_filter",
+   "argument": 3
+  },
+  "q_prev": {
+   "kind": "module",
+   "action": "quest_page",
+   "argument": -1
+  },
+  "q_next": {
+   "kind": "module",
+   "action": "quest_page",
+   "argument": 1
+  },
+  "q_unpin": {
+   "kind": "module",
+   "action": "quest_pin",
+   "argument": -1
+  },
+  "map_f0": {
+   "kind": "module",
+   "action": "map_filter",
+   "argument": 0
+  },
+  "map_f1": {
+   "kind": "module",
+   "action": "map_filter",
+   "argument": 1
+  },
+  "map_f2": {
+   "kind": "module",
+   "action": "map_filter",
+   "argument": 2
+  },
+  "map_f3": {
+   "kind": "module",
+   "action": "map_filter",
+   "argument": 3
+  },
+  "map_f4": {
+   "kind": "module",
+   "action": "map_filter",
+   "argument": 4
+  },
+  "map_f5": {
+   "kind": "module",
+   "action": "map_filter",
+   "argument": 5
+  },
+  "g_t0": {
+   "kind": "module",
+   "action": "guide_tab",
+   "argument": 0
+  },
+  "g_t1": {
+   "kind": "module",
+   "action": "guide_tab",
+   "argument": 1
+  },
+  "g_t2": {
+   "kind": "module",
+   "action": "guide_tab",
+   "argument": 2
+  },
+  "g_t3": {
+   "kind": "module",
+   "action": "guide_tab",
+   "argument": 3
+  },
+  "sq_sel_0": {
+   "kind": "module",
+   "action": "squad_select",
+   "argument": 0
+  },
+  "sq_sel_1": {
+   "kind": "module",
+   "action": "squad_select",
+   "argument": 1
+  },
+  "sq_sel_2": {
+   "kind": "module",
+   "action": "squad_select",
+   "argument": 2
+  },
+  "sq_sel_3": {
+   "kind": "module",
+   "action": "squad_select",
+   "argument": 3
+  },
+  "sq_sel_4": {
+   "kind": "module",
+   "action": "squad_select",
+   "argument": 4
+  },
+  "sq_sel_5": {
+   "kind": "module",
+   "action": "squad_select",
+   "argument": 5
+  },
+  "sq_sel_6": {
+   "kind": "module",
+   "action": "squad_select",
+   "argument": 6
+  },
+  "sq_sel_7": {
+   "kind": "module",
+   "action": "squad_select",
+   "argument": 7
+  },
+  "sq_sel_8": {
+   "kind": "module",
+   "action": "squad_select",
+   "argument": 8
+  },
+  "sq_sel_9": {
+   "kind": "module",
+   "action": "squad_select",
+   "argument": 9
+  },
+  "ally_sel_0": {
+   "kind": "module",
+   "action": "ally_select",
+   "argument": 0
+  },
+  "q_pin_0": {
+   "kind": "module",
+   "action": "quest_pin",
+   "argument": 0
+  },
+  "ally_sel_1": {
+   "kind": "module",
+   "action": "ally_select",
+   "argument": 1
+  },
+  "q_pin_1": {
+   "kind": "module",
+   "action": "quest_pin",
+   "argument": 1
+  },
+  "ally_sel_2": {
+   "kind": "module",
+   "action": "ally_select",
+   "argument": 2
+  },
+  "q_pin_2": {
+   "kind": "module",
+   "action": "quest_pin",
+   "argument": 2
+  },
+  "ally_sel_3": {
+   "kind": "module",
+   "action": "ally_select",
+   "argument": 3
+  },
+  "q_pin_3": {
+   "kind": "module",
+   "action": "quest_pin",
+   "argument": 3
+  },
+  "ally_sel_4": {
+   "kind": "module",
+   "action": "ally_select",
+   "argument": 4
+  },
+  "q_pin_4": {
+   "kind": "module",
+   "action": "quest_pin",
+   "argument": 4
+  },
+  "ally_sel_5": {
+   "kind": "module",
+   "action": "ally_select",
+   "argument": 5
+  },
+  "q_pin_5": {
+   "kind": "module",
+   "action": "quest_pin",
+   "argument": 5
+  }
+ },
+ "page_binds": [
+  {
+   "point": "in_game",
+   "equals": 1,
+   "when_equal": {
+    "page": "overview",
+    "transition": "fade",
+    "duration_ms": 200
+   },
+   "when_not_equal": {
+    "page": "waiting",
+    "transition": "fade",
+    "duration_ms": 200
+   }
+  },
+  {
+   "point": "battle_auto",
+   "equals": 1,
+   "when_equal": {
+    "page": "battle",
+    "transition": "fade",
+    "duration_ms": 200
+   },
+   "when_not_equal": {
+    "page": "overview",
+    "transition": "fade",
+    "duration_ms": 200
+   }
+  }
+ ],
+ "pages": [
+  {
+   "id": "waiting",
+   "background": "#FF0B101D",
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      80,
+      170,
+      1080,
+      680
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF8A6F36",
+     "frame": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      250,
+      1000,
+      64
+     ],
+     "text_scale": 10,
+     "color": "#FFE8C068",
+     "align": "center",
+     "text": "Unicorn Overlord",
+     "wrap_width": 1000,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      355,
+      1000,
+      44
+     ],
+     "text_scale": 6,
+     "color": "#FF5CC0FF",
+     "align": "center",
+     "text": "Tactician Companion  \u00b7  Western v1.05",
+     "wrap_width": 1000,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      460,
+      1000,
+      44
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "center",
+     "text": "Load a save file to start live tracking.",
+     "wrap_width": 1000,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      530,
+      1000,
+      36
+     ],
+     "text_scale": 4,
+     "color": "#FFA5B7D4",
+     "align": "center",
+     "text": "Battle HUD  \u00b7  Squad Synergy  \u00b7  Rapport  \u00b7  Allies  \u00b7  Quests",
+     "wrap_width": 1000,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "button",
+     "rect": [
+      410,
+      635,
+      420,
+      90
+     ],
+     "text": "Open Settings",
+     "on_tap": "open_settings",
+     "bg": "#FF1D2C4D",
+     "color": "#FFE8C068",
+     "text_scale": 6,
+     "border": 2,
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "id": "overview",
+   "background": "#FF0B101D",
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      1240,
+      118
+     ],
+     "bg": "#FF10182B",
+     "color": "#FF2D4066",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      116,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      14,
+      10,
+      240,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      15,
+      216,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "GOLD",
+     "wrap_width": 216,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      38,
+      216,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.gold",
+     "wrap_width": 216,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      264,
+      10,
+      146,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      15,
+      122,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "HONORS",
+     "wrap_width": 122,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      38,
+      122,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.honors",
+     "wrap_width": 122,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      10,
+      206,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      15,
+      182,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "RENOWN",
+     "wrap_width": 182,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      38,
+      182,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.renown",
+     "wrap_width": 182,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      636,
+      10,
+      134,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      15,
+      110,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "text": "SHARDS",
+     "wrap_width": 110,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      38,
+      110,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.shards",
+     "wrap_width": 110,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "button",
+     "rect": [
+      782,
+      10,
+      268,
+      66
+     ],
+     "text": "",
+     "on_tap": "toggle_spoilers",
+     "bg": "#FF1D2C4D",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      916,
+      10,
+      252,
+      66
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "center",
+     "bind_text": "hdr.spoiler_pill",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 66
+    },
+    {
+     "type": "button",
+     "rect": [
+      1060,
+      10,
+      166,
+      66
+     ],
+     "text": "Settings",
+     "on_tap": "open_settings",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      20,
+      84,
+      1200,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "bind_text": "hdr.status",
+     "wrap_width": 1200,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      130,
+      1204,
+      154
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF8A6F36",
+     "frame": 2
+    },
+    {
+     "type": "rect",
+     "rect": [
+      32,
+      145,
+      124,
+      124
+     ],
+     "bg": "#FF101728",
+     "color": "#FFE8C068",
+     "frame": 2,
+     "need_bind": "ov.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      34,
+      147,
+      120,
+      120
+     ],
+     "src_bind": "ov.img",
+     "need_bind": "ov.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      172,
+      146,
+      1030,
+      38
+     ],
+     "text_scale": 6,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "ov.mode_title",
+     "wrap_width": 1030,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "label",
+     "rect": [
+      172,
+      196,
+      1030,
+      30
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "ov.mode_sub",
+     "wrap_width": 1030,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      172,
+      240,
+      136,
+      30
+     ],
+     "text_scale": 5,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "text": "Valor:",
+     "wrap_width": 136,
+     "max_lines": 1,
+     "need_bind": "in_stage"
+    },
+    {
+     "type": "bar",
+     "rect": [
+      310,
+      242,
+      410,
+      28
+     ],
+     "bind": "valor",
+     "max": 10,
+     "color": "#FF5CC0FF",
+     "bg": "#FF101728",
+     "frame": 2,
+     "need_bind": "in_stage"
+    },
+    {
+     "type": "button",
+     "rect": [
+      740,
+      232,
+      460,
+      44
+     ],
+     "text": "Open Live Battle HUD ->",
+     "on_tap": "go_battle",
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "in_stage"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      298,
+      1204,
+      130
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      38,
+      312,
+      1164,
+      30
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "Renown & Promotion Progress",
+     "wrap_width": 1164,
+     "max_lines": 1
+    },
+    {
+     "type": "bar",
+     "rect": [
+      38,
+      352,
+      1164,
+      24
+     ],
+     "bind": "ov.renown_pct",
+     "max": 100,
+     "color": "#FFE8C068",
+     "bg": "#FF101728",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      38,
+      386,
+      1164,
+      32
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "ov.renown_txt",
+     "wrap_width": 1164,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      442,
+      1204,
+      358
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      38,
+      456,
+      1164,
+      34
+     ],
+     "text_scale": 6,
+     "color": "#FF5CE094",
+     "align": "left",
+     "text": "Commander Next Steps",
+     "wrap_width": 1164,
+     "max_lines": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      502,
+      1168,
+      64
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      52,
+      502,
+      1136,
+      64
+     ],
+     "text_scale": 5,
+     "color": "#FF5CE094",
+     "align": "left",
+     "bind_text": "ov.next0",
+     "wrap_width": 1136,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 64
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      574,
+      1168,
+      64
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      52,
+      574,
+      1136,
+      64
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "ov.next1",
+     "wrap_width": 1136,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 64
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      646,
+      1168,
+      64
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      52,
+      646,
+      1136,
+      64
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "ov.next2",
+     "wrap_width": 1136,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 64
+    },
+    {
+     "type": "rect",
+     "rect": [
+      36,
+      718,
+      1168,
+      64
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      52,
+      718,
+      1136,
+      64
+     ],
+     "text_scale": 5,
+     "color": "#FFA5B7D4",
+     "align": "left",
+     "bind_text": "ov.next3",
+     "wrap_width": 1136,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 64
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      814,
+      290,
+      162
+     ],
+     "text": "Live Map",
+     "on_tap": "go_map",
+     "bg": "#FF1D2C4D",
+     "color": "#FF5CC0FF",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      322,
+      814,
+      290,
+      162
+     ],
+     "text": "Battle HUD",
+     "on_tap": "go_battle",
+     "bg": "#FF1D2C4D",
+     "color": "#FFFF6B6B",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      626,
+      814,
+      290,
+      162
+     ],
+     "text": "Squad Synergy",
+     "on_tap": "go_squads",
+     "bg": "#FF1D2C4D",
+     "color": "#FFE8C068",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      930,
+      814,
+      292,
+      162
+     ],
+     "text": "Rapport Steps",
+     "on_tap": "go_rapport",
+     "bg": "#FF1D2C4D",
+     "color": "#FF5CE094",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      90
+     ],
+     "bg": "#FF0E1526",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "button",
+     "rect": [
+      10,
+      1002,
+      147,
+      76
+     ],
+     "text": "Home",
+     "on_tap": "go_overview",
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 3,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      20,
+      1072,
+      127,
+      5
+     ],
+     "bg": "#FFE8C068",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "button",
+     "rect": [
+      163,
+      1002,
+      147,
+      76
+     ],
+     "text": "Map",
+     "on_tap": "go_map",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      316,
+      1002,
+      147,
+      76
+     ],
+     "text": "Battle",
+     "on_tap": "go_battle",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      469,
+      1002,
+      147,
+      76
+     ],
+     "text": "Squads",
+     "on_tap": "go_squads",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      622,
+      1002,
+      147,
+      76
+     ],
+     "text": "Allies",
+     "on_tap": "go_allies",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      775,
+      1002,
+      147,
+      76
+     ],
+     "text": "Rapport",
+     "on_tap": "go_rapport",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      928,
+      1002,
+      147,
+      76
+     ],
+     "text": "Quests",
+     "on_tap": "go_quests",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1081,
+      1002,
+      147,
+      76
+     ],
+     "text": "Guide",
+     "on_tap": "go_guide",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "id": "map",
+   "background": "#FF0B101D",
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      1240,
+      118
+     ],
+     "bg": "#FF10182B",
+     "color": "#FF2D4066",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      116,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      14,
+      10,
+      240,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      15,
+      216,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "GOLD",
+     "wrap_width": 216,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      38,
+      216,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.gold",
+     "wrap_width": 216,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      264,
+      10,
+      146,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      15,
+      122,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "HONORS",
+     "wrap_width": 122,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      38,
+      122,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.honors",
+     "wrap_width": 122,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      10,
+      206,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      15,
+      182,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "RENOWN",
+     "wrap_width": 182,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      38,
+      182,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.renown",
+     "wrap_width": 182,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      636,
+      10,
+      134,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      15,
+      110,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "text": "SHARDS",
+     "wrap_width": 110,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      38,
+      110,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.shards",
+     "wrap_width": 110,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "button",
+     "rect": [
+      782,
+      10,
+      268,
+      66
+     ],
+     "text": "",
+     "on_tap": "toggle_spoilers",
+     "bg": "#FF1D2C4D",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      916,
+      10,
+      252,
+      66
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "center",
+     "bind_text": "hdr.spoiler_pill",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 66
+    },
+    {
+     "type": "button",
+     "rect": [
+      1060,
+      10,
+      166,
+      66
+     ],
+     "text": "Settings",
+     "on_tap": "open_settings",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      20,
+      84,
+      1200,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "bind_text": "hdr.status",
+     "wrap_width": 1200,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      124,
+      194,
+      52
+     ],
+     "text": "All",
+     "on_tap": "map_f0",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      124,
+      194,
+      52
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "map.f0"
+    },
+    {
+     "type": "button",
+     "rect": [
+      220,
+      124,
+      194,
+      52
+     ],
+     "text": "Deliver",
+     "on_tap": "map_f1",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      220,
+      124,
+      194,
+      52
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "map.f1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      422,
+      124,
+      194,
+      52
+     ],
+     "text": "Towns",
+     "on_tap": "map_f2",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      422,
+      124,
+      194,
+      52
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "map.f2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      624,
+      124,
+      194,
+      52
+     ],
+     "text": "Quests",
+     "on_tap": "map_f3",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      624,
+      124,
+      194,
+      52
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "map.f3"
+    },
+    {
+     "type": "button",
+     "rect": [
+      826,
+      124,
+      194,
+      52
+     ],
+     "text": "Tasks",
+     "on_tap": "map_f4",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      826,
+      124,
+      194,
+      52
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "map.f4"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1028,
+      124,
+      194,
+      52
+     ],
+     "text": "Rapport",
+     "on_tap": "map_f5",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1028,
+      124,
+      194,
+      52
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "map.f5"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      184,
+      1020,
+      64
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF8A6F36",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      34,
+      189,
+      988,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "map.title",
+     "wrap_width": 988,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      34,
+      220,
+      988,
+      22
+     ],
+     "text_scale": 3,
+     "color": "#FFA5B7D4",
+     "align": "left",
+     "bind_text": "map.sub",
+     "wrap_width": 988,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "button",
+     "rect": [
+      1050,
+      184,
+      172,
+      64
+     ],
+     "text": "Recenter",
+     "on_tap": "map_reset_ow",
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "not_in_stage"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1050,
+      184,
+      172,
+      64
+     ],
+     "text": "Recenter",
+     "on_tap": "map_reset_bat",
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "in_stage"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      16,
+      254,
+      1208,
+      724
+     ],
+     "bg": "#FF101728",
+     "color": "#FF8A6F36",
+     "frame": 2
+    },
+    {
+     "type": "map",
+     "id": "map_ow_full",
+     "rect": [
+      18,
+      256,
+      1204,
+      720
+     ],
+     "area": "overworld",
+     "area_label": false,
+     "bg": "#FF182226",
+     "color": "#FF8A6F36",
+     "pan_zoom": true,
+     "min_zoom": 0.9,
+     "max_zoom": 8.0,
+     "follow_window": 680.0,
+     "marker_x_bind": "map.px",
+     "marker_y_bind": "map.py",
+     "marker_src": "file:pin_player.png",
+     "marker_size": [
+      48,
+      48
+     ],
+     "marker_anchor": [
+      0.5,
+      0.5
+     ],
+     "need_bind": "not_in_stage"
+    },
+    {
+     "type": "map",
+     "id": "map_bat_full",
+     "rect": [
+      18,
+      256,
+      1204,
+      720
+     ],
+     "area": "battle",
+     "area_label": false,
+     "bg": "#FF182226",
+     "color": "#FF8A6F36",
+     "pan_zoom": true,
+     "min_zoom": 0.65,
+     "max_zoom": 18.0,
+     "view_rect_x0_bind": "map.bx0",
+     "view_rect_y0_bind": "map.by0",
+     "view_rect_x1_bind": "map.bx1",
+     "view_rect_y1_bind": "map.by1",
+     "view_rect_pad": 18,
+     "need_bind": "in_stage"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      90
+     ],
+     "bg": "#FF0E1526",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "button",
+     "rect": [
+      10,
+      1002,
+      147,
+      76
+     ],
+     "text": "Home",
+     "on_tap": "go_overview",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      163,
+      1002,
+      147,
+      76
+     ],
+     "text": "Map",
+     "on_tap": "go_map",
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 3,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      173,
+      1072,
+      127,
+      5
+     ],
+     "bg": "#FFE8C068",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "button",
+     "rect": [
+      316,
+      1002,
+      147,
+      76
+     ],
+     "text": "Battle",
+     "on_tap": "go_battle",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      469,
+      1002,
+      147,
+      76
+     ],
+     "text": "Squads",
+     "on_tap": "go_squads",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      622,
+      1002,
+      147,
+      76
+     ],
+     "text": "Allies",
+     "on_tap": "go_allies",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      775,
+      1002,
+      147,
+      76
+     ],
+     "text": "Rapport",
+     "on_tap": "go_rapport",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      928,
+      1002,
+      147,
+      76
+     ],
+     "text": "Quests",
+     "on_tap": "go_quests",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1081,
+      1002,
+      147,
+      76
+     ],
+     "text": "Guide",
+     "on_tap": "go_guide",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "id": "battle",
+   "background": "#FF0B101D",
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      1240,
+      118
+     ],
+     "bg": "#FF10182B",
+     "color": "#FF2D4066",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      116,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      14,
+      10,
+      240,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      15,
+      216,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "GOLD",
+     "wrap_width": 216,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      38,
+      216,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.gold",
+     "wrap_width": 216,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      264,
+      10,
+      146,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      15,
+      122,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "HONORS",
+     "wrap_width": 122,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      38,
+      122,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.honors",
+     "wrap_width": 122,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      10,
+      206,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      15,
+      182,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "RENOWN",
+     "wrap_width": 182,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      38,
+      182,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.renown",
+     "wrap_width": 182,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      636,
+      10,
+      134,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      15,
+      110,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "text": "SHARDS",
+     "wrap_width": 110,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      38,
+      110,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.shards",
+     "wrap_width": 110,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "button",
+     "rect": [
+      782,
+      10,
+      268,
+      66
+     ],
+     "text": "",
+     "on_tap": "toggle_spoilers",
+     "bg": "#FF1D2C4D",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      916,
+      10,
+      252,
+      66
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "center",
+     "bind_text": "hdr.spoiler_pill",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 66
+    },
+    {
+     "type": "button",
+     "rect": [
+      1060,
+      10,
+      166,
+      66
+     ],
+     "text": "Settings",
+     "on_tap": "open_settings",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      20,
+      84,
+      1200,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "bind_text": "hdr.status",
+     "wrap_width": 1200,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      126,
+      1204,
+      138
+     ],
+     "bg": "#FF1E1730",
+     "color": "#FF8A6F36",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      136,
+      760,
+      32
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "bat.banner",
+     "wrap_width": 760,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      136,
+      384,
+      32
+     ],
+     "text_scale": 5,
+     "color": "#FFFFBD52",
+     "align": "right",
+     "bind_text": "bat.units_txt",
+     "wrap_width": 384,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      180,
+      130,
+      22
+     ],
+     "text_scale": 3,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "text": "VALOR",
+     "wrap_width": 130,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      206,
+      170,
+      44
+     ],
+     "text_scale": 7,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "bat.valor_txt",
+     "wrap_width": 170,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 5
+    },
+    {
+     "type": "bar",
+     "rect": [
+      216,
+      186,
+      510,
+      32
+     ],
+     "bind": "valor",
+     "max": 10,
+     "color": "#FF5CC0FF",
+     "bg": "#FF101728",
+     "frame": 2
+    },
+    {
+     "type": "bar",
+     "rect": [
+      216,
+      226,
+      510,
+      18
+     ],
+     "bind": "valor_gauge",
+     "max": 100,
+     "color": "#FFE8C068",
+     "bg": "#FF101728",
+     "frame": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      742,
+      194,
+      190,
+      36
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "bat.gauge_txt",
+     "wrap_width": 190,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      178,
+      244,
+      22
+     ],
+     "text_scale": 3,
+     "color": "#FFA5B7D4",
+     "align": "right",
+     "text": "STAGE CLOCK",
+     "wrap_width": 244,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      204,
+      244,
+      44
+     ],
+     "text_scale": 7,
+     "color": "#FFF4F7FC",
+     "align": "right",
+     "bind_text": "bat.timer_txt",
+     "wrap_width": 244,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 5
+    },
+    {
+     "type": "label",
+     "rect": [
+      22,
+      282,
+      410,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "text": "Live Tactical Map",
+     "wrap_width": 410,
+     "max_lines": 1
+    },
+    {
+     "type": "button",
+     "rect": [
+      448,
+      274,
+      168,
+      44
+     ],
+     "text": "Full Map",
+     "on_tap": "go_map",
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      326,
+      598,
+      512
+     ],
+     "bg": "#FF101728",
+     "color": "#FF8A6F36",
+     "frame": 2
+    },
+    {
+     "type": "map",
+     "id": "map_ow_mini",
+     "rect": [
+      20,
+      328,
+      594,
+      508
+     ],
+     "area": "overworld",
+     "area_label": false,
+     "bg": "#FF182226",
+     "color": "#FF8A6F36",
+     "pan_zoom": true,
+     "min_zoom": 0.9,
+     "max_zoom": 8.0,
+     "follow_window": 460.0,
+     "marker_x_bind": "map.px",
+     "marker_y_bind": "map.py",
+     "marker_src": "file:pin_player.png",
+     "marker_size": [
+      48,
+      48
+     ],
+     "marker_anchor": [
+      0.5,
+      0.5
+     ],
+     "need_bind": "not_in_stage"
+    },
+    {
+     "type": "map",
+     "id": "map_bat_mini",
+     "rect": [
+      20,
+      328,
+      594,
+      508
+     ],
+     "area": "battle",
+     "area_label": false,
+     "bg": "#FF182226",
+     "color": "#FF8A6F36",
+     "pan_zoom": true,
+     "min_zoom": 0.65,
+     "max_zoom": 18.0,
+     "view_rect_x0_bind": "map.bx0",
+     "view_rect_y0_bind": "map.by0",
+     "view_rect_x1_bind": "map.bx1",
+     "view_rect_y1_bind": "map.by1",
+     "view_rect_pad": 18,
+     "need_bind": "in_stage"
+    },
+    {
+     "type": "label",
+     "rect": [
+      632,
+      282,
+      356,
+      34
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "bat.page_txt",
+     "wrap_width": 356,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "button",
+     "rect": [
+      996,
+      274,
+      108,
+      44
+     ],
+     "text": "<",
+     "on_tap": "battle_prev",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1114,
+      274,
+      108,
+      44
+     ],
+     "text": ">",
+     "on_tap": "battle_next",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      630,
+      326,
+      592,
+      120
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "rect",
+     "rect": [
+      640,
+      338,
+      96,
+      96
+     ],
+     "bg": "#FF101728",
+     "color": "#FF8A6F36",
+     "frame": 2,
+     "need_bind": "bat.u0.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      642,
+      340,
+      92,
+      92
+     ],
+     "src_bind": "bat.u0.img",
+     "need_bind": "bat.u0.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      336,
+      274,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "bat.u0.name",
+     "wrap_width": 274,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      338,
+      178,
+      30
+     ],
+     "text_scale": 4,
+     "color": "#FFFFBD52",
+     "align": "right",
+     "bind_text": "bat.u0.stam",
+     "wrap_width": 178,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "bar",
+     "rect": [
+      748,
+      378,
+      456,
+      24
+     ],
+     "bind": "bat.u0.hp",
+     "max": 100,
+     "color": "#FF5CE094",
+     "bg": "#FF101728",
+     "frame": 2,
+     "max_bind": "bat.u0.hp_max",
+     "need_bind": "bat.u0.show"
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      410,
+      456,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "bat.u0.hp_txt",
+     "wrap_width": 456,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "rect",
+     "rect": [
+      630,
+      456,
+      592,
+      120
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "rect",
+     "rect": [
+      640,
+      468,
+      96,
+      96
+     ],
+     "bg": "#FF101728",
+     "color": "#FF8A6F36",
+     "frame": 2,
+     "need_bind": "bat.u1.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      642,
+      470,
+      92,
+      92
+     ],
+     "src_bind": "bat.u1.img",
+     "need_bind": "bat.u1.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      466,
+      274,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "bat.u1.name",
+     "wrap_width": 274,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      468,
+      178,
+      30
+     ],
+     "text_scale": 4,
+     "color": "#FFFFBD52",
+     "align": "right",
+     "bind_text": "bat.u1.stam",
+     "wrap_width": 178,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "bar",
+     "rect": [
+      748,
+      508,
+      456,
+      24
+     ],
+     "bind": "bat.u1.hp",
+     "max": 100,
+     "color": "#FF5CE094",
+     "bg": "#FF101728",
+     "frame": 2,
+     "max_bind": "bat.u1.hp_max",
+     "need_bind": "bat.u1.show"
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      540,
+      456,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "bat.u1.hp_txt",
+     "wrap_width": 456,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "rect",
+     "rect": [
+      630,
+      586,
+      592,
+      120
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "rect",
+     "rect": [
+      640,
+      598,
+      96,
+      96
+     ],
+     "bg": "#FF101728",
+     "color": "#FF8A6F36",
+     "frame": 2,
+     "need_bind": "bat.u2.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      642,
+      600,
+      92,
+      92
+     ],
+     "src_bind": "bat.u2.img",
+     "need_bind": "bat.u2.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      596,
+      274,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "bat.u2.name",
+     "wrap_width": 274,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      598,
+      178,
+      30
+     ],
+     "text_scale": 4,
+     "color": "#FFFFBD52",
+     "align": "right",
+     "bind_text": "bat.u2.stam",
+     "wrap_width": 178,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "bar",
+     "rect": [
+      748,
+      638,
+      456,
+      24
+     ],
+     "bind": "bat.u2.hp",
+     "max": 100,
+     "color": "#FF5CE094",
+     "bg": "#FF101728",
+     "frame": 2,
+     "max_bind": "bat.u2.hp_max",
+     "need_bind": "bat.u2.show"
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      670,
+      456,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "bat.u2.hp_txt",
+     "wrap_width": 456,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "rect",
+     "rect": [
+      630,
+      716,
+      592,
+      120
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "rect",
+     "rect": [
+      640,
+      728,
+      96,
+      96
+     ],
+     "bg": "#FF101728",
+     "color": "#FF8A6F36",
+     "frame": 2,
+     "need_bind": "bat.u3.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      642,
+      730,
+      92,
+      92
+     ],
+     "src_bind": "bat.u3.img",
+     "need_bind": "bat.u3.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      726,
+      274,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "bat.u3.name",
+     "wrap_width": 274,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      728,
+      178,
+      30
+     ],
+     "text_scale": 4,
+     "color": "#FFFFBD52",
+     "align": "right",
+     "bind_text": "bat.u3.stam",
+     "wrap_width": 178,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "bar",
+     "rect": [
+      748,
+      768,
+      456,
+      24
+     ],
+     "bind": "bat.u3.hp",
+     "max": 100,
+     "color": "#FF5CE094",
+     "bg": "#FF101728",
+     "frame": 2,
+     "max_bind": "bat.u3.hp_max",
+     "need_bind": "bat.u3.show"
+    },
+    {
+     "type": "label",
+     "rect": [
+      748,
+      800,
+      456,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "bat.u3.hp_txt",
+     "wrap_width": 456,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      852,
+      1204,
+      126
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF8A6F36",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      868,
+      1168,
+      40
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "bind_text": "bat.tip0",
+     "wrap_width": 1168,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      922,
+      1168,
+      40
+     ],
+     "text_scale": 4,
+     "color": "#FFA5B7D4",
+     "align": "left",
+     "bind_text": "bat.tip1",
+     "wrap_width": 1168,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      90
+     ],
+     "bg": "#FF0E1526",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "button",
+     "rect": [
+      10,
+      1002,
+      147,
+      76
+     ],
+     "text": "Home",
+     "on_tap": "go_overview",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      163,
+      1002,
+      147,
+      76
+     ],
+     "text": "Map",
+     "on_tap": "go_map",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      316,
+      1002,
+      147,
+      76
+     ],
+     "text": "Battle",
+     "on_tap": "go_battle",
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 3,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      326,
+      1072,
+      127,
+      5
+     ],
+     "bg": "#FFE8C068",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "button",
+     "rect": [
+      469,
+      1002,
+      147,
+      76
+     ],
+     "text": "Squads",
+     "on_tap": "go_squads",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      622,
+      1002,
+      147,
+      76
+     ],
+     "text": "Allies",
+     "on_tap": "go_allies",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      775,
+      1002,
+      147,
+      76
+     ],
+     "text": "Rapport",
+     "on_tap": "go_rapport",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      928,
+      1002,
+      147,
+      76
+     ],
+     "text": "Quests",
+     "on_tap": "go_quests",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1081,
+      1002,
+      147,
+      76
+     ],
+     "text": "Guide",
+     "on_tap": "go_guide",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "id": "squads",
+   "background": "#FF0B101D",
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      1240,
+      118
+     ],
+     "bg": "#FF10182B",
+     "color": "#FF2D4066",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      116,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      14,
+      10,
+      240,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      15,
+      216,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "GOLD",
+     "wrap_width": 216,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      38,
+      216,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.gold",
+     "wrap_width": 216,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      264,
+      10,
+      146,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      15,
+      122,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "HONORS",
+     "wrap_width": 122,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      38,
+      122,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.honors",
+     "wrap_width": 122,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      10,
+      206,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      15,
+      182,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "RENOWN",
+     "wrap_width": 182,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      38,
+      182,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.renown",
+     "wrap_width": 182,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      636,
+      10,
+      134,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      15,
+      110,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "text": "SHARDS",
+     "wrap_width": 110,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      38,
+      110,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.shards",
+     "wrap_width": 110,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "button",
+     "rect": [
+      782,
+      10,
+      268,
+      66
+     ],
+     "text": "",
+     "on_tap": "toggle_spoilers",
+     "bg": "#FF1D2C4D",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      916,
+      10,
+      252,
+      66
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "center",
+     "bind_text": "hdr.spoiler_pill",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 66
+    },
+    {
+     "type": "button",
+     "rect": [
+      1060,
+      10,
+      166,
+      66
+     ],
+     "text": "Settings",
+     "on_tap": "open_settings",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      20,
+      84,
+      1200,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "bind_text": "hdr.status",
+     "wrap_width": 1200,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      126,
+      115,
+      58
+     ],
+     "text": "",
+     "on_tap": "sq_sel_0",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      126,
+      115,
+      58
+     ],
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "sq.sel0"
+    },
+    {
+     "type": "label",
+     "rect": [
+      75,
+      126,
+      107,
+      58
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "center",
+     "bind_text": "sq.tab0",
+     "wrap_width": 107,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 58
+    },
+    {
+     "type": "button",
+     "rect": [
+      139,
+      126,
+      115,
+      58
+     ],
+     "text": "",
+     "on_tap": "sq_sel_1",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      139,
+      126,
+      115,
+      58
+     ],
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "sq.sel1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      196,
+      126,
+      107,
+      58
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "center",
+     "bind_text": "sq.tab1",
+     "wrap_width": 107,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 58
+    },
+    {
+     "type": "button",
+     "rect": [
+      260,
+      126,
+      115,
+      58
+     ],
+     "text": "",
+     "on_tap": "sq_sel_2",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      260,
+      126,
+      115,
+      58
+     ],
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "sq.sel2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      317,
+      126,
+      107,
+      58
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "center",
+     "bind_text": "sq.tab2",
+     "wrap_width": 107,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 58
+    },
+    {
+     "type": "button",
+     "rect": [
+      381,
+      126,
+      115,
+      58
+     ],
+     "text": "",
+     "on_tap": "sq_sel_3",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      381,
+      126,
+      115,
+      58
+     ],
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "sq.sel3"
+    },
+    {
+     "type": "label",
+     "rect": [
+      438,
+      126,
+      107,
+      58
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "center",
+     "bind_text": "sq.tab3",
+     "wrap_width": 107,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 58
+    },
+    {
+     "type": "button",
+     "rect": [
+      502,
+      126,
+      115,
+      58
+     ],
+     "text": "",
+     "on_tap": "sq_sel_4",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      502,
+      126,
+      115,
+      58
+     ],
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "sq.sel4"
+    },
+    {
+     "type": "label",
+     "rect": [
+      559,
+      126,
+      107,
+      58
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "center",
+     "bind_text": "sq.tab4",
+     "wrap_width": 107,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 58
+    },
+    {
+     "type": "button",
+     "rect": [
+      623,
+      126,
+      115,
+      58
+     ],
+     "text": "",
+     "on_tap": "sq_sel_5",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      623,
+      126,
+      115,
+      58
+     ],
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "sq.sel5"
+    },
+    {
+     "type": "label",
+     "rect": [
+      680,
+      126,
+      107,
+      58
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "center",
+     "bind_text": "sq.tab5",
+     "wrap_width": 107,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 58
+    },
+    {
+     "type": "button",
+     "rect": [
+      744,
+      126,
+      115,
+      58
+     ],
+     "text": "",
+     "on_tap": "sq_sel_6",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      744,
+      126,
+      115,
+      58
+     ],
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "sq.sel6"
+    },
+    {
+     "type": "label",
+     "rect": [
+      801,
+      126,
+      107,
+      58
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "center",
+     "bind_text": "sq.tab6",
+     "wrap_width": 107,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 58
+    },
+    {
+     "type": "button",
+     "rect": [
+      865,
+      126,
+      115,
+      58
+     ],
+     "text": "",
+     "on_tap": "sq_sel_7",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      865,
+      126,
+      115,
+      58
+     ],
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "sq.sel7"
+    },
+    {
+     "type": "label",
+     "rect": [
+      922,
+      126,
+      107,
+      58
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "center",
+     "bind_text": "sq.tab7",
+     "wrap_width": 107,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 58
+    },
+    {
+     "type": "button",
+     "rect": [
+      986,
+      126,
+      115,
+      58
+     ],
+     "text": "",
+     "on_tap": "sq_sel_8",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      986,
+      126,
+      115,
+      58
+     ],
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "sq.sel8"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1043,
+      126,
+      107,
+      58
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "center",
+     "bind_text": "sq.tab8",
+     "wrap_width": 107,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 58
+    },
+    {
+     "type": "button",
+     "rect": [
+      1107,
+      126,
+      115,
+      58
+     ],
+     "text": "",
+     "on_tap": "sq_sel_9",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1107,
+      126,
+      115,
+      58
+     ],
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "sq.sel9"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1164,
+      126,
+      107,
+      58
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "center",
+     "bind_text": "sq.tab9",
+     "wrap_width": 107,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 58
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      194,
+      916,
+      86
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF8A6F36",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      204,
+      880,
+      34
+     ],
+     "text_scale": 6,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "sq.title",
+     "wrap_width": 880,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      244,
+      880,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "sq.meta",
+     "wrap_width": 880,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "button",
+     "rect": [
+      948,
+      194,
+      274,
+      86
+     ],
+     "text": "Counters",
+     "on_tap": "sq_view_toggle",
+     "bg": "#FF2E497C",
+     "color": "#FFFFBD52",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      22,
+      290,
+      900,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "text": "Front Row  \u00b7  Takes melee & shields the back",
+     "wrap_width": 900,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      324,
+      392,
+      152
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      28,
+      344,
+      108,
+      108
+     ],
+     "bg": "#FF101728",
+     "color": "#FF8A6F36",
+     "frame": 2,
+     "need_bind": "sq.slot0.show_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      30,
+      346,
+      104,
+      104
+     ],
+     "src_bind": "sq.slot0.img",
+     "need_bind": "sq.slot0.show_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      146,
+      338,
+      178,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "sq.slot0.name",
+     "wrap_width": 178,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      398,
+      340,
+      72,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FF5CE094",
+     "align": "right",
+     "bind_text": "sq.slot0.role",
+     "wrap_width": 72,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      146,
+      382,
+      252,
+      32
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "sq.slot0.cls",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      146,
+      428,
+      252,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFA5B7D4",
+     "align": "left",
+     "bind_text": "sq.slot0.stat",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      424,
+      324,
+      392,
+      152
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      434,
+      344,
+      108,
+      108
+     ],
+     "bg": "#FF101728",
+     "color": "#FF8A6F36",
+     "frame": 2,
+     "need_bind": "sq.slot1.show_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      436,
+      346,
+      104,
+      104
+     ],
+     "src_bind": "sq.slot1.img",
+     "need_bind": "sq.slot1.show_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      552,
+      338,
+      178,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "sq.slot1.name",
+     "wrap_width": 178,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      804,
+      340,
+      72,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FF5CE094",
+     "align": "right",
+     "bind_text": "sq.slot1.role",
+     "wrap_width": 72,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      552,
+      382,
+      252,
+      32
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "sq.slot1.cls",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      552,
+      428,
+      252,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFA5B7D4",
+     "align": "left",
+     "bind_text": "sq.slot1.stat",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      830,
+      324,
+      392,
+      152
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      840,
+      344,
+      108,
+      108
+     ],
+     "bg": "#FF101728",
+     "color": "#FF8A6F36",
+     "frame": 2,
+     "need_bind": "sq.slot2.show_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      842,
+      346,
+      104,
+      104
+     ],
+     "src_bind": "sq.slot2.img",
+     "need_bind": "sq.slot2.show_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      958,
+      338,
+      178,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "sq.slot2.name",
+     "wrap_width": 178,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      1210,
+      340,
+      72,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FF5CE094",
+     "align": "right",
+     "bind_text": "sq.slot2.role",
+     "wrap_width": 72,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      958,
+      382,
+      252,
+      32
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "sq.slot2.cls",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      958,
+      428,
+      252,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFA5B7D4",
+     "align": "left",
+     "bind_text": "sq.slot2.stat",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      22,
+      488,
+      900,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "Back Row  \u00b7  Support, Magic & Ranged",
+     "wrap_width": 900,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      522,
+      392,
+      152
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      28,
+      542,
+      108,
+      108
+     ],
+     "bg": "#FF101728",
+     "color": "#FF8A6F36",
+     "frame": 2,
+     "need_bind": "sq.slot3.show_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      30,
+      544,
+      104,
+      104
+     ],
+     "src_bind": "sq.slot3.img",
+     "need_bind": "sq.slot3.show_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      146,
+      536,
+      178,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "sq.slot3.name",
+     "wrap_width": 178,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      398,
+      538,
+      72,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "right",
+     "bind_text": "sq.slot3.role",
+     "wrap_width": 72,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      146,
+      580,
+      252,
+      32
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "sq.slot3.cls",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      146,
+      626,
+      252,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFA5B7D4",
+     "align": "left",
+     "bind_text": "sq.slot3.stat",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      424,
+      522,
+      392,
+      152
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      434,
+      542,
+      108,
+      108
+     ],
+     "bg": "#FF101728",
+     "color": "#FF8A6F36",
+     "frame": 2,
+     "need_bind": "sq.slot4.show_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      436,
+      544,
+      104,
+      104
+     ],
+     "src_bind": "sq.slot4.img",
+     "need_bind": "sq.slot4.show_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      552,
+      536,
+      178,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "sq.slot4.name",
+     "wrap_width": 178,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      804,
+      538,
+      72,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "right",
+     "bind_text": "sq.slot4.role",
+     "wrap_width": 72,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      552,
+      580,
+      252,
+      32
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "sq.slot4.cls",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      552,
+      626,
+      252,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFA5B7D4",
+     "align": "left",
+     "bind_text": "sq.slot4.stat",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      830,
+      522,
+      392,
+      152
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      840,
+      542,
+      108,
+      108
+     ],
+     "bg": "#FF101728",
+     "color": "#FF8A6F36",
+     "frame": 2,
+     "need_bind": "sq.slot5.show_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      842,
+      544,
+      104,
+      104
+     ],
+     "src_bind": "sq.slot5.img",
+     "need_bind": "sq.slot5.show_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      958,
+      536,
+      178,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "sq.slot5.name",
+     "wrap_width": 178,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      1210,
+      538,
+      72,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "right",
+     "bind_text": "sq.slot5.role",
+     "wrap_width": 72,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      958,
+      580,
+      252,
+      32
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "sq.slot5.cls",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      958,
+      626,
+      252,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFA5B7D4",
+     "align": "left",
+     "bind_text": "sq.slot5.stat",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      690,
+      1204,
+      288
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF8A6F36",
+     "frame": 2,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      704,
+      1168,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FF5CE094",
+     "align": "left",
+     "text": "Live Battle Arrangement Advisor",
+     "wrap_width": 1168,
+     "max_lines": 1,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      750,
+      1168,
+      44
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "sq.adv0",
+     "wrap_width": 1168,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      804,
+      1168,
+      44
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "sq.adv1",
+     "wrap_width": 1168,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      858,
+      1168,
+      44
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "sq.adv2",
+     "wrap_width": 1168,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      912,
+      1168,
+      44
+     ],
+     "text_scale": 5,
+     "color": "#FFFFBD52",
+     "align": "left",
+     "bind_text": "sq.adv3",
+     "wrap_width": 1168,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "hide_bind": "sq.view",
+     "hide_eq": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      294,
+      1204,
+      684
+     ],
+     "bg": "#FF141E36",
+     "color": "#FFFFBD52",
+     "frame": 2,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "label",
+     "rect": [
+      38,
+      310,
+      1164,
+      38
+     ],
+     "text_scale": 6,
+     "color": "#FFFFBD52",
+     "align": "left",
+     "text": "Class Counter Matrix  (Tap Counters to return)",
+     "wrap_width": 1164,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      34,
+      368,
+      1172,
+      74
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "label",
+     "rect": [
+      50,
+      378,
+      1140,
+      28
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "Cavalry",
+     "wrap_width": 1140,
+     "max_lines": 1,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "label",
+     "rect": [
+      50,
+      410,
+      1140,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "text": "2x vs Infantry \u00b7 High road speed \u00b7 Weak to Fliers (2x) & Soldiers",
+     "wrap_width": 1140,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      34,
+      452,
+      1172,
+      74
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "label",
+     "rect": [
+      50,
+      462,
+      1140,
+      28
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "Fliers",
+     "wrap_width": 1140,
+     "max_lines": 1,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "label",
+     "rect": [
+      50,
+      494,
+      1140,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "text": "2x vs Cavalry \u00b7 50% ground evade \u00b7 Weak to Archers (2x)",
+     "wrap_width": 1140,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      34,
+      536,
+      1172,
+      74
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "label",
+     "rect": [
+      50,
+      546,
+      1140,
+      28
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "Archers",
+     "wrap_width": 1140,
+     "max_lines": 1,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "label",
+     "rect": [
+      50,
+      578,
+      1140,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "text": "2x vs Fliers \u00b7 Truestrike vs Scouts \u00b7 Weak to Armored",
+     "wrap_width": 1140,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      34,
+      620,
+      1172,
+      74
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "label",
+     "rect": [
+      50,
+      630,
+      1140,
+      28
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "Armored",
+     "wrap_width": 1140,
+     "max_lines": 1,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "label",
+     "rect": [
+      50,
+      662,
+      1140,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "text": "Walls physical & archers \u00b7 Weak to Magic & Warrior/Breaker",
+     "wrap_width": 1140,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      34,
+      704,
+      1172,
+      74
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "label",
+     "rect": [
+      50,
+      714,
+      1140,
+      28
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "Magic & Breakers",
+     "wrap_width": 1140,
+     "max_lines": 1,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "label",
+     "rect": [
+      50,
+      746,
+      1140,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "text": "Shreds Armored tanks \u00b7 Weak to Radiant Knights & Scouts",
+     "wrap_width": 1140,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      34,
+      788,
+      1172,
+      74
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "label",
+     "rect": [
+      50,
+      798,
+      1140,
+      28
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "Scouts & Thieves",
+     "wrap_width": 1140,
+     "max_lines": 1,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "label",
+     "rect": [
+      50,
+      830,
+      1140,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "text": "High evade & PP steal \u00b7 Countered by Truestrike & Swords",
+     "wrap_width": 1140,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      34,
+      872,
+      1172,
+      74
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "label",
+     "rect": [
+      50,
+      882,
+      1140,
+      28
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "Healers & Support",
+     "wrap_width": 1140,
+     "max_lines": 1,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "label",
+     "rect": [
+      50,
+      914,
+      1140,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "text": "Clears debuffs & sustains squads \u00b7 Always protect in Back Row",
+     "wrap_width": 1140,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.view"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      90
+     ],
+     "bg": "#FF0E1526",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "button",
+     "rect": [
+      10,
+      1002,
+      147,
+      76
+     ],
+     "text": "Home",
+     "on_tap": "go_overview",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      163,
+      1002,
+      147,
+      76
+     ],
+     "text": "Map",
+     "on_tap": "go_map",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      316,
+      1002,
+      147,
+      76
+     ],
+     "text": "Battle",
+     "on_tap": "go_battle",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      469,
+      1002,
+      147,
+      76
+     ],
+     "text": "Squads",
+     "on_tap": "go_squads",
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 3,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      479,
+      1072,
+      127,
+      5
+     ],
+     "bg": "#FFE8C068",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "button",
+     "rect": [
+      622,
+      1002,
+      147,
+      76
+     ],
+     "text": "Allies",
+     "on_tap": "go_allies",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      775,
+      1002,
+      147,
+      76
+     ],
+     "text": "Rapport",
+     "on_tap": "go_rapport",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      928,
+      1002,
+      147,
+      76
+     ],
+     "text": "Quests",
+     "on_tap": "go_quests",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1081,
+      1002,
+      147,
+      76
+     ],
+     "text": "Guide",
+     "on_tap": "go_guide",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "id": "allies",
+   "background": "#FF0B101D",
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      1240,
+      118
+     ],
+     "bg": "#FF10182B",
+     "color": "#FF2D4066",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      116,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      14,
+      10,
+      240,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      15,
+      216,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "GOLD",
+     "wrap_width": 216,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      38,
+      216,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.gold",
+     "wrap_width": 216,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      264,
+      10,
+      146,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      15,
+      122,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "HONORS",
+     "wrap_width": 122,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      38,
+      122,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.honors",
+     "wrap_width": 122,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      10,
+      206,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      15,
+      182,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "RENOWN",
+     "wrap_width": 182,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      38,
+      182,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.renown",
+     "wrap_width": 182,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      636,
+      10,
+      134,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      15,
+      110,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "text": "SHARDS",
+     "wrap_width": 110,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      38,
+      110,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.shards",
+     "wrap_width": 110,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "button",
+     "rect": [
+      782,
+      10,
+      268,
+      66
+     ],
+     "text": "",
+     "on_tap": "toggle_spoilers",
+     "bg": "#FF1D2C4D",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      916,
+      10,
+      252,
+      66
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "center",
+     "bind_text": "hdr.spoiler_pill",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 66
+    },
+    {
+     "type": "button",
+     "rect": [
+      1060,
+      10,
+      166,
+      66
+     ],
+     "text": "Settings",
+     "on_tap": "open_settings",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      20,
+      84,
+      1200,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "bind_text": "hdr.status",
+     "wrap_width": 1200,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      126,
+      292,
+      60
+     ],
+     "text": "Recruited",
+     "on_tap": "ally_f0",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      126,
+      292,
+      60
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "ally.f0"
+    },
+    {
+     "type": "button",
+     "rect": [
+      322,
+      126,
+      292,
+      60
+     ],
+     "text": "Bench",
+     "on_tap": "ally_f1",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      322,
+      126,
+      292,
+      60
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "ally.f1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      626,
+      126,
+      292,
+      60
+     ],
+     "text": "Promotable",
+     "on_tap": "ally_f2",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      626,
+      126,
+      292,
+      60
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "ally.f2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      930,
+      126,
+      292,
+      60
+     ],
+     "text": "Unrecruited",
+     "on_tap": "ally_f3",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      930,
+      126,
+      292,
+      60
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "ally.f3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      196,
+      1204,
+      52
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      196,
+      840,
+      52
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "ally.summary",
+     "wrap_width": 840,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 52
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      196,
+      314,
+      52
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "right",
+     "bind_text": "ally.page_txt",
+     "wrap_width": 314,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 52
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      258,
+      1204,
+      72
+     ],
+     "text": "",
+     "on_tap": "ally_sel_0",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      26,
+      265,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "need_bind": "ally.r0.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      28,
+      267,
+      54,
+      54
+     ],
+     "src_bind": "ally.r0.img",
+     "need_bind": "ally.r0.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      96,
+      258,
+      704,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "ally.r0.l",
+     "wrap_width": 704,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      258,
+      394,
+      72
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "right",
+     "bind_text": "ally.r0.r",
+     "wrap_width": 394,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      338,
+      1204,
+      72
+     ],
+     "text": "",
+     "on_tap": "ally_sel_1",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      26,
+      345,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "need_bind": "ally.r1.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      28,
+      347,
+      54,
+      54
+     ],
+     "src_bind": "ally.r1.img",
+     "need_bind": "ally.r1.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      96,
+      338,
+      704,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "ally.r1.l",
+     "wrap_width": 704,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      338,
+      394,
+      72
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "right",
+     "bind_text": "ally.r1.r",
+     "wrap_width": 394,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      418,
+      1204,
+      72
+     ],
+     "text": "",
+     "on_tap": "ally_sel_2",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      26,
+      425,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "need_bind": "ally.r2.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      28,
+      427,
+      54,
+      54
+     ],
+     "src_bind": "ally.r2.img",
+     "need_bind": "ally.r2.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      96,
+      418,
+      704,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "ally.r2.l",
+     "wrap_width": 704,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      418,
+      394,
+      72
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "right",
+     "bind_text": "ally.r2.r",
+     "wrap_width": 394,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      498,
+      1204,
+      72
+     ],
+     "text": "",
+     "on_tap": "ally_sel_3",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      26,
+      505,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "need_bind": "ally.r3.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      28,
+      507,
+      54,
+      54
+     ],
+     "src_bind": "ally.r3.img",
+     "need_bind": "ally.r3.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      96,
+      498,
+      704,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "ally.r3.l",
+     "wrap_width": 704,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      498,
+      394,
+      72
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "right",
+     "bind_text": "ally.r3.r",
+     "wrap_width": 394,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      578,
+      1204,
+      72
+     ],
+     "text": "",
+     "on_tap": "ally_sel_4",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      26,
+      585,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "need_bind": "ally.r4.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      28,
+      587,
+      54,
+      54
+     ],
+     "src_bind": "ally.r4.img",
+     "need_bind": "ally.r4.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      96,
+      578,
+      704,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "ally.r4.l",
+     "wrap_width": 704,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      578,
+      394,
+      72
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "right",
+     "bind_text": "ally.r4.r",
+     "wrap_width": 394,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      658,
+      1204,
+      72
+     ],
+     "text": "",
+     "on_tap": "ally_sel_5",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      26,
+      665,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "need_bind": "ally.r5.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      28,
+      667,
+      54,
+      54
+     ],
+     "src_bind": "ally.r5.img",
+     "need_bind": "ally.r5.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      96,
+      658,
+      704,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "ally.r5.l",
+     "wrap_width": 704,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      658,
+      394,
+      72
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "right",
+     "bind_text": "ally.r5.r",
+     "wrap_width": 394,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      750,
+      926,
+      228
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF8A6F36",
+     "frame": 2
+    },
+    {
+     "type": "rect",
+     "rect": [
+      34,
+      770,
+      188,
+      188
+     ],
+     "bg": "#FF101728",
+     "color": "#FFE8C068",
+     "frame": 2,
+     "need_bind": "ally.detail_has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      36,
+      772,
+      184,
+      184
+     ],
+     "src_bind": "ally.detail_img",
+     "need_bind": "ally.detail_has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      238,
+      766,
+      690,
+      36
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "ally.detail_title",
+     "wrap_width": 690,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      238,
+      814,
+      690,
+      148
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "ally.detail_body",
+     "wrap_width": 690,
+     "max_lines": 3
+    },
+    {
+     "type": "button",
+     "rect": [
+      960,
+      750,
+      262,
+      108
+     ],
+     "text": "< Prev Page",
+     "on_tap": "ally_prev",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      960,
+      870,
+      262,
+      108
+     ],
+     "text": "Next Page >",
+     "on_tap": "ally_next",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      90
+     ],
+     "bg": "#FF0E1526",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "button",
+     "rect": [
+      10,
+      1002,
+      147,
+      76
+     ],
+     "text": "Home",
+     "on_tap": "go_overview",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      163,
+      1002,
+      147,
+      76
+     ],
+     "text": "Map",
+     "on_tap": "go_map",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      316,
+      1002,
+      147,
+      76
+     ],
+     "text": "Battle",
+     "on_tap": "go_battle",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      469,
+      1002,
+      147,
+      76
+     ],
+     "text": "Squads",
+     "on_tap": "go_squads",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      622,
+      1002,
+      147,
+      76
+     ],
+     "text": "Allies",
+     "on_tap": "go_allies",
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 3,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      632,
+      1072,
+      127,
+      5
+     ],
+     "bg": "#FFE8C068",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "button",
+     "rect": [
+      775,
+      1002,
+      147,
+      76
+     ],
+     "text": "Rapport",
+     "on_tap": "go_rapport",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      928,
+      1002,
+      147,
+      76
+     ],
+     "text": "Quests",
+     "on_tap": "go_quests",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1081,
+      1002,
+      147,
+      76
+     ],
+     "text": "Guide",
+     "on_tap": "go_guide",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "id": "rapport",
+   "background": "#FF0B101D",
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      1240,
+      118
+     ],
+     "bg": "#FF10182B",
+     "color": "#FF2D4066",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      116,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      14,
+      10,
+      240,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      15,
+      216,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "GOLD",
+     "wrap_width": 216,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      38,
+      216,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.gold",
+     "wrap_width": 216,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      264,
+      10,
+      146,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      15,
+      122,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "HONORS",
+     "wrap_width": 122,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      38,
+      122,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.honors",
+     "wrap_width": 122,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      10,
+      206,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      15,
+      182,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "RENOWN",
+     "wrap_width": 182,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      38,
+      182,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.renown",
+     "wrap_width": 182,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      636,
+      10,
+      134,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      15,
+      110,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "text": "SHARDS",
+     "wrap_width": 110,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      38,
+      110,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.shards",
+     "wrap_width": 110,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "button",
+     "rect": [
+      782,
+      10,
+      268,
+      66
+     ],
+     "text": "",
+     "on_tap": "toggle_spoilers",
+     "bg": "#FF1D2C4D",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      916,
+      10,
+      252,
+      66
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "center",
+     "bind_text": "hdr.spoiler_pill",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 66
+    },
+    {
+     "type": "button",
+     "rect": [
+      1060,
+      10,
+      166,
+      66
+     ],
+     "text": "Settings",
+     "on_tap": "open_settings",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      20,
+      84,
+      1200,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "bind_text": "hdr.status",
+     "wrap_width": 1200,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      126,
+      394,
+      60
+     ],
+     "text": "Ready Now",
+     "on_tap": "rap_f0",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      126,
+      394,
+      60
+     ],
+     "bg": "#00000000",
+     "color": "#FF5CE094",
+     "frame": 3,
+     "need_bind": "rap.f0"
+    },
+    {
+     "type": "button",
+     "rect": [
+      423,
+      126,
+      394,
+      60
+     ],
+     "text": "Near Next Lv",
+     "on_tap": "rap_f1",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      423,
+      126,
+      394,
+      60
+     ],
+     "bg": "#00000000",
+     "color": "#FF5CE094",
+     "frame": 3,
+     "need_bind": "rap.f1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      828,
+      126,
+      394,
+      60
+     ],
+     "text": "All Bonds",
+     "on_tap": "rap_f2",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      828,
+      126,
+      394,
+      60
+     ],
+     "bg": "#00000000",
+     "color": "#FF5CE094",
+     "frame": 3,
+     "need_bind": "rap.f2"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      196,
+      1204,
+      52
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      196,
+      870,
+      52
+     ],
+     "text_scale": 4,
+     "color": "#FF5CE094",
+     "align": "left",
+     "bind_text": "rap.summary",
+     "wrap_width": 870,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 52
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      196,
+      288,
+      52
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "right",
+     "bind_text": "rap.page_txt",
+     "wrap_width": 288,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 52
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      258,
+      1204,
+      72
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      26,
+      265,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "rap.r0.has_a"
+    },
+    {
+     "type": "image",
+     "rect": [
+      28,
+      267,
+      54,
+      54
+     ],
+     "src_bind": "rap.r0.img_a",
+     "need_bind": "rap.r0.has_a"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      90,
+      265,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "rap.r0.has_b"
+    },
+    {
+     "type": "image",
+     "rect": [
+      92,
+      267,
+      54,
+      54
+     ],
+     "src_bind": "rap.r0.img_b",
+     "need_bind": "rap.r0.has_b"
+    },
+    {
+     "type": "label",
+     "rect": [
+      162,
+      258,
+      554,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "rap.r0.l",
+     "wrap_width": 554,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      258,
+      478,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FF5CE094",
+     "align": "right",
+     "bind_text": "rap.r0.r",
+     "wrap_width": 478,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      338,
+      1204,
+      72
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      26,
+      345,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "rap.r1.has_a"
+    },
+    {
+     "type": "image",
+     "rect": [
+      28,
+      347,
+      54,
+      54
+     ],
+     "src_bind": "rap.r1.img_a",
+     "need_bind": "rap.r1.has_a"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      90,
+      345,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "rap.r1.has_b"
+    },
+    {
+     "type": "image",
+     "rect": [
+      92,
+      347,
+      54,
+      54
+     ],
+     "src_bind": "rap.r1.img_b",
+     "need_bind": "rap.r1.has_b"
+    },
+    {
+     "type": "label",
+     "rect": [
+      162,
+      338,
+      554,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "rap.r1.l",
+     "wrap_width": 554,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      338,
+      478,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FF5CE094",
+     "align": "right",
+     "bind_text": "rap.r1.r",
+     "wrap_width": 478,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      418,
+      1204,
+      72
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      26,
+      425,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "rap.r2.has_a"
+    },
+    {
+     "type": "image",
+     "rect": [
+      28,
+      427,
+      54,
+      54
+     ],
+     "src_bind": "rap.r2.img_a",
+     "need_bind": "rap.r2.has_a"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      90,
+      425,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "rap.r2.has_b"
+    },
+    {
+     "type": "image",
+     "rect": [
+      92,
+      427,
+      54,
+      54
+     ],
+     "src_bind": "rap.r2.img_b",
+     "need_bind": "rap.r2.has_b"
+    },
+    {
+     "type": "label",
+     "rect": [
+      162,
+      418,
+      554,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "rap.r2.l",
+     "wrap_width": 554,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      418,
+      478,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FF5CE094",
+     "align": "right",
+     "bind_text": "rap.r2.r",
+     "wrap_width": 478,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      498,
+      1204,
+      72
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      26,
+      505,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "rap.r3.has_a"
+    },
+    {
+     "type": "image",
+     "rect": [
+      28,
+      507,
+      54,
+      54
+     ],
+     "src_bind": "rap.r3.img_a",
+     "need_bind": "rap.r3.has_a"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      90,
+      505,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "rap.r3.has_b"
+    },
+    {
+     "type": "image",
+     "rect": [
+      92,
+      507,
+      54,
+      54
+     ],
+     "src_bind": "rap.r3.img_b",
+     "need_bind": "rap.r3.has_b"
+    },
+    {
+     "type": "label",
+     "rect": [
+      162,
+      498,
+      554,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "rap.r3.l",
+     "wrap_width": 554,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      498,
+      478,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FF5CE094",
+     "align": "right",
+     "bind_text": "rap.r3.r",
+     "wrap_width": 478,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      578,
+      1204,
+      72
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      26,
+      585,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "rap.r4.has_a"
+    },
+    {
+     "type": "image",
+     "rect": [
+      28,
+      587,
+      54,
+      54
+     ],
+     "src_bind": "rap.r4.img_a",
+     "need_bind": "rap.r4.has_a"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      90,
+      585,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "rap.r4.has_b"
+    },
+    {
+     "type": "image",
+     "rect": [
+      92,
+      587,
+      54,
+      54
+     ],
+     "src_bind": "rap.r4.img_b",
+     "need_bind": "rap.r4.has_b"
+    },
+    {
+     "type": "label",
+     "rect": [
+      162,
+      578,
+      554,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "rap.r4.l",
+     "wrap_width": 554,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      578,
+      478,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FF5CE094",
+     "align": "right",
+     "bind_text": "rap.r4.r",
+     "wrap_width": 478,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      658,
+      1204,
+      72
+     ],
+     "bg": "#FF18243E",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "rect",
+     "rect": [
+      26,
+      665,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "rap.r5.has_a"
+    },
+    {
+     "type": "image",
+     "rect": [
+      28,
+      667,
+      54,
+      54
+     ],
+     "src_bind": "rap.r5.img_a",
+     "need_bind": "rap.r5.has_a"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      90,
+      665,
+      58,
+      58
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "rap.r5.has_b"
+    },
+    {
+     "type": "image",
+     "rect": [
+      92,
+      667,
+      54,
+      54
+     ],
+     "src_bind": "rap.r5.img_b",
+     "need_bind": "rap.r5.has_b"
+    },
+    {
+     "type": "label",
+     "rect": [
+      162,
+      658,
+      554,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "rap.r5.l",
+     "wrap_width": 554,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      658,
+      478,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FF5CE094",
+     "align": "right",
+     "bind_text": "rap.r5.r",
+     "wrap_width": 478,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 72
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      750,
+      926,
+      228
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF8A6F36",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      766,
+      890,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "Relationship Next-Step Guide",
+     "wrap_width": 890,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      814,
+      890,
+      148
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "rap.tip",
+     "wrap_width": 890,
+     "max_lines": 3
+    },
+    {
+     "type": "button",
+     "rect": [
+      960,
+      750,
+      262,
+      108
+     ],
+     "text": "< Prev Page",
+     "on_tap": "rap_prev",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      960,
+      870,
+      262,
+      108
+     ],
+     "text": "Next Page >",
+     "on_tap": "rap_next",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      90
+     ],
+     "bg": "#FF0E1526",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "button",
+     "rect": [
+      10,
+      1002,
+      147,
+      76
+     ],
+     "text": "Home",
+     "on_tap": "go_overview",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      163,
+      1002,
+      147,
+      76
+     ],
+     "text": "Map",
+     "on_tap": "go_map",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      316,
+      1002,
+      147,
+      76
+     ],
+     "text": "Battle",
+     "on_tap": "go_battle",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      469,
+      1002,
+      147,
+      76
+     ],
+     "text": "Squads",
+     "on_tap": "go_squads",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      622,
+      1002,
+      147,
+      76
+     ],
+     "text": "Allies",
+     "on_tap": "go_allies",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      775,
+      1002,
+      147,
+      76
+     ],
+     "text": "Rapport",
+     "on_tap": "go_rapport",
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 3,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      785,
+      1072,
+      127,
+      5
+     ],
+     "bg": "#FFE8C068",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "button",
+     "rect": [
+      928,
+      1002,
+      147,
+      76
+     ],
+     "text": "Quests",
+     "on_tap": "go_quests",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1081,
+      1002,
+      147,
+      76
+     ],
+     "text": "Guide",
+     "on_tap": "go_guide",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "id": "quests",
+   "background": "#FF0B101D",
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      1240,
+      118
+     ],
+     "bg": "#FF10182B",
+     "color": "#FF2D4066",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      116,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      14,
+      10,
+      240,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      15,
+      216,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "GOLD",
+     "wrap_width": 216,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      38,
+      216,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.gold",
+     "wrap_width": 216,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      264,
+      10,
+      146,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      15,
+      122,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "HONORS",
+     "wrap_width": 122,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      38,
+      122,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.honors",
+     "wrap_width": 122,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      10,
+      206,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      15,
+      182,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "RENOWN",
+     "wrap_width": 182,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      38,
+      182,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.renown",
+     "wrap_width": 182,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      636,
+      10,
+      134,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      15,
+      110,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "text": "SHARDS",
+     "wrap_width": 110,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      38,
+      110,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.shards",
+     "wrap_width": 110,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "button",
+     "rect": [
+      782,
+      10,
+      268,
+      66
+     ],
+     "text": "",
+     "on_tap": "toggle_spoilers",
+     "bg": "#FF1D2C4D",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      916,
+      10,
+      252,
+      66
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "center",
+     "bind_text": "hdr.spoiler_pill",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 66
+    },
+    {
+     "type": "button",
+     "rect": [
+      1060,
+      10,
+      166,
+      66
+     ],
+     "text": "Settings",
+     "on_tap": "open_settings",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      20,
+      84,
+      1200,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "bind_text": "hdr.status",
+     "wrap_width": 1200,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      126,
+      292,
+      60
+     ],
+     "text": "Active",
+     "on_tap": "q_f0",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      126,
+      292,
+      60
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "q.f0"
+    },
+    {
+     "type": "button",
+     "rect": [
+      322,
+      126,
+      292,
+      60
+     ],
+     "text": "Completed",
+     "on_tap": "q_f1",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      322,
+      126,
+      292,
+      60
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "q.f1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      626,
+      126,
+      292,
+      60
+     ],
+     "text": "By Region",
+     "on_tap": "q_f2",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      626,
+      126,
+      292,
+      60
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "q.f2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      930,
+      126,
+      292,
+      60
+     ],
+     "text": "Missables",
+     "on_tap": "q_f3",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      930,
+      126,
+      292,
+      60
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "q.f3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      196,
+      1044,
+      82
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF8A6F36",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      204,
+      680,
+      32
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "q.summary",
+     "wrap_width": 680,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      1046,
+      204,
+      322,
+      32
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "right",
+     "bind_text": "q.page_txt",
+     "wrap_width": 322,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      242,
+      1010,
+      30
+     ],
+     "text_scale": 4,
+     "color": "#FFFFBD52",
+     "align": "left",
+     "bind_text": "q.pinned",
+     "wrap_width": 1010,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "button",
+     "rect": [
+      1074,
+      196,
+      148,
+      82
+     ],
+     "text": "Unpin",
+     "on_tap": "q_unpin",
+     "bg": "#FF1D2C4D",
+     "color": "#FFFFBD52",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      290,
+      1204,
+      82
+     ],
+     "text": "",
+     "on_tap": "q_pin_0",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      290,
+      740,
+      82
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "q.r0.l",
+     "wrap_width": 740,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      290,
+      418,
+      82
+     ],
+     "text_scale": 4,
+     "color": "#FFFFBD52",
+     "align": "right",
+     "bind_text": "q.r0.r",
+     "wrap_width": 418,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      382,
+      1204,
+      82
+     ],
+     "text": "",
+     "on_tap": "q_pin_1",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      382,
+      740,
+      82
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "q.r1.l",
+     "wrap_width": 740,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      382,
+      418,
+      82
+     ],
+     "text_scale": 4,
+     "color": "#FFFFBD52",
+     "align": "right",
+     "bind_text": "q.r1.r",
+     "wrap_width": 418,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      474,
+      1204,
+      82
+     ],
+     "text": "",
+     "on_tap": "q_pin_2",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      474,
+      740,
+      82
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "q.r2.l",
+     "wrap_width": 740,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      474,
+      418,
+      82
+     ],
+     "text_scale": 4,
+     "color": "#FFFFBD52",
+     "align": "right",
+     "bind_text": "q.r2.r",
+     "wrap_width": 418,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      566,
+      1204,
+      82
+     ],
+     "text": "",
+     "on_tap": "q_pin_3",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      566,
+      740,
+      82
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "q.r3.l",
+     "wrap_width": 740,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      566,
+      418,
+      82
+     ],
+     "text_scale": 4,
+     "color": "#FFFFBD52",
+     "align": "right",
+     "bind_text": "q.r3.r",
+     "wrap_width": 418,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      658,
+      1204,
+      82
+     ],
+     "text": "",
+     "on_tap": "q_pin_4",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      658,
+      740,
+      82
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "q.r4.l",
+     "wrap_width": 740,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      658,
+      418,
+      82
+     ],
+     "text_scale": 4,
+     "color": "#FFFFBD52",
+     "align": "right",
+     "bind_text": "q.r4.r",
+     "wrap_width": 418,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      750,
+      1204,
+      82
+     ],
+     "text": "",
+     "on_tap": "q_pin_5",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      750,
+      740,
+      82
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "q.r5.l",
+     "wrap_width": 740,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      750,
+      418,
+      82
+     ],
+     "text_scale": 4,
+     "color": "#FFFFBD52",
+     "align": "right",
+     "bind_text": "q.r5.r",
+     "wrap_width": 418,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      856,
+      590,
+      120
+     ],
+     "text": "< Previous Page",
+     "on_tap": "q_prev",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      632,
+      856,
+      590,
+      120
+     ],
+     "text": "Next Page >",
+     "on_tap": "q_next",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      90
+     ],
+     "bg": "#FF0E1526",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "button",
+     "rect": [
+      10,
+      1002,
+      147,
+      76
+     ],
+     "text": "Home",
+     "on_tap": "go_overview",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      163,
+      1002,
+      147,
+      76
+     ],
+     "text": "Map",
+     "on_tap": "go_map",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      316,
+      1002,
+      147,
+      76
+     ],
+     "text": "Battle",
+     "on_tap": "go_battle",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      469,
+      1002,
+      147,
+      76
+     ],
+     "text": "Squads",
+     "on_tap": "go_squads",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      622,
+      1002,
+      147,
+      76
+     ],
+     "text": "Allies",
+     "on_tap": "go_allies",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      775,
+      1002,
+      147,
+      76
+     ],
+     "text": "Rapport",
+     "on_tap": "go_rapport",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      928,
+      1002,
+      147,
+      76
+     ],
+     "text": "Quests",
+     "on_tap": "go_quests",
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 3,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      938,
+      1072,
+      127,
+      5
+     ],
+     "bg": "#FFE8C068",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "button",
+     "rect": [
+      1081,
+      1002,
+      147,
+      76
+     ],
+     "text": "Guide",
+     "on_tap": "go_guide",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    }
+   ]
+  },
+  {
+   "id": "guide",
+   "background": "#FF0B101D",
+   "widgets": [
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      1240,
+      118
+     ],
+     "bg": "#FF10182B",
+     "color": "#FF2D4066",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      116,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      14,
+      10,
+      240,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      15,
+      216,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "GOLD",
+     "wrap_width": 216,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      26,
+      38,
+      216,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.gold",
+     "wrap_width": 216,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      264,
+      10,
+      146,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      15,
+      122,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "HONORS",
+     "wrap_width": 122,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      276,
+      38,
+      122,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.honors",
+     "wrap_width": 122,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      10,
+      206,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      15,
+      182,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FFE8C068",
+     "align": "left",
+     "text": "RENOWN",
+     "wrap_width": 182,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      432,
+      38,
+      182,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.renown",
+     "wrap_width": 182,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      636,
+      10,
+      134,
+      66
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      15,
+      110,
+      18
+     ],
+     "text_scale": 3,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "text": "SHARDS",
+     "wrap_width": 110,
+     "max_lines": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      648,
+      38,
+      110,
+      32
+     ],
+     "text_scale": 6,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "hdr.shards",
+     "wrap_width": 110,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "button",
+     "rect": [
+      782,
+      10,
+      268,
+      66
+     ],
+     "text": "",
+     "on_tap": "toggle_spoilers",
+     "bg": "#FF1D2C4D",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      916,
+      10,
+      252,
+      66
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "center",
+     "bind_text": "hdr.spoiler_pill",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 66
+    },
+    {
+     "type": "button",
+     "rect": [
+      1060,
+      10,
+      166,
+      66
+     ],
+     "text": "Settings",
+     "on_tap": "open_settings",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "label",
+     "rect": [
+      20,
+      84,
+      1200,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "bind_text": "hdr.status",
+     "wrap_width": 1200,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      126,
+      292,
+      60
+     ],
+     "text": "Economy",
+     "on_tap": "g_t0",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      126,
+      292,
+      60
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "g.t0"
+    },
+    {
+     "type": "button",
+     "rect": [
+      322,
+      126,
+      292,
+      60
+     ],
+     "text": "Counters",
+     "on_tap": "g_t1",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      322,
+      126,
+      292,
+      60
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "g.t1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      626,
+      126,
+      292,
+      60
+     ],
+     "text": "Tactics",
+     "on_tap": "g_t2",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      626,
+      126,
+      292,
+      60
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "g.t2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      930,
+      126,
+      292,
+      60
+     ],
+     "text": "Valor",
+     "on_tap": "g_t3",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      930,
+      126,
+      292,
+      60
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "g.t3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      198,
+      1204,
+      780
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF8A6F36",
+     "frame": 2
+    },
+    {
+     "type": "label",
+     "rect": [
+      38,
+      216,
+      1164,
+      40
+     ],
+     "text_scale": 6,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "g.title",
+     "wrap_width": 1164,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4
+    },
+    {
+     "type": "rect",
+     "rect": [
+      34,
+      276,
+      1172,
+      100
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      52,
+      292,
+      1136,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "g.r0",
+     "wrap_width": 1136,
+     "max_lines": 2
+    },
+    {
+     "type": "rect",
+     "rect": [
+      34,
+      390,
+      1172,
+      100
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      52,
+      406,
+      1136,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "g.r1",
+     "wrap_width": 1136,
+     "max_lines": 2
+    },
+    {
+     "type": "rect",
+     "rect": [
+      34,
+      504,
+      1172,
+      100
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      52,
+      520,
+      1136,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "g.r2",
+     "wrap_width": 1136,
+     "max_lines": 2
+    },
+    {
+     "type": "rect",
+     "rect": [
+      34,
+      618,
+      1172,
+      100
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      52,
+      634,
+      1136,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "g.r3",
+     "wrap_width": 1136,
+     "max_lines": 2
+    },
+    {
+     "type": "rect",
+     "rect": [
+      34,
+      732,
+      1172,
+      100
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      52,
+      748,
+      1136,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "g.r4",
+     "wrap_width": 1136,
+     "max_lines": 2
+    },
+    {
+     "type": "rect",
+     "rect": [
+      34,
+      846,
+      1172,
+      100
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 1
+    },
+    {
+     "type": "label",
+     "rect": [
+      52,
+      862,
+      1136,
+      72
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "g.r5",
+     "wrap_width": 1136,
+     "max_lines": 2
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      90
+     ],
+     "bg": "#FF0E1526",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      990,
+      1240,
+      2
+     ],
+     "bg": "#FF8A6F36",
+     "color": "#00000000",
+     "frame": 0
+    },
+    {
+     "type": "button",
+     "rect": [
+      10,
+      1002,
+      147,
+      76
+     ],
+     "text": "Home",
+     "on_tap": "go_overview",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      163,
+      1002,
+      147,
+      76
+     ],
+     "text": "Map",
+     "on_tap": "go_map",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      316,
+      1002,
+      147,
+      76
+     ],
+     "text": "Battle",
+     "on_tap": "go_battle",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      469,
+      1002,
+      147,
+      76
+     ],
+     "text": "Squads",
+     "on_tap": "go_squads",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      622,
+      1002,
+      147,
+      76
+     ],
+     "text": "Allies",
+     "on_tap": "go_allies",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      775,
+      1002,
+      147,
+      76
+     ],
+     "text": "Rapport",
+     "on_tap": "go_rapport",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      928,
+      1002,
+      147,
+      76
+     ],
+     "text": "Quests",
+     "on_tap": "go_quests",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1081,
+      1002,
+      147,
+      76
+     ],
+     "text": "Guide",
+     "on_tap": "go_guide",
+     "bg": "#FF2E497C",
+     "color": "#FFE8C068",
+     "text_scale": 4,
+     "border": 3,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1091,
+      1072,
+      127,
+      5
+     ],
+     "bg": "#FFE8C068",
+     "color": "#00000000",
+     "frame": 0
+    }
+   ]
+  }
+ ]
+}
