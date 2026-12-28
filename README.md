@@ -2150,7 +2150,9 @@ Contributed by [yizerah](https://github.com/yizerah). Code: GPL-3.0-or-later. [B
 |:---:|:---:|:---:|:---:|
 | <img src="screenshots/unicorn-overlord/01-map.png" width="220" alt="Unicorn Overlord: Overworld Map"> | <img src="screenshots/unicorn-overlord/02-battle.png" width="220" alt="Unicorn Overlord: Live Stage Battle"> | <img src="screenshots/unicorn-overlord/03-squads.png" width="220" alt="Unicorn Overlord: Squads"> | <img src="screenshots/unicorn-overlord/04-quests.png" width="220" alt="Unicorn Overlord: Quests"> |
 
-A second screen for Fevrith exploration, Stage Battles, squad building, Rapport tracking, and live quest management. Decodes the game's hand-painted world map (`GUI/Minimap_BG.ftx`) and all 62 playable hero portraits (`CharaImg/CharaImg*.ftx`) live at runtime from your own RomFS CPK archives.
+A second screen for Fevrith exploration, Stage Battles, squad building, Rapport tracking, and live quest management. Decodes the game's hand-painted world map (`GUI/Minimap_BG.ftx`), all 62 playable hero portraits (`CharaImg/CharaImg*.ftx`), and character, class, region, and quest titles (`MsgSheet/*.fms`) live at runtime from your own RomFS CPK archives.
+
+**This companion changes your game.** Tapping an active quest row (or **Unpin**) on the Quests tab updates the pinned active quest ID in the running game, which is written to your save the next time the game saves. The **Hide Top-Screen Minimap** setting is off by default; when enabled, it toggles the draw-hide flag on the game's minimap widgets while viewing the bottom-screen map and restores them on leaving (never written to your save). Use these at your own risk and keep a backup of your save. Only Western v1.05 (`C841FFE2717FF03A`) is supported; other builds are refused safely.
 
 - **Interactive Overworld & Battle Map.** Touch pan/pinch-zoom over Vanillaware's Fevrith map with 6 live Overworld layers (**All**, **Deliver**, **Towns**, **Quests**, **Tasks**, **Rapport**) plotting discovered towns needing deliveries, restored towns, forts, pinned & active quests, cemeteries/stone slabs/shrines/quarries/bridges/field tasks, treasure spots & collectibles, and ready Rapport conversations. During Stage Battles, automatically zooms tightly onto the battlefield showing Ally & Enemy Command Posts, garrisons, watchtowers, bridges, barricades, stage collectibles, and live moving squads with HP bars.
 - **Live Stage Battle HUD.** Auto-switches on entering a Stage Battle (toggleable in Settings) with live Valor/Gauge bars, Stage Clock countdown synced to the game's time limit dial, split-screen tactical minimap, and deployed squad HP & Stamina cards with leader portraits.
@@ -2158,9 +2160,9 @@ A second screen for Fevrith exploration, Stage Battles, squad building, Rapport 
 - **Allies, Rapport & Spoiler Shield.** Filter recruited, benched, promotable, and unrecruited heroes; track Ready Now and near-level-up Rapport conversations against the game's in-memory Rapport table. Spoiler Shield (ON by default) hides unrecruited hero names, portraits, and hints.
 - **Tap-to-Pin Active Quests & Optional Minimap Hide.** Tap any active quest row on the Quests tab to switch your active quest live in-game (updating the top-screen `ZR` objective HUD and Map Gold Star pin), or enable **Hide Top-Screen Minimap** in Settings (`Off` / `Map Tab` / `Map + Battle`) to cleanly hide the top-right minimap box while viewing the bottom-screen map.
 
-The companion ships no game art: the map texture, hero portraits, class definitions, Rapport tables, stage limits, and quest data are decoded at runtime from your own copy of the game.
+The companion ships no game assets: the map texture, hero portraits, character/class/region/quest names, class definitions, Rapport tables, and stage limits are all decoded at runtime from your own copy of the game.
 
-- **Compatibility.** Western v1.05 (`010069401ADB8000`, `C841FFE2717FF03A`). Tested by the author on an AYN Thor with Peanuts Native and on desktop `eden-cli`.
+- **Compatibility.** Western v1.05 (`010069401ADB8000`, `C841FFE2717FF03A`). Tested by the author on an AYN Thor with Peanuts Native 0.2.3 and on desktop `eden-cli`.
 
 Contributed by [AwsomeFox](https://github.com/AwsomeFox). Code: GPL-3.0-or-later. [Pages, writes and safety](packages/UnicornOverlord/README.md) · [Build and test](tools/unicorn-overlord/README.md)
 

@@ -23,53 +23,7 @@
      1080
     ],
     "clamp_view": true,
-    "labels": [
-     {
-      "text": "Bastorias",
-      "x": 1030,
-      "y": 870,
-      "text_scale": 4,
-      "color": "#FFD8ECFF",
-      "outline_color": "#FF08101C",
-      "outline": 2
-     },
-     {
-      "text": "Albion",
-      "x": 430,
-      "y": 640,
-      "text_scale": 4,
-      "color": "#FFFFEAA8",
-      "outline_color": "#FF08101C",
-      "outline": 2
-     },
-     {
-      "text": "Cornia",
-      "x": 1070,
-      "y": 540,
-      "text_scale": 4,
-      "color": "#FFC8FFB8",
-      "outline_color": "#FF08101C",
-      "outline": 2
-     },
-     {
-      "text": "Elheim",
-      "x": 660,
-      "y": 240,
-      "text_scale": 4,
-      "color": "#FF98FFE0",
-      "outline_color": "#FF08101C",
-      "outline": 2
-     },
-     {
-      "text": "Drakenhold",
-      "x": 1410,
-      "y": 290,
-      "text_scale": 4,
-      "color": "#FFFFC4A0",
-      "outline_color": "#FF08101C",
-      "outline": 2
-     }
-    ],
+    "labels": [],
     "dynamic_markers": [
      {
       "group": "forts",

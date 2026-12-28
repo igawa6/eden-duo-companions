@@ -195,8 +195,10 @@ typedef struct MapPin {
 } MapPin;
 
 typedef struct UoState {
-    /* Cached static tables read from guest main once */
+    /* Cached static tables read from guest main & RomFS MsgSheet .fms once */
     int tables_loaded;
+    int fms_loaded;
+    int fms_tries;
     ClassMeta classes[80];
     RapportConvDef convs[MAX_CONVS];
     int conv_count;
@@ -205,7 +207,11 @@ typedef struct UoState {
     TownDef town_defs[MAX_TOWN_DEFS];
     StageDef stage_defs[MAX_STAGE_DEFS];
     int stage_def_count;
-    char chara_img[MAX_CHARA_IMGS][20]; /* indexed by name_id -> "CharaImgALN" */
+    char chara_img[MAX_CHARA_IMGS][20];   /* indexed by name_id -> "CharaImgALN" */
+    char chara_names[MAX_CHARA_IMGS][40]; /* from MsgSheet/UcCharaList.fms[name_id] */
+    char class_names[80][36];             /* from MsgSheet/UcClassList.fms[class_id] */
+    char quest_titles[MAX_QUESTS][64];    /* from MsgSheet/UcQuestList.fms[qid] */
+    char region_names[6][24];             /* from MsgSheet/UcSysMsg.fms[1215..1219, 1227] */
 
     /* Live telemetry */
     int in_game;
@@ -421,15 +427,76 @@ static int infer_region_from_pos(float x, float y) {
     return UO_REG_CORNIA;
 }
 
-static void humanize_quest_code(const char *code, char *out, size_t cap) {
+static const char *uo_region_name(const UoState *st, int reg) {
+    if (reg < 0 || reg >= 6) reg = 5;
+    if (st && st->region_names[reg][0]) return st->region_names[reg];
+    static const char *const FALLBACK[6] = {
+        "Region 1", "Region 2", "Region 3", "Region 4", "Region 5", "Overworld"
+    };
+    return FALLBACK[reg];
+}
+
+static const char *uo_hero_name(const UoState *st, uint16_t nid, char *fallback, size_t cap) {
+    if (st && nid > 0 && nid < MAX_CHARA_IMGS && st->chara_names[nid][0]) {
+        return st->chara_names[nid];
+    }
+    snprintf(fallback, cap, "Ally #%u", (unsigned)nid);
+    return fallback;
+}
+
+static const char *uo_cls_name(const UoState *st, uint8_t cls, char *fallback, size_t cap) {
+    if (st && cls > 0 && cls < 80 && st->class_names[cls][0]) {
+        return st->class_names[cls];
+    }
+    snprintf(fallback, cap, "Class #%u", (unsigned)cls);
+    return fallback;
+}
+
+static void uo_format_recruit_hint(const UoState *st, const UoHeroInfo *hi, char *out, size_t cap) {
+    const char *reg = uo_region_name(st, hi->region);
+    switch (hi->recruit_kind) {
+    case UO_REC_STORY:
+        snprintf(out, cap, "Story recruitment in %s.", reg);
+        break;
+    case UO_REC_SIDE:
+        snprintf(out, cap, "Side quest recruitment in %s.", reg);
+        break;
+    case UO_REC_OVERWORLD:
+        snprintf(out, cap, "Overworld encounter or town liberation in %s.", reg);
+        break;
+    case UO_REC_COLISEUM:
+        snprintf(out, cap, "Arena / Coliseum progression in %s.", reg);
+        break;
+    case UO_REC_SPARE:
+        snprintf(out, cap, "Missable in %s: spare or accept after battle.", reg);
+        break;
+    case UO_REC_TALK:
+        snprintf(out, cap, "Missable in %s: talk with a linked ally during battle, or spare.", reg);
+        break;
+    case UO_REC_SHARDS:
+        snprintf(out, cap, "Missable in %s: recruit linked ally and deliver Divine Shards.", reg);
+        break;
+    case UO_REC_DUEL:
+        snprintf(out, cap, "Missable in %s: duel with your squad leader during the side battle, then accept.", reg);
+        break;
+    case UO_REC_CHAIN:
+        snprintf(out, cap, "Missable in %s: spare during early quest to unlock recruitment later.", reg);
+        break;
+    default:
+        snprintf(out, cap, "Recruitable in %s.", reg);
+        break;
+    }
+}
+
+static void humanize_quest_code(const UoState *st, const char *code, char *out, size_t cap) {
     const char *p = code;
     if (strncmp(p, "UC_QUESTID_", 11) == 0) p += 11;
     if (strncmp(p, "OW_", 3) == 0) p += 3;
 
-    if (strcmp(p, "INTRO_D") == 0) { snprintf(out, cap, "Drakenhold Main Entry"); return; }
-    if (strcmp(p, "INTRO_E") == 0) { snprintf(out, cap, "Elheim Main Entry"); return; }
-    if (strcmp(p, "INTRO_B") == 0) { snprintf(out, cap, "Bastorias Main Entry"); return; }
-    if (strcmp(p, "INTRO_A") == 0) { snprintf(out, cap, "Albion Main Entry"); return; }
+    if (strcmp(p, "INTRO_D") == 0) { snprintf(out, cap, "%s Main Entry", uo_region_name(st, UO_REG_DRAKENHOLD)); return; }
+    if (strcmp(p, "INTRO_E") == 0) { snprintf(out, cap, "%s Main Entry", uo_region_name(st, UO_REG_ELHEIM)); return; }
+    if (strcmp(p, "INTRO_B") == 0) { snprintf(out, cap, "%s Main Entry", uo_region_name(st, UO_REG_BASTORIAS)); return; }
+    if (strcmp(p, "INTRO_A") == 0) { snprintf(out, cap, "%s Main Entry", uo_region_name(st, UO_REG_ALBION)); return; }
     if (strncmp(p, "TREASURE_", 9) == 0) { snprintf(out, cap, "Treasure Map %s", p + 9); return; }
     if (strncmp(p, "ANGEL_", 6) == 0) { snprintf(out, cap, "Divine Shard Offering %s", p + 6); return; }
     if (strncmp(p, "GRAVEYARD_", 10) == 0) { snprintf(out, cap, "Cemetery Restoration (%s)", p + 10); return; }
@@ -446,8 +513,70 @@ static void humanize_quest_code(const char *code, char *out, size_t cap) {
     out[j] = '\0';
 }
 
+static void uo_quest_title(const UoState *st, int qid, char *out, size_t cap) {
+    if (st && qid > 0 && qid < MAX_QUESTS && st->quest_titles[qid][0]) {
+        snprintf(out, cap, "%s", st->quest_titles[qid]);
+        return;
+    }
+    if (st && qid > 0 && qid < MAX_QUESTS && st->quests[qid].code[0]) {
+        humanize_quest_code(st, st->quests[qid].code, out, cap);
+        return;
+    }
+    snprintf(out, cap, "Quest %d", qid);
+}
+
+/* Load character, class, quest, and region names live from RomFS MsgSheet .fms */
+static void load_fms_strings(UoState *st, const EdenDsmodHostApi *h) {
+    if (!st || !h || !h->read_romfs || st->fms_loaded) return;
+    if (st->fms_tries >= 10) return;
+    st->fms_tries++;
+
+    static const char *const LANG_CPKS[] = {
+        "Unicorn_US.CPK", "Unicorn_FR.CPK", "Unicorn_DE.CPK",
+        "Unicorn_ES.CPK", "Unicorn_IT.CPK"
+    };
+    const char *chosen = 0;
+    uint8_t *toc = 0;
+    uint64_t toc_off = 0, toc_sz = 0;
+    for (int i = 0; i < 5; ++i) {
+        toc = uo_cpk_open_toc(h, LANG_CPKS[i], &toc_off, &toc_sz);
+        if (toc) { chosen = LANG_CPKS[i]; break; }
+    }
+    if (!toc || !chosen) return;
+
+    int got_any = 0;
+    size_t fsz = 0;
+    uint8_t *buf = uo_cpk_read_from_toc(h, chosen, toc, toc_off, toc_sz, "MsgSheet", "UcCharaList.fms", &fsz);
+    if (buf) {
+        if (uo_fmsb_extract(buf, fsz, 0, MAX_CHARA_IMGS, &st->chara_names[0][0], sizeof(st->chara_names[0])) > 0)
+            got_any = 1;
+        free(buf);
+    }
+    buf = uo_cpk_read_from_toc(h, chosen, toc, toc_off, toc_sz, "MsgSheet", "UcClassList.fms", &fsz);
+    if (buf) {
+        if (uo_fmsb_extract(buf, fsz, 0, 80, &st->class_names[0][0], sizeof(st->class_names[0])) > 0)
+            got_any = 1;
+        free(buf);
+    }
+    buf = uo_cpk_read_from_toc(h, chosen, toc, toc_off, toc_sz, "MsgSheet", "UcQuestList.fms", &fsz);
+    if (buf) {
+        /* UcQuestList.fms[qid] holds the quest title for QuestDef id 0..186 */
+        uo_fmsb_extract(buf, fsz, 0, MAX_QUESTS, &st->quest_titles[0][0], sizeof(st->quest_titles[0]));
+        free(buf);
+    }
+    buf = uo_cpk_read_from_toc(h, chosen, toc, toc_off, toc_sz, "MsgSheet", "UcSysMsg.fms", &fsz);
+    if (buf) {
+        uo_fmsb_extract(buf, fsz, 1215, 5, &st->region_names[0][0], sizeof(st->region_names[0]));
+        uo_fmsb_extract(buf, fsz, 1227, 1, &st->region_names[5][0], sizeof(st->region_names[0]));
+        free(buf);
+    }
+    free(toc);
+    if (got_any) st->fms_loaded = 1;
+}
+
 /* ---------- one-time static table loading from running game ---------- */
 static void load_static_tables(UoState *st, const EdenDsmodHostApi *h, int64_t reloc) {
+    load_fms_strings(st, h);
     if (st->tables_loaded) return;
 
     /* 1. ClassDef table (.rodata @ 0xD2DFC8, stride 0x58) */
@@ -919,17 +1048,18 @@ static void sample_heavy(UoState *st, const EdenDsmodHostApi *h, uint64_t save_b
         if (c->can_promote) st->promotable_count++;
 
         const UoHeroInfo *hi = uo_find_hero(nid);
+        char fb[40];
         if (hi) {
-            snprintf(c->name, sizeof(c->name), "%s", hi->name);
+            snprintf(c->name, sizeof(c->name), "%s", uo_hero_name(st, nid, fb, sizeof(fb)));
             int idx = (int)(hi - UO_HEROES);
             if (idx >= 0 && idx < UO_HERO_COUNT) {
                 st->hero_recruited[idx] = 1;
                 if (hi->region < 6) st->region_visited[hi->region] = 1;
             }
         } else if (nid == 0 || (status & 0x10u)) {
-            snprintf(c->name, sizeof(c->name), "Merc (%s)", uo_class_name(c->cls));
+            snprintf(c->name, sizeof(c->name), "Merc (%s)", uo_cls_name(st, c->cls, fb, sizeof(fb)));
         } else {
-            snprintf(c->name, sizeof(c->name), "Ally #%u", (unsigned)nid);
+            snprintf(c->name, sizeof(c->name), "%s", uo_hero_name(st, nid, fb, sizeof(fb)));
         }
     }
 
@@ -1116,8 +1246,9 @@ static void publish_squad_page(UoState *st, const EdenDsmodHostApi *h) {
         pub_sf(h, "sq.title", "Unit %d - Empty (Max %d)", st->sel_squad + 1, sq->max_slots);
         pub_s(h, "sq.meta", "Assign allies in Unit Formations to analyze synergy.");
     } else {
+        char cfb[36];
         const char *lname = (sq->leader_char_idx >= 0) ? st->chars[sq->leader_char_idx].name : "None";
-        const char *lcls = (sq->leader_char_idx >= 0) ? uo_class_name(st->chars[sq->leader_char_idx].cls) : "";
+        const char *lcls = (sq->leader_char_idx >= 0) ? uo_cls_name(st, st->chars[sq->leader_char_idx].cls, cfb, sizeof(cfb)) : "";
         pub_sf(h, "sq.title", "Unit %d  ·  %d/%d Allies  ·  Avg Lv %d",
                st->sel_squad + 1, sq->member_count, sq->max_slots ? sq->max_slots : 5, sq->avg_lv);
         pub_sf(h, "sq.meta", "Leader: %s (%s)  ·  Squad Rapport Links: %d",
@@ -1150,9 +1281,10 @@ static void publish_squad_page(UoState *st, const EdenDsmodHostApi *h) {
         const LiveChar *c = &st->chars[ci];
         int is_leader = (ci == sq->leader_char_idx);
         pub_i(h, kf, 1);
+        char cfb2[36];
         pub_portrait(st, h, ki, ksh, c->name_id, !st->squad_view);
         pub_sf(h, kn, "%s%s", is_leader ? "* " : "", c->name);
-        pub_sf(h, kc, "%s%s", uo_class_name(c->cls), c->promoted ? " +" : "");
+        pub_sf(h, kc, "%s%s", uo_cls_name(st, c->cls, cfb2, sizeof(cfb2)), c->promoted ? " +" : "");
         pub_sf(h, ks, "Lv %u  ·  %uAP/%uPP  ·  Stam %u",
                (unsigned)c->lv, (unsigned)c->ap, (unsigned)c->pp, (unsigned)c->stam);
         pub_s(h, kr, uo_class_role(c->cls, c->f50, c->f51));
@@ -1574,7 +1706,7 @@ static void publish_map_page(UoState *st, const EdenDsmodHostApi *h) {
     } else {
         static const char *const FNAME[6] = {"All", "Deliveries", "Towns & Forts", "Quests", "Tasks & Loot", "Rapport"};
         pub_sf(h, "map.title", "%s  ·  %s  ·  %d Need Delivery  ·  %d Quests",
-               UO_REGION_NAMES[st->current_region], FNAME[st->map_filter % 6],
+               uo_region_name(st, st->current_region), FNAME[st->map_filter % 6],
                st->pin_del_cnt, st->pin_q_cnt + st->pin_pq_cnt);
         if (st->map_filter == 1) {
             pub_sf(h, "map.sub", "Amber Box = Town/City Needs Delivery (%d shown)  ·  Drag / Pinch", st->pin_del_cnt);
@@ -1628,7 +1760,7 @@ static void publish_allies_page(UoState *st, const EdenDsmodHostApi *h) {
                 int idx = st->ally_page * ALLY_ROWS + r;
                 if (idx < n) {
                     const UoHeroInfo *hi = &UO_HEROES[list[idx]];
-                    const char *reg = st->region_visited[hi->region] ? UO_REGION_NAMES[hi->region] : "Locked Region";
+                    const char *reg = st->region_visited[hi->region] ? uo_region_name(st, hi->region) : "Locked Region";
                     pub_sf(h, kl, "Hidden Ally · %s%s", reg, hi->missable ? " (Missable)" : "");
                     pub_s(h, kr, "Spoiler Hidden");
                 } else {
@@ -1639,7 +1771,7 @@ static void publish_allies_page(UoState *st, const EdenDsmodHostApi *h) {
             pub_portrait(st, h, "ally.detail_img", "ally.detail_has_img", 0, 0);
             pub_s(h, "ally.detail_title", "Spoiler Shield Active");
             pub_s(h, "ally.detail_body",
-                  "Tap Spoilers in the header or Settings to reveal names & recruit steps. Tip: spare defeated foes and talk to named units with Alain.");
+                  "Tap Spoilers in the header or Settings to reveal names & recruit steps. Tip: spare defeated foes and talk to named units with your leader.");
             return;
         }
 
@@ -1653,9 +1785,10 @@ static void publish_allies_page(UoState *st, const EdenDsmodHostApi *h) {
             int idx = st->ally_page * ALLY_ROWS + r;
             if (idx < n) {
                 const UoHeroInfo *hi = &UO_HEROES[list[idx]];
+                char hfb[40];
                 pub_portrait(st, h, ki, kh, hi->name_id, 1);
                 pub_sf(h, kl, "%s%s  ·  %s", (r == st->ally_sel_row) ? "> " : "  ",
-                       hi->name, UO_REGION_NAMES[hi->region]);
+                       uo_hero_name(st, hi->name_id, hfb, sizeof(hfb)), uo_region_name(st, hi->region));
                 pub_s(h, kr, hi->missable ? "MISSABLE" : "Recruitable");
             } else {
                 pub_portrait(st, h, ki, kh, 0, 0);
@@ -1666,10 +1799,13 @@ static void publish_allies_page(UoState *st, const EdenDsmodHostApi *h) {
         int sel_idx = st->ally_page * ALLY_ROWS + st->ally_sel_row;
         if (sel_idx < n) {
             const UoHeroInfo *hi = &UO_HEROES[list[sel_idx]];
+            char hfb[40], hint[160];
+            uo_format_recruit_hint(st, hi, hint, sizeof(hint));
             pub_portrait(st, h, "ally.detail_img", "ally.detail_has_img", hi->name_id, 1);
             pub_sf(h, "ally.detail_title", "%s  ·  %s%s",
-                   hi->name, UO_REGION_NAMES[hi->region], hi->missable ? " (MISSABLE)" : "");
-            pub_s(h, "ally.detail_body", hi->recruit_hint);
+                   uo_hero_name(st, hi->name_id, hfb, sizeof(hfb)), uo_region_name(st, hi->region),
+                   hi->missable ? " (MISSABLE)" : "");
+            pub_s(h, "ally.detail_body", hint);
         } else {
             pub_portrait(st, h, "ally.detail_img", "ally.detail_has_img", 0, 0);
             pub_s(h, "ally.detail_title", "All 62 Unique Allies Recruited");
@@ -1707,8 +1843,9 @@ static void publish_allies_page(UoState *st, const EdenDsmodHostApi *h) {
                 snprintf(sqt, sizeof(sqt), "U%d %s", c->squad_idx + 1, (c->grid_pos < 3) ? "Front" : "Back");
             else
                 snprintf(sqt, sizeof(sqt), "Bench");
+            char cfb[36];
             pub_sf(h, kl, "%s%s  ·  %s  ·  Lv %u",
-                   (r == st->ally_sel_row) ? "> " : "  ", c->name, uo_class_name(c->cls), (unsigned)c->lv);
+                   (r == st->ally_sel_row) ? "> " : "  ", c->name, uo_cls_name(st, c->cls, cfb, sizeof(cfb)), (unsigned)c->lv);
             pub_sf(h, kr, "%s · %s", sqt, c->promoted ? "Promo" : (c->can_promote ? "Can Promo" : "Unique"));
         } else {
             pub_portrait(st, h, ki, kh, 0, 0);
@@ -1728,8 +1865,9 @@ static void publish_allies_page(UoState *st, const EdenDsmodHostApi *h) {
                 if (best_b < 0 || st->bonds[b].pts > st->bonds[best_b].pts) best_b = b;
             }
         }
+        char cfb3[36];
         pub_sf(h, "ally.detail_title", "%s  ·  %s (%s)  ·  Lv %u  ·  %uAP/%uPP",
-               c->name, uo_class_name(c->cls), uo_class_role(c->cls, c->f50, c->f51),
+               c->name, uo_cls_name(st, c->cls, cfb3, sizeof(cfb3)), uo_class_role(c->cls, c->f50, c->f51),
                (unsigned)c->lv, (unsigned)c->ap, (unsigned)c->pp);
         if (best_ready >= 0) {
             int partner = (st->bonds[best_ready].idx_a == list[sel_idx]) ? st->bonds[best_ready].idx_b : st->bonds[best_ready].idx_a;
@@ -1856,13 +1994,13 @@ static void publish_quests_page(UoState *st, const EdenDsmodHostApi *h) {
         pub_i(h, kf, st->quest_filter == f ? 1 : 0);
     }
     pub_sf(h, "q.summary", "Active: %d  ·  Done: %d  ·  Region: %s",
-           st->active_quest_count, st->completed_quest_count, UO_REGION_NAMES[st->current_region]);
+           st->active_quest_count, st->completed_quest_count, uo_region_name(st, st->current_region));
 
     if (st->pinned_quest_id > 0 && st->pinned_quest_id < MAX_QUESTS) {
         char hname[64];
-        humanize_quest_code(st->quests[st->pinned_quest_id].code, hname, sizeof(hname));
+        uo_quest_title(st, st->pinned_quest_id, hname, sizeof(hname));
         pub_sf(h, "q.pinned", "Pinned: %s (%s)  ·  Tap any active row to switch", hname,
-               UO_REGION_NAMES[st->quests[st->pinned_quest_id].region]);
+               uo_region_name(st, st->quests[st->pinned_quest_id].region));
     } else {
         pub_s(h, "q.pinned", "Pinned Quest: None  ·  Tap any active quest below to pin in-game");
     }
@@ -1885,7 +2023,7 @@ static void publish_quests_page(UoState *st, const EdenDsmodHostApi *h) {
                 pub_sf(h, kl, "Region %d (Unvisited)", reg + 1);
                 pub_s(h, kr, "Spoiler Hidden");
             } else {
-                pub_sf(h, kl, "%s", UO_REGION_NAMES[reg]);
+                pub_sf(h, kl, "%s", uo_region_name(st, reg));
                 pub_sf(h, kr, "Done %d/%d  ·  Active %d", done, tot, act);
             }
         }
@@ -1909,20 +2047,28 @@ static void publish_quests_page(UoState *st, const EdenDsmodHostApi *h) {
             {"5. Timed Stage Bonuses", "Save green allies before boss falls"},
             {"6. Renown Rank B", "1,750 Renown unlocks promotions"},
         };
-        static const char *const SPOILER_TIPS[6][2] = {
-            {"1. Gammel & Mandrin", "Spare both in Cornia for Elheim"},
-            {"2. Ochlys & Sharon", "Recruit Sharon, deliver Divine Shards"},
-            {"3. Melisandre & Colm", "Alain fights Melisandre, then accept"},
-            {"4. Aramis & Gilbert", "Primm talks to Aramis, then Gilbert"},
-            {"5. Hilda (Drakenhold)", "Primm talks to Hilda in Wyvern's Nest"},
-            {"6. Nina & Bryce", "Mordon -> Nina, then Nina -> Bryce"},
-        };
-        for (int r = 0; r < QUEST_ROWS; ++r) {
-            char kl[32], kr[32];
-            snprintf(kl, sizeof(kl), "q.r%d.l", r);
-            snprintf(kr, sizeof(kr), "q.r%d.r", r);
-            pub_s(h, kl, st->hide_spoilers ? SAFE_TIPS[r][0] : SPOILER_TIPS[r][0]);
-            pub_s(h, kr, st->hide_spoilers ? SAFE_TIPS[r][1] : SPOILER_TIPS[r][1]);
+        if (st->hide_spoilers) {
+            for (int r = 0; r < QUEST_ROWS; ++r) {
+                char kl[32], kr[32];
+                snprintf(kl, sizeof(kl), "q.r%d.l", r);
+                snprintf(kr, sizeof(kr), "q.r%d.r", r);
+                pub_s(h, kl, SAFE_TIPS[r][0]);
+                pub_s(h, kr, SAFE_TIPS[r][1]);
+            }
+        } else {
+            char a[40], b[40], c[40];
+            pub_sf(h, "q.r0.l", "1. %s & %s", uo_hero_name(st, 130, a, sizeof(a)), uo_hero_name(st, 131, b, sizeof(b)));
+            pub_sf(h, "q.r0.r", "Spare both in %s for %s", uo_region_name(st, UO_REG_CORNIA), uo_region_name(st, UO_REG_ELHEIM));
+            pub_sf(h, "q.r1.l", "2. %s & %s", uo_hero_name(st, 21, a, sizeof(a)), uo_hero_name(st, 23, b, sizeof(b)));
+            pub_sf(h, "q.r1.r", "Recruit %s, deliver Divine Shards", uo_hero_name(st, 23, b, sizeof(b)));
+            pub_sf(h, "q.r2.l", "3. %s & %s", uo_hero_name(st, 60, a, sizeof(a)), uo_hero_name(st, 61, b, sizeof(b)));
+            pub_sf(h, "q.r2.r", "%s duels %s, then accept", uo_hero_name(st, 2, c, sizeof(c)), uo_hero_name(st, 60, a, sizeof(a)));
+            pub_sf(h, "q.r3.l", "4. %s & %s", uo_hero_name(st, 79, a, sizeof(a)), uo_hero_name(st, 85, b, sizeof(b)));
+            pub_sf(h, "q.r3.r", "%s talks to %s, then %s", uo_hero_name(st, 78, c, sizeof(c)), uo_hero_name(st, 79, a, sizeof(a)), uo_hero_name(st, 85, b, sizeof(b)));
+            pub_sf(h, "q.r4.l", "5. %s (%s)", uo_hero_name(st, 84, a, sizeof(a)), uo_region_name(st, UO_REG_DRAKENHOLD));
+            pub_sf(h, "q.r4.r", "%s talks to %s in battle", uo_hero_name(st, 78, c, sizeof(c)), uo_hero_name(st, 84, a, sizeof(a)));
+            pub_sf(h, "q.r5.l", "6. %s & %s", uo_hero_name(st, 43, a, sizeof(a)), uo_hero_name(st, 46, b, sizeof(b)));
+            pub_sf(h, "q.r5.r", "%s -> %s, then %s -> %s", uo_hero_name(st, 27, c, sizeof(c)), uo_hero_name(st, 43, a, sizeof(a)), uo_hero_name(st, 43, a, sizeof(a)), uo_hero_name(st, 46, b, sizeof(b)));
         }
         return;
     }
@@ -1953,8 +2099,7 @@ static void publish_quests_page(UoState *st, const EdenDsmodHostApi *h) {
         if (want == 2) st->q_row_qid[r] = qid;
         const QuestDef *qd = &st->quests[qid];
         char hname[64];
-        if (qd->code[0]) humanize_quest_code(qd->code, hname, sizeof(hname));
-        else snprintf(hname, sizeof(hname), "Quest %d", qid);
+        uo_quest_title(st, qid, hname, sizeof(hname));
 
         int is_pin = (qid == st->pinned_quest_id);
         if (st->hide_spoilers && qd->region < 5 && !st->region_visited[qd->region] && want == 2) {
@@ -1964,9 +2109,9 @@ static void publish_quests_page(UoState *st, const EdenDsmodHostApi *h) {
             pub_sf(h, kl, "%s%s: %s", is_pin ? "* " : "",
                    QTYPE_TAG[qd->qtype % 5], hname);
             if (is_pin)
-                pub_sf(h, kr, "PINNED · %s", UO_REGION_NAMES[qd->region < 6 ? qd->region : 5]);
+                pub_sf(h, kr, "PINNED · %s", uo_region_name(st, qd->region < 6 ? qd->region : 5));
             else
-                pub_s(h, kr, UO_REGION_NAMES[qd->region < 6 ? qd->region : 5]);
+                pub_s(h, kr, uo_region_name(st, qd->region < 6 ? qd->region : 5));
         }
     }
 }
@@ -2112,6 +2257,7 @@ static void *uo_create(const EdenDsmodHostApi *host, const char *config_json) {
     st->show_rapport_locs = 0;
     st->auto_battle = 1;
     st->pinned_quest_id = -1;
+    load_fms_strings(st, host);
     return st;
 }
 
@@ -2303,9 +2449,8 @@ static void uo_sample(void *inst, const EdenDsmodHostApi *h) {
                                 break;
                             }
                         }
-                        if (!ldr_name) {
-                            const UoHeroInfo *hi = uo_find_hero(nid);
-                            if (hi) ldr_name = hi->name;
+                        if (!ldr_name && nid > 0 && nid < MAX_CHARA_IMGS && st->chara_names[nid][0]) {
+                            ldr_name = st->chara_names[nid];
                         }
                         break;
                     }
@@ -2462,20 +2607,20 @@ static void uo_sample(void *inst, const EdenDsmodHostApi *h) {
     } else {
         if (st->has_pos) {
             pub_sf(h, "hdr.status", "%s  ·  %02d:%02d %s  ·  Pos (%.0f, %.0f)",
-                   UO_REGION_NAMES[st->current_region], st->clock_hour, st->clock_min,
+                   uo_region_name(st, st->current_region), st->clock_hour, st->clock_min,
                    st->is_night ? "Night" : "Day", (double)st->pos_x, (double)st->pos_y);
             pub_sf(h, "ov.mode_title", "Overworld: %s  ·  %02d:%02d %s",
-                   UO_REGION_NAMES[st->current_region], st->clock_hour, st->clock_min,
+                   uo_region_name(st, st->current_region), st->clock_hour, st->clock_min,
                    st->is_night ? "Night" : "Day");
             pub_sf(h, "ov.mode_sub", "Pos (%.0f, %.0f)  ·  %d Active Squads  ·  %d/%d Unique Allies",
                    (double)st->pos_x, (double)st->pos_y, st->active_squad_count,
                    st->unique_recruited_count, UO_HERO_COUNT);
         } else {
             pub_sf(h, "hdr.status", "%s  ·  %02d:%02d %s",
-                   UO_REGION_NAMES[st->current_region], st->clock_hour, st->clock_min,
+                   uo_region_name(st, st->current_region), st->clock_hour, st->clock_min,
                    st->is_night ? "Night" : "Day");
             pub_sf(h, "ov.mode_title", "Overworld: %s  ·  %02d:%02d %s",
-                   UO_REGION_NAMES[st->current_region], st->clock_hour, st->clock_min,
+                   uo_region_name(st, st->current_region), st->clock_hour, st->clock_min,
                    st->is_night ? "Night" : "Day");
             pub_sf(h, "ov.mode_sub", "%d Active Squads  ·  %d Total Allies (%d Unique)",
                    st->active_squad_count, st->char_count, st->unique_recruited_count);
@@ -2519,8 +2664,15 @@ static void uo_sample(void *inst, const EdenDsmodHostApi *h) {
         pub_sf(h, "ov.next1", "Promote: %u Renown to Rank B (unlocks +1 AP / +1 PP).",
                (st->fame < 1750u) ? (unsigned)(1750u - st->fame) : 0u);
 
-    pub_sf(h, "ov.next2", "Quests: %d Active  ·  %d Completed  ·  Pinned #%d",
-           st->active_quest_count, st->completed_quest_count, st->pinned_quest_id);
+    if (st->pinned_quest_id > 0 && st->pinned_quest_id < MAX_QUESTS) {
+        char qt[64];
+        uo_quest_title(st, st->pinned_quest_id, qt, sizeof(qt));
+        pub_sf(h, "ov.next2", "Quests: %d Active  ·  %d Done  ·  Pinned: %s",
+               st->active_quest_count, st->completed_quest_count, qt);
+    } else {
+        pub_sf(h, "ov.next2", "Quests: %d Active  ·  %d Completed  ·  No Pinned Quest",
+               st->active_quest_count, st->completed_quest_count);
+    }
     pub_sf(h, "ov.next3", "Roster: %d/%d Unique Allies  ·  %d Items, %d Gear Pieces",
            st->unique_recruited_count, UO_HERO_COUNT, st->item_types, st->equip_count);
 

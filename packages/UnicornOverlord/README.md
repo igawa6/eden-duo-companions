@@ -21,10 +21,12 @@
 
 ## Writes & Safety
 
+**This companion changes your game.** Tapping an active quest row (or **Unpin**) on the Quests page writes a validated active quest ID (`quest_status[qid] == 2`, or `-1` to unpin) to `SAVE_BUF + 0x4231A0`, which is written to your save the next time the game saves. Use this at your own risk and keep a backup of your save.
+
 All memory writes are strictly opt-in or user-triggered and guard-checked:
-- **Hide Top-Screen Minimap (default Off):** Toggles the draw-hide bit (`+0x408` bit 1) on verified `UcUI_FlMiniMap` / `UcUI_WorldInfo` / `UcUI_FlClock` and `UcUI_StMiniMap` widgets only while on the Map (or Map + Battle) tab, restoring them immediately on leaving.
+- **Hide Top-Screen Minimap (default Off):** Toggles the draw-hide bit (`+0x408` bit 1) on verified `UcUI_FlMiniMap` / `UcUI_WorldInfo` / `UcUI_FlClock` and `UcUI_StMiniMap` widgets only while on the Map (or Map + Battle) tab, restoring them immediately on leaving (never persisted in your save).
 - **Tap-to-Pin Active Quest:** Writes a validated active quest ID (`quest_status[qid] == 2` or `-1` to unpin) to `SAVE_BUF + 0x4231A0` only when the player taps a quest row or **Unpin**.
 
 ## No Game Assets
 
-This package ships no copyrighted game assets. The bundled UI font (`font.mfnt` + `font.png`) is rasterized from Inter SemiBold under the SIL Open Font License 1.1 (`dualscreen/licenses/Inter-OFL.txt`), and all map pins are original vector drawings. All game textures, portraits, class tables, Rapport definitions, stage time limits, and quest definitions are read at runtime from the player's own game memory and `romfs` CPKs.
+This package ships no copyrighted game assets or game text. The bundled UI font (`font.mfnt` + `font.png`) is rasterized from Inter SemiBold under the SIL Open Font License 1.1 (`dualscreen/licenses/Inter-OFL.txt`), and all map pins are original vector drawings. All game textures, hero portraits, character/class/region/quest names (`MsgSheet/*.fms`), class tables, Rapport definitions, stage time limits, and quest definitions are decoded at runtime from the player's own game memory and `romfs` CPKs.

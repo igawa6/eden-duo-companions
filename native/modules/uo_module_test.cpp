@@ -2,12 +2,41 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "core/mods/dsmod_module_abi.h"
 #include "core/mods/dsmod_module_extensions.h"
+#include "uo_cpk.h"
 
 #include <cassert>
 #include <cstdio>
 #include <cstring>
 
+static void test_fmsb_parser() {
+    // Synthetic 3-entry FMSB blob: 0x20 header + 3*8 ptr slots + 3 NUL strings.
+    uint8_t blob[0x20 + 24 + 32];
+    std::memset(blob, 0, sizeof(blob));
+    std::memcpy(blob, "FMSB", 4);
+    blob[0x14] = 3; // entry_count = 3
+    size_t p = 0x20 + 24;
+    const char* s0 = "Zero";
+    const char* s1 = "First\nLine";
+    const char* s2 = "Second";
+    std::memcpy(blob + p, s0, std::strlen(s0) + 1); p += std::strlen(s0) + 1;
+    std::memcpy(blob + p, s1, std::strlen(s1) + 1); p += std::strlen(s1) + 1;
+    std::memcpy(blob + p, s2, std::strlen(s2) + 1); p += std::strlen(s2) + 1;
+
+    char out[2][16];
+    std::memset(out, 0, sizeof(out));
+    int n = uo_fmsb_extract(blob, p, 1, 2, &out[0][0], sizeof(out[0]));
+    assert(n == 2);
+    assert(std::strcmp(out[0], "First Line") == 0);
+    assert(std::strcmp(out[1], "Second") == 0);
+
+    // Malformed / truncated blobs must safely return 0.
+    assert(uo_fmsb_extract(blob, 8, 0, 2, &out[0][0], sizeof(out[0])) == 0);
+    blob[0] = 'X';
+    assert(uo_fmsb_extract(blob, p, 0, 2, &out[0][0], sizeof(out[0])) == 0);
+}
+
 int main() {
+    test_fmsb_parser();
     const EdenDsmodModuleApi* api =
         eden_dsmod_get_module(EDEN_DSMOD_MODULE_ABI_VERSION, EDEN_DSMOD_MODULE_ABI_HASH);
     assert(api != nullptr);
