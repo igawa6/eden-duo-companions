@@ -11,7 +11,7 @@ from pathlib import Path
 
 PKG = Path(__file__).resolve().parents[2] / "packages" / "Hades"
 BUILD_IDS = ["D41357A3DA356B09", "C7C02B758C0E1840"]  # update 1.0.38233, base
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 W, H = 1240, 1080
 TEX = "module:hades:tex:"
 GOLD, TEXT, DIM, RED, GREEN = "#FFE8C26A", "#FFF3E6CF", "#FFA89878", "#FFE0483C", "#FF8CE08A"

@@ -1,7 +1,7 @@
 # Hades Companion
 
 Title `0100535012974000`. Supported builds: update **v589824** (game 1.0.38233, `D41357A3DA356B09`)
-and base **v0** (`C7C02B758C0E1840`). Companion `1.0.0`, `min_runtime: 25`.
+and base **v0** (`C7C02B758C0E1840`). Companion `1.0.1`, `min_runtime: 25`.
 
 > **Read-only.** The module reads the game's memory and the player's own RomFS
 > (`EDEN_DSMOD_CAP_ROMFS_READ`). It declares no write capability and never changes the game or
@@ -16,8 +16,8 @@ and base **v0** (`C7C02B758C0E1840`). Companion `1.0.0`, `min_runtime: 25`.
   resources, boon offers with the game's numbers, boons, Duos, doors, weapon aspect) on an
   end-game save. The fixes found in that pass (held boon values, Duo prerequisite layout,
   resource doors) are checked offline with the reader test.
-- **Base v0 (`C7C02B758C0E1840`)**: the offsets were found the same way, but this build has not
-  been run on a device.
+- **Base v0 (`C7C02B758C0E1840`)**: tested on the same AYN Thor with Peanuts Native, built
+  without the update (companion 1.0.1).
 
 ## Screenshots
 
@@ -34,7 +34,8 @@ escapes, the Escape page in a run, and the boon choice page while a god's offer 
 The dock switches between Escape, Boons, Duos and House at any time.
 
 - **Start (`boot`)**: a Codex character (portrait, name, epithet and the first entry of their
-  Codex page), changed every 20 seconds; the save's records (escape attempts, escapes, best Heat,
+  Codex page), changed every 20 seconds. No save is loaded yet, so it only shows characters met in
+  the House or the first escape (Zagreus, Hades, Nyx, Achilles, Hypnos, Cerberus, Skelly); the save's records (escape attempts, escapes, best Heat,
   favourite weapon) when the game already holds them; one diagnostics line that turns red only on
   an error.
 - **Escape (`run`)**: biome and chamber with its Codex portrait, Health bar, Death Defiances as the
