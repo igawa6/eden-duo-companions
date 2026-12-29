@@ -21,3 +21,5 @@ build-*/
 
 # Native item-name expectations belong only in external test scratch.
 **/re4_item_names*.h
+# Files dumped from your own copy of a game.
+/tools/local/
