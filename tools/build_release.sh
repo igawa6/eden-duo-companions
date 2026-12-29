@@ -614,7 +614,7 @@ fi
 if want hades; then
   # Base v0 (C7C02B758C0E1840) and update v589824 (D41357A3DA356B09). Read-only; art and texts come from the player's RomFS.
   # shellcheck disable=SC2046
-  pkg Hades Hades "${HADES_VERSION:-1.0.0}" --min-runtime 25 \
+  pkg Hades Hades "${HADES_VERSION:-1.0.1}" --min-runtime 25 \
     --module "linux-x86_64=$HADES_LINUX_SO" --module "android-arm64-v8a=$HADES_ANDROID_SO" \
     $(build_ids Hades)
 fi

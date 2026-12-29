@@ -84,7 +84,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 64 | [Persona 4 Golden](#persona-4-golden) | `010062B01525C000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona-4-golden-1.0.0) | ⭐<br><a href="https://github.com/revvv991"><img src="https://img.shields.io/badge/revvv991-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="revvv991"></a> |
 | 65 | [FINAL FANTASY X/X-2 HD Remaster](#final-fantasy-x-x-2-hd-remaster) | `0100BC300CB48000` | 1.0.0 (English) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-x-x-2-hd-remaster-1.1.0) | ⭐<br><a href="https://github.com/Borealising"><img src="https://img.shields.io/badge/Borealising-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Borealising"></a> |
 | 66 | [OCTOPATH TRAVELER](#octopath-traveler) | `010057D006492000` | 1.0.5 (v327680) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/octopath-traveler-1.0.0) | ⭐<br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
-| 67 | [Hades](#hades) | `0100535012974000` | Base, v589824 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-1.0.0) | ⭐<br><a href="https://github.com/nathacks"><img src="https://img.shields.io/badge/nathacks-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="nathacks"></a> |
+| 67 | [Hades](#hades) | `0100535012974000` | Base, v589824 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-1.0.1) | ⭐<br><a href="https://github.com/nathacks"><img src="https://img.shields.io/badge/nathacks-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="nathacks"></a> |
 | 68 | [Rhythm Heaven Groove](#rhythm-heaven-groove) | `0100D9F01D474000` | Base (no update) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/rhythm-heaven-groove-1.0.0) | ⭐<br><a href="https://github.com/yizerah"><img src="https://img.shields.io/badge/yizerah-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="yizerah"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
@@ -2075,7 +2075,7 @@ Contributed by [GeigeeTech](https://github.com/GeigeeTech). Code: GPL-3.0-or-lat
 <details>
 <summary>Details</summary>
 
-`0100535012974000` · Base (`C7C02B758C0E1840`), Update v589824 / 1.0.38233 (`D41357A3DA356B09`) · companion 1.0.0 · runtime 25
+`0100535012974000` · Base (`C7C02B758C0E1840`), Update v589824 / 1.0.38233 (`D41357A3DA356B09`) · companion 1.0.1 · runtime 25
 
 | Escape | Boon Choice | Active Boons | House of Hades |
 |:---:|:---:|:---:|:---:|
@@ -2092,7 +2092,7 @@ A second screen for the House of Hades and every escape. It reads Hades' Lua 5.2
 
 The companion only reads the game; your save is not changed.
 
-- **Compatibility.** Update v589824 and the base game. Tested by the author on an AYN Thor with Peanuts Native (update v589824).
+- **Compatibility.** Update v589824 and the base game. Tested by the author on an AYN Thor with Peanuts Native, with the update and with the base game alone.
 
 The companion ships no game art: textures, portraits and texts are read from your own copy of the game.
 Contributed by [nathacks](https://github.com/nathacks). Code: GPL-3.0-or-later. [Pages, tap details and limits](packages/Hades/README.md) · [Build, tests and reader notes](tools/hades/README.md)

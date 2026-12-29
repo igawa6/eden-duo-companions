@@ -36,7 +36,8 @@ constexpr std::pair<const char*, const char*> kRewardUi[]{
     {"Shop", "shop"}, {"Devotion", "devotion"}, {"RoomRewardHealDrop", "heal"}};
 
 // Start page: Codex characters (CodexData.lua: entry = name/epithet id, its first text, portrait).
-// Persephone is left out: her entry spoils the story.
+// No save is loaded yet, so the page cannot know whom the player has met: only characters met in
+// the House or the first escape (no one a first escape has yet to reveal).
 struct CodexEntry {
     const char* name_id;
     const char* text_id;
@@ -46,33 +47,18 @@ constexpr CodexEntry kCodex[]{
     {"PlayerUnit", "CodexData_0000", "Codex_Portrait_Zagreus"},
     {"NPC_Hades_01", "CodexData_Hades_01", "Codex_Portrait_Hades"},
     {"NPC_Nyx_01", "CodexData_0011", "Codex_Portrait_Nyx"},
-    {"NPC_Charon_01", "CodexData_0029", "Codex_Portrait_Charon"},
-    {"NPC_Hypnos_01", "CodexData_0014", "Codex_Portrait_Hypnos"},
-    {"NPC_Thanatos_01", "CodexData_Thanatos_01", "Codex_Portrait_Thanatos"},
-    {"NPC_FurySister_01", "CodexData_Megaera_01", "Codex_Portrait_Megaera"},
-    {"Harpy2", "CodexData_0023", "Codex_Portrait_Alecto"},
-    {"Harpy3", "CodexData_Tisiphone_01", "Codex_Portrait_Tisiphone"},
-    {"TrialUpgrade", "CodexData_0032", "Codex_Portrait_Chaos"},
-    {"ZeusUpgrade", "CodexData_0128", "Codex_Portrait_Zeus"},
-    {"PoseidonUpgrade", "CodexData_0131", "Codex_Portrait_Poseidon"},
-    {"AthenaUpgrade", "CodexData_0134", "Codex_Portrait_Athena"},
-    {"AphroditeUpgrade", "CodexData_0140", "Codex_Portrait_Aphrodite"},
-    {"ArtemisUpgrade", "CodexData_0143", "Codex_Portrait_Artemis"},
-    {"AresUpgrade", "CodexData_0137", "Codex_Portrait_Ares"},
-    {"DionysusUpgrade", "CodexData_0146", "Codex_Portrait_Dionysus"},
-    {"HermesUpgrade", "CodexData_0149", "Codex_Portrait_Hermes"},
-    {"DemeterUpgrade", "CodexData_Demeter_01", "Codex_Portrait_Demeter"},
     {"NPC_Achilles_01", "CodexData_0038", "Codex_Portrait_Achilles"},
-    {"NPC_Orpheus_01", "CodexData_0047", "Codex_Portrait_Orpheus"},
-    {"NPC_Sisyphus_01", "CodexData_Sisyphus_01", "Codex_Portrait_Sisyphus"},
-    {"NPC_Eurydice_01", "CodexData_Eurydice_01", "Codex_Portrait_Eurydice"},
-    {"NPC_Patroclus_01", "CodexData_0059", "Codex_Portrait_Patroclus"},
-    {"Theseus", "CodexData_0050", "Codex_Portrait_Theseus"},
-    {"Minotaur", "CodexData_0053", "Codex_Portrait_Minotaur"},
+    {"NPC_Hypnos_01", "CodexData_0014", "Codex_Portrait_Hypnos"},
     {"NPC_Cerberus_01", "CodexData_0035", "Codex_Portrait_Cerberus"},
-    {"NPC_Dusa_01", "CodexData_Dusa_01", "Codex_Portrait_Medusa"},
     {"NPC_Skelly_01", "CodexData_Skelly_01", "Codex_Portrait_Skelly"},
 };
+// A god's door: the god's Codex entry (loot name, first text).
+constexpr std::pair<const char*, const char*> kGodCodex[]{
+    {"ZeusUpgrade", "CodexData_0128"},     {"PoseidonUpgrade", "CodexData_0131"},
+    {"AthenaUpgrade", "CodexData_0134"},   {"AphroditeUpgrade", "CodexData_0140"},
+    {"ArtemisUpgrade", "CodexData_0143"},  {"AresUpgrade", "CodexData_0137"},
+    {"DionysusUpgrade", "CodexData_0146"}, {"HermesUpgrade", "CodexData_0149"},
+    {"DemeterUpgrade", "CodexData_Demeter_01"}, {"TrialUpgrade", "CodexData_0032"}};
 constexpr std::uint32_t kCodexTicks = 1200; // ~20 s at 60 ticks/s
 
 // Pact of Punishment conditions, in the game's order (MetaUpgradeData.lua ShrineUpgradeOrder).
@@ -772,9 +758,9 @@ void Reader::SampleDetail(const EdenDsmodHostApi& host, Snapshot& s) {
         std::string text;
         if (const char* c = ItemCodex(it.name))
             text = catalog_.NameOr(c);
-        for (const auto& c : kCodex) // a god's door: the god's Codex entry
-            if (it.name == c.name_id)
-                text = catalog_.NameOr(c.text_id);
+        for (const auto& [loot, codex] : kGodCodex)
+            if (it.name == loot)
+                text = catalog_.NameOr(codex);
         if (text.empty())
             text = catalog_.DescOr(it.name);
         if (text.size() > 1 && text.front() == '\'' && text.back() == '\'')

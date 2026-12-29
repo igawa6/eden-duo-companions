@@ -28,7 +28,7 @@ cmake -S native/modules -B /tmp/mods-android -G Ninja \
 cmake --build /tmp/mods-android --target dsmod-hades
 "$ANDROID_NDK/toolchains/llvm/prebuilt/<host>/bin/llvm-strip" --strip-all \
   -o dist/0100535012974000.so /tmp/mods-android/0100535012974000.so
-python3 tools/build_dualscreen_package.py --package packages/Hades --output dist --version 1.0.0 \
+python3 tools/build_dualscreen_package.py --package packages/Hades --output dist --version 1.0.1 \
   --module android-arm64-v8a=dist/0100535012974000.so --abi 1 \
   --build-id D41357A3DA356B09 --build-id C7C02B758C0E1840 --min-runtime 25
 ```
