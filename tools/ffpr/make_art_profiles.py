@@ -76,8 +76,15 @@ def generate(root, number, output):
         length, count, hash_, blocks = stream_recipe(name, bundle_table(file), sprite)
         if count < width * height * channels or count > 512 * 512 * 4:
             raise ValueError(f"Unrecognized texture size {file.name} {name}")
+        # Unity keeps log2 of the block height, in GOBs, in the Switch platform data.
+        blob = bytes(sprite.m_PlatformBlob or b"")
+        tile_gobs = 1 << int.from_bytes(blob[8:12], "little") if len(blob) >= 12 else 0
+        if tile_gobs == 1:
+            tile_gobs = 0
+        if tile_gobs > 32 or tile_gobs and channels != 4 or not tile_gobs and count != width * height * channels:
+            raise ValueError(f"Unrecognized tile layout {file.name} {name} {width}x{height} {count} {blob.hex()}")
         chosen[key] = len(recipes)
-        recipes.append((filename, length, count, hash_, width, height, channels, len(slices), len(blocks)))
+        recipes.append((filename, length, count, hash_, width, height, channels, len(slices), len(blocks), tile_gobs))
         slices.extend(blocks)
         return chosen[key]
 
@@ -111,10 +118,10 @@ def generate(root, number, output):
              "static const ArtSlice art_slices[] = {"]
     lines.extend("    {" + ", ".join(map(str, row)) + "}," for row in slices)
     lines += ["};", "static const ArtTexture art_textures[] = {"]
-    for path, length, count, hash_, width, height, channels, start, size in recipes:
+    for path, length, count, hash_, width, height, channels, start, size, tile_gobs in recipes:
         source = json.dumps("romfs:/Data/StreamingAssets/aa/Switch/" + path)
         lines.append(f"    {{{source}, {length}, {count}, 0x{hash_:08x}u, "
-                     f"{width}, {height}, {channels}, {start}, {size}}},")
+                     f"{width}, {height}, {channels}, {start}, {size}, {tile_gobs}}},")
     lines += ["};", "static const PartyArt party_art[] = {"]
     lines.extend(f"    {{{char}, {job}, {index}}}," for (char, job), index in sorted(party.items()) if index is not None)
     lines += ["};", "static const EnemyArt enemy_art[] = {"]

@@ -8,7 +8,7 @@ typedef struct ArtSlice {
 typedef struct ArtTexture {
     const char *path;
     uint32_t bundle_size, size, checksum;
-    uint16_t width, height, channels, first_slice, slice_count;
+    uint16_t width, height, channels, first_slice, slice_count, tile_gobs;
 } ArtTexture;
 
 typedef struct PartyArt { uint16_t character, job, texture; } PartyArt;
@@ -60,6 +60,24 @@ static int read_art(const EdenDsmodHostApi *host, const ArtTexture *texture, uin
     return written == texture->size && hash == texture->checksum;
 }
 
+/* Some sprites use the Switch's block-linear layout: 64-byte by 8-row tiles
+ * (GOBs), stacked tile_gobs high. Put them back into plain rows. */
+static int untile_art(const ArtTexture *texture, const uint8_t *tiled, uint8_t *rows) {
+    size_t row_bytes = (size_t)texture->width * texture->channels;
+    size_t columns = (row_bytes + 63) / 64, tall = texture->tile_gobs;
+    size_t bands = (texture->height + 8 * tall - 1) / (8 * tall);
+    if (texture->channels != 4 || columns * bands * tall * 512 > texture->size) return 0;
+    for (size_t y = 0; y < texture->height; ++y) {
+        for (size_t x = 0; x < row_bytes; x += 16) {
+            size_t gob = (y / (8 * tall) * columns + x / 64) * tall + y % (8 * tall) / 8;
+            size_t offset = gob * 512 + x % 64 / 32 * 256 + y % 8 / 2 * 64 + x % 32 / 16 * 32 + y % 2 * 16;
+            size_t count = row_bytes - x < 16 ? row_bytes - x : 16;
+            memcpy(rows + y * row_bytes + x, tiled + offset, count);
+        }
+    }
+    return 1;
+}
+
 /* Unity's raw textures start at the bottom row. Trim transparent pixels and
  * center on a square so every HUD thumbnail keeps the original proportions. */
 static unsigned square_art(const ArtTexture *texture, const uint8_t *source, uint8_t *output) {
@@ -94,7 +112,7 @@ static unsigned square_art(const ArtTexture *texture, const uint8_t *source, uin
 
 static int art_load(const EdenDsmodHostApi *host, const char *key, void *receiver, EdenDsmodImageSink sink) {
     static const char prefix[] = ART_KEY;
-    static uint8_t source[ArtSide * ArtSide * 4], output[ArtSide * ArtSide * 4];
+    static uint8_t source[ArtSide * ArtSide * 4], rows[ArtSide * ArtSide * 4], output[ArtSide * ArtSide * 4];
     for (size_t i = 0; i < sizeof(prefix) - 1; ++i)
         if (key[i] != prefix[i]) return 0;
     key += sizeof(prefix) - 1;
@@ -107,7 +125,12 @@ static int art_load(const EdenDsmodHostApi *host, const char *key, void *receive
     }
     const ArtTexture *texture = &art_textures[index];
     if (!host || !host->read_romfs || texture->size > sizeof(source) || !read_art(host, texture, source)) return 0;
-    unsigned side = square_art(texture, source, output);
+    const uint8_t *pixels = source;
+    if (texture->tile_gobs) {
+        if (!untile_art(texture, source, rows)) return 0;
+        pixels = rows;
+    }
+    unsigned side = square_art(texture, pixels, output);
     if (!side) return 0;
     sink(receiver, side, side, output, (size_t)side * side * 4);
     return 1;

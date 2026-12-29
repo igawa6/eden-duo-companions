@@ -15,7 +15,7 @@
     "libraries": {
       "android-arm64-v8a": {
         "path": "modules/android-arm64-v8a/01002E2014158000.so",
-        "sha256": "cfdca11f33353d06c1e5cfc58a851677b81b7cd8f9062e512e944a6cb10366db"
+        "sha256": "c9802e8a2309c956cefe4af130d79d91f47b5ed5d0e4c93ab3e7b8f1b802d317"
       }
     },
     "texture_readback": true
@@ -645,7 +645,7 @@
           ],
           "text_scale": 2,
           "color": "#FFABB6CC",
-          "text": "V1.0.0",
+          "text": "V1.0.1",
           "align": "right"
         },
         {
@@ -22411,7 +22411,7 @@
           ],
           "text_scale": 2,
           "color": "#FFABB6CC",
-          "text": "V1.0.0",
+          "text": "V1.0.1",
           "align": "right"
         },
         {
@@ -28894,7 +28894,7 @@
           ],
           "text_scale": 2,
           "color": "#FFABB6CC",
-          "text": "V1.0.0",
+          "text": "V1.0.1",
           "align": "right"
         },
         {
@@ -40451,7 +40451,7 @@
           ],
           "text_scale": 2,
           "color": "#FFABB6CC",
-          "text": "V1.0.0",
+          "text": "V1.0.1",
           "align": "right"
         },
         {
@@ -46729,7 +46729,7 @@
           ],
           "text_scale": 2,
           "color": "#FFABB6CC",
-          "text": "V1.0.0",
+          "text": "V1.0.1",
           "align": "right"
         },
         {
@@ -53215,7 +53215,7 @@
           ],
           "text_scale": 2,
           "color": "#FFABB6CC",
-          "text": "V1.0.0",
+          "text": "V1.0.1",
           "align": "right"
         },
         {
@@ -60799,7 +60799,7 @@
           ],
           "text_scale": 2,
           "color": "#FFABB6CC",
-          "text": "V1.0.0",
+          "text": "V1.0.1",
           "align": "right"
         },
         {
@@ -67607,7 +67607,7 @@
           ],
           "text_scale": 2,
           "color": "#FFABB6CC",
-          "text": "V1.0.0",
+          "text": "V1.0.1",
           "align": "right"
         },
         {
@@ -73491,7 +73491,7 @@
           ],
           "text_scale": 3,
           "color": "#FFF5F6FF",
-          "text": "FINAL FANTASY III COMPANION V1.0.0"
+          "text": "FINAL FANTASY III COMPANION V1.0.1"
         },
         {
           "type": "label",

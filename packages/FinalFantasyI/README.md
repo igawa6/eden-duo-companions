@@ -1,4 +1,4 @@
-# FINAL FANTASY I (Pixel Remaster) companion 1.0.0
+# FINAL FANTASY I (Pixel Remaster) companion 1.0.1
 
 A second-screen companion for FINAL FANTASY I (Pixel Remaster): the game's minimap and world map with the party marker, an enemy list with HP during battles, party HP and status, session statistics and a list of the enemies met.
 
