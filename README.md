@@ -86,6 +86,8 @@ This repository holds the companion source code, packages, documentation and scr
 | 66 | [OCTOPATH TRAVELER](#octopath-traveler) | `010057D006492000` | 1.0.5 (v327680) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/octopath-traveler-1.0.0) | ⭐<br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
 | 67 | [Hades](#hades) | `0100535012974000` | Base, v589824 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-1.0.0) | ⭐<br><a href="https://github.com/nathacks"><img src="https://img.shields.io/badge/nathacks-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="nathacks"></a> |
 | 68 | [Rhythm Heaven Groove](#rhythm-heaven-groove) | `0100D9F01D474000` | Base (no update) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/rhythm-heaven-groove-1.0.0) | ⭐<br><a href="https://github.com/yizerah"><img src="https://img.shields.io/badge/yizerah-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="yizerah"></a> |
+| 69 | [XCOM 2](#xcom-2) (XCOM 2 Collection) | `0100D0B00FB74001` | v131072 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xcom-2-1.3.16) | ⭐<br><a href="https://github.com/montotech"><img src="https://img.shields.io/badge/montotech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="montotech"></a> |
+| 70 | [XCOM 2: War of the Chosen](#xcom-2-war-of-the-chosen) (XCOM 2 Collection) | `0100D0B00FB74002` | v131072 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xcom-2-war-of-the-chosen-1.3.16) | ⭐<br><a href="https://github.com/montotech"><img src="https://img.shields.io/badge/montotech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="montotech"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -2131,6 +2133,64 @@ The companion patches the running game's code to record each press; see the [pac
 - **Compatibility.** The base game without updates. Tested by the author on an AYN Thor with Eden Duo 1.4.2 and Peanuts Native; not every stage and remix has been played.
 
 Contributed by [yizerah](https://github.com/yizerah). Code: GPL-3.0-or-later. [Build and test](tools/rhythm-heaven-groove/README.md)
+
+</details>
+
+---
+
+<a id="xcom-2"></a>
+
+## XCOM 2
+
+<details>
+<summary>Details</summary>
+
+`0100D0B00FB74001` · XCOM 2 Collection, update v131072 (build `D76A84B068F61C70`) · companion 1.3.16 · runtime 25 · Android only
+
+| Mission | Aiming | HUD | Avenger |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/xcom-2/01-mission.png" width="220" alt="XCOM 2: Mission"> | <img src="screenshots/xcom-2/02-aiming.png" width="220" alt="XCOM 2: Aiming"> | <img src="screenshots/xcom-2/03-hud.png" width="220" alt="XCOM 2: HUD"> | <img src="screenshots/xcom-2/04-avenger.png" width="220" alt="XCOM 2: The Avenger"> |
+
+<sub>The bottom screen on an AYN Thor, in a real game.</sub>
+
+The mission at a glance for XCOM 2: the squad as cards with health, cover, actions left and grenades, the selected soldier's stats and weapon, the enemies in sight with their health, armor and shield, and the ability bar. While you aim, the enemies panel becomes the shot panel: hit and crit chance with the game's breakdown, damage, ammo, and what the shot would take off the target, shield and armor counted. Abilities without a hit chance show their target too: the enemy Combat Protocol hits, or the squadmate a heal is for and what it gives back. The mission's timer shows turns left, soldiers left or the security level in the game's own colour. On the Avenger it shows the resource bar, research, engineering, the armory, the Geoscape's missions, the Avatar Project, the roster and the objectives.
+
+- **Touch control.** Tap a soldier card to select that soldier, an ability tile to choose it, a target's head to aim at it. The module presses the game's own buttons for you, one at a time; END TURN takes two taps, and CALL SKYRANGER (`R3`) appears when the game offers it.
+- **Hide the top screen's HUD.** One switch for each part (ability bar, soldier info, weapon, objectives, turn timer, concealment, button hints, health bars, enemy heads, shot details, the talking head, and on the Avenger the resource bar, clock, events, objectives, warnings, tabs, hints, the Avatar Project's meter and the talking head), with Immersive, Minimal and Vanilla presets. The choices are kept.
+- **How it works.** The module reads the game through Unreal Engine 3's own reflection: three addresses are pinned for this build, and everything else is looked up by name at run time. Its only writes are the HUD switches: a part you hide has its visible bit and opacity cleared (the Avatar Project's meter, which the game shows again every second, is also moved above the screen), and is handed back to the game when you show it again.
+- **Compatibility.** Update v131072 only. Tested by the author on Peanuts Native on an AYN Thor and a Retroid Pocket Duo (missions, aiming, touch control, the Avenger, the HUD switches), and on Eden Duo 1.4.2 on the AYN Thor outside missions. Two layouts: 4:3 and the Thor's narrower screen (`canvas_alt`).
+- **Installing on Eden Duo.** The collection's game list entry is `0100D0B00FB74000`, but XCOM 2 runs as `0100D0B00FB74001` and War of the Chosen as `0100D0B00FB74002`, so the Add-ons installer refuses the package as "for a different game". Unzip it into `files/load/<that title ID>/<any name>/` instead.
+
+The companion ships no game art or text: names and text come from your own running game, and every picture is its own. Font: Barlow Condensed (SIL OFL 1.1).
+Contributed by [montotech](https://github.com/montotech). Code: GPL-3.0-or-later. [Build and test](packages/XCOM2Tactical/README.md)
+
+</details>
+
+<a id="xcom-2-war-of-the-chosen"></a>
+
+## XCOM 2: War of the Chosen
+
+<details>
+<summary>Details</summary>
+
+`0100D0B00FB74002` · XCOM 2 Collection, update v131072 (build `2AA620F5ACDA9754`) · companion 1.3.16 · runtime 25 · Android only
+
+| Mission | Aiming | Avenger |
+|:---:|:---:|:---:|
+| <img src="screenshots/xcom-2-war-of-the-chosen/01-mission.png" width="220" alt="XCOM 2: War of the Chosen: Mission"> | <img src="screenshots/xcom-2-war-of-the-chosen/02-aiming.png" width="220" alt="XCOM 2: War of the Chosen: Aiming"> | <img src="screenshots/xcom-2-war-of-the-chosen/03-avenger.png" width="220" alt="XCOM 2: War of the Chosen: Avenger"> |
+
+<sub>The bottom screen on an AYN Thor, in a real game.</sub>
+
+Everything the XCOM 2 companion shows, for War of the Chosen (the same module, built for its program), plus each soldier's Will as the game's own bar, and its own Command page: the factions you have met with their influence and resistance orders, and the Chosen you have met with their knowledge level, strengths and weaknesses. In a mission, tap a Chosen in the enemies list for its profile: health, armor, shield and the weaknesses and strengths the game has revealed. Covert actions, dark events and, once the game reveals it, the Avatar Project are on the Avenger's pages.
+
+- **Touch control.** Tap a soldier card to select that soldier, an ability tile to choose it, a target's head to aim at it. The module presses the game's own buttons for you, one at a time; END TURN takes two taps, and CALL SKYRANGER (`R3`) appears when the game offers it.
+- **Hide the top screen's HUD.** One switch for each part (ability bar, soldier info, weapon, objectives, turn timer, concealment, button hints, health bars, enemy heads, shot details, the talking head, the SITREP, and on the Avenger the resource bar, clock, events, objectives, warnings, tabs, hints, the Avatar Project's meter and the talking head), with Immersive, Minimal and Vanilla presets. The choices are kept.
+- **How it works.** The module reads the game through Unreal Engine 3's own reflection: three addresses are pinned for this build, and everything else is looked up by name at run time. Its only writes are the HUD switches: a part you hide has its visible bit and opacity cleared (the Avatar Project's meter, which the game shows again every second, is also moved above the screen), and is handed back to the game when you show it again.
+- **Compatibility.** Update v131072 only. Tested by the author on Peanuts Native on an AYN Thor and a Retroid Pocket Duo (missions, aiming, touch control, the Avenger, the HUD switches), and on Eden Duo 1.4.2 on the AYN Thor outside missions. Two layouts: 4:3 and the Thor's narrower screen (`canvas_alt`).
+- **Installing on Eden Duo.** The collection's game list entry is `0100D0B00FB74000`, but XCOM 2 runs as `0100D0B00FB74001` and War of the Chosen as `0100D0B00FB74002`, so the Add-ons installer refuses the package as "for a different game". Unzip it into `files/load/<that title ID>/<any name>/` instead.
+
+The companion ships no game art or text: names and text come from your own running game, and every picture is its own. Font: Barlow Condensed (SIL OFL 1.1).
+Contributed by [montotech](https://github.com/montotech). Code: GPL-3.0-or-later. [Build and test](packages/WaroftheChosenTactical/README.md)
 
 </details>
 

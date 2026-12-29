@@ -1,0 +1,31 @@
+<!DOCTYPE html><html><head><style>
+@font-face{font-family:F;src:url(BarlowCondensed-SemiBold.ttf)}
+</style></head><body><canvas id=c></canvas><pre id=out></pre><script>
+(async()=>{
+await document.fonts.load('80px F');
+const SIZE=80, FIRST=32, LAST=0xD7, PAD=3, W=1024;
+const c=document.getElementById('c'), x=c.getContext('2d');
+x.font=SIZE+'px F';
+const cap=x.measureText('H').actualBoundingBoxAscent;
+const want=new Set();for(let i=32;i<127;i++)want.add(i);[0xB7,0xD7,0xB0].forEach(v=>want.add(v));
+const gl=[];let px=PAD,py=PAD,rowh=0;
+const boxes=[];
+for(let cp=FIRST;cp<=LAST;cp++){
+  if(!want.has(cp)){gl.push([0,0,0,0,0,0,0]);continue;}
+  const ch=String.fromCodePoint(cp), m=x.measureText(ch);
+  const l=Math.floor(-m.actualBoundingBoxLeft), r=Math.ceil(m.actualBoundingBoxRight);
+  const t=Math.ceil(m.actualBoundingBoxAscent), b=Math.ceil(m.actualBoundingBoxDescent);
+  const w=Math.max(0,r-l), h=Math.max(0,t+b);
+  if(w==0||h==0){gl.push([0,0,0,0,0,0,Math.round(m.width)]);continue;}
+  if(px+w+PAD>W){px=PAD;py+=rowh+PAD;rowh=0;}
+  boxes.push([ch,px-l,py+t]);
+  gl.push([px,py,w,h,l,t,Math.round(m.width)]);
+  px+=w+PAD+1; rowh=Math.max(rowh,h);
+}
+c.width=W; c.height=py+rowh+PAD;
+x.font=SIZE+'px F'; x.fillStyle='#fff'; x.textBaseline='alphabetic';
+for(const [ch,ox,oy] of boxes) x.fillText(ch,ox,oy);
+document.getElementById('out').textContent=JSON.stringify({line_height:Math.round(cap),first:FIRST,glyphs:gl,png:c.toDataURL('image/png')});
+document.title='done';
+})();
+</script></body></html>
