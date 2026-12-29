@@ -1,0 +1,2830 @@
+// SPDX-FileCopyrightText: Copyright 2026 Unicorn Overlord Companion Contributors
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "core/mods/dsmod_module_abi.h"
+#include "core/mods/dsmod_module_extensions.h"
+#include "uo_data.h"
+#include "uo_cpk.h"
+
+#include <math.h>
+#include <stdarg.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define UO_TITLE_ID UINT64_C(0x010069401ADB8000)
+#define UO_BUILD_FULL "C841FFE2717FF03A13990480C51DA73F091C04FA000000000000000000000000"
+#define UO_BUILD_SHORT "C841FFE2717FF03A"
+#ifdef __cplusplus
+#define EXPORT extern "C" __attribute__((visibility("default")))
+#else
+#define EXPORT __attribute__((visibility("default")))
+#endif
+
+/* Verified v1.05 (C841FFE2717FF03A) main-relative offsets */
+enum {
+    OFF_CLASS_TABLE     = 0x00D2DFC8u, /* .rodata, stride 0x58, 75 entries */
+    OFF_CHARA_IMG_TABLE = 0x0276DD98u, /* .data, stride 0x48, indexed by name_id -> "CharaImgXXX" */
+    OFF_TOWN_DEF_TABLE  = 0x027DF1E8u, /* .data, stride 0x90, 485 entries (+0x10=ft, +0x54=max_del) */
+    OFF_RAPPORT_CONVS   = 0x027F7CD8u, /* .data, stride 0x28, 376 entries */
+    OFF_QUEST_TABLE     = 0x028039A0u, /* .data, stride 0x40, 187 entries */
+    OFF_STAGE_DEF_TABLE = 0x028C19F8u, /* .data, stride 0x50, 164 entries (+0x00=code, +0x30=d/h/m) */
+    OFF_SAVE_MGR_PTR    = 0x028FE100u, /* .bss -> [+0xF8] = SAVE_BUF */
+    OFF_FIELD_MGR_PTR   = 0x02904348u, /* .bss -> Overworld Field Manager */
+    OFF_WORLD_MAP_PTR   = 0x02904360u, /* .bss -> WorldMapMgr (+0x2C10C = w, h, ..., sx, sy) */
+    OFF_STAGE_MGR_PTR   = 0x02904948u, /* .bss -> Active Stage Battle Manager */
+    OFF_FL_MINIMAP_PTR  = 0x03914D28u, /* .bss -> UcUI_FlMiniMap* singleton */
+    OFF_PARAM_MGR_PTR   = 0x03AF67F0u, /* .bss -> ParamMgr -> [+0x8] float table (3788/3789) */
+
+    SAVE_GOLD           = 0x000020u,
+    SAVE_FAME           = 0x000024u,
+    SAVE_ITEMS          = 0x0000A0u, /* stride 20, max 3800 */
+    SAVE_CHARAS         = 0x02AF40u, /* stride 464, max 500 */
+    SAVE_CHARA_COUNT    = 0x063984u,
+    SAVE_SQUADS         = 0x10D870u, /* stride 1720, 10 squads */
+    SAVE_BONDS          = 0x1B5830u, /* stride 1316, max 164 */
+    SAVE_QMARK_NAMES    = 0x3EC180u, /* 512 x 0x40 active quest marker names */
+    SAVE_QMARK_POS      = 0x3F4180u, /* 512 x 8 (float x, float y) */
+    SAVE_QMARK_QID      = 0x3F5180u, /* 512 x 4 (int32 quest_id) */
+    SAVE_QUEST_STATUS   = 0x422980u, /* u32[188]: 1=pre, 2=open, 3=done, 4=fail */
+    SAVE_PINNED_QUEST   = 0x4231A0u, /* i32, -1 if none */
+
+    FIELD_CLOCK_FRAMES  = 0x00AD78u,
+    FIELD_SYM_MGR_PTR   = 0x00AE40u, /* -> [+0x3F8] -> [+0xB0] X, [+0xB8] Y */
+    FIELD_IN_STAGE_PTR  = 0x00AEC8u,
+
+    STAGE_TIMER_FRAMES  = 0x0008B0u, /* Special sub-event countdown timer (UcUI_StTimer) */
+    STAGE_ELAPSED_REAL  = 0x000908u, /* Real-time battle frames elapsed (+1/frame) */
+    STAGE_CLOCK_FRAMES  = 0x0009B8u, /* Stage in-game clock frames (+Param(632)/frame, /3600 = mins) */
+    STAGE_LIMIT_OVR     = 0x0009D0u, /* Optional limit override: i16 days, i8 hours, i8 mins */
+    STAGE_VALOR_GAUGE   = 0x0009E4u,
+    STAGE_VALOR_PTS     = 0x0009E8u,
+    STAGE_UNIT_MGR_PTR  = 0x000AC8u,
+    STAGE_SCRIPT_PTR    = 0x0012B0u, /* -> [+0x108] -> [+0xF0] stage code std::string */
+
+    MAX_CHARS           = 200,
+    MAX_SQUADS          = 10,
+    MAX_STAGE_UNITS     = 12,
+    MAX_STAGE_ENEMIES   = 24,
+    MAX_STAGE_DEFS      = 164,
+    MAX_BAT_HQ          = 4,
+    MAX_BAT_BASE        = 24,
+    MAX_BAT_STRUCT      = 24,
+    MAX_BAT_COL         = 24,
+    MAX_MAP_RAPPORT     = 16,
+    MAX_MAP_PQ          = 4,
+    MAX_MAP_Q           = 24,
+    MAX_MAP_DEL         = 32,
+    MAX_MAP_TOWN        = 48,
+    MAX_MAP_FORT        = 32,
+    MAX_MAP_TASK        = 32,
+    MAX_MAP_COL         = 32,
+    MAX_TOWN_DEFS       = 485,
+    MAX_CONVS           = 380,
+    MAX_QUESTS          = 188,
+    MAX_CHARA_IMGS      = 256,
+    MAX_BOND_PAIRS      = 512,
+    ALLY_ROWS           = 6,
+    RAPPORT_ROWS        = 6,
+    QUEST_ROWS          = 6,
+    BATTLE_ROWS         = 4,
+};
+
+typedef struct ClassMeta {
+    uint8_t stam;
+    uint8_t f50; /* bit0=promo, 2=inf, 3=cav, 4=fly, 5=arm, 6=scout, 7=arch */
+    uint8_t f51; /* bit0=caster, 4=healer, 5=magic, 6=can_promo */
+} ClassMeta;
+
+typedef struct RapportConvDef {
+    uint16_t name_a;
+    uint16_t name_b;
+    uint8_t conv_lv; /* 1..3 */
+    float pos_x;
+    float pos_y;
+} RapportConvDef;
+
+typedef struct QuestDef {
+    uint16_t id;
+    uint8_t qtype;  /* 0=Main, 1=Side, 2=Overworld, 3=Liberation, 4=Treasure */
+    uint8_t region; /* UoRegion */
+    char code[36];
+} QuestDef;
+
+typedef struct LiveChar {
+    uint32_t cid;
+    uint32_t form_id;
+    uint16_t name_id;
+    uint16_t lv;
+    uint32_t exp;
+    uint8_t cls;
+    uint8_t grid_pos; /* 0..5, 0xFF=bench */
+    uint8_t status;   /* bit0=leader, bit4=merc, bit5=inactive */
+    uint8_t dew_sum;
+    uint8_t eq_count;
+    uint8_t squad_idx; /* 0..9, 0xFF=bench */
+    uint8_t ap;
+    uint8_t pp;
+    uint8_t stam;
+    uint8_t promoted;
+    uint8_t can_promote;
+    uint8_t f50;
+    uint8_t f51;
+    uint16_t rapport_hearts;
+    char name[48];
+} LiveChar;
+
+typedef struct LiveSquad {
+    uint32_t squad_id;
+    uint8_t valid;
+    uint8_t max_slots;
+    uint8_t member_count;
+    int16_t slot_char_idx[6]; /* index into State.chars, -1 if empty */
+    int16_t leader_char_idx;
+    int avg_lv;
+    int rapport_links;
+} LiveSquad;
+
+typedef struct BondPair {
+    int16_t idx_a;
+    int16_t idx_b;
+    uint16_t pts;
+    uint16_t watched;
+    uint8_t lv;          /* 0..3 */
+    uint8_t max_convs;   /* 0..3 from game table */
+    uint8_t ready_conv;  /* 1..3 if an unwatched conv is ready now, else 0 */
+    uint16_t pts_to_next;
+    float conv_x;
+    float conv_y;
+    uint8_t has_conv_pos;
+} BondPair;
+
+typedef struct StageUnit {
+    uint32_t hp;
+    uint32_t max_hp;
+    int16_t stamina;
+    int16_t max_stamina;
+    uint32_t state;
+    float x;
+    float y;
+    uint8_t has_pos;
+    uint16_t leader_name_id;
+    char name[32];
+} StageUnit;
+
+typedef struct StageEnemy {
+    uint32_t hp;
+    uint32_t max_hp;
+    float x;
+    float y;
+} StageEnemy;
+
+typedef struct TownDef {
+    uint8_t fac_type;
+    uint8_t max_del;
+} TownDef;
+
+typedef struct StageDef {
+    char code[28];
+    uint32_t limit_mins;
+} StageDef;
+
+typedef struct MapPin {
+    float x;
+    float y;
+} MapPin;
+
+typedef struct UoState {
+    /* Cached static tables read from guest main & RomFS MsgSheet .fms once */
+    int tables_loaded;
+    int fms_loaded;
+    int fms_tries;
+    ClassMeta classes[80];
+    RapportConvDef convs[MAX_CONVS];
+    int conv_count;
+    QuestDef quests[MAX_QUESTS];
+    int quest_def_count;
+    TownDef town_defs[MAX_TOWN_DEFS];
+    StageDef stage_defs[MAX_STAGE_DEFS];
+    int stage_def_count;
+    char chara_img[MAX_CHARA_IMGS][20];   /* indexed by name_id -> "CharaImgALN" */
+    char chara_names[MAX_CHARA_IMGS][40]; /* from MsgSheet/UcCharaList.fms[name_id] */
+    char class_names[80][36];             /* from MsgSheet/UcClassList.fms[class_id] */
+    char quest_titles[MAX_QUESTS][64];    /* from MsgSheet/UcQuestList.fms[qid] */
+    char region_names[6][24];             /* from MsgSheet/UcSysMsg.fms[1215..1219, 1227] */
+
+    /* Live telemetry */
+    int in_game;
+    uint32_t gold;
+    uint32_t fame;
+    int renown_rank;
+    uint32_t honors;
+    uint32_t coliseum_coins;
+    uint32_t divine_shards;
+    int item_types;
+    int equip_count;
+
+    /* Overworld & stage */
+    int in_stage;
+    uint64_t clock_frames;
+    int clock_hour;
+    int clock_min;
+    int is_night;
+    int has_pos;
+    float pos_x;
+    float pos_y;
+    int current_region;
+    uint32_t valor_pts;
+    uint32_t valor_gauge;
+    uint64_t stage_timer_frames;   /* 0x8B0: optional special sub-event countdown */
+    uint64_t stage_clock_frames;   /* 0x9B8: live stage clock (in-game mins = val / 3600) */
+    uint64_t stage_elapsed_real;   /* 0x908: real-time battle frames (+1/frame) */
+    uint32_t stage_limit_mins;     /* Stage time limit in in-game mins (from StageDef / override) */
+    uint64_t cached_smgr_ptr;
+    int stage_player_units;
+    int stage_enemy_units;
+    StageUnit stage_units[MAX_STAGE_UNITS];
+    int stage_unit_count;
+    StageEnemy stage_enemies[MAX_STAGE_ENEMIES];
+    int stage_enemy_count;
+    MapPin bat_hq_a[MAX_BAT_HQ];
+    int bat_hq_a_cnt;
+    MapPin bat_hq_e[MAX_BAT_HQ];
+    int bat_hq_e_cnt;
+    MapPin bat_base_a[MAX_BAT_BASE];
+    int bat_base_a_cnt;
+    MapPin bat_base_e[MAX_BAT_BASE];
+    int bat_base_e_cnt;
+    MapPin bat_struct[MAX_BAT_STRUCT];
+    int bat_struct_cnt;
+    MapPin bat_col[MAX_BAT_COL];
+    int bat_col_cnt;
+
+    /* Roster, squads, bonds, quests */
+    LiveChar chars[MAX_CHARS];
+    int char_count;
+    int unique_recruited_count;
+    uint8_t hero_recruited[UO_HERO_COUNT];
+    uint8_t region_visited[6];
+
+    LiveSquad squads[MAX_SQUADS];
+    int active_squad_count;
+
+    BondPair bonds[MAX_BOND_PAIRS];
+    int bond_count;
+    int ready_conv_count;
+    int promotable_count;
+
+    uint8_t quest_status[MAX_QUESTS];
+    int pinned_quest_id;
+    int active_quest_count;
+    int completed_quest_count;
+
+    /* UI selection state */
+    int sel_squad;
+    int squad_view;     /* 0=Formation & Advisor, 1=Class Counter Matrix */
+    int ally_filter;    /* 0=Recruited, 1=Bench, 2=Promotable, 3=Unrecruited */
+    int ally_page;
+    int ally_sel_row;
+    int rapport_filter; /* 0=Ready Convs, 1=Near Next Lv, 2=All Bonds */
+    int rapport_page;
+    int quest_filter;   /* 0=Active, 1=Completed, 2=By Region, 3=Missables */
+    int quest_page;
+    int q_row_qid[QUEST_ROWS]; /* quest_id currently shown on each row (for tap-to-pin) */
+    int pending_pin_write;
+    int32_t pending_pin_qid;
+    int map_filter;     /* 0=All, 1=Deliveries, 2=Towns, 3=Quests, 4=Tasks, 5=Rapport */
+    int guide_tab;      /* 0=Economy, 1=Counters, 2=Tactics, 3=Valor & Towns */
+    int battle_page;
+
+    /* Live Overworld map pins (sampled at 4 Hz from sym_mgr + SAVE_BUF) */
+    MapPin pin_pq[MAX_MAP_PQ];
+    int pin_pq_cnt;
+    MapPin pin_q[MAX_MAP_Q];
+    int pin_q_cnt;
+    MapPin pin_del[MAX_MAP_DEL];
+    int pin_del_cnt;
+    MapPin pin_town[MAX_MAP_TOWN];
+    int pin_town_cnt;
+    MapPin pin_fort[MAX_MAP_FORT];
+    int pin_fort_cnt;
+    MapPin pin_task[MAX_MAP_TASK];
+    int pin_task_cnt;
+    MapPin pin_col[MAX_MAP_COL];
+    int pin_col_cnt;
+
+    /* Settings flags read from host snapshot */
+    int hide_spoilers;
+    int show_tips;
+    int show_rapport_locs;
+    int auto_battle;
+    int hide_top_minimap; /* 0=Off, 1=Map Tab, 2=Map + Battle */
+
+    /* Tracked UI pointers whose +0x408 draw-hide bit we modified (for clean restore) */
+    uint64_t fl_hidden_ptr;
+    uint64_t wi_hidden_ptr;
+    uint64_t clk_hidden_ptr;
+    uint64_t st_hidden_ptr;
+    int ticks_since_sample;
+
+    /* Live world-to-Minimap_BG.ftx transform (0x225694 + 0x3f0f9c) */
+    int has_map_xform;
+    float map_ox, map_oy;
+    float map_sx, map_sy;
+    float map_pad_x, map_pad_y;
+    int map_w, map_h;
+
+    uint64_t last_heavy_tick;
+} UoState;
+
+/* ---------- safe memory helpers ---------- */
+static int rmem(const EdenDsmodHostApi *h, uint64_t addr, void *out, size_t sz) {
+    if (!h || !addr || addr < 0x10000000ULL) return 0;
+    return h->read_memory(h->userdata, addr, out, sz) != 0;
+}
+
+static uint64_t ru64(const EdenDsmodHostApi *h, uint64_t addr) {
+    uint64_t v = 0;
+    return rmem(h, addr, &v, sizeof(v)) ? v : 0;
+}
+
+static uint32_t ru32(const EdenDsmodHostApi *h, uint64_t addr) {
+    uint32_t v = 0;
+    return rmem(h, addr, &v, sizeof(v)) ? v : 0;
+}
+
+static int32_t ri32(const EdenDsmodHostApi *h, uint64_t addr) {
+    int32_t v = 0;
+    return rmem(h, addr, &v, sizeof(v)) ? v : 0;
+}
+
+static int16_t ri16(const EdenDsmodHostApi *h, uint64_t addr) {
+    int16_t v = 0;
+    return rmem(h, addr, &v, sizeof(v)) ? v : 0;
+}
+
+static float rf32(const EdenDsmodHostApi *h, uint64_t addr, int *ok) {
+    float v = 0.0f;
+    int res = rmem(h, addr, &v, sizeof(v));
+    if (ok) *ok = res;
+    return res ? v : 0.0f;
+}
+
+static uint64_t data_addr(const EdenDsmodHostApi *h, uint32_t off, int64_t reloc) {
+    uint64_t a = h->main_base + off;
+    if (reloc != 0 && !h->is_mapped(h->userdata, a, 8)) {
+        a = (uint64_t)((int64_t)h->main_base + (int64_t)off + reloc);
+    }
+    return a;
+}
+
+static void pub_i(const EdenDsmodHostApi *h, const char *k, int64_t v) {
+    h->publish_i64(h->userdata, k, v);
+}
+
+static void pub_f(const EdenDsmodHostApi *h, const char *k, double v) {
+    if (h->publish_f64) h->publish_f64(h->userdata, k, v);
+}
+
+static void pub_s(const EdenDsmodHostApi *h, const char *k, const char *v) {
+    h->publish_text(h->userdata, k, v ? v : "");
+}
+
+static void pub_sf(const EdenDsmodHostApi *h, const char *k, const char *fmt, ...) {
+    char buf[256];
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(buf, sizeof(buf), fmt, ap);
+    va_end(ap);
+    h->publish_text(h->userdata, k, buf);
+}
+
+static void format_num(uint32_t v, char *out, size_t cap) {
+    if (v >= 1000000u)
+        snprintf(out, cap, "%u,%03u,%03u", v / 1000000u, (v / 1000u) % 1000u, v % 1000u);
+    else if (v >= 1000u)
+        snprintf(out, cap, "%u,%03u", v / 1000u, v % 1000u);
+    else
+        snprintf(out, cap, "%u", v);
+}
+
+static int infer_region_from_code(const char *code) {
+    if (!code || !code[0]) return UO_REG_OTHER;
+    if (strstr(code, "_C") || strstr(code, "_CORNIA")) return UO_REG_CORNIA;
+    if (strstr(code, "_D") || strstr(code, "INTRO_D")) return UO_REG_DRAKENHOLD;
+    if (strstr(code, "_E") || strstr(code, "INTRO_E")) return UO_REG_ELHEIM;
+    if (strstr(code, "_B") || strstr(code, "INTRO_B")) return UO_REG_BASTORIAS;
+    if (strstr(code, "_A") || strstr(code, "INTRO_A")) return UO_REG_ALBION;
+    if (strstr(code, "_Z")) return UO_REG_CORNIA;
+    return UO_REG_OTHER;
+}
+
+static int infer_region_from_pos(float x, float y) {
+    /* Approximate Fevrith world map quadrants from overworld coordinates */
+    if (x < -12000.0f) return UO_REG_ALBION;
+    if (y < -4000.0f) return UO_REG_BASTORIAS;
+    if (x > 3500.0f && y > 1000.0f) return UO_REG_DRAKENHOLD;
+    if (x < -4000.0f && y > 9000.0f) return UO_REG_ELHEIM;
+    return UO_REG_CORNIA;
+}
+
+static const char *uo_region_name(const UoState *st, int reg) {
+    if (reg < 0 || reg >= 6) reg = 5;
+    if (st && st->region_names[reg][0]) return st->region_names[reg];
+    static const char *const FALLBACK[6] = {
+        "Region 1", "Region 2", "Region 3", "Region 4", "Region 5", "Overworld"
+    };
+    return FALLBACK[reg];
+}
+
+static const char *uo_hero_name(const UoState *st, uint16_t nid, char *fallback, size_t cap) {
+    if (st && nid > 0 && nid < MAX_CHARA_IMGS && st->chara_names[nid][0]) {
+        return st->chara_names[nid];
+    }
+    snprintf(fallback, cap, "Ally #%u", (unsigned)nid);
+    return fallback;
+}
+
+static const char *uo_cls_name(const UoState *st, uint8_t cls, char *fallback, size_t cap) {
+    if (st && cls > 0 && cls < 80 && st->class_names[cls][0]) {
+        return st->class_names[cls];
+    }
+    snprintf(fallback, cap, "Class #%u", (unsigned)cls);
+    return fallback;
+}
+
+static void uo_format_recruit_hint(const UoState *st, const UoHeroInfo *hi, char *out, size_t cap) {
+    const char *reg = uo_region_name(st, hi->region);
+    switch (hi->recruit_kind) {
+    case UO_REC_STORY:
+        snprintf(out, cap, "Story recruitment in %s.", reg);
+        break;
+    case UO_REC_SIDE:
+        snprintf(out, cap, "Side quest recruitment in %s.", reg);
+        break;
+    case UO_REC_OVERWORLD:
+        snprintf(out, cap, "Overworld encounter or town liberation in %s.", reg);
+        break;
+    case UO_REC_COLISEUM:
+        snprintf(out, cap, "Arena / Coliseum progression in %s.", reg);
+        break;
+    case UO_REC_SPARE:
+        snprintf(out, cap, "Missable in %s: spare or accept after battle.", reg);
+        break;
+    case UO_REC_TALK:
+        snprintf(out, cap, "Missable in %s: talk with a linked ally during battle, or spare.", reg);
+        break;
+    case UO_REC_SHARDS:
+        snprintf(out, cap, "Missable in %s: recruit linked ally and deliver Divine Shards.", reg);
+        break;
+    case UO_REC_DUEL:
+        snprintf(out, cap, "Missable in %s: duel with your squad leader during the side battle, then accept.", reg);
+        break;
+    case UO_REC_CHAIN:
+        snprintf(out, cap, "Missable in %s: spare during early quest to unlock recruitment later.", reg);
+        break;
+    default:
+        snprintf(out, cap, "Recruitable in %s.", reg);
+        break;
+    }
+}
+
+static void humanize_quest_code(const UoState *st, const char *code, char *out, size_t cap) {
+    const char *p = code;
+    if (strncmp(p, "UC_QUESTID_", 11) == 0) p += 11;
+    if (strncmp(p, "OW_", 3) == 0) p += 3;
+
+    if (strcmp(p, "INTRO_D") == 0) { snprintf(out, cap, "%s Main Entry", uo_region_name(st, UO_REG_DRAKENHOLD)); return; }
+    if (strcmp(p, "INTRO_E") == 0) { snprintf(out, cap, "%s Main Entry", uo_region_name(st, UO_REG_ELHEIM)); return; }
+    if (strcmp(p, "INTRO_B") == 0) { snprintf(out, cap, "%s Main Entry", uo_region_name(st, UO_REG_BASTORIAS)); return; }
+    if (strcmp(p, "INTRO_A") == 0) { snprintf(out, cap, "%s Main Entry", uo_region_name(st, UO_REG_ALBION)); return; }
+    if (strncmp(p, "TREASURE_", 9) == 0) { snprintf(out, cap, "Treasure Map %s", p + 9); return; }
+    if (strncmp(p, "ANGEL_", 6) == 0) { snprintf(out, cap, "Divine Shard Offering %s", p + 6); return; }
+    if (strncmp(p, "GRAVEYARD_", 10) == 0) { snprintf(out, cap, "Cemetery Restoration (%s)", p + 10); return; }
+    if (strncmp(p, "FREESTAGE", 9) == 0) { snprintf(out, cap, "Auxiliary Sigil Trial"); return; }
+    if (strncmp(p, "TU_MAP_", 7) == 0) { snprintf(out, cap, "Quarry / Map Survey %s", p + 7); return; }
+    if (strncmp(p, "TK_", 3) == 0) { snprintf(out, cap, "Town Liberation %s", p + 3); return; }
+    if (strncmp(p, "GK_", 3) == 0) { snprintf(out, cap, "Stronghold Siege %s", p + 3); return; }
+
+    /* Clean underscores -> spaces */
+    size_t j = 0;
+    for (size_t i = 0; p[i] && j + 1 < cap; ++i) {
+        out[j++] = (p[i] == '_') ? ' ' : p[i];
+    }
+    out[j] = '\0';
+}
+
+static void uo_quest_title(const UoState *st, int qid, char *out, size_t cap) {
+    if (st && qid > 0 && qid < MAX_QUESTS && st->quest_titles[qid][0]) {
+        snprintf(out, cap, "%s", st->quest_titles[qid]);
+        return;
+    }
+    if (st && qid > 0 && qid < MAX_QUESTS && st->quests[qid].code[0]) {
+        humanize_quest_code(st, st->quests[qid].code, out, cap);
+        return;
+    }
+    snprintf(out, cap, "Quest %d", qid);
+}
+
+/* Load character, class, quest, and region names live from RomFS MsgSheet .fms */
+static void load_fms_strings(UoState *st, const EdenDsmodHostApi *h) {
+    if (!st || !h || !h->read_romfs || st->fms_loaded) return;
+    if (st->fms_tries >= 10) return;
+    st->fms_tries++;
+
+    static const char *const LANG_CPKS[] = {
+        "Unicorn_US.CPK", "Unicorn_FR.CPK", "Unicorn_DE.CPK",
+        "Unicorn_ES.CPK", "Unicorn_IT.CPK"
+    };
+    const char *chosen = 0;
+    uint8_t *toc = 0;
+    uint64_t toc_off = 0, toc_sz = 0;
+    for (int i = 0; i < 5; ++i) {
+        toc = uo_cpk_open_toc(h, LANG_CPKS[i], &toc_off, &toc_sz);
+        if (toc) { chosen = LANG_CPKS[i]; break; }
+    }
+    if (!toc || !chosen) return;
+
+    int got_any = 0;
+    size_t fsz = 0;
+    uint8_t *buf = uo_cpk_read_from_toc(h, chosen, toc, toc_off, toc_sz, "MsgSheet", "UcCharaList.fms", &fsz);
+    if (buf) {
+        if (uo_fmsb_extract(buf, fsz, 0, MAX_CHARA_IMGS, &st->chara_names[0][0], sizeof(st->chara_names[0])) > 0)
+            got_any = 1;
+        free(buf);
+    }
+    buf = uo_cpk_read_from_toc(h, chosen, toc, toc_off, toc_sz, "MsgSheet", "UcClassList.fms", &fsz);
+    if (buf) {
+        if (uo_fmsb_extract(buf, fsz, 0, 80, &st->class_names[0][0], sizeof(st->class_names[0])) > 0)
+            got_any = 1;
+        free(buf);
+    }
+    buf = uo_cpk_read_from_toc(h, chosen, toc, toc_off, toc_sz, "MsgSheet", "UcQuestList.fms", &fsz);
+    if (buf) {
+        /* UcQuestList.fms[qid] holds the quest title for QuestDef id 0..186 */
+        uo_fmsb_extract(buf, fsz, 0, MAX_QUESTS, &st->quest_titles[0][0], sizeof(st->quest_titles[0]));
+        free(buf);
+    }
+    buf = uo_cpk_read_from_toc(h, chosen, toc, toc_off, toc_sz, "MsgSheet", "UcSysMsg.fms", &fsz);
+    if (buf) {
+        uo_fmsb_extract(buf, fsz, 1215, 5, &st->region_names[0][0], sizeof(st->region_names[0]));
+        uo_fmsb_extract(buf, fsz, 1227, 1, &st->region_names[5][0], sizeof(st->region_names[0]));
+        free(buf);
+    }
+    free(toc);
+    if (got_any) st->fms_loaded = 1;
+}
+
+/* ---------- one-time static table loading from running game ---------- */
+static void load_static_tables(UoState *st, const EdenDsmodHostApi *h, int64_t reloc) {
+    load_fms_strings(st, h);
+    if (st->tables_loaded) return;
+
+    /* 1. ClassDef table (.rodata @ 0xD2DFC8, stride 0x58) */
+    uint8_t cbuf[0x58];
+    int got_any_cls = 0;
+    for (int i = 1; i < 76; ++i) {
+        if (rmem(h, h->main_base + OFF_CLASS_TABLE + (uint64_t)i * 0x58u, cbuf, sizeof(cbuf))) {
+            uint32_t stam = 0;
+            memcpy(&stam, cbuf + 0x30, 4);
+            st->classes[i].stam = (uint8_t)(stam > 9 ? 6 : stam);
+            st->classes[i].f50 = cbuf[0x50];
+            st->classes[i].f51 = cbuf[0x51];
+            if (stam > 0) got_any_cls = 1;
+        }
+    }
+    if (!got_any_cls) return;
+
+    /* 2. Rapport Conv table (.data @ 0x27F7CD8, stride 0x28, 376 entries) */
+    uint64_t conv_base = data_addr(h, OFF_RAPPORT_CONVS, reloc);
+    uint8_t rbuf[0x28];
+    st->conv_count = 0;
+    for (int i = 1; i <= 376 && st->conv_count < MAX_CONVS; ++i) {
+        if (!rmem(h, conv_base + (uint64_t)i * 0x28u, rbuf, sizeof(rbuf))) break;
+        uint32_t id = 0, na = 0, nb = 0, clv = 0;
+        float px = 0.0f, py = 0.0f;
+        memcpy(&id, rbuf + 0x00, 4);
+        memcpy(&na, rbuf + 0x04, 4);
+        memcpy(&nb, rbuf + 0x08, 4);
+        memcpy(&clv, rbuf + 0x18, 4);
+        memcpy(&px, rbuf + 0x20, 4);
+        memcpy(&py, rbuf + 0x24, 4);
+        if (id == 0 || na == 0 || nb == 0 || clv == 0 || clv > 3) continue;
+        RapportConvDef *c = &st->convs[st->conv_count++];
+        c->name_a = (uint16_t)na;
+        c->name_b = (uint16_t)nb;
+        c->conv_lv = (uint8_t)clv;
+        c->pos_x = px;
+        c->pos_y = py;
+    }
+
+    /* 3. Quest Def table (.data @ 0x28039A0, stride 0x40, 187 entries) */
+    uint64_t q_base = data_addr(h, OFF_QUEST_TABLE, reloc);
+    uint8_t qbuf[0x40];
+    st->quest_def_count = 0;
+    for (int i = 1; i < MAX_QUESTS; ++i) {
+        if (!rmem(h, q_base + (uint64_t)i * 0x40u, qbuf, sizeof(qbuf))) break;
+        uint32_t qid = 0, qtype = 0;
+        uint64_t sptr = 0;
+        memcpy(&qid, qbuf + 0x00, 4);
+        memcpy(&sptr, qbuf + 0x08, 8);
+        memcpy(&qtype, qbuf + 0x10, 4);
+        if (qid != (uint32_t)i) continue;
+        QuestDef *qd = &st->quests[i];
+        qd->id = (uint16_t)qid;
+        qd->qtype = (uint8_t)(qtype <= 4 ? qtype : 2);
+        qd->code[0] = '\0';
+        /* In relocated runtime memory sptr is either full guest VA or main-relative */
+        if (sptr > 0 && sptr < 0x4000000ULL) sptr += h->main_base;
+        if (sptr >= 0x10000000ULL) {
+            rmem(h, sptr, qd->code, sizeof(qd->code) - 1);
+            qd->code[sizeof(qd->code) - 1] = '\0';
+        }
+        qd->region = (uint8_t)infer_region_from_code(qd->code);
+        st->quest_def_count++;
+    }
+
+    /* 4. Character Portrait Asset table (.data @ 0x276DD98, stride 0x48, indexed by name_id) */
+    uint64_t cimg_base = data_addr(h, OFF_CHARA_IMG_TABLE, reloc);
+    for (int nid = 1; nid < MAX_CHARA_IMGS; ++nid) {
+        uint64_t sptr = ru64(h, cimg_base + (uint64_t)nid * 0x48u);
+        if (sptr > 0 && sptr < 0x4000000ULL) sptr += h->main_base;
+        if (sptr >= 0x10000000ULL) {
+            char tmp[20];
+            memset(tmp, 0, sizeof(tmp));
+            if (rmem(h, sptr, tmp, sizeof(tmp) - 1) && strncmp(tmp, "CharaImg", 8) == 0) {
+                tmp[sizeof(tmp) - 1] = '\0';
+                memcpy(st->chara_img[nid], tmp, sizeof(tmp));
+            }
+        }
+    }
+
+    /* 5. Town/Facility Def table (.data @ 0x27DF1E8, stride 0x90, 485 entries) */
+    uint64_t tdef_base = data_addr(h, OFF_TOWN_DEF_TABLE, reloc);
+    for (int tid = 1; tid < MAX_TOWN_DEFS; ++tid) {
+        uint32_t ft = ru32(h, tdef_base + (uint64_t)tid * 0x90u + 0x10u);
+        uint32_t md = ru32(h, tdef_base + (uint64_t)tid * 0x90u + 0x54u);
+        st->town_defs[tid].fac_type = (uint8_t)(ft < 64u ? ft : 0u);
+        st->town_defs[tid].max_del = (uint8_t)(md < 16u ? md : 0u);
+    }
+
+    /* 6. Stage Definition table (.data @ 0x28C19F8, stride 0x50, 164 entries -> stage time limits) */
+    uint64_t sdef_base = data_addr(h, OFF_STAGE_DEF_TABLE, reloc);
+    st->stage_def_count = 0;
+    for (int sid = 0; sid < MAX_STAGE_DEFS; ++sid) {
+        uint64_t ent = sdef_base + (uint64_t)sid * 0x50u;
+        uint64_t sptr = ru64(h, ent);
+        if (sptr > 0 && sptr < 0x4000000ULL) sptr += h->main_base;
+        if (sptr < 0x10000000ULL) continue;
+        StageDef *sd = &st->stage_defs[st->stage_def_count];
+        memset(sd, 0, sizeof(*sd));
+        if (!rmem(h, sptr, sd->code, sizeof(sd->code) - 1) || sd->code[0] == '\0') continue;
+        sd->code[sizeof(sd->code) - 1] = '\0';
+        for (int c = 0; sd->code[c]; ++c) {
+            if (sd->code[c] >= 'a' && sd->code[c] <= 'z') sd->code[c] = (char)(sd->code[c] - 32);
+        }
+        uint8_t tb[4] = {0};
+        if (rmem(h, ent + 0x30u, tb, 4)) {
+            uint16_t days = (uint16_t)((uint16_t)tb[0] | ((uint16_t)tb[1] << 8));
+            uint8_t hrs = tb[2];
+            uint8_t mins = tb[3];
+            sd->limit_mins = (uint32_t)days * 1440u + (uint32_t)hrs * 60u + (uint32_t)mins;
+        }
+        st->stage_def_count++;
+    }
+
+    if (st->quests[1].code[0] != '\0') {
+        st->tables_loaded = 1;
+    }
+}
+
+static void pub_portrait(const UoState *st, const EdenDsmodHostApi *h,
+                         const char *k_img, const char *k_has,
+                         uint16_t name_id, int allow) {
+    if (allow && name_id > 0 && name_id < MAX_CHARA_IMGS && st->chara_img[name_id][0]) {
+        pub_sf(h, k_img, "module:uo/portrait/%s", st->chara_img[name_id]);
+        pub_i(h, k_has, 1);
+    } else {
+        pub_s(h, k_img, "");
+        pub_i(h, k_has, 0);
+    }
+}
+
+static const char *compass_dir(float dx, float dy) {
+    if (fabsf(dx) < 80.0f && fabsf(dy) < 80.0f) return "HERE";
+    /* Note: on Fevrith overworld, +X is East, -Y is North (or +Y South). */
+    double ang = atan2((double)dy, (double)dx) * 180.0 / 3.14159265;
+    if (ang >= -22.5 && ang < 22.5) return "E";
+    if (ang >= 22.5 && ang < 67.5) return "SE";
+    if (ang >= 67.5 && ang < 112.5) return "S";
+    if (ang >= 112.5 && ang < 157.5) return "SW";
+    if (ang >= -67.5 && ang < -22.5) return "NE";
+    if (ang >= -112.5 && ang < -67.5) return "N";
+    if (ang >= -157.5 && ang < -112.5) return "NW";
+    return "W";
+}
+
+static int bit512(const uint64_t bits[8], uint32_t id) {
+    return (id < 512u) ? (int)((bits[id >> 6] >> (id & 63u)) & 1ULL) : 0;
+}
+
+static void add_mappin_r(MapPin *arr, int *cnt, int cap, float wx, float wy, float min_sep) {
+    if (*cnt >= cap || !isfinite(wx) || !isfinite(wy)) return;
+    if (fabsf(wx) < 1.0f && fabsf(wy) < 1.0f) return;
+    if (min_sep > 0.0f) {
+        for (int i = 0; i < *cnt; ++i) {
+            if (fabsf(arr[i].x - wx) < min_sep && fabsf(arr[i].y - wy) < min_sep) return;
+        }
+    }
+    arr[*cnt].x = wx;
+    arr[*cnt].y = wy;
+    (*cnt)++;
+}
+
+static void add_mappin(MapPin *arr, int *cnt, int cap, float wx, float wy) {
+    add_mappin_r(arr, cnt, cap, wx, wy, 120.0f);
+}
+
+static uint32_t resolve_stage_limit_mins(const UoState *st, const EdenDsmodHostApi *h, uint64_t smgr) {
+    /* 1. Check direct per-stage override at smgr + 0x9D0 (i16 days, i8 hours, i8 mins) */
+    uint8_t ovr[4] = {0};
+    if (rmem(h, smgr + STAGE_LIMIT_OVR, ovr, 4)) {
+        int16_t d = (int16_t)((uint16_t)ovr[0] | ((uint16_t)ovr[1] << 8));
+        int8_t hr = (int8_t)ovr[2];
+        int8_t mn = (int8_t)ovr[3];
+        if (d >= 0 && hr >= 0 && mn >= 0) {
+            uint32_t tot = (uint32_t)d * 1440u + (uint32_t)hr * 60u + (uint32_t)mn;
+            if (tot > 0 && tot < 14400u) return tot;
+        }
+    }
+    /* 2. Look up stage code std::string at [[smgr + 0x12B0] + 0x108] + 0xF0 in cached StageDef table */
+    uint64_t sc = ru64(h, smgr + STAGE_SCRIPT_PTR);
+    uint64_t info = sc ? ru64(h, sc + 0x108u) : 0;
+    if (!info) return 0;
+    uint8_t sso = 0;
+    if (!rmem(h, info + 0xF0u, &sso, 1)) return 0;
+    char raw[96];
+    memset(raw, 0, sizeof(raw));
+    if (sso & 1u) {
+        uint64_t p = ru64(h, info + 0x100u);
+        if (p < 0x10000000ULL || !rmem(h, p, raw, sizeof(raw) - 1)) return 0;
+    } else {
+        if (!rmem(h, info + 0xF1u, raw, 22)) return 0;
+    }
+    raw[sizeof(raw) - 1] = '\0';
+    /* Basename without directory or extension, uppercased (matches 0x270890) */
+    const char *base = raw;
+    for (const char *p = raw; *p; ++p) {
+        if (*p == '/' || *p == '\\') base = p + 1;
+    }
+    char norm[28];
+    int k = 0;
+    for (const char *p = base; *p && *p != '.' && k < (int)sizeof(norm) - 1; ++p) {
+        char c = *p;
+        if (c >= 'a' && c <= 'z') c = (char)(c - 32);
+        norm[k++] = c;
+    }
+    norm[k] = '\0';
+    if (norm[0] == '\0') return 0;
+    for (int i = 0; i < st->stage_def_count; ++i) {
+        if (strcmp(st->stage_defs[i].code, norm) == 0) {
+            return st->stage_defs[i].limit_mins;
+        }
+    }
+    return 0;
+}
+
+static void format_stage_clock(const UoState *st, char *buf, size_t n) {
+    if (st->stage_timer_frames > 0) {
+        /* Rare special sub-event countdown timer (UcUI_StTimer @ 0x8B0, real-time frames) */
+        int ssec = (int)((st->stage_timer_frames / 60ULL) % 60ULL);
+        int smin = (int)((st->stage_timer_frames / 3600ULL) % 60ULL);
+        int shr  = (int)(st->stage_timer_frames / 216000ULL);
+        if (shr > 0) snprintf(buf, n, "%d:%02d:%02d", shr, smin, ssec);
+        else snprintf(buf, n, "%02d:%02d", smin, ssec);
+        return;
+    }
+    if (st->stage_limit_mins > 0) {
+        /* Standard stage countdown matching top-center sun/moon dial (UcUI_StTimeOver @ 0x3fed90) */
+        uint64_t el = st->stage_clock_frames / 3600ULL;
+        uint64_t rem = (el < (uint64_t)st->stage_limit_mins) ? ((uint64_t)st->stage_limit_mins - el) : 0ULL;
+        unsigned days = (unsigned)(rem / 1440ULL);
+        unsigned hrs  = (unsigned)((rem % 1440ULL) / 60ULL);
+        unsigned mins = (unsigned)(rem % 60ULL);
+        if (days > 0) snprintf(buf, n, "%ud %02u:%02u", days, hrs, mins);
+        else snprintf(buf, n, "%02u:%02u", hrs, mins);
+        return;
+    }
+    if (st->stage_clock_frames > 0) {
+        uint64_t el = st->stage_clock_frames / 3600ULL;
+        snprintf(buf, n, "%02u:%02u", (unsigned)((el / 60ULL) % 24ULL), (unsigned)(el % 60ULL));
+        return;
+    }
+    uint64_t rsec = st->stage_elapsed_real / 60ULL;
+    snprintf(buf, n, "%02u:%02u", (unsigned)((rsec / 60ULL) % 60ULL), (unsigned)(rsec % 60ULL));
+}
+
+static void sample_overworld_pins(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf, uint64_t fmgr) {
+    st->pin_pq_cnt = 0;
+    st->pin_q_cnt = 0;
+    st->pin_del_cnt = 0;
+    st->pin_town_cnt = 0;
+    st->pin_fort_cnt = 0;
+    st->pin_task_cnt = 0;
+    st->pin_col_cnt = 0;
+    if (!fmgr || st->in_stage) return;
+
+    uint64_t sym_mgr = ru64(h, fmgr + FIELD_SYM_MGR_PTR);
+    if (!sym_mgr) return;
+
+    /* 1. Towns, Cities, Harbors, Forts, Cemeteries, Quarries, Stone Slabs/Circles, Shrines, Black Markets */
+    uint64_t b0[8] = {0}, b1[8] = {0}, b2[8] = {0};
+    rmem(h, fmgr + 0xC0u + 0x1008u, b0, sizeof(b0));
+    rmem(h, fmgr + 0xC0u + 0x1048u, b1, sizeof(b1));
+    rmem(h, fmgr + 0xC0u + 0x1088u, b2, sizeof(b2));
+    (void)b1;
+
+    uint64_t t0 = ru64(h, sym_mgr + 0x288u), t1 = ru64(h, sym_mgr + 0x290u);
+    int nt = (t1 >= t0 && (t1 - t0) < 0x40000ULL) ? (int)((t1 - t0) / 0x20u) : 0;
+    for (int i = 0; i < nt; ++i) {
+        uint64_t sym = ru64(h, t0 + (uint64_t)i * 0x20u + 8u);
+        if (!sym) continue;
+        uint32_t tid = ru32(h, sym + 0x14E8u);
+        if (tid == 0 || tid >= MAX_TOWN_DEFS) continue;
+        if (!bit512(b0, tid)) continue; /* Respect fog of war / discovered locations */
+
+        int okx = 0, oky = 0;
+        float sx = rf32(h, sym + 0xB0u, &okx);
+        float sy = rf32(h, sym + 0xB8u, &oky);
+        if (!okx || !oky) continue;
+
+        uint8_t ft = st->town_defs[tid].fac_type;
+        uint8_t max_del = st->town_defs[tid].max_del;
+        int d2 = bit512(b2, tid);
+
+        if (max_del > 0 && d2) {
+            uint32_t cur_del = ru32(h, sym + 0x162Cu);
+            if (cur_del < (uint32_t)max_del) {
+                add_mappin(st->pin_del, &st->pin_del_cnt, MAX_MAP_DEL, sx, sy);
+            } else {
+                add_mappin(st->pin_town, &st->pin_town_cnt, MAX_MAP_TOWN, sx, sy);
+            }
+        } else if (max_del > 0) {
+            /* Revealed unliberated town/city */
+            add_mappin(st->pin_town, &st->pin_town_cnt, MAX_MAP_TOWN, sx, sy);
+        } else if (ft == 4u || ft == 2u) {
+            /* Forts & Citadels */
+            add_mappin(st->pin_fort, &st->pin_fort_cnt, MAX_MAP_FORT, sx, sy);
+        } else if (ft >= 19u) {
+            /* Quarry(19), Shrine(21), Stone Slab(22), Statue(23), Smith(24), Black Market(25), Stone Circle(26), Cemetery(27), Anemoi(28) */
+            add_mappin(st->pin_task, &st->pin_task_cnt, MAX_MAP_TASK, sx, sy);
+        }
+    }
+
+    /* 2. Repairable Bridges (+0x348) & Active Map Task Events (+0x2A0, vis!=0) */
+    static const uint32_t TVEC_OFFS[2] = {0x348u, 0x2A0u};
+    for (int v = 0; v < 2 && st->pin_task_cnt < MAX_MAP_TASK; ++v) {
+        uint64_t br0 = ru64(h, sym_mgr + TVEC_OFFS[v]), br1 = ru64(h, sym_mgr + TVEC_OFFS[v] + 8u);
+        int nbr = (br1 >= br0 && (br1 - br0) < 0x20000ULL) ? (int)((br1 - br0) / 0x20u) : 0;
+        for (int i = 0; i < nbr && st->pin_task_cnt < MAX_MAP_TASK; ++i) {
+            uint64_t sym = ru64(h, br0 + (uint64_t)i * 0x20u + 8u);
+            if (!sym) continue;
+            uint8_t vis = 0;
+            if (!rmem(h, sym + 0x148Bu, &vis, 1) || !vis) continue;
+            int okx = 0, oky = 0;
+            float sx = rf32(h, sym + 0xB0u, &okx), sy = rf32(h, sym + 0xB8u, &oky);
+            if (okx && oky) add_mappin(st->pin_task, &st->pin_task_cnt, MAX_MAP_TASK, sx, sy);
+        }
+    }
+
+    /* 3. Active Stage Battles (+0x270) & Active Overworld Quest NPCs (+0x258) */
+    static const uint32_t QVEC_OFFS[2] = {0x270u, 0x258u};
+    for (int v = 0; v < 2; ++v) {
+        uint64_t q0 = ru64(h, sym_mgr + QVEC_OFFS[v]), q1 = ru64(h, sym_mgr + QVEC_OFFS[v] + 8u);
+        int nq = (q1 >= q0 && (q1 - q0) < 0x10000ULL) ? (int)((q1 - q0) / 0x20u) : 0;
+        for (int i = 0; i < nq; ++i) {
+            uint64_t sym = ru64(h, q0 + (uint64_t)i * 0x20u + 8u);
+            if (!sym) continue;
+            uint8_t vis = 0;
+            if (!rmem(h, sym + 0x148Bu, &vis, 1) || !vis) continue;
+            int okx = 0, oky = 0;
+            float sx = rf32(h, sym + 0xB0u, &okx), sy = rf32(h, sym + 0xB8u, &oky);
+            if (!okx || !oky) continue;
+            int32_t qid = (int32_t)ru32(h, sym + 0x14E8u);
+            if (qid > 0 && qid == st->pinned_quest_id)
+                add_mappin(st->pin_pq, &st->pin_pq_cnt, MAX_MAP_PQ, sx, sy);
+            else
+                add_mappin(st->pin_q, &st->pin_q_cnt, MAX_MAP_Q, sx, sy);
+        }
+    }
+
+    /* 4. Global Active Quest Destination Pins in SAVE_BUF (+0x3EC180 / +0x3F4180 / +0x3F5180) */
+    for (int i = 0; i < 64; ++i) {
+        uint8_t ch = 0;
+        if (!rmem(h, save_buf + SAVE_QMARK_NAMES + (uint64_t)i * 0x40u, &ch, 1) || ch == 0) continue;
+        int32_t qid = (int32_t)ru32(h, save_buf + SAVE_QMARK_QID + (uint64_t)i * 4u);
+        if (qid <= 0 || qid >= MAX_QUESTS || st->quest_status[qid] != 2u) continue;
+        int okx = 0, oky = 0;
+        float qx = rf32(h, save_buf + SAVE_QMARK_POS + (uint64_t)i * 8u, &okx);
+        float qy = rf32(h, save_buf + SAVE_QMARK_POS + (uint64_t)i * 8u + 4u, &oky);
+        if (!okx || !oky) continue;
+        if (qid == st->pinned_quest_id)
+            add_mappin(st->pin_pq, &st->pin_pq_cnt, MAX_MAP_PQ, qx, qy);
+        else
+            add_mappin(st->pin_q, &st->pin_q_cnt, MAX_MAP_Q, qx, qy);
+    }
+
+    /* 5. Visible Collectibles, Treasure Spots & Gatherables (+0x300 special digs, +0x2B8 pickups, +0x210 gatherables) */
+    static const uint32_t CVEC_OFFS[3] = {0x300u, 0x2B8u, 0x210u};
+    for (int v = 0; v < 3 && st->pin_col_cnt < MAX_MAP_COL; ++v) {
+        uint64_t c0 = ru64(h, sym_mgr + CVEC_OFFS[v]), c1 = ru64(h, sym_mgr + CVEC_OFFS[v] + 8u);
+        int nc = (c1 >= c0 && (c1 - c0) < 0x20000ULL) ? (int)((c1 - c0) / 0x20u) : 0;
+        for (int i = 0; i < nc && st->pin_col_cnt < MAX_MAP_COL; ++i) {
+            uint64_t sym = ru64(h, c0 + (uint64_t)i * 0x20u + 8u);
+            if (!sym) continue;
+            uint8_t vis = 0;
+            if (!rmem(h, sym + 0x148Bu, &vis, 1) || !vis) continue;
+            int okx = 0, oky = 0;
+            float sx = rf32(h, sym + 0xB0u, &okx), sy = rf32(h, sym + 0xB8u, &oky);
+            if (!okx || !oky) continue;
+            /* Keep collectibles scoped to discovered nearby area around player (radius 6500) unless it's a treasure dig (+0x300) */
+            if (v > 0 && st->has_pos) {
+                float dx = sx - st->pos_x, dy = sy - st->pos_y;
+                if (dx * dx + dy * dy > 6500.0f * 6500.0f) continue;
+            }
+            add_mappin(st->pin_col, &st->pin_col_cnt, MAX_MAP_COL, sx, sy);
+        }
+    }
+}
+
+/* ---------- live state sampling ---------- */
+static void sample_heavy(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf) {
+    /* 1. Inventory scan (Honors=3, Coliseum=4, Divine Shards=5, totals) */
+    st->honors = 0;
+    st->coliseum_coins = 0;
+    st->divine_shards = 0;
+    st->item_types = 0;
+    st->equip_count = 0;
+    uint8_t iblk[20 * 64];
+    for (int base = 0; base < 3800; base += 64) {
+        int n = (3800 - base < 64) ? (3800 - base) : 64;
+        if (!rmem(h, save_buf + SAVE_ITEMS + (uint64_t)base * 20u, iblk, (size_t)n * 20u)) break;
+        int done = 0;
+        for (int k = 0; k < n; ++k) {
+            uint32_t iid = 0, idx = 0;
+            uint16_t cnt = 0;
+            memcpy(&iid, iblk + k * 20 + 0, 4);
+            memcpy(&idx, iblk + k * 20 + 4, 4);
+            memcpy(&cnt, iblk + k * 20 + 8, 2);
+            if (idx == 0) { done = 1; break; }
+            if (iid == 3) st->honors = cnt;
+            else if (iid == 4) st->coliseum_coins = cnt;
+            else if (iid == 5) st->divine_shards = cnt;
+            if (cnt > 0) st->item_types++;
+            else st->equip_count++;
+        }
+        if (done) break;
+    }
+
+    /* 2. Characters scan (SAVE_BUF + 0x2AF40, stride 464) */
+    uint32_t raw_cnt = ru32(h, save_buf + SAVE_CHARA_COUNT);
+    if (raw_cnt > 500) raw_cnt = 500;
+    st->char_count = 0;
+    st->promotable_count = 0;
+    memset(st->hero_recruited, 0, sizeof(st->hero_recruited));
+    memset(st->region_visited, 0, sizeof(st->region_visited));
+    st->region_visited[UO_REG_CORNIA] = 1;
+
+    uint8_t cbuf[464];
+    for (uint32_t i = 0; i < raw_cnt && st->char_count < MAX_CHARS; ++i) {
+        if (!rmem(h, save_buf + SAVE_CHARAS + (uint64_t)i * 464u, cbuf, sizeof(cbuf))) break;
+        uint32_t cid = 0, form = 0, exp = 0;
+        uint16_t nid = 0, lv = 0;
+        memcpy(&cid, cbuf + 0, 4);
+        if (cid == 0xFFFFFFFFu) break;
+        uint8_t status = cbuf[460];
+        if (status & (1u << 5)) continue; /* inactive / removed */
+
+        memcpy(&form, cbuf + 4, 4);
+        memcpy(&nid, cbuf + 52, 2);
+        memcpy(&exp, cbuf + 56, 4);
+        memcpy(&lv, cbuf + 60, 2);
+
+        LiveChar *c = &st->chars[st->char_count++];
+        memset(c, 0, sizeof(*c));
+        c->cid = cid;
+        c->form_id = form;
+        c->grid_pos = cbuf[32];
+        c->cls = cbuf[40];
+        c->name_id = nid;
+        c->exp = exp;
+        c->lv = lv;
+        c->status = status;
+        c->squad_idx = 0xFF;
+
+        uint32_t dew = 0;
+        for (int d = 0; d < 10; ++d) dew += cbuf[64 + d];
+        c->dew_sum = (uint8_t)(dew > 255 ? 255 : dew);
+
+        uint8_t eqc = 0;
+        for (int e = 0; e < 4; ++e) {
+            uint32_t eqv = 0;
+            memcpy(&eqv, cbuf + 76 + e * 4, 4);
+            if (eqv != 0) eqc++;
+        }
+        c->eq_count = eqc;
+
+        if (c->cls < 80) {
+            ClassMeta cm = st->classes[c->cls];
+            c->stam = cm.stam ? cm.stam : 6;
+            c->f50 = cm.f50;
+            c->f51 = cm.f51;
+            c->promoted = (uint8_t)(cm.f50 & 1u);
+            c->can_promote = (uint8_t)((!c->promoted) && ((cm.f51 & 0x40u) != 0));
+        } else {
+            c->stam = 6;
+        }
+        c->ap = c->promoted ? 2 : 1;
+        c->pp = c->promoted ? 2 : 1;
+        if (c->can_promote) st->promotable_count++;
+
+        const UoHeroInfo *hi = uo_find_hero(nid);
+        char fb[40];
+        if (hi) {
+            snprintf(c->name, sizeof(c->name), "%s", uo_hero_name(st, nid, fb, sizeof(fb)));
+            int idx = (int)(hi - UO_HEROES);
+            if (idx >= 0 && idx < UO_HERO_COUNT) {
+                st->hero_recruited[idx] = 1;
+                if (hi->region < 6) st->region_visited[hi->region] = 1;
+            }
+        } else if (nid == 0 || (status & 0x10u)) {
+            snprintf(c->name, sizeof(c->name), "Merc (%s)", uo_cls_name(st, c->cls, fb, sizeof(fb)));
+        } else {
+            snprintf(c->name, sizeof(c->name), "%s", uo_hero_name(st, nid, fb, sizeof(fb)));
+        }
+    }
+
+    st->unique_recruited_count = 0;
+    for (int i = 0; i < UO_HERO_COUNT; ++i) {
+        if (st->hero_recruited[i]) st->unique_recruited_count++;
+    }
+
+    /* 3. Squads scan (SAVE_BUF + 0x10D870, stride 1720, 10 squads) */
+    st->active_squad_count = 0;
+    uint8_t sbuf[48];
+    for (int s = 0; s < MAX_SQUADS; ++s) {
+        LiveSquad *sq = &st->squads[s];
+        memset(sq, 0, sizeof(*sq));
+        sq->leader_char_idx = -1;
+        for (int k = 0; k < 6; ++k) sq->slot_char_idx[k] = -1;
+
+        if (!rmem(h, save_buf + SAVE_SQUADS + (uint64_t)s * 1720u, sbuf, sizeof(sbuf))) continue;
+        uint32_t sid = 0, valid = 0;
+        memcpy(&sid, sbuf + 0x00, 4);
+        memcpy(&valid, sbuf + 0x20, 4);
+        sq->squad_id = sid;
+        sq->valid = (uint8_t)(valid == 1 ? 1 : 0);
+        sq->max_slots = sbuf[0x2A];
+        if (sq->max_slots > 6) sq->max_slots = 5;
+
+        int lv_sum = 0;
+        for (int k = 0; k < 6; ++k) {
+            uint32_t mcid = 0;
+            memcpy(&mcid, sbuf + 0x04 + k * 4, 4);
+            if (mcid == 0xFFFFFFFFu) continue;
+            for (int ci = 0; ci < st->char_count; ++ci) {
+                if (st->chars[ci].cid == mcid) {
+                    sq->slot_char_idx[k] = (int16_t)ci;
+                    sq->member_count++;
+                    lv_sum += st->chars[ci].lv;
+                    st->chars[ci].squad_idx = (uint8_t)s;
+                    if (st->chars[ci].status & 1u) sq->leader_char_idx = (int16_t)ci;
+                    break;
+                }
+            }
+        }
+        if (sq->member_count > 0) {
+            sq->avg_lv = lv_sum / sq->member_count;
+            if (sq->leader_char_idx < 0) {
+                for (int k = 0; k < 6; ++k) {
+                    if (sq->slot_char_idx[k] >= 0) { sq->leader_char_idx = sq->slot_char_idx[k]; break; }
+                }
+            }
+            st->active_squad_count++;
+        }
+    }
+
+    /* 4. Bonds scan (SAVE_BUF + 0x1B5830, stride 1316, max 164 chars) */
+    st->bond_count = 0;
+    st->ready_conv_count = 0;
+    uint8_t bbuf[1316];
+    for (int idx = 0; idx < 164; ++idx) {
+        if (!rmem(h, save_buf + SAVE_BONDS + (uint64_t)idx * 1316u, bbuf, sizeof(bbuf))) break;
+        uint32_t cid_a = 0;
+        memcpy(&cid_a, bbuf, 4);
+        if (cid_a == 0xFFFFFFFFu) break;
+
+        int ia = -1;
+        for (int ci = 0; ci < st->char_count; ++ci) {
+            if (st->chars[ci].cid == cid_a) { ia = ci; break; }
+        }
+        if (ia < 0) continue;
+
+        for (int k = 0; k < 164; ++k) {
+            uint32_t cid_b = 0;
+            uint16_t pts = 0, wmask = 0;
+            memcpy(&cid_b, bbuf + 4 + k * 8, 4);
+            if (cid_b == 0xFFFFFFFFu) break;
+            if (cid_b <= cid_a) continue; /* deduplicate symmetric pairs (A,B) == (B,A) */
+            memcpy(&pts, bbuf + 4 + k * 8 + 4, 2);
+            memcpy(&wmask, bbuf + 4 + k * 8 + 6, 2);
+            if (pts == 0 && wmask == 0) continue;
+
+            int ib = -1;
+            for (int ci = 0; ci < st->char_count; ++ci) {
+                if (st->chars[ci].cid == cid_b) { ib = ci; break; }
+            }
+            if (ib < 0) continue;
+
+            uint8_t lv = 0;
+            if (pts >= 900) lv = 3;
+            else if (pts >= 400) lv = 2;
+            else if (pts >= 100) lv = 1;
+
+            st->chars[ia].rapport_hearts += lv;
+            st->chars[ib].rapport_hearts += lv;
+
+            /* Count intra-squad rapport links */
+            if (st->chars[ia].squad_idx < MAX_SQUADS &&
+                st->chars[ia].squad_idx == st->chars[ib].squad_idx && lv > 0) {
+                st->squads[st->chars[ia].squad_idx].rapport_links++;
+            }
+
+            if (st->bond_count >= MAX_BOND_PAIRS) continue;
+
+            BondPair *bp = &st->bonds[st->bond_count++];
+            memset(bp, 0, sizeof(*bp));
+            bp->idx_a = (int16_t)ia;
+            bp->idx_b = (int16_t)ib;
+            bp->pts = pts;
+            bp->watched = wmask;
+            bp->lv = lv;
+
+            /* Cross-reference game's own RapportConv table for exact conv count & map coords */
+            uint16_t na = st->chars[ia].name_id;
+            uint16_t nb = st->chars[ib].name_id;
+            uint8_t conv_mask = 0;
+            float cx[4] = {0}, cy[4] = {0};
+            for (int c = 0; c < st->conv_count; ++c) {
+                const RapportConvDef *cd = &st->convs[c];
+                if ((cd->name_a == na && cd->name_b == nb) || (cd->name_a == nb && cd->name_b == na)) {
+                    if (cd->conv_lv >= 1 && cd->conv_lv <= 3) {
+                        conv_mask |= (uint8_t)(1u << (cd->conv_lv - 1));
+                        if (cd->conv_lv > bp->max_convs) bp->max_convs = cd->conv_lv;
+                        cx[cd->conv_lv] = cd->pos_x;
+                        cy[cd->conv_lv] = cd->pos_y;
+                    }
+                }
+            }
+            /* Check if any unlocked conversation (<= lv) exists & has not been watched yet */
+            for (uint8_t clv = 1; clv <= lv && clv <= 3; ++clv) {
+                uint8_t bit = (uint8_t)(1u << (clv - 1));
+                if ((conv_mask & bit) && !(wmask & bit)) {
+                    bp->ready_conv = clv;
+                    bp->conv_x = cx[clv];
+                    bp->conv_y = cy[clv];
+                    bp->has_conv_pos = (cx[clv] != 0.0f || cy[clv] != 0.0f) ? 1 : 0;
+                    st->ready_conv_count++;
+                    break;
+                }
+            }
+            if (pts < 100) bp->pts_to_next = (uint16_t)(100 - pts);
+            else if (pts < 400) bp->pts_to_next = (uint16_t)(400 - pts);
+            else if (pts < 900) bp->pts_to_next = (uint16_t)(900 - pts);
+            else bp->pts_to_next = 0;
+        }
+    }
+
+    /* 5. Quests scan (SAVE_BUF + 0x422980) */
+    uint32_t qst[MAX_QUESTS];
+    memset(qst, 0, sizeof(qst));
+    st->active_quest_count = 0;
+    st->completed_quest_count = 0;
+    if (rmem(h, save_buf + SAVE_QUEST_STATUS, qst, sizeof(qst))) {
+        for (int i = 1; i < MAX_QUESTS; ++i) {
+            st->quest_status[i] = (uint8_t)(qst[i] <= 4 ? qst[i] : 0);
+            if (st->quest_status[i] == 2) st->active_quest_count++;
+            else if (st->quest_status[i] == 3) {
+                st->completed_quest_count++;
+                if (st->quests[i].region < 6) st->region_visited[st->quests[i].region] = 1;
+            }
+        }
+    }
+    st->pinned_quest_id = ri32(h, save_buf + SAVE_PINNED_QUEST);
+}
+
+static void publish_squad_page(UoState *st, const EdenDsmodHostApi *h) {
+    if (st->sel_squad < 0 || st->sel_squad >= MAX_SQUADS) st->sel_squad = 0;
+    const LiveSquad *sq = &st->squads[st->sel_squad];
+
+    pub_i(h, "sq.sel", st->sel_squad);
+    pub_i(h, "sq.view", st->squad_view);
+    for (int s = 0; s < MAX_SQUADS; ++s) {
+        char k[32];
+        snprintf(k, sizeof(k), "sq.tab%d", s);
+        if (st->squads[s].member_count > 0)
+            pub_sf(h, k, "U%d:%d", s + 1, st->squads[s].member_count);
+        else
+            pub_sf(h, k, "U%d", s + 1);
+
+        snprintf(k, sizeof(k), "sq.active%d", s);
+        pub_i(h, k, st->squads[s].member_count > 0 ? 1 : 0);
+        snprintf(k, sizeof(k), "sq.sel%d", s);
+        pub_i(h, k, s == st->sel_squad ? 1 : 0);
+    }
+
+    if (sq->member_count == 0) {
+        pub_sf(h, "sq.title", "Unit %d - Empty (Max %d)", st->sel_squad + 1, sq->max_slots);
+        pub_s(h, "sq.meta", "Assign allies in Unit Formations to analyze synergy.");
+    } else {
+        char cfb[36];
+        const char *lname = (sq->leader_char_idx >= 0) ? st->chars[sq->leader_char_idx].name : "None";
+        const char *lcls = (sq->leader_char_idx >= 0) ? uo_cls_name(st, st->chars[sq->leader_char_idx].cls, cfb, sizeof(cfb)) : "";
+        pub_sf(h, "sq.title", "Unit %d  ·  %d/%d Allies  ·  Avg Lv %d",
+               st->sel_squad + 1, sq->member_count, sq->max_slots ? sq->max_slots : 5, sq->avg_lv);
+        pub_sf(h, "sq.meta", "Leader: %s (%s)  ·  Squad Rapport Links: %d",
+               lname, lcls, sq->rapport_links);
+    }
+
+    int has_front_tank = 0, has_healer = 0, has_anti_armor = 0, has_anti_flier = 0, front_cnt = 0;
+    int leader_cav = 0, leader_fly = 0, leader_assist = 0;
+
+    for (int k = 0; k < 6; ++k) {
+        char kn[32], kc[32], ks[32], kr[32], kf[32], ki[32], ksh[32];
+        snprintf(kn, sizeof(kn), "sq.slot%d.name", k);
+        snprintf(kc, sizeof(kc), "sq.slot%d.cls", k);
+        snprintf(ks, sizeof(ks), "sq.slot%d.stat", k);
+        snprintf(kr, sizeof(kr), "sq.slot%d.role", k);
+        snprintf(kf, sizeof(kf), "sq.slot%d.filled", k);
+        snprintf(ki, sizeof(ki), "sq.slot%d.img", k);
+        snprintf(ksh, sizeof(ksh), "sq.slot%d.show_img", k);
+
+        int ci = sq->slot_char_idx[k];
+        if (ci < 0 || ci >= st->char_count) {
+            pub_s(h, kn, (k < 3) ? "Empty Front" : "Empty Back");
+            pub_s(h, kc, "");
+            pub_s(h, ks, "");
+            pub_s(h, kr, "");
+            pub_i(h, kf, 0);
+            pub_portrait(st, h, ki, ksh, 0, 0);
+            continue;
+        }
+        const LiveChar *c = &st->chars[ci];
+        int is_leader = (ci == sq->leader_char_idx);
+        pub_i(h, kf, 1);
+        char cfb2[36];
+        pub_portrait(st, h, ki, ksh, c->name_id, !st->squad_view);
+        pub_sf(h, kn, "%s%s", is_leader ? "* " : "", c->name);
+        pub_sf(h, kc, "%s%s", uo_cls_name(st, c->cls, cfb2, sizeof(cfb2)), c->promoted ? " +" : "");
+        pub_sf(h, ks, "Lv %u  ·  %uAP/%uPP  ·  Stam %u",
+               (unsigned)c->lv, (unsigned)c->ap, (unsigned)c->pp, (unsigned)c->stam);
+        pub_s(h, kr, uo_class_role(c->cls, c->f50, c->f51));
+
+        if (k < 3) {
+            front_cnt++;
+            if ((c->f50 & 0x20u) || (c->f50 & 0x40u) || (c->f50 & 0x10u) ||
+                c->cls == 1 || c->cls == 2 || c->cls == 15 || c->cls == 16 || c->cls == 61)
+                has_front_tank = 1;
+        }
+        if ((c->f51 & 0x10u) || c->cls == 5 || c->cls == 6 || c->cls == 27 || c->cls == 28 || c->cls == 61)
+            has_healer = 1;
+        if ((c->f51 & 0x20u) || c->cls == 17 || c->cls == 18 || c->cls == 7 || c->cls == 8 || c->cls == 29 || c->cls == 30)
+            has_anti_armor = 1;
+        if ((c->f50 & 0x80u) || c->cls == 9 || c->cls == 10 || (c->f51 & 0x20u))
+            has_anti_flier = 1;
+
+        if (is_leader) {
+            if (c->f50 & 0x08u) leader_cav = 1;
+            if (c->f50 & 0x10u) leader_fly = 1;
+            if ((c->f50 & 0x80u) || (c->f51 & 0x10u) || (c->f51 & 0x20u)) leader_assist = 1;
+        }
+    }
+
+    if (!st->show_tips) {
+        pub_s(h, "sq.adv0", "Guide tips hidden - enable in Settings.");
+        pub_s(h, "sq.adv1", "");
+        pub_s(h, "sq.adv2", "");
+        pub_s(h, "sq.adv3", "");
+    } else if (sq->member_count == 0) {
+        pub_s(h, "sq.adv0", "Tip: Put Armored, Scout, or Lord in front; casters & healers in back.");
+        pub_s(h, "sq.adv1", "Tip: Cavalry or Flying leaders grant much higher map mobility.");
+        pub_s(h, "sq.adv2", "Tip: Pair allies in the same squad to build Rapport together.");
+        pub_s(h, "sq.adv3", "");
+    } else {
+        if (front_cnt == 0)
+            pub_s(h, "sq.adv0", "Warn: No frontline - move a tank or dodge unit to the front row.");
+        else if (!has_front_tank)
+            pub_s(h, "sq.adv0", "Warn: Fragile front - try Hoplite, Fighter, Thief, or Lord.");
+        else
+            pub_s(h, "sq.adv0", "OK: Solid frontline protection and evasion.");
+
+        if (!has_healer)
+            pub_s(h, "sq.adv1", "Warn: No healer - add Cleric, Soldier, Priestess, or First Aid.");
+        else
+            pub_s(h, "sq.adv1", "OK: Squad has healing and sustain support.");
+
+        if (!has_anti_armor && !has_anti_flier)
+            pub_s(h, "sq.adv2", "Warn: Weak vs Armor & Fliers - add Magic/Breaker or Archer.");
+        else if (!has_anti_armor)
+            pub_s(h, "sq.adv2", "Warn: Weak vs Armored - pair Wizard, Witch, Warrior, or Viking.");
+        else if (!has_anti_flier)
+            pub_s(h, "sq.adv2", "Warn: Weak vs Fliers/Scouts - add Hunter or Truestrike.");
+        else
+            pub_s(h, "sq.adv2", "OK: Balanced coverage vs armored and flying foes.");
+
+        if (leader_fly)
+            pub_s(h, "sq.adv3", "Leader: Flying - ignores terrain. Watch out for archers.");
+        else if (leader_cav)
+            pub_s(h, "sq.adv3", "Leader: Cavalry - 2x road speed, strong vs infantry.");
+        else if (leader_assist)
+            pub_s(h, "sq.adv3", "Leader: Assist - supports nearby fights with ranged or healing.");
+        else
+            pub_s(h, "sq.adv3", "Tip: Swap leader to Cavalry/Flier for speed or Archer for assists.");
+    }
+}
+
+static void publish_battle_page(UoState *st, const EdenDsmodHostApi *h) {
+    if (st->in_stage) {
+        char clk[24];
+        format_stage_clock(st, clk, sizeof(clk));
+        pub_s(h, "bat.banner", "Stage Battle - Live Telemetry");
+        pub_sf(h, "bat.valor_txt", "%u / 10", (unsigned)st->valor_pts);
+        pub_sf(h, "bat.gauge_txt", "Gauge %u%%", (unsigned)st->valor_gauge);
+        pub_s(h, "bat.timer_txt", clk);
+        pub_sf(h, "bat.units_txt", "%d Ally  vs  %d Enemy", st->stage_player_units, st->stage_enemy_units);
+
+        int n = st->stage_unit_count;
+        int pages = (n + BATTLE_ROWS - 1) / BATTLE_ROWS;
+        if (pages < 1) pages = 1;
+        if (st->battle_page >= pages) st->battle_page = pages - 1;
+        if (st->battle_page < 0) st->battle_page = 0;
+        pub_sf(h, "bat.page_txt", "Units %d/%d (%d)", st->battle_page + 1, pages, n);
+
+        for (int r = 0; r < BATTLE_ROWS; ++r) {
+            char kn[28], khp[28], kmax[28], kht[28], kst[28], ksh[28], ki[28], khi[28];
+            snprintf(kn, sizeof(kn), "bat.u%d.name", r);
+            snprintf(khp, sizeof(khp), "bat.u%d.hp", r);
+            snprintf(kmax, sizeof(kmax), "bat.u%d.hp_max", r);
+            snprintf(kht, sizeof(kht), "bat.u%d.hp_txt", r);
+            snprintf(kst, sizeof(kst), "bat.u%d.stam", r);
+            snprintf(ksh, sizeof(ksh), "bat.u%d.show", r);
+            snprintf(ki, sizeof(ki), "bat.u%d.img", r);
+            snprintf(khi, sizeof(khi), "bat.u%d.has_img", r);
+
+            int idx = st->battle_page * BATTLE_ROWS + r;
+            if (idx < n) {
+                const StageUnit *u = &st->stage_units[idx];
+                uint32_t mhp = u->max_hp ? u->max_hp : 100u;
+                uint32_t chp = (u->hp <= mhp) ? u->hp : mhp;
+                int pct = (int)((chp * 100u) / mhp);
+                pub_i(h, ksh, 1);
+                pub_portrait(st, h, ki, khi, u->leader_name_id, 1);
+                pub_s(h, kn, u->name);
+                pub_i(h, khp, (int64_t)chp);
+                pub_i(h, kmax, (int64_t)mhp);
+                pub_sf(h, kht, "%u / %u HP (%d%%)", (unsigned)chp, (unsigned)mhp, pct);
+                if (u->stamina == 0)
+                    pub_s(h, kst, "0 STAM - REST!");
+                else if (u->stamina > 0)
+                    pub_sf(h, kst, "Stam %d/%d", (int)u->stamina, (int)(u->max_stamina > 0 ? u->max_stamina : 6));
+                else
+                    pub_s(h, kst, "Deployed");
+            } else {
+                pub_i(h, ksh, 0);
+                pub_portrait(st, h, ki, khi, 0, 0);
+                pub_s(h, kn, (r == 0 && n == 0) ? "Deploy squads from your Command Post" : "");
+                pub_i(h, khp, 0);
+                pub_i(h, kmax, 100);
+                pub_s(h, kht, "");
+                pub_s(h, kst, "");
+            }
+        }
+    } else {
+        pub_s(h, "bat.banner", "Overworld - Ready Squads Preview");
+        pub_s(h, "bat.valor_txt", "-- / 10");
+        pub_s(h, "bat.gauge_txt", "Enter a stage");
+        pub_sf(h, "bat.timer_txt", "%02d:%02d", st->clock_hour, st->clock_min);
+        pub_sf(h, "bat.units_txt", "%d Squads Ready", st->active_squad_count);
+
+        int active_ids[MAX_SQUADS], n = 0;
+        for (int s = 0; s < MAX_SQUADS; ++s) {
+            if (st->squads[s].member_count > 0) active_ids[n++] = s;
+        }
+        int pages = (n + BATTLE_ROWS - 1) / BATTLE_ROWS;
+        if (pages < 1) pages = 1;
+        if (st->battle_page >= pages) st->battle_page = pages - 1;
+        if (st->battle_page < 0) st->battle_page = 0;
+        pub_sf(h, "bat.page_txt", "Squads %d/%d", st->battle_page + 1, pages);
+
+        for (int r = 0; r < BATTLE_ROWS; ++r) {
+            char kn[28], khp[28], kmax[28], kht[28], kst[28], ksh[28], ki[28], khi[28];
+            snprintf(kn, sizeof(kn), "bat.u%d.name", r);
+            snprintf(khp, sizeof(khp), "bat.u%d.hp", r);
+            snprintf(kmax, sizeof(kmax), "bat.u%d.hp_max", r);
+            snprintf(kht, sizeof(kht), "bat.u%d.hp_txt", r);
+            snprintf(kst, sizeof(kst), "bat.u%d.stam", r);
+            snprintf(ksh, sizeof(ksh), "bat.u%d.show", r);
+            snprintf(ki, sizeof(ki), "bat.u%d.img", r);
+            snprintf(khi, sizeof(khi), "bat.u%d.has_img", r);
+
+            int idx = st->battle_page * BATTLE_ROWS + r;
+            if (idx < n) {
+                int s = active_ids[idx];
+                const LiveSquad *sq = &st->squads[s];
+                const LiveChar *ldr = (sq->leader_char_idx >= 0) ? &st->chars[sq->leader_char_idx] : 0;
+                pub_i(h, ksh, 1);
+                pub_portrait(st, h, ki, khi, ldr ? ldr->name_id : 0u, 1);
+                pub_sf(h, kn, "U%d: %s", s + 1, ldr ? ldr->name : "Unit");
+                pub_i(h, khp, 100);
+                pub_i(h, kmax, 100);
+                pub_sf(h, kht, "%d/%d Allies  ·  Avg Lv %d", sq->member_count, sq->max_slots ? sq->max_slots : 5, sq->avg_lv);
+                pub_sf(h, kst, "Stam %u", ldr ? (unsigned)ldr->stam : 6u);
+            } else {
+                pub_i(h, ksh, 0);
+                pub_portrait(st, h, ki, khi, 0, 0);
+                pub_s(h, kn, "");
+                pub_i(h, khp, 0);
+                pub_i(h, kmax, 100);
+                pub_s(h, kht, "");
+                pub_s(h, kst, "");
+            }
+        }
+    }
+
+    if (st->show_tips) {
+        pub_s(h, "bat.tip0", "Counters: Cavalry > Infantry  ·  Fliers > Cavalry  ·  Archers > Fliers  ·  Magic/Breakers > Armored");
+        pub_s(h, "bat.tip1", "Valor: Royal Order (2x EXP+Gold), Hastened Call, Rescue, Heal  ·  Forts restore +2 Stam");
+    } else {
+        pub_s(h, "bat.tip0", "Guide tips hidden - enable in Settings.");
+        pub_s(h, "bat.tip1", "");
+    }
+}
+
+static void world_to_minimap(const UoState *st, float wx, float wy, float *out_x, float *out_y) {
+    float px, py;
+    if (st->has_map_xform && st->map_sx > 0.0f && st->map_sy > 0.0f &&
+        st->map_w > 0 && st->map_h > 0) {
+        /* Stage 1 (0x225694): world coords -> WorldMapMgr [0..map_w, 0..map_h] */
+        float wx_m = (wx - st->map_ox) * 0.03125f * st->map_sx;
+        float wy_m = (wy - st->map_oy) * 0.03125f * st->map_sy;
+        /* Stage 2 (0x3f0f9c): WorldMapMgr -> Minimap_BG.ftx (1920x1080) with pad params 3788/3789 */
+        px = wx_m * ((1920.0f + st->map_pad_x) / (float)st->map_w) - 0.5f * st->map_pad_x;
+        py = wy_m * ((1080.0f + st->map_pad_y) / (float)st->map_h) - 0.5f * st->map_pad_y;
+    } else {
+        /* Fallback proportional mapping before WorldMapMgr finishes loading */
+        px = (wx + 42000.0f) * (1920.0f / 72000.0f);
+        py = (wy + 16000.0f) * (1080.0f / 40000.0f);
+    }
+    if (px < 0.0f) px = 0.0f;
+    if (px > 1920.0f) px = 1920.0f;
+    if (py < 0.0f) py = 0.0f;
+    if (py > 1080.0f) py = 1080.0f;
+    /* Flip Y for Eden Duo map widget (top edge = larger Y = 1080) */
+    *out_x = px;
+    *out_y = 1080.0f - py;
+}
+
+static void pub_pin_group(const UoState *st, const EdenDsmodHostApi *h,
+                          const char *prefix, const MapPin *arr, int cnt, int max_slots, int show) {
+    int n = show ? cnt : 0;
+    if (n > max_slots) n = max_slots;
+    for (int i = 0; i < n; ++i) {
+        float mx = 0.0f, my = 0.0f;
+        world_to_minimap(st, arr[i].x, arr[i].y, &mx, &my);
+        char kx[32], ky[32], ks[32];
+        snprintf(kx, sizeof(kx), "map.%s%d.x", prefix, i);
+        snprintf(ky, sizeof(ky), "map.%s%d.y", prefix, i);
+        snprintf(ks, sizeof(ks), "map.%s%d.show", prefix, i);
+        pub_f(h, kx, (double)mx);
+        pub_f(h, ky, (double)my);
+        pub_i(h, ks, 1);
+    }
+    for (int i = n; i < max_slots; ++i) {
+        char ks[32];
+        snprintf(ks, sizeof(ks), "map.%s%d.show", prefix, i);
+        pub_i(h, ks, 0);
+    }
+}
+
+static void publish_map_page(UoState *st, const EdenDsmodHostApi *h) {
+    pub_i(h, "not_in_stage", st->in_stage ? 0 : 1);
+    pub_s(h, "map.pin_rapport", "file:pin_rapport.png");
+    pub_s(h, "map.pin_ally", "file:pin_ally.png");
+    pub_s(h, "map.pin_enemy", "file:pin_enemy.png");
+    pub_s(h, "map.pin_pq", "file:pin_pinned_quest.png");
+    pub_s(h, "map.pin_q", "file:pin_quest.png");
+    pub_s(h, "map.pin_del", "file:pin_delivery.png");
+    pub_s(h, "map.pin_town", "file:pin_town.png");
+    pub_s(h, "map.pin_fort", "file:pin_fort.png");
+    pub_s(h, "map.pin_task", "file:pin_task.png");
+    pub_s(h, "map.pin_col", "file:pin_collect.png");
+    pub_s(h, "map.pin_bhqa", "file:pin_bat_hq_ally.png");
+    pub_s(h, "map.pin_bhqe", "file:pin_bat_hq_enemy.png");
+    pub_s(h, "map.pin_bba", "file:pin_bat_base_ally.png");
+    pub_s(h, "map.pin_bbe", "file:pin_bat_base_enemy.png");
+    pub_s(h, "map.pin_bst", "file:pin_bat_struct.png");
+
+    for (int f = 0; f < 6; ++f) {
+        char kf[16];
+        snprintf(kf, sizeof(kf), "map.f%d", f);
+        pub_i(h, kf, st->map_filter == f ? 1 : 0);
+    }
+
+    /* Overworld player marker in exact Minimap_BG.ftx (1920x1080) coordinates */
+    if (st->has_pos) {
+        float mx = 960.0f, my = 540.0f;
+        world_to_minimap(st, st->pos_x, st->pos_y, &mx, &my);
+        pub_f(h, "map.px", (double)mx);
+        pub_f(h, "map.py", (double)my);
+    } else {
+        pub_f(h, "map.px", 960.0);
+        pub_f(h, "map.py", 540.0);
+    }
+
+    /* Layer visibility by map_filter: 0=All, 1=Deliveries, 2=Towns, 3=Quests, 4=Tasks/Collect, 5=Rapport */
+    int f = st->map_filter;
+    int show_pq   = (f == 0 || f == 3);
+    int show_q    = (f == 0 || f == 3);
+    int show_del  = (f == 0 || f == 1 || f == 2);
+    int show_town = (f == 0 || f == 2);
+    int show_fort = (f == 0 || f == 2);
+    int show_task = (f == 0 || f == 4);
+    int show_col  = (f == 4);
+    int show_rap  = (f == 0 || f == 5);
+
+    pub_pin_group(st, h, "pq",   st->pin_pq,   st->pin_pq_cnt,   MAX_MAP_PQ,   show_pq);
+    pub_pin_group(st, h, "q",    st->pin_q,    st->pin_q_cnt,    MAX_MAP_Q,    show_q);
+    pub_pin_group(st, h, "del",  st->pin_del,  st->pin_del_cnt,  MAX_MAP_DEL,  show_del);
+    pub_pin_group(st, h, "town", st->pin_town, st->pin_town_cnt, MAX_MAP_TOWN, show_town);
+    pub_pin_group(st, h, "fort", st->pin_fort, st->pin_fort_cnt, MAX_MAP_FORT, show_fort);
+    pub_pin_group(st, h, "task", st->pin_task, st->pin_task_cnt, MAX_MAP_TASK, show_task);
+    pub_pin_group(st, h, "col",  st->pin_col,  st->pin_col_cnt,  MAX_MAP_COL,  show_col);
+
+    /* Ready Rapport conversation pins on Overworld map */
+    int rpins = 0;
+    if (show_rap) {
+        for (int i = 0; i < st->bond_count && rpins < MAX_MAP_RAPPORT; ++i) {
+            const BondPair *bp = &st->bonds[i];
+            if (bp->ready_conv == 0 || !bp->has_conv_pos) continue;
+            float mx = 0.0f, my = 0.0f;
+            world_to_minimap(st, bp->conv_x, bp->conv_y, &mx, &my);
+            char kx[28], ky[28], ks[28];
+            snprintf(kx, sizeof(kx), "map.rap%d.x", rpins);
+            snprintf(ky, sizeof(ky), "map.rap%d.y", rpins);
+            snprintf(ks, sizeof(ks), "map.rap%d.show", rpins);
+            pub_f(h, kx, (double)mx);
+            pub_f(h, ky, (double)my);
+            pub_i(h, ks, 1);
+            rpins++;
+        }
+    }
+    for (int i = rpins; i < MAX_MAP_RAPPORT; ++i) {
+        char ks[28];
+        snprintf(ks, sizeof(ks), "map.rap%d.show", i);
+        pub_i(h, ks, 0);
+    }
+
+    /* Live Battle Map objects (Command Posts, Garrisons, Structures, Collectibles, Allies & Enemies) */
+    pub_pin_group(st, h, "bhqa", st->bat_hq_a,   st->bat_hq_a_cnt,   MAX_BAT_HQ,     st->in_stage);
+    pub_pin_group(st, h, "bhqe", st->bat_hq_e,   st->bat_hq_e_cnt,   MAX_BAT_HQ,     st->in_stage);
+    pub_pin_group(st, h, "bba",  st->bat_base_a, st->bat_base_a_cnt, MAX_BAT_BASE,   st->in_stage);
+    pub_pin_group(st, h, "bbe",  st->bat_base_e, st->bat_base_e_cnt, MAX_BAT_BASE,   st->in_stage);
+    pub_pin_group(st, h, "bst",  st->bat_struct, st->bat_struct_cnt, MAX_BAT_STRUCT, st->in_stage);
+    pub_pin_group(st, h, "bcol", st->bat_col,    st->bat_col_cnt,    MAX_BAT_COL,    st->in_stage);
+
+    float minx = 1e9f, maxx = -1e9f, miny = 1e9f, maxy = -1e9f;
+    int any_pt = 0;
+
+    if (st->in_stage) {
+        const MapPin *groups[6] = {st->bat_hq_a, st->bat_hq_e, st->bat_base_a, st->bat_base_e, st->bat_struct, st->bat_col};
+        const int gcnts[6] = {st->bat_hq_a_cnt, st->bat_hq_e_cnt, st->bat_base_a_cnt, st->bat_base_e_cnt, st->bat_struct_cnt, st->bat_col_cnt};
+        for (int g = 0; g < 6; ++g) {
+            for (int i = 0; i < gcnts[g]; ++i) {
+                float mx = 0.0f, my = 0.0f;
+                world_to_minimap(st, groups[g][i].x, groups[g][i].y, &mx, &my);
+                if (mx < minx) minx = mx;
+                if (mx > maxx) maxx = mx;
+                if (my < miny) miny = my;
+                if (my > maxy) maxy = my;
+                any_pt = 1;
+            }
+        }
+    }
+
+    int au_shown = 0;
+    for (int i = 0; i < st->stage_unit_count && au_shown < MAX_STAGE_UNITS; ++i) {
+        const StageUnit *u = &st->stage_units[i];
+        if (!u->has_pos) continue;
+        float mx = 0.0f, my = 0.0f;
+        world_to_minimap(st, u->x, u->y, &mx, &my);
+        char kx[28], ky[28], ks[28], kh[28], km[28];
+        snprintf(kx, sizeof(kx), "map.au%d.x", au_shown);
+        snprintf(ky, sizeof(ky), "map.au%d.y", au_shown);
+        snprintf(ks, sizeof(ks), "map.au%d.show", au_shown);
+        snprintf(kh, sizeof(kh), "map.au%d.hp", au_shown);
+        snprintf(km, sizeof(km), "map.au%d.hp_max", au_shown);
+        pub_f(h, kx, (double)mx);
+        pub_f(h, ky, (double)my);
+        pub_i(h, ks, 1);
+        pub_i(h, kh, (int64_t)u->hp);
+        pub_i(h, km, (int64_t)(u->max_hp ? u->max_hp : 100u));
+        if (mx < minx) minx = mx;
+        if (mx > maxx) maxx = mx;
+        if (my < miny) miny = my;
+        if (my > maxy) maxy = my;
+        any_pt = 1;
+        au_shown++;
+    }
+    for (int i = au_shown; i < MAX_STAGE_UNITS; ++i) {
+        char ks[28];
+        snprintf(ks, sizeof(ks), "map.au%d.show", i);
+        pub_i(h, ks, 0);
+    }
+
+    int eu_shown = 0;
+    for (int i = 0; i < st->stage_enemy_count && eu_shown < MAX_STAGE_ENEMIES; ++i) {
+        const StageEnemy *e = &st->stage_enemies[i];
+        float mx = 0.0f, my = 0.0f;
+        world_to_minimap(st, e->x, e->y, &mx, &my);
+        char kx[28], ky[28], ks[28], kh[28], km[28];
+        snprintf(kx, sizeof(kx), "map.eu%d.x", eu_shown);
+        snprintf(ky, sizeof(ky), "map.eu%d.y", eu_shown);
+        snprintf(ks, sizeof(ks), "map.eu%d.show", eu_shown);
+        snprintf(kh, sizeof(kh), "map.eu%d.hp", eu_shown);
+        snprintf(km, sizeof(km), "map.eu%d.hp_max", eu_shown);
+        pub_f(h, kx, (double)mx);
+        pub_f(h, ky, (double)my);
+        pub_i(h, ks, 1);
+        pub_i(h, kh, (int64_t)e->hp);
+        pub_i(h, km, (int64_t)(e->max_hp ? e->max_hp : 100u));
+        if (mx < minx) minx = mx;
+        if (mx > maxx) maxx = mx;
+        if (my < miny) miny = my;
+        if (my > maxy) maxy = my;
+        any_pt = 1;
+        eu_shown++;
+    }
+    for (int i = eu_shown; i < MAX_STAGE_ENEMIES; ++i) {
+        char ks[28];
+        snprintf(ks, sizeof(ks), "map.eu%d.show", i);
+        pub_i(h, ks, 0);
+    }
+
+    if (any_pt) {
+        float cx = 0.5f * (minx + maxx), cy = 0.5f * (miny + maxy);
+        float hw = 0.5f * (maxx - minx) * 1.18f, hh = 0.5f * (maxy - miny) * 1.18f;
+        if (hw < 28.0f) hw = 28.0f;
+        if (hh < 20.0f) hh = 20.0f;
+        pub_f(h, "map.bx0", (double)(cx - hw));
+        pub_f(h, "map.by0", (double)(cy - hh));
+        pub_f(h, "map.bx1", (double)(cx + hw));
+        pub_f(h, "map.by1", (double)(cy + hh));
+    } else {
+        float mx = 960.0f, my = 540.0f;
+        if (st->has_pos) world_to_minimap(st, st->pos_x, st->pos_y, &mx, &my);
+        pub_f(h, "map.bx0", (double)(mx - 90.0f));
+        pub_f(h, "map.by0", (double)(my - 65.0f));
+        pub_f(h, "map.bx1", (double)(mx + 90.0f));
+        pub_f(h, "map.by1", (double)(my + 65.0f));
+    }
+
+    if (st->in_stage) {
+        int bases = st->bat_hq_a_cnt + st->bat_hq_e_cnt + st->bat_base_a_cnt + st->bat_base_e_cnt;
+        pub_sf(h, "map.title", "Live Stage Battle  ·  %d Ally vs %d Enemy  ·  %d Bases  ·  %d Loot",
+               au_shown, eu_shown, bases, st->bat_col_cnt);
+        pub_sf(h, "map.sub", "Crown = HQ · Castle = Garrison · Amber = Tower/Wall (%d) · Sparkle = Loot (%d)",
+               st->bat_struct_cnt, st->bat_col_cnt);
+    } else {
+        static const char *const FNAME[6] = {"All", "Deliveries", "Towns & Forts", "Quests", "Tasks & Loot", "Rapport"};
+        pub_sf(h, "map.title", "%s  ·  %s  ·  %d Need Delivery  ·  %d Quests",
+               uo_region_name(st, st->current_region), FNAME[st->map_filter % 6],
+               st->pin_del_cnt, st->pin_q_cnt + st->pin_pq_cnt);
+        if (st->map_filter == 1) {
+            pub_sf(h, "map.sub", "Amber Box = Town/City Needs Delivery (%d shown)  ·  Drag / Pinch", st->pin_del_cnt);
+        } else if (st->map_filter == 2) {
+            pub_sf(h, "map.sub", "Amber = Needs Delivery (%d)  ·  Blue = Town (%d)  ·  Grey = Fort (%d)",
+                   st->pin_del_cnt, st->pin_town_cnt, st->pin_fort_cnt);
+        } else if (st->map_filter == 3) {
+            pub_sf(h, "map.sub", "Gold Star = Pinned Quest (%d)  ·  Violet ! = Active Quest (%d)",
+                   st->pin_pq_cnt, st->pin_q_cnt);
+        } else if (st->map_filter == 4) {
+            pub_sf(h, "map.sub", "Cyan = Cemetery/Tasks/Shrines/Bridges (%d)  ·  Sparkle = Treasure/Loot (%d)",
+                   st->pin_task_cnt, st->pin_col_cnt);
+        } else if (st->map_filter == 5) {
+            pub_sf(h, "map.sub", "Green Heart = Ready Rapport (%d)  ·  Gold Beacon = You", rpins);
+        } else {
+            pub_sf(h, "map.sub", "Amber = Delivery (%d) · Blue/Grey = Town/Fort (%d) · Cyan = Tasks (%d) · Heart = Rapport (%d)",
+                   st->pin_del_cnt, st->pin_town_cnt + st->pin_fort_cnt, st->pin_task_cnt, rpins);
+        }
+    }
+}
+
+static void publish_allies_page(UoState *st, const EdenDsmodHostApi *h) {
+    pub_i(h, "ally.filter", st->ally_filter);
+    for (int f = 0; f < 4; ++f) {
+        char kf[16];
+        snprintf(kf, sizeof(kf), "ally.f%d", f);
+        pub_i(h, kf, st->ally_filter == f ? 1 : 0);
+    }
+    pub_sf(h, "ally.summary", "Recruited: %d Total  ·  %d/%d Unique  ·  Promotable: %d",
+           st->char_count, st->unique_recruited_count, UO_HERO_COUNT, st->promotable_count);
+
+    if (st->ally_filter == 3) {
+        int list[UO_HERO_COUNT], n = 0;
+        for (int i = 0; i < UO_HERO_COUNT; ++i) {
+            if (!st->hero_recruited[i]) list[n++] = i;
+        }
+        int pages = (n + ALLY_ROWS - 1) / ALLY_ROWS;
+        if (pages < 1) pages = 1;
+        if (st->ally_page >= pages) st->ally_page = pages - 1;
+        if (st->ally_page < 0) st->ally_page = 0;
+        pub_sf(h, "ally.page_txt", "Page %d/%d  ·  %d Left", st->ally_page + 1, pages, n);
+
+        if (st->hide_spoilers) {
+            for (int r = 0; r < ALLY_ROWS; ++r) {
+                char kl[32], kr[32], ki[32], kh[32];
+                snprintf(kl, sizeof(kl), "ally.r%d.l", r);
+                snprintf(kr, sizeof(kr), "ally.r%d.r", r);
+                snprintf(ki, sizeof(ki), "ally.r%d.img", r);
+                snprintf(kh, sizeof(kh), "ally.r%d.has_img", r);
+                pub_portrait(st, h, ki, kh, 0, 0);
+                int idx = st->ally_page * ALLY_ROWS + r;
+                if (idx < n) {
+                    const UoHeroInfo *hi = &UO_HEROES[list[idx]];
+                    const char *reg = st->region_visited[hi->region] ? uo_region_name(st, hi->region) : "Locked Region";
+                    pub_sf(h, kl, "Hidden Ally · %s%s", reg, hi->missable ? " (Missable)" : "");
+                    pub_s(h, kr, "Spoiler Hidden");
+                } else {
+                    pub_s(h, kl, "");
+                    pub_s(h, kr, "");
+                }
+            }
+            pub_portrait(st, h, "ally.detail_img", "ally.detail_has_img", 0, 0);
+            pub_s(h, "ally.detail_title", "Spoiler Shield Active");
+            pub_s(h, "ally.detail_body",
+                  "Tap Spoilers in the header or Settings to reveal names & recruit steps. Tip: spare defeated foes and talk to named units with your leader.");
+            return;
+        }
+
+        if (st->ally_sel_row < 0 || st->ally_sel_row >= ALLY_ROWS) st->ally_sel_row = 0;
+        for (int r = 0; r < ALLY_ROWS; ++r) {
+            char kl[32], kr[32], ki[32], kh[32];
+            snprintf(kl, sizeof(kl), "ally.r%d.l", r);
+            snprintf(kr, sizeof(kr), "ally.r%d.r", r);
+            snprintf(ki, sizeof(ki), "ally.r%d.img", r);
+            snprintf(kh, sizeof(kh), "ally.r%d.has_img", r);
+            int idx = st->ally_page * ALLY_ROWS + r;
+            if (idx < n) {
+                const UoHeroInfo *hi = &UO_HEROES[list[idx]];
+                char hfb[40];
+                pub_portrait(st, h, ki, kh, hi->name_id, 1);
+                pub_sf(h, kl, "%s%s  ·  %s", (r == st->ally_sel_row) ? "> " : "  ",
+                       uo_hero_name(st, hi->name_id, hfb, sizeof(hfb)), uo_region_name(st, hi->region));
+                pub_s(h, kr, hi->missable ? "MISSABLE" : "Recruitable");
+            } else {
+                pub_portrait(st, h, ki, kh, 0, 0);
+                pub_s(h, kl, "");
+                pub_s(h, kr, "");
+            }
+        }
+        int sel_idx = st->ally_page * ALLY_ROWS + st->ally_sel_row;
+        if (sel_idx < n) {
+            const UoHeroInfo *hi = &UO_HEROES[list[sel_idx]];
+            char hfb[40], hint[160];
+            uo_format_recruit_hint(st, hi, hint, sizeof(hint));
+            pub_portrait(st, h, "ally.detail_img", "ally.detail_has_img", hi->name_id, 1);
+            pub_sf(h, "ally.detail_title", "%s  ·  %s%s",
+                   uo_hero_name(st, hi->name_id, hfb, sizeof(hfb)), uo_region_name(st, hi->region),
+                   hi->missable ? " (MISSABLE)" : "");
+            pub_s(h, "ally.detail_body", hint);
+        } else {
+            pub_portrait(st, h, "ally.detail_img", "ally.detail_has_img", 0, 0);
+            pub_s(h, "ally.detail_title", "All 62 Unique Allies Recruited");
+            pub_s(h, "ally.detail_body", "Liberation Army roster complete!");
+        }
+        return;
+    }
+
+    int list[MAX_CHARS], n = 0;
+    for (int i = 0; i < st->char_count; ++i) {
+        const LiveChar *c = &st->chars[i];
+        if (st->ally_filter == 1 && c->squad_idx < MAX_SQUADS) continue;
+        if (st->ally_filter == 2 && !c->can_promote) continue;
+        list[n++] = i;
+    }
+    int pages = (n + ALLY_ROWS - 1) / ALLY_ROWS;
+    if (pages < 1) pages = 1;
+    if (st->ally_page >= pages) st->ally_page = pages - 1;
+    if (st->ally_page < 0) st->ally_page = 0;
+    pub_sf(h, "ally.page_txt", "Page %d/%d  ·  %d Allies", st->ally_page + 1, pages, n);
+
+    if (st->ally_sel_row < 0 || st->ally_sel_row >= ALLY_ROWS) st->ally_sel_row = 0;
+    for (int r = 0; r < ALLY_ROWS; ++r) {
+        char kl[32], kr[32], ki[32], kh[32];
+        snprintf(kl, sizeof(kl), "ally.r%d.l", r);
+        snprintf(kr, sizeof(kr), "ally.r%d.r", r);
+        snprintf(ki, sizeof(ki), "ally.r%d.img", r);
+        snprintf(kh, sizeof(kh), "ally.r%d.has_img", r);
+        int idx = st->ally_page * ALLY_ROWS + r;
+        if (idx < n) {
+            const LiveChar *c = &st->chars[list[idx]];
+            pub_portrait(st, h, ki, kh, c->name_id, 1);
+            char sqt[20];
+            if (c->squad_idx < MAX_SQUADS)
+                snprintf(sqt, sizeof(sqt), "U%d %s", c->squad_idx + 1, (c->grid_pos < 3) ? "Front" : "Back");
+            else
+                snprintf(sqt, sizeof(sqt), "Bench");
+            char cfb[36];
+            pub_sf(h, kl, "%s%s  ·  %s  ·  Lv %u",
+                   (r == st->ally_sel_row) ? "> " : "  ", c->name, uo_cls_name(st, c->cls, cfb, sizeof(cfb)), (unsigned)c->lv);
+            pub_sf(h, kr, "%s · %s", sqt, c->promoted ? "Promo" : (c->can_promote ? "Can Promo" : "Unique"));
+        } else {
+            pub_portrait(st, h, ki, kh, 0, 0);
+            pub_s(h, kl, "");
+            pub_s(h, kr, "");
+        }
+    }
+
+    int sel_idx = st->ally_page * ALLY_ROWS + st->ally_sel_row;
+    if (sel_idx < n) {
+        const LiveChar *c = &st->chars[list[sel_idx]];
+        pub_portrait(st, h, "ally.detail_img", "ally.detail_has_img", c->name_id, 1);
+        int best_b = -1, best_ready = -1;
+        for (int b = 0; b < st->bond_count; ++b) {
+            if (st->bonds[b].idx_a == list[sel_idx] || st->bonds[b].idx_b == list[sel_idx]) {
+                if (st->bonds[b].ready_conv && best_ready < 0) best_ready = b;
+                if (best_b < 0 || st->bonds[b].pts > st->bonds[best_b].pts) best_b = b;
+            }
+        }
+        char cfb3[36];
+        pub_sf(h, "ally.detail_title", "%s  ·  %s (%s)  ·  Lv %u  ·  %uAP/%uPP",
+               c->name, uo_cls_name(st, c->cls, cfb3, sizeof(cfb3)), uo_class_role(c->cls, c->f50, c->f51),
+               (unsigned)c->lv, (unsigned)c->ap, (unsigned)c->pp);
+        if (best_ready >= 0) {
+            int partner = (st->bonds[best_ready].idx_a == list[sel_idx]) ? st->bonds[best_ready].idx_b : st->bonds[best_ready].idx_a;
+            pub_sf(h, "ally.detail_body",
+                   "Next Rapport: Watch Conv %u with %s. Dew +%u, Gear %u/4. %s",
+                   (unsigned)st->bonds[best_ready].ready_conv, st->chars[partner].name,
+                   (unsigned)c->dew_sum, (unsigned)c->eq_count,
+                   c->can_promote ? (st->renown_rank >= 3 ? "Ready to promote at Fort." : "Promote at Renown B.") : "Promoted.");
+        } else if (best_b >= 0) {
+            int partner = (st->bonds[best_b].idx_a == list[sel_idx]) ? st->bonds[best_b].idx_b : st->bonds[best_b].idx_a;
+            pub_sf(h, "ally.detail_body",
+                   "Top Bond: %s (Lv %u, %u pts). Dew +%u, Gear %u/4. %s",
+                   st->chars[partner].name, (unsigned)st->bonds[best_b].lv, (unsigned)st->bonds[best_b].pts,
+                   (unsigned)c->dew_sum, (unsigned)c->eq_count,
+                   c->can_promote ? (st->renown_rank >= 3 ? "Ready to promote at Fort." : "Promote at Renown B.") : "Promoted.");
+        } else {
+            pub_sf(h, "ally.detail_body",
+                   "No Rapport yet - pair in a squad or dine at a tavern. Gear %u/4, Dew +%u.",
+                   (unsigned)c->eq_count, (unsigned)c->dew_sum);
+        }
+    } else {
+        pub_portrait(st, h, "ally.detail_img", "ally.detail_has_img", 0, 0);
+        pub_s(h, "ally.detail_title", "No Allies Match Filter");
+        pub_s(h, "ally.detail_body", "");
+    }
+}
+
+static void publish_rapport_page(UoState *st, const EdenDsmodHostApi *h) {
+    pub_i(h, "rap.filter", st->rapport_filter);
+    for (int f = 0; f < 3; ++f) {
+        char kf[16];
+        snprintf(kf, sizeof(kf), "rap.f%d", f);
+        pub_i(h, kf, st->rapport_filter == f ? 1 : 0);
+    }
+    pub_sf(h, "rap.summary", "Ready Convs: %d  ·  Active Bonds: %d  ·  Lv1: 100 / Lv2: 400 / Lv3: 900",
+           st->ready_conv_count, st->bond_count);
+
+    int list[MAX_BOND_PAIRS], n = 0;
+    for (int i = 0; i < st->bond_count; ++i) {
+        const BondPair *b = &st->bonds[i];
+        if (st->rapport_filter == 0 && b->ready_conv == 0) continue;
+        if (st->rapport_filter == 1 && (b->pts_to_next == 0 || b->ready_conv != 0)) continue;
+        list[n++] = i;
+    }
+
+    for (int i = 1; i < n; ++i) {
+        int key = list[i];
+        int j = i - 1;
+        while (j >= 0) {
+            const BondPair *a = &st->bonds[list[j]];
+            const BondPair *b = &st->bonds[key];
+            int swap = 0;
+            if (st->rapport_filter == 1) swap = (b->pts_to_next < a->pts_to_next);
+            else if (st->rapport_filter == 0) swap = (b->pts > a->pts);
+            else swap = ((b->ready_conv > a->ready_conv) || (b->ready_conv == a->ready_conv && b->pts > a->pts));
+            if (!swap) break;
+            list[j + 1] = list[j];
+            j--;
+        }
+        list[j + 1] = key;
+    }
+
+    int pages = (n + RAPPORT_ROWS - 1) / RAPPORT_ROWS;
+    if (pages < 1) pages = 1;
+    if (st->rapport_page >= pages) st->rapport_page = pages - 1;
+    if (st->rapport_page < 0) st->rapport_page = 0;
+    pub_sf(h, "rap.page_txt", "Page %d/%d  ·  %d Pairs", st->rapport_page + 1, pages, n);
+
+    for (int r = 0; r < RAPPORT_ROWS; ++r) {
+        char kl[32], kr[32], kia[32], kha[32], kib[32], khb[32];
+        snprintf(kl, sizeof(kl), "rap.r%d.l", r);
+        snprintf(kr, sizeof(kr), "rap.r%d.r", r);
+        snprintf(kia, sizeof(kia), "rap.r%d.img_a", r);
+        snprintf(kha, sizeof(kha), "rap.r%d.has_a", r);
+        snprintf(kib, sizeof(kib), "rap.r%d.img_b", r);
+        snprintf(khb, sizeof(khb), "rap.r%d.has_b", r);
+        int idx = st->rapport_page * RAPPORT_ROWS + r;
+        if (idx >= n) {
+            pub_portrait(st, h, kia, kha, 0, 0);
+            pub_portrait(st, h, kib, khb, 0, 0);
+            pub_s(h, kl, (r == 0 && n == 0) ? "None yet - fight together or share tavern meals." : "");
+            pub_s(h, kr, "");
+            continue;
+        }
+        const BondPair *b = &st->bonds[list[idx]];
+        pub_portrait(st, h, kia, kha, st->chars[b->idx_a].name_id, 1);
+        pub_portrait(st, h, kib, khb, st->chars[b->idx_b].name_id, 1);
+        const char *na = st->chars[b->idx_a].name;
+        const char *nb = st->chars[b->idx_b].name;
+        pub_sf(h, kl, "%s + %s  ·  Lv %u (%u pts)", na, nb, (unsigned)b->lv, (unsigned)b->pts);
+
+        if (b->ready_conv > 0) {
+            if (b->has_conv_pos && st->has_pos && (!st->hide_spoilers || st->show_rapport_locs)) {
+                float dx = b->conv_x - st->pos_x;
+                float dy = b->conv_y - st->pos_y;
+                int dist = (int)(sqrtf(dx * dx + dy * dy) / 10.0f);
+                pub_sf(h, kr, "Watch Conv %u (%s %dm)", (unsigned)b->ready_conv, compass_dir(dx, dy), dist);
+            } else {
+                pub_sf(h, kr, "Watch Conv %u on Map", (unsigned)b->ready_conv);
+            }
+        } else if (b->pts_to_next > 0) {
+            const char *how = (b->pts_to_next <= 60) ? "1 Tavern Meal"
+                            : (b->pts_to_next <= 150) ? "Tavern / Gift"
+                            : "Squad + Tavern";
+            pub_sf(h, kr, "+%u pts · %s", (unsigned)b->pts_to_next, how);
+        } else {
+            pub_s(h, kr, "Max Rapport (Lv 3)");
+        }
+    }
+
+    if (st->show_tips) {
+        pub_s(h, "rap.tip",
+              "Fastest Rapport: Share tavern meals (+60..+120 pts for the whole squad), battle in the same squad (+10..+20), or gift at guarded towns.");
+    } else {
+        pub_s(h, "rap.tip", "Guide tips hidden - enable in Settings.");
+    }
+}
+
+static void publish_quests_page(UoState *st, const EdenDsmodHostApi *h) {
+    pub_i(h, "q.filter", st->quest_filter);
+    for (int f = 0; f < 4; ++f) {
+        char kf[16];
+        snprintf(kf, sizeof(kf), "q.f%d", f);
+        pub_i(h, kf, st->quest_filter == f ? 1 : 0);
+    }
+    pub_sf(h, "q.summary", "Active: %d  ·  Done: %d  ·  Region: %s",
+           st->active_quest_count, st->completed_quest_count, uo_region_name(st, st->current_region));
+
+    if (st->pinned_quest_id > 0 && st->pinned_quest_id < MAX_QUESTS) {
+        char hname[64];
+        uo_quest_title(st, st->pinned_quest_id, hname, sizeof(hname));
+        pub_sf(h, "q.pinned", "Pinned: %s (%s)  ·  Tap any active row to switch", hname,
+               uo_region_name(st, st->quests[st->pinned_quest_id].region));
+    } else {
+        pub_s(h, "q.pinned", "Pinned Quest: None  ·  Tap any active quest below to pin in-game");
+    }
+    for (int r = 0; r < QUEST_ROWS; ++r) st->q_row_qid[r] = 0;
+
+    if (st->quest_filter == 2) {
+        pub_s(h, "q.page_txt", "Regional Progress");
+        for (int reg = 0; reg < 5; ++reg) {
+            char kl[32], kr[32];
+            snprintf(kl, sizeof(kl), "q.r%d.l", reg);
+            snprintf(kr, sizeof(kr), "q.r%d.r", reg);
+            int act = 0, done = 0, tot = 0;
+            for (int i = 1; i < MAX_QUESTS; ++i) {
+                if (st->quests[i].id == 0 || st->quests[i].region != reg) continue;
+                tot++;
+                if (st->quest_status[i] == 2) act++;
+                else if (st->quest_status[i] == 3) done++;
+            }
+            if (st->hide_spoilers && !st->region_visited[reg]) {
+                pub_sf(h, kl, "Region %d (Unvisited)", reg + 1);
+                pub_s(h, kr, "Spoiler Hidden");
+            } else {
+                pub_sf(h, kl, "%s", uo_region_name(st, reg));
+                pub_sf(h, kr, "Done %d/%d  ·  Active %d", done, tot, act);
+            }
+        }
+        for (int r = 5; r < QUEST_ROWS; ++r) {
+            char kl[32], kr[32];
+            snprintf(kl, sizeof(kl), "q.r%d.l", r);
+            snprintf(kr, sizeof(kr), "q.r%d.r", r);
+            pub_s(h, kl, "");
+            pub_s(h, kr, "");
+        }
+        return;
+    }
+
+    if (st->quest_filter == 3) {
+        pub_s(h, "q.page_txt", st->hide_spoilers ? "Spoiler-Free Checklist" : "Missables Checklist");
+        static const char *const SAFE_TIPS[6][2] = {
+            {"1. Post-Battle Choices", "Spare or accept named commanders"},
+            {"2. Station Town Guards", "Rebuild towns & assign passive guards"},
+            {"3. Quarry Mining", "Farm treasure maps, gold, and honors"},
+            {"4. Divine Shards", "Trade ground shards for rare gear"},
+            {"5. Timed Stage Bonuses", "Save green allies before boss falls"},
+            {"6. Renown Rank B", "1,750 Renown unlocks promotions"},
+        };
+        if (st->hide_spoilers) {
+            for (int r = 0; r < QUEST_ROWS; ++r) {
+                char kl[32], kr[32];
+                snprintf(kl, sizeof(kl), "q.r%d.l", r);
+                snprintf(kr, sizeof(kr), "q.r%d.r", r);
+                pub_s(h, kl, SAFE_TIPS[r][0]);
+                pub_s(h, kr, SAFE_TIPS[r][1]);
+            }
+        } else {
+            char a[40], b[40], c[40];
+            pub_sf(h, "q.r0.l", "1. %s & %s", uo_hero_name(st, 130, a, sizeof(a)), uo_hero_name(st, 131, b, sizeof(b)));
+            pub_sf(h, "q.r0.r", "Spare both in %s for %s", uo_region_name(st, UO_REG_CORNIA), uo_region_name(st, UO_REG_ELHEIM));
+            pub_sf(h, "q.r1.l", "2. %s & %s", uo_hero_name(st, 21, a, sizeof(a)), uo_hero_name(st, 23, b, sizeof(b)));
+            pub_sf(h, "q.r1.r", "Recruit %s, deliver Divine Shards", uo_hero_name(st, 23, b, sizeof(b)));
+            pub_sf(h, "q.r2.l", "3. %s & %s", uo_hero_name(st, 60, a, sizeof(a)), uo_hero_name(st, 61, b, sizeof(b)));
+            pub_sf(h, "q.r2.r", "%s duels %s, then accept", uo_hero_name(st, 2, c, sizeof(c)), uo_hero_name(st, 60, a, sizeof(a)));
+            pub_sf(h, "q.r3.l", "4. %s & %s", uo_hero_name(st, 79, a, sizeof(a)), uo_hero_name(st, 85, b, sizeof(b)));
+            pub_sf(h, "q.r3.r", "%s talks to %s, then %s", uo_hero_name(st, 78, c, sizeof(c)), uo_hero_name(st, 79, a, sizeof(a)), uo_hero_name(st, 85, b, sizeof(b)));
+            pub_sf(h, "q.r4.l", "5. %s (%s)", uo_hero_name(st, 84, a, sizeof(a)), uo_region_name(st, UO_REG_DRAKENHOLD));
+            pub_sf(h, "q.r4.r", "%s talks to %s in battle", uo_hero_name(st, 78, c, sizeof(c)), uo_hero_name(st, 84, a, sizeof(a)));
+            pub_sf(h, "q.r5.l", "6. %s & %s", uo_hero_name(st, 43, a, sizeof(a)), uo_hero_name(st, 46, b, sizeof(b)));
+            pub_sf(h, "q.r5.r", "%s -> %s, then %s -> %s", uo_hero_name(st, 27, c, sizeof(c)), uo_hero_name(st, 43, a, sizeof(a)), uo_hero_name(st, 43, a, sizeof(a)), uo_hero_name(st, 46, b, sizeof(b)));
+        }
+        return;
+    }
+
+    int want = (st->quest_filter == 0) ? 2 : 3;
+    int list[MAX_QUESTS], n = 0;
+    for (int i = 1; i < MAX_QUESTS; ++i) {
+        if (st->quest_status[i] == want) list[n++] = i;
+    }
+    int pages = (n + QUEST_ROWS - 1) / QUEST_ROWS;
+    if (pages < 1) pages = 1;
+    if (st->quest_page >= pages) st->quest_page = pages - 1;
+    if (st->quest_page < 0) st->quest_page = 0;
+    pub_sf(h, "q.page_txt", "Page %d/%d  ·  %d Quests", st->quest_page + 1, pages, n);
+
+    static const char *const QTYPE_TAG[5] = {"Main", "Side", "World", "Lib", "Map"};
+    for (int r = 0; r < QUEST_ROWS; ++r) {
+        char kl[32], kr[32];
+        snprintf(kl, sizeof(kl), "q.r%d.l", r);
+        snprintf(kr, sizeof(kr), "q.r%d.r", r);
+        int idx = st->quest_page * QUEST_ROWS + r;
+        if (idx >= n) {
+            pub_s(h, kl, "");
+            pub_s(h, kr, "");
+            continue;
+        }
+        int qid = list[idx];
+        if (want == 2) st->q_row_qid[r] = qid;
+        const QuestDef *qd = &st->quests[qid];
+        char hname[64];
+        uo_quest_title(st, qid, hname, sizeof(hname));
+
+        int is_pin = (qid == st->pinned_quest_id);
+        if (st->hide_spoilers && qd->region < 5 && !st->region_visited[qd->region] && want == 2) {
+            pub_sf(h, kl, "%s%s: %s", is_pin ? "* " : "", QTYPE_TAG[qd->qtype % 5], hname);
+            pub_s(h, kr, is_pin ? "PINNED" : "New Region");
+        } else {
+            pub_sf(h, kl, "%s%s: %s", is_pin ? "* " : "",
+                   QTYPE_TAG[qd->qtype % 5], hname);
+            if (is_pin)
+                pub_sf(h, kr, "PINNED · %s", uo_region_name(st, qd->region < 6 ? qd->region : 5));
+            else
+                pub_s(h, kr, uo_region_name(st, qd->region < 6 ? qd->region : 5));
+        }
+    }
+}
+
+static void publish_guide_page(UoState *st, const EdenDsmodHostApi *h) {
+    pub_i(h, "g.tab", st->guide_tab);
+    for (int f = 0; f < 4; ++f) {
+        char kf[16];
+        snprintf(kf, sizeof(kf), "g.t%d", f);
+        pub_i(h, kf, st->guide_tab == f ? 1 : 0);
+    }
+    static const char *const TITLES[4] = {
+        "Economy, Honors & Renown Milestones",
+        "Class Counter Matrix (2x Damage)",
+        "Tactics & Priority Programming",
+        "Valor Skills, Stamina & Town Guards"
+    };
+    pub_s(h, "g.title", TITLES[st->guide_tab & 3]);
+
+    if (st->guide_tab == 0) {
+        char gbuf[24];
+        format_num(st->gold, gbuf, sizeof(gbuf));
+        pub_sf(h, "g.r0", "Gold: %s G  ·  Honors: %u  ·  Shards: %u  ·  Coliseum: %u",
+               gbuf, (unsigned)st->honors, (unsigned)st->divine_shards, (unsigned)st->coliseum_coins);
+        pub_sf(h, "g.r1", "Inventory: %d Consumable Stacks  ·  %d Weapons & Gear",
+               st->item_types, st->equip_count);
+        pub_sf(h, "g.r2", "Renown: %u (Rank %s) - %s",
+               (unsigned)st->fame, UO_RANK_LETTER[st->renown_rank], UO_RANK_UNLOCK[st->renown_rank]);
+        pub_s(h, "g.r3", "Squad Slots: 3rd = 30 Honors, 4th = 50, 5th = 200 at Rank A.");
+        pub_s(h, "g.r4", "Promotion at Rank B: 25-50 Honors grants +1 base AP & +1 base PP.");
+        pub_s(h, "g.r5", "Tip: Save 200 Honors before Rank A to unlock 5-unit squads right away.");
+    } else if (st->guide_tab == 1) {
+        pub_s(h, "g.r0", "Cavalry: 2x vs Infantry  ·  Weak to Fliers (2x) and Soldiers.");
+        pub_s(h, "g.r1", "Fliers: 2x vs Cavalry + 50% ground evade  ·  Weak to Archers (2x).");
+        pub_s(h, "g.r2", "Archers: 2x vs Fliers + Truestrike vs Scouts  ·  Weak to Armor.");
+        pub_s(h, "g.r3", "Magic / Breaker: Shreds Armored tanks  ·  Weak to Radiant & Scouts.");
+        pub_s(h, "g.r4", "Armored: Walls physical & archers  ·  Weak to Magic & Breakers.");
+        pub_s(h, "g.r5", "Scouts: Evade slow hitters + steal PP  ·  Weak to Truestrike.");
+    } else if (st->guide_tab == 2) {
+        pub_s(h, "g.r0", "1. Top-to-bottom: Units run the first matching tactic they can afford.");
+        pub_s(h, "g.r1", "2. Focus fire: Target Lowest HP to eliminate enemy AP early.");
+        pub_s(h, "g.r2", "3. Counter rules: Set Flying for Archers, Armored for Mages.");
+        pub_s(h, "g.r3", "4. PP priority: Place Cover, Evade, and Heal above luxury buffs.");
+        pub_s(h, "g.r4", "5. Initiative: Let Witch, Shaman, and Thief act before main hitters.");
+        pub_s(h, "g.r5", "6. Battle preview: Swap front/back slots to flip close losses to wins.");
+    } else {
+        pub_s(h, "g.r0", "Valor (0-10): Gained from kills & bases; spend on deploys & skills.");
+        pub_s(h, "g.r1", "Top skills: Royal Order (2x EXP+Gold), Hastened Call, Rescue.");
+        pub_s(h, "g.r2", "Stamina: 0 Stamina cannot initiate. Garrison forts for +2/tick.");
+        pub_s(h, "g.r3", "Resting: Recovers stamina on the field, but cannot guard if hit.");
+        pub_s(h, "g.r4", "Town Guards: Station any spare ally after rebuild for free mats.");
+        pub_s(h, "g.r5", "Assists: Keep an Archer, Mage, or Cleric leader nearby for support.");
+    }
+}
+
+static int check_ui_class(const EdenDsmodHostApi *h, uint64_t ui_ptr, const char *expected) {
+    if (!ui_ptr || !expected) return 0;
+    uint64_t nptr = ru64(h, ui_ptr + 0x8u);
+    if (nptr < 0x10000000ULL) return 0;
+    char buf[24];
+    memset(buf, 0, sizeof(buf));
+    size_t elen = strlen(expected);
+    if (elen >= sizeof(buf)) elen = sizeof(buf) - 1;
+    if (!rmem(h, nptr, buf, elen)) return 0;
+    return memcmp(buf, expected, elen) == 0;
+}
+
+static void sync_ui_minimap_hide(const EdenDsmodHostApi *h, uint64_t ui_ptr,
+                                 const char *expected_cls, int want_hide,
+                                 uint64_t *tracked_ptr) {
+    if (!h || !h->write_memory) return;
+    if (!ui_ptr || !check_ui_class(h, ui_ptr, expected_cls)) {
+        if (*tracked_ptr && *tracked_ptr != ui_ptr) *tracked_ptr = 0;
+        return;
+    }
+    uint8_t fl = 0;
+    if (!rmem(h, ui_ptr + 0x408u, &fl, 1)) return;
+    if (want_hide) {
+        if ((fl & 0x02u) == 0) {
+            uint8_t nw = (uint8_t)(fl | 0x02u);
+            if (h->write_memory(h->userdata, ui_ptr + 0x408u, &nw, 1)) {
+                *tracked_ptr = ui_ptr;
+            }
+        }
+        /* Already hidden and not by us: the game did it, so it is not ours to show again. */
+    } else if (*tracked_ptr == ui_ptr) {
+        uint8_t nw = (uint8_t)(fl & (uint8_t)~0x02u);
+        h->write_memory(h->userdata, ui_ptr + 0x408u, &nw, 1);
+        *tracked_ptr = 0;
+    }
+}
+
+static void apply_top_minimap_hide(UoState *st, const EdenDsmodHostApi *h,
+                                   int64_t reloc, uint64_t smgr) {
+    const char *pg = h->get_text ? h->get_text(h->userdata, "__page") : 0;
+    int on_map = (pg && strcmp(pg, "map") == 0);
+    int on_battle = (pg && strcmp(pg, "battle") == 0);
+    int want_hide = 0;
+    if (st->hide_top_minimap == 1) want_hide = on_map;
+    else if (st->hide_top_minimap == 2) want_hide = (on_map || on_battle);
+
+    /* Overworld minimap: [main + 0x3914D28] -> UcUI_FlMiniMap
+     * Its parent (+0x68) is UcUI_WorldInfo, whose sibling child is UcUI_FlClock
+     * (the wooden frame + sun/moon clock dial). Hiding all three removes the whole
+     * top-right minimap box cleanly with no black square left behind! */
+    uint64_t fl_ptr = ru64(h, data_addr(h, OFF_FL_MINIMAP_PTR, reloc));
+    uint64_t wi_ptr = (fl_ptr && check_ui_class(h, fl_ptr, "UcUI_FlMiniMap")) ? ru64(h, fl_ptr + 0x68u) : 0;
+    uint64_t clk_ptr = 0;
+    if (wi_ptr && check_ui_class(h, wi_ptr, "UcUI_WorldInfo")) {
+        uint64_t sib = ru64(h, wi_ptr + 0x70u);
+        for (int k = 0; sib && k < 12; ++k) {
+            if (check_ui_class(h, sib, "UcUI_FlClock")) { clk_ptr = sib; break; }
+            sib = ru64(h, sib + 0x88u);
+        }
+    }
+    sync_ui_minimap_hide(h, fl_ptr,  "UcUI_FlMiniMap", want_hide, &st->fl_hidden_ptr);
+    sync_ui_minimap_hide(h, clk_ptr, "UcUI_FlClock",   want_hide, &st->clk_hidden_ptr);
+    sync_ui_minimap_hide(h, wi_ptr,  "UcUI_WorldInfo", want_hide, &st->wi_hidden_ptr);
+
+    /* Stage battle minimap: [[STAGE_MGR + 0xBE0] + 0x468] -> UcUI_StMiniMap */
+    uint64_t st_ptr = 0;
+    if (smgr) {
+        uint64_t cockpit = ru64(h, smgr + 0xBE0u);
+        if (cockpit) st_ptr = ru64(h, cockpit + 0x468u);
+    }
+    sync_ui_minimap_hide(h, st_ptr, "UcUI_StMiniMap", want_hide, &st->st_hidden_ptr);
+}
+
+/* ---------- ABI callbacks ---------- */
+static EdenDsmodBool uo_supports_build(const char *build_hex) {
+    if (!build_hex) return 0;
+    return (strncmp(build_hex, UO_BUILD_SHORT, 16) == 0) ? 1 : 0;
+}
+
+static void *uo_create(const EdenDsmodHostApi *host, const char *config_json) {
+    (void)host;
+    (void)config_json;
+    UoState *st = (UoState *)calloc(1, sizeof(UoState));
+    if (!st) return 0;
+    st->hide_spoilers = 1;
+    st->show_tips = 1;
+    st->show_rapport_locs = 0;
+    st->auto_battle = 1;
+    st->pinned_quest_id = -1;
+    load_fms_strings(st, host);
+    return st;
+}
+
+static void uo_destroy(void *inst) {
+    free(inst);
+}
+
+static void uo_sample(void *inst, const EdenDsmodHostApi *h) {
+    UoState *st = (UoState *)inst;
+    if (!st || !h) return;
+    st->ticks_since_sample = 0;
+
+    /* Read persisted user settings / spoiler shield flags */
+    st->hide_spoilers = (int)h->get_i64(h->userdata, "@flag:hide_spoilers", 1);
+    st->show_tips = (int)h->get_i64(h->userdata, "@flag:show_tips", 1);
+    st->show_rapport_locs = (int)h->get_i64(h->userdata, "@flag:show_rapport_locs", 0);
+    st->auto_battle = (int)h->get_i64(h->userdata, "@flag:auto_battle", 1);
+    st->hide_top_minimap = (int)h->get_i64(h->userdata, "@flag:hide_top_minimap", 0);
+
+    int64_t reloc = h->get_i64(h->userdata, "__relocation_delta", 0);
+
+    /* Fast-path pointers */
+    uint64_t save_mgr = ru64(h, data_addr(h, OFF_SAVE_MGR_PTR, reloc));
+    uint64_t save_buf = save_mgr ? ru64(h, save_mgr + 0xF8u) : 0;
+
+    if (!save_buf) {
+        st->in_game = 0;
+        pub_i(h, "in_game", 0);
+        pub_i(h, "battle_auto", 0);
+        pub_s(h, "hdr.status", "Waiting for save to load...");
+        return;
+    }
+
+    if (!st->tables_loaded) load_static_tables(st, h, reloc);
+
+    /* Require a loaded save (title screen initializes UCSD magic with 0 characters) */
+    uint32_t magic = ru32(h, save_buf + 4);
+    uint32_t gold = ru32(h, save_buf + SAVE_GOLD);
+    uint32_t fame = ru32(h, save_buf + SAVE_FAME);
+    uint32_t char_cnt = ru32(h, save_buf + SAVE_CHARA_COUNT);
+    if (char_cnt == 0 || char_cnt > 500u || (magic != 0x44534355u && gold == 0 && fame == 0)) {
+        st->in_game = 0;
+        pub_i(h, "in_game", 0);
+        pub_i(h, "battle_auto", 0);
+        pub_s(h, "hdr.status", "Title Screen - Load a Save");
+        return;
+    }
+
+    st->in_game = 1;
+    st->gold = gold;
+    st->fame = fame;
+    st->renown_rank = uo_renown_rank(fame);
+
+    /* Overworld Field Manager */
+    uint64_t fmgr = ru64(h, data_addr(h, OFF_FIELD_MGR_PTR, reloc));
+    if (fmgr) {
+        st->clock_frames = ru64(h, fmgr + FIELD_CLOCK_FRAMES);
+        st->clock_hour = (int)((st->clock_frames / 216000ULL) % 24ULL);
+        st->clock_min = (int)((st->clock_frames / 3600ULL) % 60ULL);
+        st->is_night = (st->clock_hour >= 18 || st->clock_hour < 6) ? 1 : 0;
+        st->in_stage = (ru64(h, fmgr + FIELD_IN_STAGE_PTR) != 0) ? 1 : 0;
+
+        uint64_t sym_mgr = ru64(h, fmgr + FIELD_SYM_MGR_PTR);
+        uint64_t player_sym = sym_mgr ? ru64(h, sym_mgr + 0x3F8u) : 0;
+        if (player_sym) {
+            int okx = 0, oky = 0;
+            float px = rf32(h, player_sym + 0xB0u, &okx);
+            float py = rf32(h, player_sym + 0xB8u, &oky);
+            if (okx && oky && isfinite(px) && isfinite(py)) {
+                st->has_pos = 1;
+                st->pos_x = px;
+                st->pos_y = py;
+                st->current_region = infer_region_from_pos(px, py);
+            }
+        }
+
+        /* Live world-to-Minimap_BG.ftx transform (exact game formula @ 0x225694 + 0x3f0f9c) */
+        uint64_t fbounds = ru64(h, fmgr + 0xAE30u);
+        uint64_t wmap = ru64(h, data_addr(h, OFF_WORLD_MAP_PTR, reloc));
+        if (fbounds && wmap) {
+            int ok1 = 0, ok2 = 0, ok3 = 0, ok4 = 0;
+            float ox = rf32(h, fbounds + 0x1F0u, &ok1);
+            float oy = rf32(h, fbounds + 0x1F8u, &ok2);
+            int32_t mw = ri32(h, wmap + 0x2C10Cu);
+            int32_t mh = ri32(h, wmap + 0x2C110u);
+            float sx = rf32(h, wmap + 0x2C118u, &ok3);
+            float sy = rf32(h, wmap + 0x2C11Cu, &ok4);
+            float pad_x = 0.0f, pad_y = 0.0f;
+            uint64_t pmgr = ru64(h, data_addr(h, OFF_PARAM_MGR_PTR, reloc));
+            uint64_t ptbl = pmgr ? ru64(h, pmgr + 0x8u) : 0;
+            if (ptbl) {
+                int okp1 = 0, okp2 = 0;
+                float p1 = rf32(h, ptbl + 3788u * 4u, &okp1);
+                float p2 = rf32(h, ptbl + 3789u * 4u, &okp2);
+                if (okp1 && okp2 && isfinite(p1) && isfinite(p2) &&
+                    fabsf(p1) < 2000.0f && fabsf(p2) < 2000.0f) {
+                    pad_x = p1;
+                    pad_y = p2;
+                }
+            }
+            if (ok1 && ok2 && ok3 && ok4 && isfinite(ox) && isfinite(oy) &&
+                isfinite(sx) && isfinite(sy) && sx > 0.0f && sy > 0.0f &&
+                mw >= 256 && mw <= 8192 && mh >= 256 && mh <= 8192) {
+                st->has_map_xform = 1;
+                st->map_ox = ox;
+                st->map_oy = oy;
+                st->map_sx = sx;
+                st->map_sy = sy;
+                st->map_pad_x = pad_x;
+                st->map_pad_y = pad_y;
+                st->map_w = mw;
+                st->map_h = mh;
+            }
+        }
+    }
+
+    /* Stage Battle Manager */
+    uint64_t smgr = ru64(h, data_addr(h, OFF_STAGE_MGR_PTR, reloc));
+    st->stage_unit_count = 0;
+    st->stage_enemy_count = 0;
+    st->bat_hq_a_cnt = 0;
+    st->bat_hq_e_cnt = 0;
+    st->bat_base_a_cnt = 0;
+    st->bat_base_e_cnt = 0;
+    st->bat_struct_cnt = 0;
+    st->bat_col_cnt = 0;
+    if (smgr) {
+        st->in_stage = 1;
+        st->valor_gauge = ru32(h, smgr + STAGE_VALOR_GAUGE);
+        st->valor_pts = ru32(h, smgr + STAGE_VALOR_PTS);
+        if (st->valor_pts > 10) st->valor_pts = 10;
+        if (st->valor_gauge > 100) st->valor_gauge = 100;
+        st->stage_timer_frames = ru64(h, smgr + STAGE_TIMER_FRAMES);
+        st->stage_elapsed_real = ru64(h, smgr + STAGE_ELAPSED_REAL);
+        st->stage_clock_frames = ru64(h, smgr + STAGE_CLOCK_FRAMES);
+        if (st->cached_smgr_ptr != smgr || st->stage_limit_mins == 0) {
+            uint32_t lm = resolve_stage_limit_mins(st, h, smgr);
+            if (lm > 0) {
+                st->stage_limit_mins = lm;
+                st->cached_smgr_ptr = smgr;
+            }
+        }
+
+        uint64_t umgr = ru64(h, smgr + STAGE_UNIT_MGR_PTR);
+        if (umgr) {
+            uint64_t p0 = ru64(h, umgr + 0x2E0u), p1 = ru64(h, umgr + 0x2E8u);
+            uint64_t e0 = ru64(h, umgr + 0x328u), e1 = ru64(h, umgr + 0x330u);
+            st->stage_player_units = (p1 >= p0 && (p1 - p0) < 0x10000ULL) ? (int)((p1 - p0) >> 5) : 0;
+            st->stage_enemy_units = (e1 >= e0 && (e1 - e0) < 0x10000ULL) ? (int)((e1 - e0) >> 5) : 0;
+
+            int lim = st->stage_player_units;
+            if (lim > MAX_STAGE_UNITS) lim = MAX_STAGE_UNITS;
+            for (int i = 0; i < lim; ++i) {
+                uint64_t uptr = ru64(h, p0 + (uint64_t)i * 0x20u + 0x8u);
+                if (!uptr) continue;
+                StageUnit *su = &st->stage_units[st->stage_unit_count];
+                memset(su, 0, sizeof(*su));
+                su->hp = ru32(h, uptr + 0x14B0u);
+                su->max_hp = ru32(h, uptr + 0x14B4u);
+                su->state = ru32(h, uptr + 0x7A8u);
+                su->stamina = -1;
+                su->max_stamina = 6;
+
+                int okx = 0, oky = 0;
+                float ux = rf32(h, uptr + 0x680u, &okx);
+                float uy = rf32(h, uptr + 0x688u, &oky);
+                if (okx && oky && isfinite(ux) && isfinite(uy) && fabsf(ux) < 50000.0f && fabsf(uy) < 50000.0f) {
+                    su->x = ux;
+                    su->y = uy;
+                    su->has_pos = 1;
+                }
+
+                /* Scan embedded 6-slot squad at uptr + 0xDD8 (slot base +0x778, stride 0xF78) */
+                const char *ldr_name = 0;
+                uint64_t sub = uptr + 0xDD8u;
+                for (int s = 0; s < 6; ++s) {
+                    uint64_t slot = sub + 0x778u + (uint64_t)s * 0xF78u;
+                    uint32_t sstat = ru32(h, slot + 0x1CCu);
+                    if (sstat & 1u) {
+                        int16_t stam = ri16(h, slot + 0x1C8u);
+                        if (stam >= 0 && stam <= 20) su->stamina = stam;
+                        uint32_t cid = ru32(h, slot + 0x00u);
+                        uint16_t nid = (uint16_t)ru32(h, slot + 0x34u);
+                        su->leader_name_id = nid;
+                        for (int ci = 0; ci < st->char_count; ++ci) {
+                            if (st->chars[ci].cid == cid) {
+                                ldr_name = st->chars[ci].name;
+                                if (!su->leader_name_id) su->leader_name_id = st->chars[ci].name_id;
+                                su->max_stamina = (int16_t)(st->chars[ci].stam ? st->chars[ci].stam : 6);
+                                break;
+                            }
+                        }
+                        if (!ldr_name && nid > 0 && nid < MAX_CHARA_IMGS && st->chara_names[nid][0]) {
+                            ldr_name = st->chara_names[nid];
+                        }
+                        break;
+                    }
+                }
+                if (ldr_name) {
+                    snprintf(su->name, sizeof(su->name), "U%d: %s", st->stage_unit_count + 1, ldr_name);
+                } else {
+                    char raw[28];
+                    memset(raw, 0, sizeof(raw));
+                    if (rmem(h, uptr + 0x754u, raw, 24) && raw[0] >= 0x20 && raw[0] < 0x7F) {
+                        raw[24] = '\0';
+                        snprintf(su->name, sizeof(su->name), "U%d: %s", st->stage_unit_count + 1, raw);
+                    } else {
+                        snprintf(su->name, sizeof(su->name), "Deployed Unit %d", st->stage_unit_count + 1);
+                    }
+                }
+                st->stage_unit_count++;
+            }
+
+            /* Scan deployed enemy squads for live Battle Map */
+            int elim = st->stage_enemy_units;
+            if (elim > MAX_STAGE_ENEMIES) elim = MAX_STAGE_ENEMIES;
+            for (int i = 0; i < elim; ++i) {
+                uint64_t uptr = ru64(h, e0 + (uint64_t)i * 0x20u + 0x8u);
+                if (!uptr) continue;
+                uint32_t ehp = ru32(h, uptr + 0x14B0u);
+                uint32_t emax = ru32(h, uptr + 0x14B4u);
+                if (emax > 0 && ehp == 0) continue; /* defeated */
+                int okx = 0, oky = 0;
+                float ex = rf32(h, uptr + 0x680u, &okx);
+                float ey = rf32(h, uptr + 0x688u, &oky);
+                if (!okx || !oky || !isfinite(ex) || !isfinite(ey) || fabsf(ex) > 50000.0f || fabsf(ey) > 50000.0f)
+                    continue;
+                StageEnemy *se = &st->stage_enemies[st->stage_enemy_count++];
+                se->hp = ehp;
+                se->max_hp = emax ? emax : 100u;
+                se->x = ex;
+                se->y = ey;
+            }
+
+            /* Scan ALL Stage Battle objects ([umgr + 0x1D8]..[umgr + 0x1E0], UcUI_StMiniMap @ 0x3fb0ac)
+             * for Command Posts, Garrisons/Towns/Forts, Watchtowers/Bridges/Barricades, and Collectibles! */
+            uint64_t o0 = ru64(h, umgr + 0x1D8u), o1 = ru64(h, umgr + 0x1E0u);
+            int no = (o1 >= o0 && (o1 - o0) < 0x40000ULL) ? (int)((o1 - o0) / 0x20u) : 0;
+            for (int i = 0; i < no && i < 256; ++i) {
+                uint64_t obj = ru64(h, o0 + (uint64_t)i * 0x20u + 8u);
+                if (!obj) continue;
+                uint8_t d0 = 0;
+                if (rmem(h, obj + 0x8D0u, &d0, 1) && ((d0 >> 2) & 1u)) continue; /* hidden */
+                uint32_t kind = ru32(h, obj + 0x794u);
+                if (kind < 2u || kind > 4u) continue;
+                int okx = 0, oky = 0;
+                float ox = rf32(h, obj + 0x680u, &okx);
+                float oy = rf32(h, obj + 0x688u, &oky);
+                if (!okx || !oky || !isfinite(ox) || !isfinite(oy) || fabsf(ox) > 50000.0f || fabsf(oy) > 50000.0f)
+                    continue;
+
+                if (kind == 2u) {
+                    /* Garrison / Command Post / Town / Fort / Watchtower / Bridge / Siege Weapon */
+                    uint32_t fac = ru32(h, obj + 0x798u); /* 1=Player, 2=Ally, 3/4=Enemy, 0=Neutral */
+                    uint8_t f920 = 0;
+                    rmem(h, obj + 0x920u, &f920, 1);
+                    int is_hq = (f920 & 1u) != 0;
+                    if (fac == 1u || fac == 2u) {
+                        if (is_hq) add_mappin_r(st->bat_hq_a, &st->bat_hq_a_cnt, MAX_BAT_HQ, ox, oy, 20.0f);
+                        else add_mappin_r(st->bat_base_a, &st->bat_base_a_cnt, MAX_BAT_BASE, ox, oy, 25.0f);
+                    } else if (fac == 3u || fac == 4u) {
+                        if (is_hq) add_mappin_r(st->bat_hq_e, &st->bat_hq_e_cnt, MAX_BAT_HQ, ox, oy, 20.0f);
+                        else add_mappin_r(st->bat_base_e, &st->bat_base_e_cnt, MAX_BAT_BASE, ox, oy, 25.0f);
+                    } else {
+                        add_mappin_r(st->bat_struct, &st->bat_struct_cnt, MAX_BAT_STRUCT, ox, oy, 25.0f);
+                    }
+                } else if (kind == 3u) {
+                    /* Stage Collectibles / Items / Treasure Chests */
+                    uint32_t itype = ru32(h, obj + 0x9A0u);
+                    if (itype == 1u || itype == 2u || itype == 4u) {
+                        add_mappin_r(st->bat_col, &st->bat_col_cnt, MAX_BAT_COL, ox, oy, 20.0f);
+                    }
+                } else if (kind == 4u) {
+                    /* Barricades / Gimmicks / Obstacles / Traps */
+                    uint32_t gsub = ru32(h, obj + 0x928u);
+                    if (gsub != 2u) {
+                        add_mappin_r(st->bat_struct, &st->bat_struct_cnt, MAX_BAT_STRUCT, ox, oy, 25.0f);
+                    }
+                }
+            }
+        }
+    } else {
+        st->valor_pts = 0;
+        st->valor_gauge = 0;
+        st->stage_timer_frames = 0;
+        st->stage_clock_frames = 0;
+        st->stage_elapsed_real = 0;
+        st->stage_limit_mins = 0;
+        st->cached_smgr_ptr = 0;
+        st->stage_player_units = 0;
+        st->stage_enemy_units = 0;
+    }
+
+    /* Apply any queued Active Pinned Quest change directly to SAVE_BUF + 0x4231A0 */
+    int force_heavy = 0;
+    if (st->pending_pin_write && h->write_memory) {
+        int32_t new_qid = st->pending_pin_qid;
+        if (new_qid == -1 || (new_qid > 0 && new_qid < MAX_QUESTS && st->quest_status[new_qid] == 2u)) {
+            if (h->write_memory(h->userdata, save_buf + SAVE_PINNED_QUEST, &new_qid, sizeof(new_qid))) {
+                st->pinned_quest_id = new_qid;
+                force_heavy = 1;
+            }
+        }
+        st->pending_pin_write = 0;
+    }
+
+    /* Heavy table scan throttled to 4 Hz (every 15 ticks) */
+    uint64_t tick = h->get_tick ? h->get_tick(h->userdata) : (st->last_heavy_tick + 15);
+    if (force_heavy || st->last_heavy_tick == 0 || tick >= st->last_heavy_tick + 15 || tick < st->last_heavy_tick) {
+        sample_heavy(st, h, save_buf);
+        sample_overworld_pins(st, h, save_buf, fmgr);
+        st->last_heavy_tick = tick;
+    }
+
+    /* ---------- Publish Header & Overview ---------- */
+    pub_i(h, "in_game", 1);
+    pub_i(h, "in_stage", st->in_stage);
+    pub_i(h, "battle_auto", (st->in_stage && st->auto_battle) ? 1 : 0);
+    pub_i(h, "gold", (int64_t)st->gold);
+    pub_i(h, "honors", (int64_t)st->honors);
+    pub_i(h, "fame", (int64_t)st->fame);
+    pub_i(h, "shards", (int64_t)st->divine_shards);
+    pub_i(h, "coliseum", (int64_t)st->coliseum_coins);
+    pub_i(h, "valor", (int64_t)st->valor_pts);
+    pub_i(h, "valor_gauge", (int64_t)st->valor_gauge);
+    pub_i(h, "ready_convs", (int64_t)st->ready_conv_count);
+    pub_i(h, "promotable", (int64_t)st->promotable_count);
+    pub_i(h, "active_quests", (int64_t)st->active_quest_count);
+    pub_i(h, "recruited_unique", (int64_t)st->unique_recruited_count);
+
+    char gstr[24];
+    format_num(st->gold, gstr, sizeof(gstr));
+    pub_sf(h, "hdr.gold", "%s G", gstr);
+    pub_sf(h, "hdr.honors", "%u", (unsigned)st->honors);
+    pub_sf(h, "hdr.renown", "%s · %u", UO_RANK_LETTER[st->renown_rank], (unsigned)st->fame);
+    pub_sf(h, "hdr.shards", "%u", (unsigned)st->divine_shards);
+    pub_s(h, "hdr.spoiler_pill", st->hide_spoilers ? "Spoilers: Off" : "Spoilers: On");
+
+    if (st->in_stage) {
+        char clk[24];
+        format_stage_clock(st, clk, sizeof(clk));
+        pub_sf(h, "hdr.status", "Stage Battle  ·  Valor %u/10 (%u%%)  ·  Time %s  ·  %d Ally vs %d Enemy",
+               (unsigned)st->valor_pts, (unsigned)st->valor_gauge, clk,
+               st->stage_player_units, st->stage_enemy_units);
+        pub_sf(h, "ov.mode_title", "Live Stage Battle  ·  Valor %u/10", (unsigned)st->valor_pts);
+        pub_sf(h, "ov.mode_sub", "Gauge %u%%  ·  Time %s  ·  Units: %d Ally vs %d Enemy",
+               (unsigned)st->valor_gauge, clk, st->stage_player_units, st->stage_enemy_units);
+    } else {
+        if (st->has_pos) {
+            pub_sf(h, "hdr.status", "%s  ·  %02d:%02d %s  ·  Pos (%.0f, %.0f)",
+                   uo_region_name(st, st->current_region), st->clock_hour, st->clock_min,
+                   st->is_night ? "Night" : "Day", (double)st->pos_x, (double)st->pos_y);
+            pub_sf(h, "ov.mode_title", "Overworld: %s  ·  %02d:%02d %s",
+                   uo_region_name(st, st->current_region), st->clock_hour, st->clock_min,
+                   st->is_night ? "Night" : "Day");
+            pub_sf(h, "ov.mode_sub", "Pos (%.0f, %.0f)  ·  %d Active Squads  ·  %d/%d Unique Allies",
+                   (double)st->pos_x, (double)st->pos_y, st->active_squad_count,
+                   st->unique_recruited_count, UO_HERO_COUNT);
+        } else {
+            pub_sf(h, "hdr.status", "%s  ·  %02d:%02d %s",
+                   uo_region_name(st, st->current_region), st->clock_hour, st->clock_min,
+                   st->is_night ? "Night" : "Day");
+            pub_sf(h, "ov.mode_title", "Overworld: %s  ·  %02d:%02d %s",
+                   uo_region_name(st, st->current_region), st->clock_hour, st->clock_min,
+                   st->is_night ? "Night" : "Day");
+            pub_sf(h, "ov.mode_sub", "%d Active Squads  ·  %d Total Allies (%d Unique)",
+                   st->active_squad_count, st->char_count, st->unique_recruited_count);
+        }
+    }
+
+    /* Overview protagonist / squad 1 leader portrait */
+    {
+        uint16_t ov_nid = 2u; /* Alain */
+        if (st->squads[0].leader_char_idx >= 0 && st->squads[0].leader_char_idx < st->char_count) {
+            uint16_t lnid = st->chars[st->squads[0].leader_char_idx].name_id;
+            if (lnid > 0 && lnid < MAX_CHARA_IMGS && st->chara_img[lnid][0]) ov_nid = lnid;
+        }
+        pub_portrait(st, h, "ov.img", "ov.has_img", ov_nid, 1);
+    }
+
+    /* Renown progress bar 0..100 */
+    uint32_t rprev = UO_RANK_PREV[st->renown_rank];
+    uint32_t rnext = UO_RANK_NEXT[st->renown_rank];
+    int rpct = 100;
+    if (st->renown_rank < 5 && rnext > rprev) {
+        rpct = (int)(((st->fame - rprev) * 100u) / (rnext - rprev));
+        if (rpct < 0) rpct = 0;
+        if (rpct > 100) rpct = 100;
+    }
+    pub_i(h, "ov.renown_pct", rpct);
+    pub_sf(h, "ov.renown_txt", "Rank %s (%u/%u)  ·  %s",
+           UO_RANK_LETTER[st->renown_rank], (unsigned)st->fame, (unsigned)rnext,
+           UO_RANK_UNLOCK[st->renown_rank]);
+
+    /* Overview Next Steps */
+    if (st->ready_conv_count > 0)
+        pub_sf(h, "ov.next0", "Rapport: %d conversations ready on map - open Rapport tab.", st->ready_conv_count);
+    else
+        pub_s(h, "ov.next0", "Rapport: None waiting - dine at taverns or battle in squads.");
+
+    if (st->renown_rank >= 3 && st->promotable_count > 0)
+        pub_sf(h, "ov.next1", "Promote: %d allies ready at Fort (%u Honors available).",
+               st->promotable_count, (unsigned)st->honors);
+    else
+        pub_sf(h, "ov.next1", "Promote: %u Renown to Rank B (unlocks +1 AP / +1 PP).",
+               (st->fame < 1750u) ? (unsigned)(1750u - st->fame) : 0u);
+
+    if (st->pinned_quest_id > 0 && st->pinned_quest_id < MAX_QUESTS) {
+        char qt[64];
+        uo_quest_title(st, st->pinned_quest_id, qt, sizeof(qt));
+        pub_sf(h, "ov.next2", "Quests: %d Active  ·  %d Done  ·  Pinned: %s",
+               st->active_quest_count, st->completed_quest_count, qt);
+    } else {
+        pub_sf(h, "ov.next2", "Quests: %d Active  ·  %d Completed  ·  No Pinned Quest",
+               st->active_quest_count, st->completed_quest_count);
+    }
+    pub_sf(h, "ov.next3", "Roster: %d/%d Unique Allies  ·  %d Items, %d Gear Pieces",
+           st->unique_recruited_count, UO_HERO_COUNT, st->item_types, st->equip_count);
+
+    /* Optionally hide top-screen minimap while bottom-screen map is open */
+    apply_top_minimap_hide(st, h, reloc, smgr);
+
+    /* Publish all sub-pages */
+    publish_map_page(st, h);
+    publish_battle_page(st, h);
+    publish_squad_page(st, h);
+    publish_allies_page(st, h);
+    publish_rapport_page(st, h);
+    publish_quests_page(st, h);
+    publish_guide_page(st, h);
+}
+
+static void uo_tick(void *inst, const EdenDsmodHostApi *host) {
+    /* With the second screen off the host calls only tick: put the top-screen minimap back. */
+    UoState *st = (UoState *)inst;
+    if (!st || !host || ++st->ticks_since_sample != 3) return;
+    sync_ui_minimap_hide(host, st->fl_hidden_ptr,  "UcUI_FlMiniMap", 0, &st->fl_hidden_ptr);
+    sync_ui_minimap_hide(host, st->clk_hidden_ptr, "UcUI_FlClock",   0, &st->clk_hidden_ptr);
+    sync_ui_minimap_hide(host, st->wi_hidden_ptr,  "UcUI_WorldInfo", 0, &st->wi_hidden_ptr);
+    sync_ui_minimap_hide(host, st->st_hidden_ptr,  "UcUI_StMiniMap", 0, &st->st_hidden_ptr);
+}
+
+/* ---------- Action extension ---------- */
+static void uo_ext_configure(void *inst, const EdenDsmodHostExtensions *ext) {
+    (void)inst;
+    (void)ext;
+}
+
+static EdenDsmodBool uo_load_image(void *inst, const EdenDsmodHostApi *host, const char *key,
+                                   void *receiver, EdenDsmodImageSink sink) {
+    (void)inst;
+    if (!host || !key || !sink) return 0;
+    const char *sub = (strncmp(key, "module:", 7) == 0) ? (key + 7) : key;
+    if (strcmp(sub, "uo/minimap_bg") == 0) {
+        uint32_t w = 0, ht = 0;
+        uint8_t *rgba = 0;
+        if (uo_load_cpk_ftx_rgba(host, "Unicorn.CPK", "GUI", "Minimap_BG.ftx", &w, &ht, &rgba)) {
+            sink(receiver, w, ht, rgba, (size_t)w * ht * 4u);
+            free(rgba);
+            return 1;
+        }
+    } else if (strncmp(sub, "uo/portrait/", 12) == 0) {
+        uint32_t w = 0, ht = 0;
+        uint8_t *rgba = 0;
+        if (uo_load_cpk_portrait_rgba(host, sub + 12, &w, &ht, &rgba)) {
+            sink(receiver, w, ht, rgba, (size_t)w * ht * 4u);
+            free(rgba);
+            return 1;
+        }
+    }
+    return 0;
+}
+
+static EdenDsmodBool uo_on_action(void *inst, const char *action, int64_t arg) {
+    UoState *st = (UoState *)inst;
+    if (!st || !action) return 0;
+
+    if (strcmp(action, "squad_select") == 0) {
+        if (arg >= 0 && arg < MAX_SQUADS) { st->sel_squad = (int)arg; return 1; }
+    } else if (strcmp(action, "squad_view_toggle") == 0) {
+        st->squad_view = st->squad_view ? 0 : 1;
+        return 1;
+    } else if (strcmp(action, "squad_view") == 0) {
+        st->squad_view = (arg != 0) ? 1 : 0;
+        return 1;
+    } else if (strcmp(action, "ally_filter") == 0) {
+        if (arg >= 0 && arg <= 3) { st->ally_filter = (int)arg; st->ally_page = 0; st->ally_sel_row = 0; return 1; }
+    } else if (strcmp(action, "ally_page") == 0) {
+        st->ally_page += (int)arg;
+        if (st->ally_page < 0) st->ally_page = 0;
+        st->ally_sel_row = 0;
+        return 1;
+    } else if (strcmp(action, "ally_select") == 0) {
+        if (arg >= 0 && arg < ALLY_ROWS) { st->ally_sel_row = (int)arg; return 1; }
+    } else if (strcmp(action, "rapport_filter") == 0) {
+        if (arg >= 0 && arg <= 2) { st->rapport_filter = (int)arg; st->rapport_page = 0; return 1; }
+    } else if (strcmp(action, "rapport_page") == 0) {
+        st->rapport_page += (int)arg;
+        if (st->rapport_page < 0) st->rapport_page = 0;
+        return 1;
+    } else if (strcmp(action, "quest_filter") == 0) {
+        if (arg >= 0 && arg <= 3) { st->quest_filter = (int)arg; st->quest_page = 0; return 1; }
+    } else if (strcmp(action, "quest_page") == 0) {
+        st->quest_page += (int)arg;
+        if (st->quest_page < 0) st->quest_page = 0;
+        return 1;
+    } else if (strcmp(action, "quest_pin") == 0) {
+        if (arg < 0) {
+            st->pending_pin_qid = -1;
+            st->pending_pin_write = 1;
+            return 1;
+        }
+        if (st->quest_filter == 0 && arg >= 0 && arg < QUEST_ROWS) {
+            int qid = st->q_row_qid[(int)arg];
+            if (qid > 0 && qid < MAX_QUESTS) {
+                st->pending_pin_qid = (qid == st->pinned_quest_id) ? -1 : qid;
+                st->pending_pin_write = 1;
+                return 1;
+            }
+        }
+        return 0;
+    } else if (strcmp(action, "map_filter") == 0) {
+        if (arg >= 0 && arg <= 5) { st->map_filter = (int)arg; return 1; }
+    } else if (strcmp(action, "guide_tab") == 0) {
+        if (arg >= 0 && arg <= 3) { st->guide_tab = (int)arg; return 1; }
+    } else if (strcmp(action, "battle_page") == 0) {
+        st->battle_page += (int)arg;
+        if (st->battle_page < 0) st->battle_page = 0;
+        return 1;
+    }
+    return 0;
+}
+
+static const EdenDsmodModuleApi UO_MODULE_API = {
+    .abi_version = EDEN_DSMOD_MODULE_ABI_VERSION,
+    .struct_size = sizeof(EdenDsmodModuleApi),
+    .reserved = 0,
+    .abi_hash = EDEN_DSMOD_MODULE_ABI_HASH,
+    .title_id = UO_TITLE_ID,
+    .name = "Unicorn Overlord Companion",
+    .capabilities = EDEN_DSMOD_CAP_WRITE_MEMORY | EDEN_DSMOD_CAP_ROMFS_READ | EDEN_DSMOD_CAP_EXTENSIONS | EDEN_DSMOD_CAP_TICK_WHEN_HIDDEN,
+    .supports_build = uo_supports_build,
+    .create = uo_create,
+    .destroy = uo_destroy,
+    .sample = uo_sample,
+    .tick = uo_tick,
+};
+
+static const EdenDsmodModuleExtensions UO_EXT_API = {
+    .version = EDEN_DSMOD_EXT_VERSION,
+    .struct_size = sizeof(EdenDsmodModuleExtensions),
+    .abi_hash = EDEN_DSMOD_EXT_HASH,
+    .configure = uo_ext_configure,
+    .on_action = uo_on_action,
+    .load_image = uo_load_image,
+};
+
+EXPORT const EdenDsmodModuleApi *eden_dsmod_get_module(uint32_t host_abi_version, uint64_t host_abi_hash) {
+    if (host_abi_version != EDEN_DSMOD_MODULE_ABI_VERSION || host_abi_hash != EDEN_DSMOD_MODULE_ABI_HASH) {
+        return 0;
+    }
+    return &UO_MODULE_API;
+}
+
+EXPORT const EdenDsmodModuleExtensions *eden_dsmod_get_extensions(uint32_t version, uint64_t abi_hash) {
+    if (version != EDEN_DSMOD_EXT_VERSION || abi_hash != EDEN_DSMOD_EXT_HASH) {
+        return 0;
+    }
+    return &UO_EXT_API;
+}
