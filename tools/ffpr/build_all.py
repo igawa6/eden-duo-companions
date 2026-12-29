@@ -58,7 +58,7 @@ HOST_VALUES = {"module_ready", "module_error", "module_error_message", "@flag:de
 REPO = Path(__file__).resolve().parents[2]
 ROOT = REPO / "native" / "modules" / "ffpr"
 PACKAGES = REPO / "packages"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 GAMES = [
     # number, roman, title id, source, test, package version, party size
     (1, "I", "01000EA014150000", ROOT / "ffi_live.c", ROOT / "test_ffi_live.c", VERSION, 4),

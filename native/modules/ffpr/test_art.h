@@ -65,3 +65,19 @@ static void test_sprite_orientation(void) {
     assert(square[0] == 1 && square[3] == 255 && square[7] == 0 &&
            square[8] == 4 && square[11] == 255 && square[15] == 0);
 }
+
+static void test_sprite_untiling(void) {
+    /* 20 x 18 pixels: two GOB columns and, two GOBs high, two bands. */
+    static uint8_t tiled[2 * 2 * 2 * 512], rows[20 * 18 * 4];
+    const ArtTexture recipe = {.width = 20, .height = 18, .channels = 4, .size = sizeof(tiled), .tile_gobs = 2};
+    for (size_t i = 0; i < sizeof(tiled); ++i) tiled[i] = (uint8_t)(i / 16);
+    assert(untile_art(&recipe, tiled, rows));
+    assert(rows[0] == 0 && rows[16] == 2 && rows[32] == 16 && rows[48] == 18);
+    assert(rows[64] == 64);                    /* second GOB column */
+    assert(rows[80] == 1 && rows[2 * 80] == 4); /* second and third row */
+    assert(rows[8 * 80] == 32);                /* second GOB in the block */
+    assert(rows[16 * 80] == 128);              /* second band */
+    ArtTexture small = recipe;
+    small.size -= 1;
+    assert(!untile_art(&small, tiled, rows));
+}

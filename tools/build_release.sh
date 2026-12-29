@@ -480,7 +480,7 @@ if want ff1; then
   # tools/ffpr/build_all.py (Android arm64 only); it reads the game and writes nothing. Sprites and the world map come
   # from the player's own romfs at runtime; nothing of the game ships. min_runtime 25: texture readback.
   # shellcheck disable=SC2046
-  pkg FinalFantasyI FinalFantasyI "${FF1_VERSION:-1.0.0}" --min-runtime 25 \
+  pkg FinalFantasyI FinalFantasyI "${FF1_VERSION:-1.0.1}" --min-runtime 25 \
     --module "android-arm64-v8a=$FF1_ANDROID_SO" \
     $(build_ids FinalFantasyI)
 fi
@@ -489,7 +489,7 @@ if want ff2; then
   # tools/ffpr/build_all.py (Android arm64 only); it reads the game and writes nothing. Sprites and the world map come
   # from the player's own romfs at runtime; nothing of the game ships. min_runtime 25: texture readback.
   # shellcheck disable=SC2046
-  pkg FinalFantasyII FinalFantasyII "${FF2_VERSION:-1.0.0}" --min-runtime 25 \
+  pkg FinalFantasyII FinalFantasyII "${FF2_VERSION:-1.0.1}" --min-runtime 25 \
     --module "android-arm64-v8a=$FF2_ANDROID_SO" \
     $(build_ids FinalFantasyII)
 fi
@@ -498,7 +498,7 @@ if want ff3; then
   # tools/ffpr/build_all.py (Android arm64 only); it reads the game and writes nothing. Sprites and the world map come
   # from the player's own romfs at runtime; nothing of the game ships. min_runtime 25: texture readback.
   # shellcheck disable=SC2046
-  pkg FinalFantasyIII FinalFantasyIII "${FF3_VERSION:-1.0.0}" --min-runtime 25 \
+  pkg FinalFantasyIII FinalFantasyIII "${FF3_VERSION:-1.0.1}" --min-runtime 25 \
     --module "android-arm64-v8a=$FF3_ANDROID_SO" \
     $(build_ids FinalFantasyIII)
 fi
@@ -507,7 +507,7 @@ if want ff4; then
   # tools/ffpr/build_all.py (Android arm64 only); it reads the game and writes nothing. Sprites and the world map come
   # from the player's own romfs at runtime; nothing of the game ships. min_runtime 25: texture readback.
   # shellcheck disable=SC2046
-  pkg FinalFantasyIV FinalFantasyIV "${FF4_VERSION:-1.0.0}" --min-runtime 25 \
+  pkg FinalFantasyIV FinalFantasyIV "${FF4_VERSION:-1.0.1}" --min-runtime 25 \
     --module "android-arm64-v8a=$FF4_ANDROID_SO" \
     $(build_ids FinalFantasyIV)
 fi
@@ -516,7 +516,7 @@ if want ff5; then
   # tools/ffpr/build_all.py (Android arm64 only); it reads the game and writes nothing. Sprites and the world map come
   # from the player's own romfs at runtime; nothing of the game ships. min_runtime 25: texture readback.
   # shellcheck disable=SC2046
-  pkg FinalFantasyV FinalFantasyV "${FF5_VERSION:-1.0.0}" --min-runtime 25 \
+  pkg FinalFantasyV FinalFantasyV "${FF5_VERSION:-1.0.1}" --min-runtime 25 \
     --module "android-arm64-v8a=$FF5_ANDROID_SO" \
     $(build_ids FinalFantasyV)
 fi
