@@ -29,7 +29,7 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-VERSION = '1.3.3'   # the release's version (the local test builds were 0.4.x)
+VERSION = '1.3.16'   # the release's version (the local test builds were 0.4.x)
 TITLES = {
     '0100D0B00FB74001': ('XCOM 2 Tactical', 'D76A84B068F61C70', 'XCOM 2'),
     '0100D0B00FB74002': ('War of the Chosen Tactical', '2AA620F5ACDA9754', 'War of the Chosen'),
@@ -215,7 +215,7 @@ SQ = dict(fill='slice', slice=[6, 6, 6, 6])   # the square tiles' 9-slice
 PL = dict(fill='slice', slice=[14, 14, 14, 14])   # the ability plates' 9-slice (clipped top-right / bottom-left, as the game's ability icons)
 NEG = RED   # a penalty in the shot breakdown
 AMMO = '#FFA8EEF2'   # the game's ammo bar: a pale aqua
-MaxTargets = 8   # the target heads under the shot panel (the module's MaxTargets)
+MaxTargets, TargetSlots = 30, 8   # the target heads under the shot panel, and how many show at once (the module's)
 
 
 def header():
@@ -630,10 +630,11 @@ def shot_panel():
                  clip('shot_ammo', GOLD, EMPTY), clip('shot_ammo_after', AMMO, CLEAR),
                  clip('shot_clip', '#C0061116', CLEAR, 'pip_clip_line')], 'shot_ammo_show', 1)
     # the targets, as the game's row of heads under its shot HUD: red, gold once the game said that one is flanked, the aimed one in
-    # red corner brackets (montotech, 0.4.6). Up to 8, centred: tg_dx moves the row half a slot right per missing head
+    # red corner brackets (montotech, 0.4.6). Up to 8, centred: tg_dx moves the row half a slot right per missing head. With more, a swipe slides
+    # the row and it follows the aim, as the ability row does (montotech, 1.3.13); a chevron on a side that has more, a rail under it
     slot = 72
     hy = lambda L: y0(L) + h(L) - 194
-    sx = lambda L: cx(L) - 4 * slot
+    sx = lambda L: cx(L) - TargetSlots * slot // 2
     head = lambda L: (sx(L) + (slot - 48) // 2, hy(L) + 8, 48, 48)
     one = [gate(W('image', head, src_bind='t{i}_head', tint=RED), 't{i}_flank', 0, 0),
            gate(W('image', head, src_bind='t{i}_head', tint=GOLD), 't{i}_flank', 1, 1),
@@ -644,7 +645,15 @@ def shot_panel():
            gate(img('brackets', lambda L: (sx(L) + (slot - 64) // 2, hy(L), 64, 64), TEXT, **BR), 't{i}_sel', 2, 2),   # a squadmate: white (montotech, 0.4.25)
            # a tap on a head aims at it: the module steps the game's targets there with L / R (montotech, 0.4.12)
            tap(lambda L: (sx(L), hy(L) - 6, slot, 84), 'target', payload='{i}')]   # taller: taps landed up to 20 px under the heads
+    ws.append(gate(dict(W('rect', lambda L: (sx(L) - 20, hy(L) - 10, TargetSlots * slot + 40, 88), color=CLEAR, bg=CLEAR), on_swipe_left='tg_next',
+                        on_swipe_right='tg_prev', swipe_px=40), 'tg_count', TargetSlots + 1))
     ws += rep([dict(w, x_bind='tg_dx', x_scale=1, need_bind='t{i}_show') for w in one], MaxTargets, dx=(slot, slot))
+    ws += [gate(img('chev_l1', lambda L: (sx(L) - 18, hy(L) + 23, 12, 18), CYAN), 'tg_lmore', 1),
+           gate(img('chev_r1', lambda L: (sx(L) + TargetSlots * slot + 6, hy(L) + 23, 12, 18), CYAN), 'tg_rmore', 1)]
+    rail, thumb = 200, 60
+    ws += [gate(W('rect', lambda L: (cx(L) - rail // 2, hy(L) + 72, rail, 3), color=CLEAR, bg='#FF1C3138'), 'tg_count', TargetSlots + 1),
+           gate(dict(W('rect', lambda L: (cx(L) - rail // 2, hy(L) + 72, thumb, 3), color=CLEAR, bg=CYAN), x_bind='tg_rail',
+                     x_scale=(rail - thumb) / 1000), 'tg_count', TargetSlots + 1)]
     # no target to hit (grenades, the menu): the damage in the middle, as the game prints it
     ws += gates([label(lambda L: (cx(L) - 10, y0(L) + 214, 200, 25), 'DAMAGE:', None, 5, PALE, 'right'),
                  label(lambda L: (cx(L) + 10, y0(L) + 206, 200, 40), None, 'shot_damage', 8, HP)], 'shot_center_dmg', 1)
@@ -902,7 +911,11 @@ CLOCK_BAR = lambda L: (16, tab_y(L) - 10 - pick(96, 110)(L), L.W - 32, pick(96, 
 WOTC = False   # manifest_for sets it: War of the Chosen's package (factions and the Chosen exist only there)
 
 
+CLOCK_SCROLLS = []   # clock_bar() fills it: its lines' sideways scroll regions (War of the Chosen)
+
+
 def clock_bar(page='avenger'):
+    CLOCK_SCROLLS[:] = []
     bp = CLOCK_BAR
     ws = panel(bp, PANEL, LINE_DIM)
     half = lambda L: (bp(L)[3] - 8) // 2
@@ -925,7 +938,23 @@ def clock_bar(page='avenger'):
         yy = lambda L, k=k: bp(L)[1] + 4 + k * half(L) + (half(L) - 20) // 2
         ws.append(img('bar_accent', lambda L, k=k: (bx, bp(L)[1] + 4 + k * half(L) + 6, 6, half(L) - 12), color))
         ws.append(label(lambda L, yy=yy: (bx + 18, yy(L) + 2, 200, 15), cap, None, 3, color))
-        ws.append(label(lambda L, yy=yy: (col, yy(L), L.W - 32 - col - 300, 20), None, bind, 4, TEXT, max_lines=1))
+        if not WOTC:
+            ws.append(label(lambda L, yy=yy: (col, yy(L), L.W - 32 - col - 300, 20), None, bind, 4, TEXT, max_lines=1))
+            continue
+        # the whole line, dragged sideways in its own strip, which ends before the clock (montotech, 1.3.8: it was cut with "..."); the module
+        # publishes its width. A thin bar shows where it stands, a fade each side that has more
+        sid = f'clk{k}'
+        reg = lambda L, k=k: (col, bp(L)[1] + 4 + k * half(L), L.W - 40 - 224 - col, half(L))   # 224: the widest date (209), and a gap
+        line = label(lambda L, yy=yy: (col, yy(L), 4000, 20), None, bind, 4, TEXT, max_lines=1)
+        ws.append(dict(line, repeat=1, scroll=sid))   # only a repeated widget scrolls
+        CLOCK_SCROLLS.append({'id': sid, 'rect': list(reg(D)), 'rect_alt': list(reg(T)), 'axes': 'x', 'content_w_bind': bind + '_w',
+                              'content_h': 1, 'show_bind': 'avenger', 'bar': color.replace('#FF', '#A0'), 'bar_track': '#30102A33', 'bar_w': 3})
+        for side, x, flip in (('_lmore', lambda L, r=reg: r(L)[0], False), ('_rmore', lambda L, r=reg: r(L)[0] + r(L)[2] - 48, True)):
+            ws.append(gate(dict(img('grad_h', lambda L, x=x, r=reg: (x(L), r(L)[1], 48, half(L) - 4), '#F0081A20'), flip_x=flip), sid + side, 1))
+        SCROLL_DERIVED.extend(d for d in (
+            {'name': sid + '_lmore', 'cmp': 'gt', 'a': '@scroll_x:' + sid, 'b': 4},
+            {'name': sid + '_left', 'terms': [['@scroll_max_x:' + sid, 1], ['@scroll_x:' + sid, -1]]},
+            {'name': sid + '_rmore', 'cmp': 'gt', 'a': sid + '_left', 'b': 4}) if d not in SCROLL_DERIVED)
     ws += clock(lambda L: L.W - 40, lambda L: bp(L)[1] + (bp(L)[3] - 66) // 2)
     return ws
 
@@ -960,6 +989,7 @@ def avenger():
     ws.append(img('dep_research', lambda L: (rp(L)[0] + 14, rp(L)[1] + (rp(L)[3] - 44) // 2, 44, 44), CYAN))
     ws.append(label(lambda L: (rp(L)[0] + 72, rp(L)[1] + 12, L.cw - 90, 25), None, 'hq_res_line', 5, TEXT, max_lines=1))
     ws.append(gate(label(lambda L: (rp(L)[0] + 72, rp(L)[1] + rp(L)[3] - 32, L.cw - 90, 20), None, 'hq_res_time', 4, CYAN), 'hq_res_show', 1))
+    ws.append(gate(label(lambda L: (rp(L)[0] + 72, rp(L)[1] + rp(L)[3] - 32, L.cw - 90, 20), None, 'hq_res_paused', 4, GOLD), 'hq_res_show', 1))
     ws.append(gate(label(lambda L: (rp(L)[0] + 72, rp(L)[1] + rp(L)[3] - 32, L.cw - 90, 20), 'SET A PROJECT IN THE LABS', None, 4, GOLD),
                    'hq_res_show', None, 0))
     ws.append(tap(rp, 'go_research'))
@@ -1004,6 +1034,7 @@ def avenger():
     AVENGER_SCROLLS[:] = (scroll_regions('roster', rr, ROSTER_PITCH, 'r_count') + scroll_regions('events', ev_reg, pr, 'hq_proj_count', cols=1)
                           + scroll_regions('dark', dk_reg, pr, 'hq_dark_count', cols=1))
     ws += clock_bar()
+    AVENGER_SCROLLS.extend(CLOCK_SCROLLS)
     # a widget with its own gate (a count, a row's show) still needs the page's: an unpublished value reads 0, and the labels shown
     # at 0 ("NOTHING UNDER WAY") stood over the standby plate and the squad (montotech, 0.4.6)
     return [dict(w, need_bind='avenger') if 'hide_bind' in w else gate(w, 'avenger', 1) for w in ws]
@@ -1032,6 +1063,7 @@ def research_page():
     ws.append(img('dep_research', lambda L: (40, cp(L)[1] + (cp(L)[3] - 56) // 2, 56, 56), CYAN))
     ws.append(label(lambda L: (120, cp(L)[1] + 14, full(L) - 140, 30), None, 'hq_res_line', 6, TEXT, max_lines=1))
     ws.append(gate(label(lambda L: (120, cp(L)[1] + cp(L)[3] - 34, 400, 20), None, 'hq_res_time', 4, CYAN), 'hq_res_show', 1))
+    ws.append(gate(label(lambda L: (120, cp(L)[1] + cp(L)[3] - 34, 400, 20), None, 'hq_res_paused', 4, GOLD), 'hq_res_show', 1))
     ws.append(gate(label(lambda L: (120, cp(L)[1] + cp(L)[3] - 34, 600, 20), 'SET A PROJECT IN THE LABS', None, 4, GOLD), 'hq_res_show', None, 0))
     ly = lambda L: cp(L)[1] + cp(L)[3] + 14
     ws += heading(lambda L: (16, ly(L), full(L), L.th), 'PROVING GROUND AND SHADOW CHAMBER')
@@ -1101,7 +1133,7 @@ def geoscape_page():
     fits = min((CLOCK_BAR(L)[1] - 4 - m0(L)) // p for L, p in ((D, 92), (T, 96)))
     ws += mission_rows(lambda L: L.rx, m0, lambda L: L.rw, n=min(6, fits))
     ws += clock_bar('geoscape')
-    return dept_page('geoscape', 'GEOSCAPE', body=ws)   # no clock line under the title: the clock bar shows it (montotech, 0.4.12)
+    return dept_page('geoscape', 'GEOSCAPE', body=ws, scrolls=list(CLOCK_SCROLLS))   # no clock line under the title: the clock bar shows it (montotech, 0.4.12)
 
 
 def armory_page():
@@ -1633,6 +1665,8 @@ def manifest_for(title, build, art):
         # a swipe on the ability row pages it (the module's OnAction; 1.0.0 named these on the row and not here: the runtime dropped every swipe)
         'abil_next': {'kind': 'module', 'action': 'abil_next', 'argument': 0},
         'abil_prev': {'kind': 'module', 'action': 'abil_prev', 'argument': 0},
+        'tg_next': {'kind': 'module', 'action': 'tg_next', 'argument': 0},   # and on the target row
+        'tg_prev': {'kind': 'module', 'action': 'tg_prev', 'argument': 0},
         # END TURN: the module arms it on the first tap and presses Minus (press_Minus) on the second
         'end_turn': {'kind': 'module', 'action': 'end_turn', 'argument': 0},
         # the module publishes what the presets store (xcom_module.cpp, Settings): the switches as they are, plus the preset's mask

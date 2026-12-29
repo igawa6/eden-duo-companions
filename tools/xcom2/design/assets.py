@@ -380,7 +380,6 @@ G3 = {
     'whiplash': _sp('M6 58 C22 58 12 30 30 30 C48 30 38 6 54 6', 4.5) + _bolt('translate(40 22) scale(.34)'),
     'battlelord': cut('M12 4 H52 V10 H12 Z M12 54 H52 V60 H12 Z') + _sp('M17 10 C17 24 30 27 30 32 C30 37 17 40 17 54 M47 10 C47 24 34 27 34 32 C34 37 47 40 47 54', 3.5)
                   + _p('24,20 40,20 32,29') + _p('32,36 42,52 22,52'),
-    'combatpresence': _p(_star(32, 34, 28, 11)),
     # Templar
     'rend': cut('M10 54 C10 26 28 6 58 4 C38 14 26 30 22 56 Z'),
     'partingsilk': _p('6,10 10,6 58,54 54,58') + _p('52,4 58,6 12,58 6,56'),
@@ -458,6 +457,64 @@ G3['overdrive'] = ('<mask id="odm"><rect width="64" height="64" fill="#fff"/>'
                    + f'<g mask="url(#odm)">{cut(ring(32, 40, 22, 16))}</g>' + _c(32, 40, 10)
                    + _p('27,15 32,2 37,15') + _p('15,21 16,8 24,17') + _p('49,21 48,8 40,17'))   # the power core, its ring in segments, firing upward
 for k, body in G3.items(): A[f'ab_{k}'] = svg(64, 64, body)
+
+# Abilities that had the generic burst or shared the plain crosshair (montotech, 1.3.10: Combat Presence was a bare star). Our own drawings
+def _dia(cx, cy, r): return _p(f'{cx},{cy - r} {cx + r},{cy} {cx},{cy + r} {cx - r},{cy}')
+def _arm(cx, cy, r, a, w=4.5):   # one arm of a snowflake
+    return _g(f'rotate({a} {cx} {cy})', _ln(cx, cy, cx, cy - r, w) + _sp(f'M{cx - 7} {cy - r + 3} L{cx} {cy - r + 10} L{cx + 7} {cy - r + 3}', w - 0.7))
+MISSILE = 'M32 -7 C37 -2 39 4 39 11 H25 C25 4 27 -2 32 -7 Z M25 14.5 H39 V44 H25 Z M27 47.5 H37 L35 54 H29 Z M22 32 V46 L13 56 V43 Z M42 32 V46 L51 56 V43 Z M29 57 H35 L32 70 Z'   # nose, body, nozzle, fins, flame
+G4 = {
+    # bondmates
+    'dualstrike': _reticle(19, 19, 12, 4, 5) + _reticle(45, 45, 12, 4, 5) + _ln(40, 13, 53, 26, 5) + _ln(11, 38, 24, 51, 5),
+    'ghost': cut('M32 3 C17 3 9 14 9 29 V61 L17 54 L24.5 61 L32 54 L39.5 61 L47 54 L55 61 V29 C55 14 47 3 32 3 Z M17 25 L28 30 C27 36 18 36 17 25 Z M47 25 L36 30 C37 36 46 36 47 25 Z'),
+    # Skirmisher
+    'interrupt': cut('M3 32 Q32 5 61 32 Q32 59 3 32 Z M11 32 Q32 51 53 32 Q32 13 11 32 Z') + f'<rect x="23" y="22" width="6.5" height="20" rx="1.2" {W}/><rect x="34.5" y="22" width="6.5" height="20" rx="1.2" {W}/>',
+    # armors
+    'icarus': cut('M29 30 C22 14 12 8 2 8 C3 16 6 21 11 24 C8 24 7 24 5.5 23.5 C8 31 13 35 19 36 C17 37 15.5 37 14 36.5 C18 43 23 45 29 45 Z')
+              + _g('translate(64 0) scale(-1 1)', cut('M29 30 C22 14 12 8 2 8 C3 16 6 21 11 24 C8 24 7 24 5.5 23.5 C8 31 13 35 19 36 C17 37 15.5 37 14 36.5 C18 43 23 45 29 45 Z')) + _p('24,60 32,50 40,60'),
+    'frost': ''.join(_arm(32, 32, 28, a) for a in range(0, 360, 60)),
+    # weapons' own shots
+    'chainshot': _reticle(20, 22, 12, 4, 5) + _reticle(46, 44, 12, 4, 5) + _sp('M36 14 Q48 14 48 24', 3.5) + _p('42.5,22 53.5,22 48,29'),
+    'rapidfire': _reticle(32, 21, 13, 4, 6) + _bullet(4, 50, 26, 9) + _bullet(35, 50, 26, 9),
+    'fanfire': ''.join(_g(f'rotate({a} 4 32)', _bullet(24, 32, 34, 9)) for a in (-32, 0, 32)) + _c(7, 32, 5),
+    'saturation': ''.join(_g(f'rotate({a} 32 66)', _g('rotate(-90 32 40)', _bullet(L, 40, 24, 7.5))) for a, L in ((-50, 27), (-25, 32), (0, 36), (25, 32), (50, 27))),
+    'rocket': _g('translate(-1 1) rotate(45 32 32)', cut(MISSILE)),
+    'blasterbomb': cut(ring(43, 32, 18, 9)) + _p('24,17 4,17 21,25') + _p('20,28.5 1,32 20,35.5') + _p('24,47 4,47 21,39'),   # a plasma ball in flight
+    # psionics
+    'soulfire': cut('M32 2 C36 14 52 22 52 40 C52 53 43 62 32 62 C21 62 12 53 12 41 C12 31 18 25 20 16 C25 21 26 26 29 29 C30 20 31 10 32 2 Z M32 32 L42 44 L32 56 L22 44 Z') + _dia(32, 44, 5),
+    'bind': _figure(32, 4, 1.0) .replace('<g ', '<g opacity=".55" ', 1) + ''.join(f'<path d="M8 {y} Q32 {y + 12} 56 {y - 4}" {S} stroke-width="5.5" stroke-linecap="round"/>' for y in (28, 40, 52)),
+    'poison': cut('M29 6 C39 20 46 28 46 41 A17 17 0 0 1 12 41 C12 28 19 20 29 6 Z M17 42 A5.5 5.5 0 1 0 28 42 A5.5 5.5 0 1 0 17 42 Z M30 33 A4 4 0 1 0 38 33 A4 4 0 1 0 30 33 Z') + _c(52, 20, 6) + _c(45, 7, 3.5),
+    'mark': _p('18,2 46,2 32,18') + _reticle(32, 41, 14, 4, 6),
+    'stunlance': _ln(8, 58, 38, 24, 5.5) + _g('translate(26 -2) scale(.6)', cut(BOLT)),
+}
+for k, body in G4.items(): A[f'ab_{k}'] = svg(64, 64, body)
+
+# 1.3.15: redrawn as our own designs (montotech): hexagons for a squad's links, crossed swords, a crowned eye, a countdown in a burst
+def _hexf(cx, cy, r): return f'<polygon points="{_hexp(cx, cy, r)}" {W} stroke="#fff" stroke-width="2" stroke-linejoin="round"/>'
+def _hexp(cx, cy, r): return ' '.join(f'{cx + r * math.cos(math.radians(60 * k + 30)):.2f},{cy + r * math.sin(math.radians(60 * k + 30)):.2f}' for k in range(6))
+def _hexl(cx, cy, r, w, col='#fff'): return f'<polygon points="{_hexp(cx, cy, r)}" fill="none" stroke="{col}" stroke-width="{w}" stroke-linejoin="round"/>'
+def _less(k, black, body):   # body with the black shapes cut out of it
+    return (f'<mask id="{k}" maskUnits="userSpaceOnUse" x="-20" y="-20" width="104" height="104"><rect x="-20" y="-20" width="104" height="104" fill="#fff"/>{black}</mask>'
+            f'<g mask="url(#{k})">{body}</g>')
+def _linked():   # two hexagons linked as a chain: each passes over the other at one crossing
+    a, b = (22.5, 24, 16), (41.5, 24, 16)
+    return ('<clipPath id="lkt"><rect width="64" height="24.6"/></clipPath><clipPath id="lku"><rect y="24" width="64" height="40"/></clipPath>'
+            f'<g clip-path="url(#lkt)">{_less("lkm", _hexl(*b, 10, "#000"), _hexl(*a, 5.2))}{_hexl(*b, 5.2)}</g>'
+            f'<g clip-path="url(#lku)">{_less("lkn", _hexl(*a, 10, "#000"), _hexl(*b, 5.2))}{_hexl(*a, 5.2)}</g>')
+def _up(y): return f'<polyline points="21,{y + 5} 32,{y - 3} 43,{y + 5}" {S} stroke-width="4.6"/>'
+_SWORD = cut('M29 -1 L32 -7 L35 -1 V41 H29 Z M24 42.5 H40 V46.5 H24 Z M29.8 48 H34.2 V58 H29.8 Z')
+def _burst(k, r): return _less(k, f'<circle cx="32" cy="32" r="{r}" fill="#000"/>', f'<polygon points="{_star(32, 32, 31.5, 22, 12)}" {W}/>')
+G5 = {
+    # an extra action handed to a squadmate
+    'combatpresence': _less('cpm', '<path d="M39 13.5 h6 v7.5 h7.5 v6 h-7.5 v7.5 h-6 v-7.5 h-7.5 v-6 h7.5 Z" fill="#000"/>', _hexf(42, 24, 20) + _hexf(12.5, 50, 9.5)) + _ln(12.5, 50, 28, 37, 4.5),
+    'teamwork': _g('translate(0 3)', _linked() + _up(51)),
+    'teamwork2': _g('translate(0 -2)', _linked() + _up(50) + _up(59)),
+    'parry': _g('translate(0 7)', _less('pym', '<rect x="26.2" y="-14" width="11.6" height="56" fill="#000" transform="rotate(40 32 23)"/>', _g('rotate(-40 32 23)', _SWORD)) + _g('rotate(40 32 23)', _SWORD)),
+    'mindcontrol': cut('M12 25 L8 5 L20.5 14 L32 2 L43.5 14 L56 5 L52 25 Z') + cut('M3 45 Q32 17 61 45 Q32 73 3 45 Z M12 45 Q32 63 52 45 Q32 27 12 45 Z') + _c(32, 45, 8.4),
+    'selfdestruct': _burst('sdb', 15.5) + _ln(32, 33, 32, 21.5) + _ln(32, 33, 39, 37.5),
+    'psidestruct': _burst('pdb', 16.5) + '<polyline points="' + ' '.join(f'{32 + .9 * t * math.cos(t):.1f},{32 + .9 * t * math.sin(t):.1f}' for t in [i * .25 for i in range(4, 53)]) + f'" {S} stroke-width="3.8" stroke-linecap="round"/>',
+}
+for k, body in G5.items(): A[f'ab_{k}'] = svg(64, 64, body)
 
 # Grenades by kind (montotech, 0.4.41): our grenade with a small mark for what it holds, in the lower right behind a thin cut gap, and
 # Launch Grenade drawn as its own picture: a round (nose, band, tail cap) flying up and to the right with speed lines behind it (the game
@@ -541,16 +598,11 @@ A['cls_reaper'] = svg(96, 96, '<path fill-rule="evenodd" fill="#fff" fill-opacit
 # (ADVENT, alien, Chosen, Lost, turret, civilian, VIP; generic for anything else). 64x64 white masks shown on a red square.
 # Original drawings: the game's own icons are not copied (the package is public). The module names the kind (EnemyHead in xcom_module.cpp).
 H = {
-    # ADVENT: a tall helmet with a domed top, straight sides, cheeks that flare a little and a pointed jaw; a wide two-lobed
-    # visor with a small tab at the top centre and a bump at the bottom centre (closer to the game's look: montotech, 2026-12-16)
-    'advent': cut('M26 6 H38 C42 6 45 9 47 14 C48.5 17.5 49.5 20 49.5 23 L49.5 34 L51 38 L51.5 42 C51 47 47 50 44 53 C41 56 38.5 59 35.5 59.5 '
-                  'H28.5 C25.5 59 23 56 20 53 C17 50 13 47 12.5 42 L13 38 L14.5 34 L14.5 23 C14.5 20 15.5 17.5 17 14 C19 9 22 6 26 6 Z '
-                  'M20 34 L27 34 C28 35.5 29.5 36 32 36 C34.5 36 36 35.5 37 34 L44 34 C45.5 35 46 36 45.5 37 C44 39.5 41.5 41 40 42.5 '
-                  'L39.5 46 C39 47.5 37.5 48 36.5 47.5 L34.5 46.5 C33 45.5 31 45.5 29.5 46.5 L27.5 47.5 C26.5 48 25 47.5 24.5 46 '
-                  'L24 42.5 C22.5 41 20 39.5 18.5 37 C18 36 18.5 35 20 34 Z'),
-    # alien: the familiar grey-alien head, wide cranium narrowing to a small chin, large slanted eyes
+    # advent: a smooth, faceless helmet with one visor in a shallow V (montotech, 1.3.16: our own shape)
+    'advent': cut('M32 3 C44.5 3 51 12 51 24 V41 L43 57 L37 61 H27 L21 57 L13 41 V24 C13 12 19.5 3 32 3 Z M17.5 25.5 L32 31.5 L46.5 25.5 V35 L32 42 L17.5 35 Z'),
+    # alien: the familiar grey-alien head, wide cranium narrowing to a small chin, large slanted eyes, set low (montotech, 1.3.12)
     'alien': cut('M32 4 C17 4 9 15 9 27 C9 39 18 49 26 57 C29 60 35 60 38 57 C46 49 55 39 55 27 C55 15 47 4 32 4 Z '
-                 'M15 29 C17 25 24 26 28 33 C26 37 18 36 15 29 Z M49 29 C47 25 40 26 36 33 C38 37 46 36 49 29 Z'),
+                 'M15 36 C17 32 24 33 28 40 C26 44 18 43 15 36 Z M49 36 C47 32 40 33 36 40 C38 44 46 43 49 36 Z'),
     # Chosen: a hooded head with a single upright blade behind it
     # Lost: a gaunt, hollow-eyed face with a slack open mouth and a crack across the brow
     'lost': cut('M32 4 C18 4 11 14 11 27 C11 37 15 43 19 47 L21 58 L43 58 L45 47 C49 43 53 37 53 27 C53 14 46 4 32 4 Z '
@@ -574,19 +626,42 @@ H = {
     'hack': cut('M6 8 H58 V44 H6 Z M12 14 V38 H52 V14 Z') + f'<rect x="17" y="19" width="18" height="5" {W}/>'
             f'<rect x="17" y="28" width="26" height="5" {W}/><rect x="38" y="19" width="9" height="5" {W}/>'
             f'<rect x="28" y="44" width="8" height="8" {W}/><rect x="16" y="52" width="32" height="6" {W}/>',
+    # what blows up when shot (a barrel, a car, a tank): a drum between two wide rims, a gap for the band around its middle
+    # (twice as tall as at first: montotech, 1.3.7)
+    'barrel': f'<rect x="8" y="2" width="48" height="8" rx="3" {W}/><rect x="8" y="54" width="48" height="8" rx="3" {W}/>'
+              f'<rect x="11" y="12" width="42" height="12" {W}/><rect x="11" y="40" width="42" height="12" {W}/>',
     # object (a destructible objective, a crate, a relay): a cube with its three faces apart
     'object': f'<polygon points="32,6 53,17 32,28 11,17" {W}/><polygon points="9,21 30,32 30,58 9,46" {W}/>'
               f'<polygon points="55,21 34,32 34,58 55,46" {W}/>',
-    # ally (a squadmate an ability targets: Aid Protocol, a medikit...): a five-sided badge, narrow flat top, widest a little past
-    # half way, pointed at the foot; a thick band across the top, a thin rim, and an X splitting the inside into four panes
-    # (montotech, 0.4.25: closer to the game's mark for a friendly; drawn for the companion, not traced)
-    'ally': cut('M16.50 2.00 L47.50 2.00 L56.50 33.00 L56.50 37.00 L32.00 62.00 L7.50 37.00 L7.50 33.00 Z M17.60 14.00 L46.40 14.00 L52.10 33.63 L52.10 35.20 L32.00 55.71 L11.90 35.20 L11.90 33.63 Z')
-            + '<path d="M16.60 13.00 L42.41 46.85 M47.40 13.00 L21.59 46.85" stroke="#fff" stroke-width="4" fill="none"/>',
+    # ally (a squadmate an ability targets: Aid Protocol, a medikit...): a pointed badge with a rank chevron (montotech, 1.3.16: our own mark)
+    'ally': cut('M16 4 H48 L52.5 11 V39.5 L32 60 L11.5 39.5 V11 Z M16.5 12.5 V37.43 L32 52.93 L47.5 37.43 V12.5 Z')
+            + _p('32,20.4 41.8,29.4 41.8,36.6 32,27.6 22.2,36.6 22.2,29.4'),
     # generic: an outlined alien head
     'generic': cut('M32 4 C17 4 9 15 9 27 C9 39 18 49 26 57 C29 60 35 60 38 57 C46 49 55 39 55 27 C55 15 47 4 32 4 Z '
                    'M32 10 C21 10 15 18 15 27 C15 37 22 45 29 52 C31 54 33 54 35 52 C42 45 49 37 49 27 C49 18 43 10 32 10 Z')
                + cut('M19 29 C21 26 26 27 28 32 C26 35 21 34 19 29 Z M45 29 C43 26 38 27 36 32 C38 35 43 34 45 29 Z'),
 }
+# targets that are not units (montotech, 1.3.15); the supplies are the cube ('object')
+H.update({
+    'door': cut('M17 2 H47 Q51 2 51 6 V58 Q51 62 47 62 H17 Q13 62 13 58 V6 Q13 2 17 2 Z M41 24.5 Q41 23 42.5 23 H45.5 Q47 23 47 24.5 V39.5 Q47 41 45.5 41 H42.5 Q41 41 41 39.5 Z'),
+    'mission': cut('M' + ' L'.join(hexagon(32, 32, 31).split()).replace(',', ' ') + ' Z M' + ' L'.join(hexagon(32, 32, 25.5).split()).replace(',', ' ') + ' Z') + _p(_star(32, 31, 18.5, 7.6)),
+    'acv': cut('M20 12 H40 L46 25 H14 Z') + _ln(40, 16.5, 59, 11.5, 4.5) + cut('M6 28 H56 L62 40 H2 Z')
+           + cut('M10 43 H54 A8.5 8.5 0 0 1 54 60 H10 A8.5 8.5 0 0 1 10 43 Z M13 47.8 A3.7 3.7 0 1 0 13.01 47.8 Z M25.7 47.8 A3.7 3.7 0 1 0 25.71 47.8 Z M38.3 47.8 A3.7 3.7 0 1 0 38.31 47.8 Z M51 47.8 A3.7 3.7 0 1 0 51.01 47.8 Z'),
+    'artillery': _g('rotate(-24 24 32)', cut('M4 21 H31 V42 H4 Z M33.5 25 H66 V37.5 H33.5 Z')) + cut('M12 34 H36.5 L46 61 H5 Z'),
+})
+H.update({
+    'claymore': G2['claymore'],   # the mine of the Claymore ability
+    # a coffin turned a little, its lid slid aside
+    'sarcophagus': _g('rotate(14 32 32)', '<mask id="scm"><rect x="-10" y="-10" width="90" height="90" fill="#fff"/><path d="M34 5 H48 L56 20 L48 61 H36 L28 20 Z" fill="#000" stroke="#000" stroke-width="5" stroke-linejoin="round" transform="rotate(9 42 60)"/></mask>'
+                      + '<g mask="url(#scm)">' + cut('M17 3 H35 L44 19 L35 61 H17 L8 19 Z M20 9 L14.5 20 L22 55 H30 L37.5 20 L32 9 Z') + '</g>'
+                      + _g('rotate(9 42 60)', cut('M34 5 H48 L56 20 L48 61 H36 L28 20 Z M42 13.5 L48 22 L42 30.5 L36 22 Z M40.2 35 H43.8 V52 H40.2 Z'))),
+    # an archway on a step, light standing in it
+    'ascension': cut('M8 54 V28 A24 24 0 0 1 56 28 V54 H46.5 V28 A14.5 14.5 0 0 0 17.5 28 V54 Z') + f'<rect x="3" y="56.5" width="58" height="5.5" rx="1" {W}/>'
+                 + cut('M32 17.5 C33 28 35 31.5 42 34.5 C35 37.5 33 41 32 53 C31 41 29 37.5 22 34.5 C29 31.5 31 28 32 17.5 Z'),
+    # a glowing core held between two prongs
+    'device': _c(32, 24, 8.5) + ''.join(_ln(32 + 13 * math.cos(math.radians(a)), 24 + 13 * math.sin(math.radians(a)), 32 + 18.5 * math.cos(math.radians(a)), 24 + 18.5 * math.sin(math.radians(a)), 3.6) for a in (-126, -90, -54))
+              + cut('M12 14 L18.5 18 C15.5 28 17.5 36 25 41.5 H39 C46.5 36 48.5 28 45.5 18 L52 14 C59 27 55.5 41 45 48 H19 C8.5 41 5 27 12 14 Z') + _p('20,51 44,51 50,61.5 14,61.5'),
+})
 for k, body in H.items(): A[f'head_{k}'] = svg(64, 64, f'<g transform="translate(2 2) scale(.9375)">{body}</g>')
 
 # Gear slots (the stats page's gear rows), 64x64 white.

@@ -77,9 +77,12 @@
   "file:img/ab_banish.png": "file:img/ab_banish.png",
   "file:img/ab_battlelord.png": "file:img/ab_battlelord.png",
   "file:img/ab_battlescanner.png": "file:img/ab_battlescanner.png",
+  "file:img/ab_bind.png": "file:img/ab_bind.png",
+  "file:img/ab_blasterbomb.png": "file:img/ab_blasterbomb.png",
   "file:img/ab_bombard.png": "file:img/ab_bombard.png",
   "file:img/ab_capacitor.png": "file:img/ab_capacitor.png",
   "file:img/ab_carry.png": "file:img/ab_carry.png",
+  "file:img/ab_chainshot.png": "file:img/ab_chainshot.png",
   "file:img/ab_claymore.png": "file:img/ab_claymore.png",
   "file:img/ab_combatpresence.png": "file:img/ab_combatpresence.png",
   "file:img/ab_combatprotocol.png": "file:img/ab_combatprotocol.png",
@@ -87,12 +90,16 @@
   "file:img/ab_deadeye.png": "file:img/ab_deadeye.png",
   "file:img/ab_demolition.png": "file:img/ab_demolition.png",
   "file:img/ab_detonate.png": "file:img/ab_detonate.png",
+  "file:img/ab_dualstrike.png": "file:img/ab_dualstrike.png",
   "file:img/ab_evac.png": "file:img/ab_evac.png",
   "file:img/ab_exchange.png": "file:img/ab_exchange.png",
   "file:img/ab_faceoff.png": "file:img/ab_faceoff.png",
+  "file:img/ab_fanfire.png": "file:img/ab_fanfire.png",
   "file:img/ab_flamethrower.png": "file:img/ab_flamethrower.png",
+  "file:img/ab_frost.png": "file:img/ab_frost.png",
   "file:img/ab_fuse.png": "file:img/ab_fuse.png",
   "file:img/ab_generic.png": "file:img/ab_generic.png",
+  "file:img/ab_ghost.png": "file:img/ab_ghost.png",
   "file:img/ab_gl_acid.png": "file:img/ab_gl_acid.png",
   "file:img/ab_gl_emp.png": "file:img/ab_gl_emp.png",
   "file:img/ab_gl_fire.png": "file:img/ab_gl_fire.png",
@@ -119,25 +126,33 @@
   "file:img/ab_hailofbullets.png": "file:img/ab_hailofbullets.png",
   "file:img/ab_haywire.png": "file:img/ab_haywire.png",
   "file:img/ab_hunker.png": "file:img/ab_hunker.png",
+  "file:img/ab_icarus.png": "file:img/ab_icarus.png",
   "file:img/ab_inspire.png": "file:img/ab_inspire.png",
   "file:img/ab_interact.png": "file:img/ab_interact.png",
+  "file:img/ab_interrupt.png": "file:img/ab_interrupt.png",
   "file:img/ab_invert.png": "file:img/ab_invert.png",
   "file:img/ab_ionicstorm.png": "file:img/ab_ionicstorm.png",
   "file:img/ab_justice.png": "file:img/ab_justice.png",
   "file:img/ab_killzone.png": "file:img/ab_killzone.png",
   "file:img/ab_longwatch.png": "file:img/ab_longwatch.png",
   "file:img/ab_loot.png": "file:img/ab_loot.png",
+  "file:img/ab_mark.png": "file:img/ab_mark.png",
   "file:img/ab_medikit.png": "file:img/ab_medikit.png",
   "file:img/ab_mimic.png": "file:img/ab_mimic.png",
+  "file:img/ab_mindcontrol.png": "file:img/ab_mindcontrol.png",
   "file:img/ab_nova.png": "file:img/ab_nova.png",
   "file:img/ab_nulllance.png": "file:img/ab_nulllance.png",
   "file:img/ab_overdrive.png": "file:img/ab_overdrive.png",
   "file:img/ab_overwatch.png": "file:img/ab_overwatch.png",
+  "file:img/ab_parry.png": "file:img/ab_parry.png",
   "file:img/ab_partingsilk.png": "file:img/ab_partingsilk.png",
   "file:img/ab_pillar.png": "file:img/ab_pillar.png",
   "file:img/ab_pistol.png": "file:img/ab_pistol.png",
   "file:img/ab_plasma.png": "file:img/ab_plasma.png",
+  "file:img/ab_poison.png": "file:img/ab_poison.png",
   "file:img/ab_psi.png": "file:img/ab_psi.png",
+  "file:img/ab_psidestruct.png": "file:img/ab_psidestruct.png",
+  "file:img/ab_rapidfire.png": "file:img/ab_rapidfire.png",
   "file:img/ab_reaper.png": "file:img/ab_reaper.png",
   "file:img/ab_refraction.png": "file:img/ab_refraction.png",
   "file:img/ab_reload.png": "file:img/ab_reload.png",
@@ -147,10 +162,13 @@
   "file:img/ab_restoration.png": "file:img/ab_restoration.png",
   "file:img/ab_revival.png": "file:img/ab_revival.png",
   "file:img/ab_revive.png": "file:img/ab_revive.png",
+  "file:img/ab_rocket.png": "file:img/ab_rocket.png",
   "file:img/ab_runandgun.png": "file:img/ab_runandgun.png",
   "file:img/ab_rupture.png": "file:img/ab_rupture.png",
   "file:img/ab_sacrifice.png": "file:img/ab_sacrifice.png",
+  "file:img/ab_saturation.png": "file:img/ab_saturation.png",
   "file:img/ab_scanning.png": "file:img/ab_scanning.png",
+  "file:img/ab_selfdestruct.png": "file:img/ab_selfdestruct.png",
   "file:img/ab_serial.png": "file:img/ab_serial.png",
   "file:img/ab_shieldwall.png": "file:img/ab_shieldwall.png",
   "file:img/ab_shot.png": "file:img/ab_shot.png",
@@ -159,10 +177,14 @@
   "file:img/ab_skullmine.png": "file:img/ab_skullmine.png",
   "file:img/ab_skyranger.png": "file:img/ab_skyranger.png",
   "file:img/ab_slash.png": "file:img/ab_slash.png",
+  "file:img/ab_soulfire.png": "file:img/ab_soulfire.png",
   "file:img/ab_stasis.png": "file:img/ab_stasis.png",
   "file:img/ab_stims.png": "file:img/ab_stims.png",
+  "file:img/ab_stunlance.png": "file:img/ab_stunlance.png",
   "file:img/ab_subdue.png": "file:img/ab_subdue.png",
   "file:img/ab_suppression.png": "file:img/ab_suppression.png",
+  "file:img/ab_teamwork.png": "file:img/ab_teamwork.png",
+  "file:img/ab_teamwork2.png": "file:img/ab_teamwork2.png",
   "file:img/ab_tranq.png": "file:img/ab_tranq.png",
   "file:img/ab_voidconduit.png": "file:img/ab_voidconduit.png",
   "file:img/ab_voidrift.png": "file:img/ab_voidrift.png",
@@ -225,15 +247,24 @@
   "file:img/grad_h_mid.png": "file:img/grad_h_mid.png",
   "file:img/grad_v.png": "file:img/grad_v.png",
   "file:img/grid.png": "file:img/grid.png",
+  "file:img/head_acv.png": "file:img/head_acv.png",
   "file:img/head_advent.png": "file:img/head_advent.png",
   "file:img/head_alien.png": "file:img/head_alien.png",
   "file:img/head_ally.png": "file:img/head_ally.png",
+  "file:img/head_artillery.png": "file:img/head_artillery.png",
+  "file:img/head_ascension.png": "file:img/head_ascension.png",
+  "file:img/head_barrel.png": "file:img/head_barrel.png",
   "file:img/head_chosen.png": "file:img/head_chosen.png",
   "file:img/head_civilian.png": "file:img/head_civilian.png",
+  "file:img/head_claymore.png": "file:img/head_claymore.png",
+  "file:img/head_device.png": "file:img/head_device.png",
+  "file:img/head_door.png": "file:img/head_door.png",
   "file:img/head_generic.png": "file:img/head_generic.png",
   "file:img/head_hack.png": "file:img/head_hack.png",
   "file:img/head_lost.png": "file:img/head_lost.png",
+  "file:img/head_mission.png": "file:img/head_mission.png",
   "file:img/head_object.png": "file:img/head_object.png",
+  "file:img/head_sarcophagus.png": "file:img/head_sarcophagus.png",
   "file:img/head_turret.png": "file:img/head_turret.png",
   "file:img/head_vip.png": "file:img/head_vip.png",
   "file:img/hex_fill.png": "file:img/hex_fill.png",
@@ -351,6 +382,16 @@
   "abil_prev": {
    "kind": "module",
    "action": "abil_prev",
+   "argument": 0
+  },
+  "tg_next": {
+   "kind": "module",
+   "action": "tg_next",
+   "argument": 0
+  },
+  "tg_prev": {
+   "kind": "module",
+   "action": "tg_prev",
    "argument": 0
   },
   "end_turn": {
@@ -9470,6 +9511,36 @@
      "need_bind": "in_mission"
     },
     {
+     "type": "rect",
+     "rect": [
+      630,
+      552,
+      616,
+      88
+     ],
+     "rect_alt": [
+      600,
+      656,
+      616,
+      88
+     ],
+     "color": "#00000000",
+     "bg": "#00000000",
+     "on_swipe_left": "tg_next",
+     "on_swipe_right": "tg_prev",
+     "swipe_px": 40,
+     "hide_bind": "tg_count",
+     "keep_min": 9,
+     "anim": {
+      "bind": "shot_open",
+      "group": "shot",
+      "from": "right",
+      "ms": 240,
+      "easing": "ease_out"
+     },
+     "need_bind": "in_mission"
+    },
+    {
      "type": "image",
      "rect": [
       662,
@@ -9491,7 +9562,7 @@
      "x_bind": "tg_dx",
      "x_scale": 1,
      "need_bind": "t{i}_show",
-     "repeat": 8,
+     "repeat": 30,
      "repeat_dx": 72,
      "anim": {
       "bind": "shot_open",
@@ -9523,7 +9594,7 @@
      "x_bind": "tg_dx",
      "x_scale": 1,
      "need_bind": "t{i}_show",
-     "repeat": 8,
+     "repeat": 30,
      "repeat_dx": 72,
      "anim": {
       "bind": "shot_open",
@@ -9555,7 +9626,7 @@
      "x_bind": "tg_dx",
      "x_scale": 1,
      "need_bind": "t{i}_show",
-     "repeat": 8,
+     "repeat": 30,
      "repeat_dx": 72,
      "anim": {
       "bind": "shot_open",
@@ -9587,7 +9658,7 @@
      "x_bind": "tg_dx",
      "x_scale": 1,
      "need_bind": "t{i}_show",
-     "repeat": 8,
+     "repeat": 30,
      "repeat_dx": 72,
      "anim": {
       "bind": "shot_open",
@@ -9619,7 +9690,7 @@
      "x_bind": "tg_dx",
      "x_scale": 1,
      "need_bind": "t{i}_show",
-     "repeat": 8,
+     "repeat": 30,
      "repeat_dx": 72,
      "anim": {
       "bind": "shot_open",
@@ -9658,7 +9729,7 @@
      "x_bind": "tg_dx",
      "x_scale": 1,
      "need_bind": "t{i}_show",
-     "repeat": 8,
+     "repeat": 30,
      "repeat_dx": 72,
      "anim": {
       "bind": "shot_open",
@@ -9697,7 +9768,7 @@
      "x_bind": "tg_dx",
      "x_scale": 1,
      "need_bind": "t{i}_show",
-     "repeat": 8,
+     "repeat": 30,
      "repeat_dx": 72,
      "anim": {
       "bind": "shot_open",
@@ -9729,7 +9800,7 @@
      "x_bind": "tg_dx",
      "x_scale": 1,
      "need_bind": "t{i}_show",
-     "repeat": 8,
+     "repeat": 30,
      "repeat_dx": 72,
      "anim": {
       "bind": "shot_open",
@@ -9738,6 +9809,116 @@
       "ms": 240,
       "easing": "ease_out"
      }
+    },
+    {
+     "type": "image",
+     "rect": [
+      632,
+      585,
+      12,
+      18
+     ],
+     "rect_alt": [
+      602,
+      689,
+      12,
+      18
+     ],
+     "src": "file:img/chev_l1.png",
+     "tint": "#FF5ED3E6",
+     "hide_bind": "tg_lmore",
+     "keep_min": 1,
+     "anim": {
+      "bind": "shot_open",
+      "group": "shot",
+      "from": "right",
+      "ms": 240,
+      "easing": "ease_out"
+     },
+     "need_bind": "in_mission"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1232,
+      585,
+      12,
+      18
+     ],
+     "rect_alt": [
+      1202,
+      689,
+      12,
+      18
+     ],
+     "src": "file:img/chev_r1.png",
+     "tint": "#FF5ED3E6",
+     "hide_bind": "tg_rmore",
+     "keep_min": 1,
+     "anim": {
+      "bind": "shot_open",
+      "group": "shot",
+      "from": "right",
+      "ms": 240,
+      "easing": "ease_out"
+     },
+     "need_bind": "in_mission"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      838,
+      634,
+      200,
+      3
+     ],
+     "rect_alt": [
+      808,
+      738,
+      200,
+      3
+     ],
+     "color": "#00000000",
+     "bg": "#FF1C3138",
+     "hide_bind": "tg_count",
+     "keep_min": 9,
+     "anim": {
+      "bind": "shot_open",
+      "group": "shot",
+      "from": "right",
+      "ms": 240,
+      "easing": "ease_out"
+     },
+     "need_bind": "in_mission"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      838,
+      634,
+      60,
+      3
+     ],
+     "rect_alt": [
+      808,
+      738,
+      60,
+      3
+     ],
+     "color": "#00000000",
+     "bg": "#FF5ED3E6",
+     "x_bind": "tg_rail",
+     "x_scale": 0.14,
+     "hide_bind": "tg_count",
+     "keep_min": 9,
+     "anim": {
+      "bind": "shot_open",
+      "group": "shot",
+      "from": "right",
+      "ms": 240,
+      "easing": "ease_out"
+     },
+     "need_bind": "in_mission"
     },
     {
      "type": "label",
@@ -13094,6 +13275,28 @@
      "color": "#FF5ED3E6",
      "align": "left",
      "bind_text": "hq_res_time",
+     "hide_bind": "hq_res_show",
+     "keep_min": 1,
+     "need_bind": "avenger"
+    },
+    {
+     "type": "label",
+     "rect": [
+      88,
+      268,
+      490,
+      20
+     ],
+     "rect_alt": [
+      88,
+      302,
+      470,
+      20
+     ],
+     "text_scale": 4,
+     "color": "#FFF3C24F",
+     "align": "left",
+     "bind_text": "hq_res_paused",
      "hide_bind": "hq_res_show",
      "keep_min": 1,
      "need_bind": "avenger"
@@ -28114,6 +28317,28 @@
      "color": "#FF5ED3E6",
      "align": "left",
      "bind_text": "hq_res_time",
+     "hide_bind": "hq_res_show",
+     "keep_min": 1,
+     "need_bind": "avenger"
+    },
+    {
+     "type": "label",
+     "rect": [
+      120,
+      192,
+      400,
+      20
+     ],
+     "rect_alt": [
+      120,
+      216,
+      400,
+      20
+     ],
+     "text_scale": 4,
+     "color": "#FFF3C24F",
+     "align": "left",
+     "bind_text": "hq_res_paused",
      "hide_bind": "hq_res_show",
      "keep_min": 1,
      "need_bind": "avenger"

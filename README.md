@@ -86,8 +86,8 @@ This repository holds the companion source code, packages, documentation and scr
 | 66 | [OCTOPATH TRAVELER](#octopath-traveler) | `010057D006492000` | 1.0.5 (v327680) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/octopath-traveler-1.0.0) | ⭐<br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
 | 67 | [Hades](#hades) | `0100535012974000` | Base, v589824 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-1.0.0) | ⭐<br><a href="https://github.com/nathacks"><img src="https://img.shields.io/badge/nathacks-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="nathacks"></a> |
 | 68 | [Rhythm Heaven Groove](#rhythm-heaven-groove) | `0100D9F01D474000` | Base (no update) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/rhythm-heaven-groove-1.0.0) | ⭐<br><a href="https://github.com/yizerah"><img src="https://img.shields.io/badge/yizerah-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="yizerah"></a> |
-| 69 | [XCOM 2](#xcom-2) (XCOM 2 Collection) | `0100D0B00FB74001` | v131072 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xcom-2-1.3.3) | ⭐<br><a href="https://github.com/montotech"><img src="https://img.shields.io/badge/montotech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="montotech"></a> |
-| 70 | [XCOM 2: War of the Chosen](#xcom-2-war-of-the-chosen) (XCOM 2 Collection) | `0100D0B00FB74002` | v131072 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xcom-2-war-of-the-chosen-1.3.3) | ⭐<br><a href="https://github.com/montotech"><img src="https://img.shields.io/badge/montotech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="montotech"></a> |
+| 69 | [XCOM 2](#xcom-2) (XCOM 2 Collection) | `0100D0B00FB74001` | v131072 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xcom-2-1.3.16) | ⭐<br><a href="https://github.com/montotech"><img src="https://img.shields.io/badge/montotech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="montotech"></a> |
+| 70 | [XCOM 2: War of the Chosen](#xcom-2-war-of-the-chosen) (XCOM 2 Collection) | `0100D0B00FB74002` | v131072 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xcom-2-war-of-the-chosen-1.3.16) | ⭐<br><a href="https://github.com/montotech"><img src="https://img.shields.io/badge/montotech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="montotech"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -2145,7 +2145,7 @@ Contributed by [yizerah](https://github.com/yizerah). Code: GPL-3.0-or-later. [B
 <details>
 <summary>Details</summary>
 
-`0100D0B00FB74001` · XCOM 2 Collection, update v131072 (build `D76A84B068F61C70`) · companion 1.3.3 · runtime 25 · Android only
+`0100D0B00FB74001` · XCOM 2 Collection, update v131072 (build `D76A84B068F61C70`) · companion 1.3.16 · runtime 25 · Android only
 
 | Mission | Aiming | HUD | Avenger |
 |:---:|:---:|:---:|:---:|
@@ -2173,7 +2173,7 @@ Contributed by [montotech](https://github.com/montotech). Code: GPL-3.0-or-later
 <details>
 <summary>Details</summary>
 
-`0100D0B00FB74002` · XCOM 2 Collection, update v131072 (build `2AA620F5ACDA9754`) · companion 1.3.3 · runtime 25 · Android only
+`0100D0B00FB74002` · XCOM 2 Collection, update v131072 (build `2AA620F5ACDA9754`) · companion 1.3.16 · runtime 25 · Android only
 
 | Mission | Aiming | Avenger |
 |:---:|:---:|:---:|
