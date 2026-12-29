@@ -1,0 +1,1 @@
+The font is the game's own, read from the player's files by the module (dq11_font.cpp). This file only asks for it.

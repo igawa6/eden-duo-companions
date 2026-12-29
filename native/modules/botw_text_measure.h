@@ -8,8 +8,8 @@
 //
 // Known gap: multi-byte UTF-8 beyond the covered codepoints (see botw_font_metrics.h) falls back
 // to a half-cap-width estimate per codepoint, same fallback the Python renderer uses for a glyph
-// miss -- fine for English recipe names/descriptions (plain ASCII + a few punctuation marks),
-// not a claim of full Unicode coverage.
+// miss -- fine for the languages Font_US draws (ASCII, Latin-1 and a few punctuation marks), not
+// a claim of full Unicode coverage.
 #pragma once
 #include <cstdint>
 #include <string>

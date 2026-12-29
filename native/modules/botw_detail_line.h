@@ -53,18 +53,16 @@ inline bool detail_modifier_numeric(uint32_t message) {
   return bits==1||bits==256;
 }
 
-// Resolve the exact same configured native-language table as the manifest.
-// The current package aliases/font explicitly select USen/Font_US; this path
-// is generated/checked by uiux-pages.py against that alias, not translated
-// text embedded in code. A future language config must supply its own table.
+// Resolve the same native-language table as the manifest (botw_language.h),
+// not translated text embedded in code.
 class DetailModifierText {
  public:
   const std::string& lookup(DescriptionCache::ReadRomfs read,void* userdata,uint32_t message) {
     static const std::string empty;
     if(!*detail_modifier_label(message))return empty;
-    if(!loaded_){
-      loaded_=true;
-      constexpr const char* path="romfs:/Pack/Bootup_USen.pack#Message/Msg_USen.product.ssarc#StaticMsg/SpecialStatus.msbt";
+    if(loaded_!=language()){
+      loaded_=language();text_.clear();
+      const std::string source=message_archive()+"StaticMsg/SpecialStatus.msbt";const char* path=source.c_str();
       const size_t size=read?read(userdata,path,0,nullptr,0):0;
       if(size>0&&size<(4u<<20)){
         std::vector<uint8_t> data(size);
@@ -76,7 +74,7 @@ class DetailModifierText {
     return it==text_.end()?empty:it->second;
   }
  private:
-  bool loaded_{};std::unordered_map<std::string,std::string> text_;
+  int loaded_{-1};std::unordered_map<std::string,std::string> text_;
 };
 
 template<class Host> void publish_detail_line(const Host& h,const char* prefix,int stat,

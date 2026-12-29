@@ -365,7 +365,10 @@ bool Cpk::Open(const ReadFn& read, std::string cpk_path, std::string* error) {
     size_ = size;
     extract_ = extract;
     offset_ = offset;
-    toc_base_ = toc;
+    // File offsets count from the content when it precedes the table of contents (archives
+    // written with the TOC at the end, as translation mods do), else from the TOC.
+    const uint64_t content = uint64_t(header.IntOr(0, "ContentOffset", 0));
+    toc_base_ = content ? std::min(toc, content) : toc;
     read_ = read;
     // Sort rows by normalized path once (stable: the first TOC row wins among duplicates).
     const uint32_t n = toc_.Rows();

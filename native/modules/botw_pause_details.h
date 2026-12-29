@@ -4,7 +4,9 @@
 #include "botw_detail_line.h"
 #include "botw_msbt_reflow.h"
 #include "botw_detail_flow.h"
+#include <cctype>
 #include <cstdio>
+#include <unordered_set>
 namespace botw {
 // Identifiers only: all displayed names/effect prose come from the configured native messages.
 inline const char* food_effect_key(int effect) {
@@ -28,19 +30,33 @@ inline std::string armor_effect_key(std::string_view effect) {
 }
 class PauseMessages {
  std::unordered_map<std::string,std::unordered_map<std::string,std::string>> tables_;
+ std::unordered_set<std::string> effect_last_;int language_{-1};
  public:
  std::string get(const EdenDsmodHostApi& h,std::string_view file,const std::string& key) {
   if(key.empty())return {};
+  if(language_!=language()){language_=language();tables_.clear();effect_last_.clear();}
   const std::string name(file);auto it=tables_.find(name);
   if(it==tables_.end()){
    std::unordered_map<std::string,std::string> labels;
-   const std::string path="romfs:/Pack/Bootup_USen.pack#Message/Msg_USen.product.ssarc#"+name+".msbt";
+   const std::string path=message_archive()+name+".msbt";
    const auto n=h.read_romfs?h.read_romfs(h.userdata,path.c_str(),0,nullptr,0):0;
    if(n&&n<(4u<<20)){std::vector<uint8_t>b(n);if(h.read_romfs(h.userdata,path.c_str(),0,b.data(),n)==n)
-    for(const auto& [k,v]:msbt_detail::ParseLabels(b))labels[k]=text_reflow::Reflow(msbt_detail::ToUtf8(v),0);}
+    for(const auto& [k,v]:msbt_detail::ParseLabels(b)){
+     labels[k]=text_reflow::Reflow(msbt_detail::ToUtf8(v),0);
+     // Tag 2.7 in a dish name marks where the game inserts the effect word.
+     const auto slot=v.find(std::u16string{0x0E,2,7});
+     if(slot!=std::u16string::npos&&!msbt_detail::ToUtf8(v.substr(0,slot)).empty())effect_last_.insert(k);
+    }}
    it=tables_.emplace(name,std::move(labels)).first;
   }
   const auto label=it->second.find(key);return label==it->second.end()?std::string():label->second;
+ }
+ // "Spicy " + "Elixir", "Elixir" + " picante", "Scharf" + "Medizin" (one word, lower case).
+ std::string dish(const std::string& name,std::string effect,const std::string& label) const {
+  if(name.empty()||effect.empty())return name;
+  if(effect_last_.contains(label))return name+(effect.front()==' '?"":" ")+effect;
+  if(effect.back()==' '||effect.back()=='-')return effect+name;
+  std::string rest=name;rest[0]=char(std::tolower(static_cast<unsigned char>(rest[0])));return effect+rest;
  }
 };
 struct OutfitDefense {bool valid{};int before{},after{};};
@@ -73,9 +89,7 @@ inline void publish_pause_item(const EdenDsmodHostApi& h,const Item* item,const 
   if(food.valid&&item->type==8){
    cooked=true;const std::string key=food_effect_key(food.effect);
    if(!key.empty()){
-    auto prefix=messages.get(h,"StaticMsg/CookEffect",key+"_Name");
-    while(!prefix.empty()&&prefix.back()==' ')prefix.pop_back();
-    if(!name.empty()&&!prefix.empty())name=prefix+" "+name;
+    name=messages.dish(name,messages.get(h,"StaticMsg/CookEffect",key+"_Name"),item->actor+"_Name");
     const auto suffix=food.level>=2&&food.level<=3?"_0"+std::to_string(food.level):std::string();
     const bool elixir=item->actor=="Item_Cook_C_17";
     auto intro=messages.get(h,"StaticMsg/CookEffect",key+(elixir?"_MedicineDesc":"_Desc")+suffix);

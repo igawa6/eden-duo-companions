@@ -1653,6 +1653,41 @@ if(BUILD_TESTING AND NOT ANDROID)
         "${CMAKE_CURRENT_SOURCE_DIR}/ffr_manifest_test.py" $<TARGET_FILE:dsmod-ffr-test>)
 endif()
 
+# OCTOPATH TRAVELER 1.0.5 (v327680): journey, party, tales, world map, battle and a treasure finder, read through the game's own Unreal
+# reflection data. Items and gear by touch go through a helper in the package's patches (native/helper/ot1_guest_helper.S).
+# Art, fonts, tables and English text are decoded at runtime from the player's own Kingship-Switch paks. Test: no game files needed.
+set(OT1_CORE_SOURCES
+    ot1_area.cpp
+    ot1_area.h
+    ot1_map.cpp
+    ot1_map.h
+    ot1_tales.cpp
+    ot1_tales.h
+    ot1_touch.cpp
+    ot1_touch.h
+    ot1_data.cpp
+    ot1_data.h
+    ot1_files.cpp
+    ot1_files.h
+    ot1_pages.cpp
+    ot1_pages.h
+    ot1_reader.cpp
+    ot1_reader.h
+    ffr_draw.cpp
+    ffr_draw.h
+    third_party/stb_truetype.h
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp")
+dsmod_add_module(dsmod-octopath-traveler EXCLUDE_FROM_ALL
+    TITLE 010057D006492000
+    SOURCES 010057D006492000.cpp ${OT1_CORE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-octopath-traveler KEEP_ASSERTS
+        SOURCES 010057D006492000_test.cpp 010057D006492000.cpp ${OT1_CORE_SOURCES}
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+endif()
+
 # The Legend of Zelda: Tears of the Kingdom 1.4.3 (v720896): read-only status, map, items. Reads the GameData
 # manager and the player actor; art, font and text come from an art pack the player builds from their own game
 # (tools/totk/make_art.py), nothing is decoded in the module. Test: no game files needed.
@@ -2061,6 +2096,32 @@ if(BUILD_TESTING AND NOT ANDROID)
             hades2_lua.cpp hades2_lua.h hades2_sjson.cpp hades2_sjson.h)
 endif()
 
+# Hades (base C7C02B758C0E1840 + update 1.0.38233 D41357A3DA356B09): Lua 5.2 VM reader, SJSON texts,
+# GUI.pkg XNBw art. Self-contained: hades1_lua/sjson/pkg/art started as copies of the Hades II
+# companion's files and are kept apart from them.
+file(GLOB HADES1_LZ4_DIR LIST_DIRECTORIES true "${EDEN_CPM_CACHE}/lz4/*/lib")
+list(LENGTH HADES1_LZ4_DIR hades1_lz4_count)
+if(NOT hades1_lz4_count EQUAL 1)
+    message(FATAL_ERROR "Expected one lz4 source in ${EDEN_CPM_CACHE}/lz4; configure the compatible Eden Duo checkout first")
+endif()
+dsmod_add_module(dsmod-hades EXCLUDE_FROM_ALL TITLE 0100535012974000
+    SOURCES 0100535012974000.cpp hades1_reader.cpp hades1_reader.h hades1_ui.inc
+        hades1_lua.cpp hades1_lua.h hades1_sjson.cpp hades1_sjson.h
+        hades1_art.cpp hades1_art.h hades1_pkg.cpp hades1_pkg.h third_party/stb_truetype.h
+        "${HADES1_LZ4_DIR}/lz4.c"
+        "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp"
+    INCLUDE_DIRECTORIES "${HADES1_LZ4_DIR}" "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+target_compile_options(dsmod-hades PRIVATE -Wall -Wextra -Werror)
+if(ANDROID)
+    target_link_libraries(dsmod-hades PRIVATE log)
+endif()
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-hades-reader KEEP_ASSERTS
+        SOURCES hades1_reader_test.cpp hades1_reader.cpp hades1_reader.h hades1_ui.inc
+            hades1_lua.cpp hades1_lua.h hades1_sjson.cpp hades1_sjson.h)
+endif()
+
 # FANTASY LIFE i: The Girl Who Steals Time (game 2.2.0 only, all 32 bytes of the build ID compared; Unreal Engine 4.27). The
 # module finds FNamePool/GUObjectArray (known roots for 2.2.0, else a scan of main), reads the player, party, quests and Lives
 # through UE reflection, and decodes the minimap, logo, text and font from the player's own paks at runtime. Its only writes
@@ -2402,32 +2463,73 @@ endif()
 # Which area and where the hero is are read from memory (build 1719AABFA5EAE42B, update 1.0.3). The map pictures
 # are read from the player's own pakchunk0/1-Switch.pak through read_romfs: each member is pinned by offset, size
 # and CRC-32 (dq11_maps.inc, numbers only), its LZ5 2.0 blocks decoded by dq11_lz5.c (Huffman streams through
-# zstd's HUF decoder) and its DXT1 pixels by dq11_tex.cpp. No game data is shipped. Reads only.
+# zstd's HUF decoder) and its DXT1 pixels by dq11_tex.cpp. The windows, icons (BC7 via bcdec) and font (stb_truetype)
+# are the game's own too, read the same way (dq11_ui.inc). No game data is shipped. Reads only.
 set(DQ11_MODULE_SOURCES
     01006C300E9F0000.cpp
+    dq11_battle.cpp
+    dq11_battle.h
+    dq11_battle.inc
+    dq11_bestiary.cpp
+    dq11_bestiary.h
+    dq11_bestiary.inc
+    dq11_browse.cpp
+    dq11_browse.h
+    dq11_browse.inc
+    dq11_font.cpp
+    dq11_goal.cpp
+    dq11_goal.h
+    dq11_goal.inc
+    dq11_helper.cpp
+    dq11_helper.h
+    dq11_ink.cpp
+    dq11_ink.h
+    dq11_items.cpp
+    dq11_items.h
+    dq11_items.inc
+    dq11_live.cpp
+    dq11_live.h
     dq11_lz5.c
     dq11_lz5.h
     dq11_maps.h
     dq11_maps.inc
     dq11_pak.cpp
     dq11_pak.h
+    dq11_party.cpp
+    dq11_party.h
+    dq11_party.inc
+    dq11_pickups.cpp
+    dq11_pickups.h
+    dq11_pickups.inc
+    dq11_quests.cpp
+    dq11_quests.h
+    dq11_quests.inc
+    dq11_recipes.cpp
+    dq11_recipes.h
     dq11_tex.cpp
     dq11_tex.h
+    dq11_ui.cpp
+    dq11_ui.h
+    dq11_sizes.inc
+    dq11_sprite.cpp
+    dq11_sprite.h
+    dq11_sprites.inc
+    dq11_ui.inc
     dq11_world.cpp
     dq11_world.h)
-set_source_files_properties(01006C300E9F0000.cpp dq11_lz5.c dq11_pak.cpp dq11_tex.cpp dq11_world.cpp
-    dq11_lz5_test.cpp dq11_tex_test.cpp dq11_pak_test.cpp dq11_world_test.cpp
+set_source_files_properties(01006C300E9F0000.cpp dq11_battle.cpp dq11_bestiary.cpp dq11_browse.cpp dq11_font.cpp dq11_goal.cpp dq11_helper.cpp dq11_ink.cpp dq11_items.cpp dq11_live.cpp dq11_lz5.c dq11_pak.cpp dq11_party.cpp dq11_pickups.cpp dq11_quests.cpp dq11_recipes.cpp dq11_sprite.cpp dq11_tex.cpp dq11_ui.cpp dq11_world.cpp
+    dq11_battle_test.cpp dq11_bestiary_test.cpp dq11_browse_test.cpp dq11_goal_test.cpp dq11_helper_test.cpp dq11_items_test.cpp dq11_live_test.cpp dq11_lz5_test.cpp dq11_tex_test.cpp dq11_pak_test.cpp dq11_party_test.cpp dq11_pickups_test.cpp dq11_quests_test.cpp dq11_recipes_test.cpp dq11_sprite_test.cpp dq11_ui_test.cpp dq11_world_test.cpp
     PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
 dsmod_add_module(dsmod-dq11 EXCLUDE_FROM_ALL
     TITLE 01006C300E9F0000
     SOURCES ${DQ11_MODULE_SOURCES} ${WONDER_ZSTD_SOURCES}
-    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions
     INCLUDE_DIRECTORIES "${WONDER_ZSTD_LIB}" "${WONDER_ZSTD_LIB}/common")
 target_compile_options(dsmod-dq11 PRIVATE "-fdebug-prefix-map=$ENV{HOME}=~")
 if(BUILD_TESTING AND NOT ANDROID)
     # each part on made-up files and a made-up game in memory; no game data
-    set(DQ11_TEST_SOURCES dq11_lz5.c dq11_pak.cpp dq11_tex.cpp dq11_world.cpp ${WONDER_ZSTD_SOURCES})
-    foreach(part lz5 tex pak world)
+    set(DQ11_TEST_SOURCES dq11_battle.cpp dq11_bestiary.cpp dq11_browse.cpp dq11_font.cpp dq11_goal.cpp dq11_helper.cpp dq11_ink.cpp dq11_items.cpp dq11_live.cpp dq11_lz5.c dq11_pak.cpp dq11_party.cpp dq11_pickups.cpp dq11_quests.cpp dq11_recipes.cpp dq11_sprite.cpp dq11_tex.cpp dq11_ui.cpp dq11_world.cpp ${WONDER_ZSTD_SOURCES})
+    foreach(part battle bestiary browse goal helper items live lz5 tex pak party pickups quests recipes sprite ui world)
         dsmod_add_test(dsmod-dq11-${part} KEEP_ASSERTS
             SOURCES dq11_${part}_test.cpp ${DQ11_TEST_SOURCES}
             INCLUDE_DIRECTORIES "${WONDER_ZSTD_LIB}" "${WONDER_ZSTD_LIB}/common")
@@ -2469,6 +2571,38 @@ if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
             --check)
 endif()
 # --- end dsmod-dkctf ---
+
+# --- Persona 4 Golden (dsmod-p4g) ---
+# Game 1.0.2. Font, portraits, icons and texts are read at run time from the player's own
+# data_e.cpk / data.cpk with Persona 5 Royal's archive reader.
+set(P4G_MODULE_SOURCES
+    010062B01525C000.cpp
+    p4g_art.h
+    p4g_font.h
+    p4g_help.h
+    p4g_labels.h
+    p4g_map.h
+    p4g_pins.inc
+    p4g_reader.h
+    p4g_text.h
+    p5r_dialogue_reader.h
+    p5r_font.h
+    p5r_romfs_assets.cpp
+    p5r_romfs_assets.h)
+dsmod_add_module(dsmod-p4g EXCLUDE_FROM_ALL
+    TITLE 010062B01525C000
+    SOURCES ${P4G_MODULE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+target_compile_options(dsmod-p4g PRIVATE -Wall -Wextra -Werror)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-p4g-module SOURCES p4g_module_test.cpp ${P4G_MODULE_SOURCES})
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    add_test(NAME dsmod-p4g-manifest
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/p4g/gen_manifest.py" --check)
+    set_tests_properties(dsmod-p4g-manifest PROPERTIES SKIP_RETURN_CODE 77)
+endif()
+# --- end dsmod-p4g ---
 
 # XCOM 2 and XCOM 2: War of the Chosen (XCOM 2 Collection, update v131072): one source, one library per title.
 # The game state comes from UE3 reflection by name; only the engine layout is per build (checked against the build ID).

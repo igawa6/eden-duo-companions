@@ -13,10 +13,12 @@ namespace botw {
 // First codepoint covered; advance width in px at scale 1 (cap height 5) is entry * 5 / 23.
 inline constexpr int kFontMetricsFirstCp = 0x20;
 inline constexpr int kFontMetricsCapHeight = 23; // Normal_00.bffnt cap height (fonts/Normal_00.json "cell"/baseline derived)
-inline constexpr uint8_t kFontAdvanceTable[100] = {
+inline constexpr uint8_t kFontAdvanceTable[195] = {
   11,12,15,21,21,30,22,11,12,12,15,21,11,15,11,12,21,21,21,21,21,21,21,21,21,21,12,12,21,21,21,21,27,22,22,22,24,21,19,24,24,11,15,21,19,28,24,24,21,24,22,21,19,24,22,29,20,19,21,12,12,12,21,15,12,18,20,18,20,19,11,20,20,9,9,17,9,27,20,20,20,20,13,17,12,20,17,25,16,18,17,12,11,12,15,
   // extras: 0x2014 em-dash, 0x2013 en-dash, 0x2019 right-quote, 0xb7 middle-dot, 0x2026 ellipsis
-  30,15,11,11,30
+  30,15,11,11,30,
+  // Latin-1 letters and signs, 0xA1-0xFF (0xAD is not in the font)
+  12,18,23,17,21,11,20,14,24,10,19,17,0,24,15,10,22,11,11,15,19,19,11,15,11,10,19,22,22,22,21,22,22,22,22,22,22,27,22,21,21,21,21,11,11,11,11,24,24,24,24,24,24,24,24,24,24,24,24,24,19,21,19,18,18,18,18,18,18,29,18,19,19,19,19,9,9,9,9,19,20,20,20,20,20,20,24,20,20,20,20,20,18,20,18
 };
 // Codepoint -> index into kFontAdvanceTable for the non-contiguous extras above 0x7E.
 inline int FontMetricsExtraIndex(int cp) {
@@ -25,6 +27,7 @@ inline int FontMetricsExtraIndex(int cp) {
   if(cp==0x2019) return 97;
   if(cp==0xb7) return 98;
   if(cp==0x2026) return 99;
+  if(cp>=0xa1&&cp<=0xff&&cp!=0xad) return 100+cp-0xa1;
   return -1;
 }
 } // namespace botw

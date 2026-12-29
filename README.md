@@ -18,7 +18,7 @@ This repository holds the companion source code, packages, documentation and scr
 
 | No | Game | Title ID | Patch Version | Download | Contributor/<br>Supporter |
 |---:|------|----------|---------------|----------|:---------:|
-| 1 | [Persona 5 Royal](#persona-5-royal) | `01005CA01580E000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona5royal-1.1.1) | 🥇<br><a href="https://www.reddit.com/user/gymgooner123"><img src="https://img.shields.io/badge/gymgooner123-FF4500?style=flat-square&logo=reddit&logoColor=white" style="vertical-align: middle;" alt="gymgooner123"></a> |
+| 1 | [Persona 5 Royal](#persona-5-royal) | `01005CA01580E000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona5royal-1.1.2) | 🥇<br><a href="https://www.reddit.com/user/gymgooner123"><img src="https://img.shields.io/badge/gymgooner123-FF4500?style=flat-square&logo=reddit&logoColor=white" style="vertical-align: middle;" alt="gymgooner123"></a> |
 | 2 | [Metroid Dread](#metroid-dread) | `010093801237C000` | 2.1.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/metroid-dread-1.0.1) | |
 | 3 | [The Legend of Zelda: Link's Awakening](#the-legend-of-zelda-links-awakening) | `01006BB00C6F0000` | 1.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/links-awakening-1.0.1) | |
 | 4 | [Mario Kart 8 Deluxe](#mario-kart-8-deluxe) (also with CTGP-DX v1.1.1) | `0100152000022000` | 4.0.1, 4.0.0, 3.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/mario-kart-8-deluxe-1.0.3) | |
@@ -35,7 +35,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 15 | [Diablo III: Eternal Collection](#diablo-iii-eternal-collection) | `01001B300B9BE000` | 2.7.7, 2.7.6 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/diablo-iii-eternal-collection-1.0.0) | 🥇<br><a href="https://ko-fi.com/Z2B723BQK6"><img src="https://img.shields.io/badge/shy-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="shy"></a> |
 | 16 | [Farming Simulator: Nintendo Switch Edition](#farming-simulator-nintendo-switch-edition) | `0100D04004176000` | 1.5.0.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/farming-simulator-nintendo-switch-edition-1.0.1) | 🥇<br><a href="https://ko-fi.com/igawa6/commissions"><img src="https://img.shields.io/badge/Anon.-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Anon."></a> |
 | 17 | [VA-11 Hall-A: Cyberpunk Bartender Action](#va-11-hall-a-cyberpunk-bartender-action) | `010086500D3C8000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/va-11-hall-a-1.0.1) | ⭐<br><a href="https://ko-fi.com/matinc"><img src="https://img.shields.io/badge/Mati-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Mati"></a> |
-| 18 | [The Legend of Zelda: Breath of the Wild](#the-legend-of-zelda-breath-of-the-wild) | `01007EF00011E000` | 1.9.0, 1.6.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/breath-of-the-wild-1.1.1) | 🗳️<br><a href="https://ko-fi.com/polls/2nd-Poll-Next-Switch-Game-on-Eden-Duo-Q6B3284653"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
+| 18 | [The Legend of Zelda: Breath of the Wild](#the-legend-of-zelda-breath-of-the-wild) | `01007EF00011E000` | 1.9.0, 1.6.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/breath-of-the-wild-1.2.0) | 🗳️<br><a href="https://ko-fi.com/polls/2nd-Poll-Next-Switch-Game-on-Eden-Duo-Q6B3284653"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
 | 19 | [Castlevania: Belmont's Curse](#castlevania-belmonts-curse) | `0100BA4026E94000` | 1.1.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/castlevania-belmonts-curse-1.0.1) | 🥇<br><a href="https://www.reddit.com/user/gymgooner123"><img src="https://img.shields.io/badge/gymgooner123-FF4500?style=flat-square&logo=reddit&logoColor=white" style="vertical-align: middle;" alt="gymgooner123"></a> |
 | 20 | [Super Mario Odyssey](#super-mario-odyssey) | `0100000000010000` | 1.4.1 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/super-mario-odyssey-1.0.1) | 🥈<br><a href="https://ko-fi.com/s/9e92af191b"><img src="https://img.shields.io/badge/Chip_In-C0C0C0?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Chip In"></a> |
 | 21 | [The Legend of Zelda: Echoes of Wisdom](#the-legend-of-zelda-echoes-of-wisdom) | `01008CF01BAAC000` | 1.1.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/echoes-of-wisdom-1.0.3) | 🗳️<br><a href="https://ko-fi.com/polls/3rd-Poll-Next-Switch-Game-on-Eden-Duo-C7J128KB48"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
@@ -79,10 +79,15 @@ This repository holds the companion source code, packages, documentation and scr
 | 59 | [Disney Dreamlight Valley](#disney-dreamlight-valley) | `0100D39012C1A000` | 1.25.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/disney-dreamlight-valley-1.1.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 | 60 | [Sea of Stars](#sea-of-stars) | `01008C0016544000` | 3.0.60151a | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/sea-of-stars-1.0.0) | ⭐<br><a href="https://github.com/SeverusQT"><img src="https://img.shields.io/badge/SeverusQT-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="SeverusQT"></a> |
 | 61 | [The Witcher 3: Wild Hunt](#the-witcher-3-wild-hunt) | `0100E67012924000` | 4.04b | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/the-witcher-3-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
-| 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
+| 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.1.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a><br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
 | 63 | [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze) | `0100C1F0051B6000` | 1.0.2 (v131072) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/donkey-kong-country-tropical-freeze-1.0.0) | ⭐<br><a href="https://github.com/Sauce4117"><img src="https://img.shields.io/badge/Sauce4117-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sauce4117"></a> |
-| 64 | [XCOM 2](#xcom-2) (XCOM 2 Collection) | `0100D0B00FB74001` | v131072 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xcom-2-1.3.3) | ⭐<br><a href="https://github.com/montotech"><img src="https://img.shields.io/badge/montotech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="montotech"></a> |
-| 65 | [XCOM 2: War of the Chosen](#xcom-2-war-of-the-chosen) (XCOM 2 Collection) | `0100D0B00FB74002` | v131072 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xcom-2-war-of-the-chosen-1.3.3) | ⭐<br><a href="https://github.com/montotech"><img src="https://img.shields.io/badge/montotech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="montotech"></a> |
+| 64 | [Persona 4 Golden](#persona-4-golden) | `010062B01525C000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona-4-golden-1.0.0) | ⭐<br><a href="https://github.com/revvv991"><img src="https://img.shields.io/badge/revvv991-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="revvv991"></a> |
+| 65 | [FINAL FANTASY X/X-2 HD Remaster](#final-fantasy-x-x-2-hd-remaster) | `0100BC300CB48000` | 1.0.0 (English) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-x-x-2-hd-remaster-1.1.0) | ⭐<br><a href="https://github.com/Borealising"><img src="https://img.shields.io/badge/Borealising-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Borealising"></a> |
+| 66 | [OCTOPATH TRAVELER](#octopath-traveler) | `010057D006492000` | 1.0.5 (v327680) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/octopath-traveler-1.0.0) | ⭐<br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
+| 67 | [Hades](#hades) | `0100535012974000` | Base, v589824 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-1.0.0) | ⭐<br><a href="https://github.com/nathacks"><img src="https://img.shields.io/badge/nathacks-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="nathacks"></a> |
+| 68 | [Rhythm Heaven Groove](#rhythm-heaven-groove) | `0100D9F01D474000` | Base (no update) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/rhythm-heaven-groove-1.0.0) | ⭐<br><a href="https://github.com/yizerah"><img src="https://img.shields.io/badge/yizerah-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="yizerah"></a> |
+| 69 | [XCOM 2](#xcom-2) (XCOM 2 Collection) | `0100D0B00FB74001` | v131072 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xcom-2-1.3.3) | ⭐<br><a href="https://github.com/montotech"><img src="https://img.shields.io/badge/montotech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="montotech"></a> |
+| 70 | [XCOM 2: War of the Chosen](#xcom-2-war-of-the-chosen) (XCOM 2 Collection) | `0100D0B00FB74002` | v131072 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/xcom-2-war-of-the-chosen-1.3.3) | ⭐<br><a href="https://github.com/montotech"><img src="https://img.shields.io/badge/montotech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="montotech"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -116,7 +121,7 @@ Installing a newer version of a companion replaces the older one.
 <details>
 <summary>Screenshots and details</summary>
 
-`01005CA01580E000` · game version 1.0.2 · companion 1.1.1
+`01005CA01580E000` · game version 1.0.2 · companion 1.1.2
 
 | Field | Menu | Battle |
 |:---:|:---:|:---:|
@@ -616,7 +621,7 @@ The companion ships no game art: Jill, the cans, the shaker, the drinks, the doo
 
 🗳️ <a href="https://ko-fi.com/polls/2nd-Poll-Next-Switch-Game-on-Eden-Duo-Q6B3284653"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a>
 
-`01007EF00011E000` · game version 1.9.0 or 1.6.0 · works with or without DLC · companion 1.1.1
+`01007EF00011E000` · game version 1.9.0 or 1.6.0 · works with or without DLC · companion 1.2.0
 
 | Ready | Inventory | Map |
 |:---:|:---:|:---:|
@@ -630,10 +635,13 @@ The Sheikah Slate moves to the second screen: equip, eat, plan and travel withou
 - **Quests, Trackers and Recipes.** Choose the active quest, track the materials you still need and show where to find them, and browse meals and elixirs you can cook with what you own.
 - **Title, loading and pause** each have their own view. While the pause menu is open on the main screen, the second screen dims instead of competing with it.
 - **DLC.** Works with or without the DLC. With it, DLC items such as the Travel Medallion appear and work as well.
+- **Languages.** Item, quest and place names follow the game's language in English, Spanish, French, German, Italian and Dutch. The companion's own captions are in English and Spanish. On 1.6.0 some detail texts stay in English next to the translated names.
 - **Game version 1.9.0.** Everything above works on 1.9.0 as well as on 1.6.0. Code mods made for 1.6.0, such as camera or frame rate mods, must be turned off in **Add-ons** when you play 1.9.0, or the game can hang at boot.
 - **Other versions.** On any other game version the companion shows a notice and reads nothing.
 
 The companion ships no game art: icons, the map, the font and all text are read from your own game files.
+
+Game language support and Spanish contributed by [EdGarciaGT](https://github.com/EdGarciaGT).
 
 Requires Eden Duo 1.3.2 or newer.
 
@@ -1919,16 +1927,24 @@ Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.
 <details>
 <summary>Details</summary>
 
-`01006C300E9F0000` · game version 1.0.3 (update v196608, build `1719AABFA5EAE42B`) · companion 1.0.0 · runtime 22
+`01006C300E9F0000` · game version 1.0.3 (update v196608, build `1719AABFA5EAE42B`) · companion 1.1.0 · runtime 22
 
-The map of the area the hero is in on the bottom screen, the same picture the game's own minimap uses, with an arrow where he stands and the way he faces. It changes to the next area's map as he walks on.
+The map, your party, items, recipes, quests, bestiary and the battle on the second screen, drawn with the game's own windows, icons and font.
 
-- **Move around the map.** Pinch to zoom and drag to move.
-- **How it works.** The module reads which area the game's minimap is showing and where the hero stands from the game's memory. The area's map picture is read from your installed game's own pak files, checked against a checksum before it is used, and decoded by the module (LZ5 and DXT1). It writes nothing to the game or your save.
-- **Compatibility.** Game 1.0.3 only (build `1719AABFA5EAE42B`). Tested by the author on an AYN Thor Max at Cobblestone Tor; other areas were checked against the game's files on a computer. Points of interest are not drawn yet.
+**This companion changes your game.** Using items, changing gear and opening the game's skill screen by touch are off until you switch them on. They run the game's own code, so what you do with them is written to your save the next time the game saves. Even with them off, the companion adds a small helper to the running game when it starts. Keep a backup of your save.
 
-The companion ships no game art or text: the map pictures are read from your own copy of the game, and the arrow is its own. For that reason there are no screenshots here. Font: Exo 2 (SIL OFL 1.1).
-Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [Build and test](packages/DragonQuestXIS/README.md)
+- **Map.** The area you are in, on the game's own parchment, with your arrow. The story goal, quests, shops and camps are marked; Filter adds chests, sparkly spots, gathering spots, pots and bookshelves, off at first. What you already have turns grey, or is hidden.
+- **Black background.** A switch in Filter makes every page true black, for OLED screens; off at first.
+- **Places.** The map of any place you have been to, floor by floor, and the world map with your Zoom points.
+- **Party, Items, Recipes.** HP, MP, attributes and gear; the whole bag with the game's descriptions; the recipes you know with the materials you have or miss, and the next mini medal reward.
+- **Quests and Bestiary.** Quests under way, available and finished, each shown on the map with a tap; the monsters you have beaten, with their weak points, drops and where they live.
+- **Battle.** Opens by itself: turn order, monsters, and the party's HP, MP and statuses, then the rewards. Monsters' HP, their details and the pep gauge are options, off at first.
+- **By touch, off at first.** Use an item, change gear with the difference shown first, and open the game's skill screen. The game's own code does it, by its own rules. Needs frame generation off when the game starts.
+- **No spoilers.** Places not visited, recipes not learned, quests not open yet and monsters not beaten stay hidden.
+- **Compatibility.** Game 1.0.3 only (build `1719AABFA5EAE42B`), in English. Tested on an AYN Thor in the first part of act 1; the rest was checked against the game's files on a computer. The 2D mode is not covered.
+
+The companion ships no game art or text: pictures, font and texts are read from your own copy of the game. For that reason there are no screenshots here.
+Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall) (1.0.0) and [GeigeeTech](https://github.com/GeigeeTech) (1.1.0). Code: GPL-3.0-or-later. [Build and test](packages/DragonQuestXIS/README.md)
 
 </details>
 
@@ -1956,6 +1972,167 @@ Companion rendered in the game's own style using textures and fonts decoded at r
 
 The companion ships no game art or text: icons, parchment, title logo, and fonts come from your own game at runtime.
 Contributed by [Sauce4117](https://github.com/Sauce4117). Code: GPL-3.0-or-later. [Build and test](packages/DonkeyKongCountryTropicalFreeze/README.md)
+
+</details>
+
+---
+
+<a id="persona-4-golden"></a>
+
+## Persona 4 Golden
+
+<details>
+<summary>Details</summary>
+
+`010062B01525C000` · game version 1.0.2 (build `66B2B6D53549A636`) · companion 1.0.0 · runtime 18 · Android `arm64-v8a`
+
+| Main | Battle | Map |
+|:---:|:---:|:---:|
+| <img src="screenshots/persona-4-golden/home.png" width="300" alt="Persona 4 Golden: Main"> | <img src="screenshots/persona-4-golden/battle.png" width="300" alt="Persona 4 Golden: Battle"> | <img src="screenshots/persona-4-golden/map.png" width="300" alt="Persona 4 Golden: Map"> |
+
+The camp menu's pages, the dungeon map and the battle readout on the bottom screen.
+
+**This companion changes your game.** Using healing items, changing equipment and changing Persona from the touch screen act on the running game, and the result is written to your save the next time you save. Keep a backup of your save.
+
+- **Main, Personas, Skills, Items, Equipment, Status, Social Links, Quests, Calendar.** With the game's own descriptions, portraits and icons.
+- **Map.** The dungeon floor as the game's own map has it, with closed doors, stairs, chests and the Shadows the minimap shows.
+- **Battle.** Opens by itself; enemies with level, HP and the affinities Analyze knows. What the game hides stays hidden.
+- **Use healing items, change equipment and change Persona from the touch screen.** Only while you walk freely, with nothing else open.
+- **4:3 and 31:27.** Two layouts, picked by the shape of the screen (runtime 25; older runtimes show 4:3).
+- **Compatibility.** Game 1.0.2 only. English, and the Russian translation that replaces it. Tested by the author on a Retroid Pocket Duo with Peanuts Native, in English and Russian; see the package README for what was not checked on a device.
+
+The companion ships no game art or text: everything is read from your own copy of the game.
+Contributed by [revvv991](https://github.com/revvv991). Code: GPL-3.0-or-later. [Build and test](packages/Persona4Golden/README.md)
+
+</details>
+
+---
+
+<a id="final-fantasy-x-x-2-hd-remaster"></a>
+
+## FINAL FANTASY X/X-2 HD Remaster
+
+<details>
+<summary>Details</summary>
+
+`0100BC300CB48000` · English collection 1.0.0 (`1CE9F39DDB8A1A93`) · Spira 1.1.0 · runtime 25 · Android `arm64-v8a`
+
+| X-2 Home | X ally status | X-2 battle report |
+|:---:|:---:|:---:|
+| <img src="screenshots/final-fantasy-x/x2-home.png" width="220" alt="FINAL FANTASY X/X-2: X-2 Home"> | <img src="screenshots/final-fantasy-x/x-ally.png" width="220" alt="FINAL FANTASY X/X-2: X ally status"> | <img src="screenshots/final-fantasy-x/x2-battle.png" width="220" alt="FINAL FANTASY X/X-2: X-2 battle report"> |
+
+**Spira** opens the selected game's Home screen when the collection loads X or X-2. It reads portraits, menu textures and lettering from your game.
+
+- **Home and Party** show area, HP, MP and recent battle changes. Tap an ally to inspect their status and gear.
+- **Map** shows visited regions, connected stops and supported local rooms. Zoom in or tap a marker.
+- **Journal** tracks 250 goals across the two games. Reveal names and hints separately.
+- **Loadout** lists inventory and equipment. Battle reports summarize observed HP and MP changes.
+- **Dialogue** lets you review and bookmark recent English subtitles for the session.
+
+The companion only reads the game; your save is not changed. Journal checks and visited rooms are kept on your device.
+
+- **Compatibility.** English collection 1.0.0 only. Tested by the author on an AYN Thor in early play: both games on Eden Duo 1.4.2, and X on Peanuts Native. The first search for the running game can take about 12 seconds.
+
+The companion ships no game art: portraits, menu textures, lettering and room floors are read from your own copy of the game.
+Contributed by [Borealising](https://github.com/Borealising). GPLv3. [Build, previews and test coverage](packages/Spira/README.md)
+
+</details>
+
+---
+
+<a id="octopath-traveler"></a>
+
+## OCTOPATH TRAVELER
+
+<details>
+<summary>Details</summary>
+
+`010057D006492000` · Update 1.0.5 `v327680` (`67DACC049CEEE858`) · companion 1.0.0 · runtime 25 · English
+
+Four pages in the game's own style, and a battle screen that opens by itself.
+
+**This companion changes your game.** Battle commands by touch are on from the start. Using items and changing gear by touch are off until you switch them on. All of them run the game's own code, so what they do is written to your save the next time the game saves. The companion also adds a small helper to the running game when it starts. Keep a backup of your save.
+
+- **Journey.** Where you are, your party, and what this area has: the current objective, danger level, chests, shops with their prices, and what your travelers can do with each person.
+- **Treasure finder.** An arrow and a distance to every unopened chest here, and a radar. Off until you turn it on.
+- **Party.** Gear and attributes, the skills of both jobs and the bag, with the game's own descriptions.
+- **Tales.** Each traveler's chapters and your side stories, as far as you have come.
+- **Map.** The world map with where you are, where the story leads and what each visited place has.
+- **Battle.** HP, shields, known weaknesses and turn order, with the commands by touch.
+- **Items and gear by touch.** Heal with an item or change gear from the companion. Both are off by default.
+- **Spoilers.** Unopened chests, what people hold, enemy HP, undiscovered weaknesses and where to meet travelers stay hidden until you ask for them.
+- **Compatibility.** Update 1.0.5 only. Tested by the author on an AYN Thor with Peanuts Native, early in the first chapter with up to two travelers; see the [package README](packages/OctopathTraveler/README.md) for what has not been checked yet.
+
+The companion ships no game art or text: pictures, fonts and names come from your own game at runtime.
+Contributed by [GeigeeTech](https://github.com/GeigeeTech). Code: GPL-3.0-or-later. [Build and test](packages/OctopathTraveler/README.md)
+
+</details>
+
+---
+
+<a id="hades"></a>
+
+## Hades
+
+<details>
+<summary>Details</summary>
+
+`0100535012974000` · Base (`C7C02B758C0E1840`), Update v589824 / 1.0.38233 (`D41357A3DA356B09`) · companion 1.0.0 · runtime 25
+
+| Escape | Boon Choice | Active Boons | House of Hades |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/hades/01-run.png" width="220" alt="Hades: Escape"> | <img src="screenshots/hades/02-choice.png" width="220" alt="Hades: Boon Choice"> | <img src="screenshots/hades/03-boons.png" width="220" alt="Hades: Active Boons"> | <img src="screenshots/hades/04-house.png" width="220" alt="Hades: House of Hades"> |
+
+A second screen for the House of Hades and every escape. It reads Hades' Lua 5.2 game state live and decodes the game's own GUI art and texts from your RomFS.
+
+- **Follows the game.** A start page before a save is loaded (a rotating Codex character and your records), the House between escapes, the Escape page in a run, and the boon choice page that opens on a god's offer.
+- **Escape.** Biome and chamber, Health, Death Defiances, Obols, Heat, weapon and aspect, keepsake, companion, Exit Doors with the reward behind each, and your boons.
+- **Boon choice helper.** Each offer is tagged `DUO!`, `LEGENDARY!`, `Unlocks: <Duo>`, Upgrade, Exchange or New, with the god's Duos and Legendaries listed underneath.
+- **Boons, Duos & Legendaries, House.** Every boon with rarity and level; every Duo and Legendary in reach with what is missing; the House room and the realm's resources.
+- **Tap for details.** Boons and offers show their description with the game's own numbers, Duos their prerequisites, the weapon, keepsake and companion their effect, doors and resources their Codex text, Heat the Pact of Punishment.
+- **Your language.** Follows the game's language setting; labels in English, French, German, Spanish, Italian and Brazilian Portuguese.
+
+The companion only reads the game; your save is not changed.
+
+- **Compatibility.** Update v589824 and the base game. Tested by the author on an AYN Thor with Peanuts Native (update v589824).
+
+The companion ships no game art: textures, portraits and texts are read from your own copy of the game.
+Contributed by [nathacks](https://github.com/nathacks). Code: GPL-3.0-or-later. [Pages, tap details and limits](packages/Hades/README.md) · [Build, tests and reader notes](tools/hades/README.md)
+
+</details>
+
+---
+
+<a id="rhythm-heaven-groove"></a>
+
+## Rhythm Heaven Groove
+
+<details>
+<summary>Screenshots and details</summary>
+
+`0100D9F01D474000` · base game, no update (`03FF4A3BEC96BDE3`) · companion 1.0.0 · runtime 17 · English
+
+| Timing | Off the beat | Stage select |
+|:---:|:---:|:---:|
+| <img src="screenshots/rhythm-heaven-groove/timing.png" width="260"> | <img src="screenshots/rhythm-heaven-groove/off-beat.png" width="260"> | <img src="screenshots/rhythm-heaven-groove/stage-select.png" width="260"> |
+
+| In a stage | Settings |
+|:---:|:---:|
+| <img src="screenshots/rhythm-heaven-groove/in-stage.png" width="260"> | <img src="screenshots/rhythm-heaven-groove/settings.png" width="260"> |
+
+See how early or late each press was, next to the beat.
+
+- **Timing.** A star bursts where the press landed: left is early, right is late. Presses on the beat burst in rainbow colours.
+- **Milliseconds** for stages and remixes, and a short history of the last presses.
+- **Music note goal** (optional). The score against the goal the stage asks for, and whether the note is still possible.
+- **Stage select** (optional). The saved score, the score to aim for and how many plays at that score it takes.
+- **Settings.** Each element can be switched on or off, with a short explanation of the note, score and target. Milliseconds, history and guide are on by default; the rest are off.
+
+The companion patches the running game's code to record each press; see the [package README](packages/RhythmHeavenGroove/README.md). It writes nothing to your save, and ships no game art or text.
+
+- **Compatibility.** The base game without updates. Tested by the author on an AYN Thor with Eden Duo 1.4.2 and Peanuts Native; not every stage and remix has been played.
+
+Contributed by [yizerah](https://github.com/yizerah). Code: GPL-3.0-or-later. [Build and test](tools/rhythm-heaven-groove/README.md)
 
 </details>
 
