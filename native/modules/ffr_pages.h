@@ -74,7 +74,8 @@ std::string GameItemName(const Art& a, int id);
 
 // Layout shared with the manifest's tap areas (tools/ffr/gen_manifest.py).
 constexpr int kW = 1240, kH = 1080, kHeaderH = 112, kTabBarY = 968, kItemRowH = 84, kItemRows = 7, kItemListY = 222;
-constexpr int kPartyCardY = 132, kPartyCardH = 192, kPartyCardGap = 14, kPartyCards = 4;
+constexpr int kPartyCardY = 120, kPartyCardH = 188, kPartyCardGap = 6, kPartyCards = 4;
+constexpr int kPartyPagerY = kPartyCardY + kPartyCards * (kPartyCardH + kPartyCardGap) - kPartyCardGap, kPartyPagerW = 300;  // Previous and Next, down to the tabs
 // The Map tab's live map (the manifest's map widgets draw inside this frame; the page draws the frame around it)
 constexpr int kMapX = 30, kMapY = kHeaderH + 16, kMapW = kW - 60, kMapH = kTabBarY - kMapY - 16;
 // The Map tab's drawers over the live map: the monsters met on the map shown (left) and what they drop (right), each behind a handle at
@@ -133,17 +134,17 @@ HeaderSpec HeaderOf(const GameState& s, const View& v);
 // The Logs page: its window over the log (GameState::dialog) as one picture the whole width, in strips of kDialogStripH that the host
 // scrolls itself inside the manifest's region (kDialogDoc*); Earlier heads it while lines come before the window. Latest sits below
 // the region, so that its tap is not a touch on the list (the host follows the picture's foot only without one).
-constexpr int kDialogDocY = kHeaderH + 6, kDialogLatestY = kTabBarY - 86, kDialogLatestH = 76, kDialogLatestW = 360, kDialogDocH = kTabBarY - 6 - kDialogDocY;  // (down to the tabs: Latest floats over its foot, only while scrolled up)
+constexpr int kDialogDocY = kHeaderH + 6, kDialogLatestY = kTabBarY - 106, kDialogLatestH = 100, kDialogLatestW = 360, kDialogDocH = kTabBarY - 6 - kDialogDocY;  // (down to the tabs: Latest floats over its foot, only while scrolled up)
 constexpr int kDialogStripH = 128, kDialogStripMax = 512, kDialogEarlierH = kDialogStripH;
 
 // The Bestiary tab: the enemy list on the left, the card on the right. The list is the host's own scroll region (kDexList*): one
 // module picture per row, kDexRowH tall, a tap naming its row; the region's rows are 1 px, so that a jump sets its exact offset.
 constexpr int kDexX = 30, kDexY = 132, kDexW = 500, kDexRowH = 84;
 // Above the list: a tab per sort (kDexTab*), then the row of toggles (kDexInfo*)
-constexpr int kDexTabY = kDexY, kDexTabH = 64, kDexTabW = kDexW / 4, kDexInfoY = kDexTabY + kDexTabH + 8, kDexInfoH = 64;
+constexpr int kDexTabY = kDexY, kDexTabH = 76, kDexTabW = kDexW / 4, kDexInfoY = kDexTabY + kDexTabH + 8, kDexInfoH = 76;
 constexpr int kDexListY = kDexInfoY + kDexInfoH + 8, kDexListH = kTabBarY - 16 - kDexListY;
 // Beside the list, on its left, the rail of the groups shown (its own scroll region: a cell each, kDexRailH tall), the list right of it
-constexpr int kDexRailW = 88, kDexRailH = 68, kDexListX = kDexX + kDexRailW + 8, kDexListW = kDexW - kDexRailW - 8;
+constexpr int kDexRailW = 88, kDexRailH = 80, kDexListX = kDexX + kDexRailW + 8, kDexListW = kDexW - kDexRailW - 8;
 constexpr int kDexMaxRows = 640;  // the manifest's repeat (rows past it are not shown): 300 monsters in 16 groups fit
 struct DexRow;
 // The entry (index in GameState::bestiary) of the list's row `row`, -1 for a header or a row the list does not have
@@ -248,6 +249,7 @@ Canvas VisionDoc(const GameState& s, int unit, int vision, int tab, const Art& a
 // The Quests tab: the game's journal (Main, Side), the list on the left, the chosen quest on the right with Track
 constexpr int kQuestCatY = 128, kQuestListY = 222, kQuestRowH = 88, kQuestRows = 8, kQuestListW = 540;
 constexpr int kQuestTrackY = 866, kQuestTrackH = 76;
+constexpr int kTapPad = 12;  // the finger's room above and below a button (the tabs, Track): its tap area is that much taller than it
 constexpr int kQuestTextX = 30 + kQuestListW + 20;  // the chosen quest's panel
 // The chosen quest's name, place and story: one picture (QuestDoc) the host scrolls itself, in strips of kQuestStripH, inside the
 // manifest's region over the panel (kQuestDoc*). Track stays below it, with room for its feedback line.

@@ -326,16 +326,6 @@
    "action": "cat",
    "argument": 3
   },
-  "scroll_down": {
-   "kind": "module",
-   "action": "scroll",
-   "argument": 1
-  },
-  "scroll_up": {
-   "kind": "module",
-   "action": "scroll",
-   "argument": -1
-  },
   "itap": {
    "kind": "module",
    "action": "itap",
@@ -465,6 +455,323 @@
    "button": "StickR",
    "frames": 4,
    "enabled_bind": "ffr.drv.rs"
+  },
+  "tab0_lift1": {
+   "kind": "module",
+   "action": "tab",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.1"
+  },
+  "tab1_lift2": {
+   "kind": "module",
+   "action": "tab",
+   "argument": 1,
+   "enabled_bind": "ffr.lift.2"
+  },
+  "tab2_lift3": {
+   "kind": "module",
+   "action": "tab",
+   "argument": 2,
+   "enabled_bind": "ffr.lift.3"
+  },
+  "tab3_lift4": {
+   "kind": "module",
+   "action": "tab",
+   "argument": 3,
+   "enabled_bind": "ffr.lift.4"
+  },
+  "tab4_lift5": {
+   "kind": "module",
+   "action": "tab",
+   "argument": 4,
+   "enabled_bind": "ffr.lift.5"
+  },
+  "tab5_lift6": {
+   "kind": "module",
+   "action": "tab",
+   "argument": 5,
+   "enabled_bind": "ffr.lift.6"
+  },
+  "party_previous_lift7": {
+   "kind": "module",
+   "action": "party_page",
+   "argument": -1,
+   "enabled_bind": "ffr.lift.7"
+  },
+  "party_next_lift8": {
+   "kind": "module",
+   "action": "party_page",
+   "argument": 1,
+   "enabled_bind": "ffr.lift.8"
+  },
+  "ffr_town_map_in_lift9": {
+   "kind": "module",
+   "action": "zoom",
+   "argument": 1,
+   "enabled_bind": "ffr.lift.9"
+  },
+  "ffr_town_map_in_look_lift10": {
+   "kind": "view_zoom_step",
+   "view": "ffr_town_map",
+   "factor": 1.25,
+   "enabled_bind": "ffr.lift.10"
+  },
+  "ffr_town_map_out_lift11": {
+   "kind": "module",
+   "action": "zoom",
+   "argument": -1,
+   "enabled_bind": "ffr.lift.11"
+  },
+  "ffr_town_map_out_look_lift12": {
+   "kind": "view_zoom_step",
+   "view": "ffr_town_map",
+   "factor": 0.8,
+   "enabled_bind": "ffr.lift.12"
+  },
+  "ffr_town_map_home_lift13": {
+   "kind": "module",
+   "action": "home",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.13"
+  },
+  "ffr_world_map_in_lift14": {
+   "kind": "module",
+   "action": "zoom",
+   "argument": 1,
+   "enabled_bind": "ffr.lift.14"
+  },
+  "ffr_world_map_in_look_lift15": {
+   "kind": "view_zoom_step",
+   "view": "ffr_world_map",
+   "factor": 1.25,
+   "enabled_bind": "ffr.lift.15"
+  },
+  "ffr_world_map_out_lift16": {
+   "kind": "module",
+   "action": "zoom",
+   "argument": -1,
+   "enabled_bind": "ffr.lift.16"
+  },
+  "ffr_world_map_out_look_lift17": {
+   "kind": "view_zoom_step",
+   "view": "ffr_world_map",
+   "factor": 0.8,
+   "enabled_bind": "ffr.lift.17"
+  },
+  "ffr_world_map_home_lift18": {
+   "kind": "module",
+   "action": "home",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.18"
+  },
+  "hud_lift19": {
+   "kind": "module",
+   "action": "hud",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.19"
+  },
+  "scope_world_lift20": {
+   "kind": "module",
+   "action": "scope",
+   "argument": 1,
+   "enabled_bind": "ffr.lift.20"
+  },
+  "scope_here_lift21": {
+   "kind": "module",
+   "action": "scope",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.21"
+  },
+  "scope_here_lift22": {
+   "kind": "module",
+   "action": "scope",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.22"
+  },
+  "inside_lift23": {
+   "kind": "module",
+   "action": "inside",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.23"
+  },
+  "mark_close_lift24": {
+   "kind": "module",
+   "action": "mark",
+   "argument": -1,
+   "enabled_bind": "ffr.lift.24"
+  },
+  "travel_lift25": {
+   "kind": "module",
+   "action": "travel",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.25"
+  },
+  "travel_cancel_lift26": {
+   "kind": "module",
+   "action": "travel_cancel",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.26"
+  },
+  "drawer0_lift27": {
+   "kind": "module",
+   "action": "drawer",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.27"
+  },
+  "drawer1_lift28": {
+   "kind": "module",
+   "action": "drawer",
+   "argument": 1,
+   "enabled_bind": "ffr.lift.28"
+  },
+  "hide_quests_lift29": {
+   "kind": "flag",
+   "flag": "ffr.hide_quests",
+   "enabled_bind": "ffr.lift.29"
+  },
+  "hide_interactive_lift30": {
+   "kind": "flag",
+   "flag": "ffr.hide_interactive",
+   "enabled_bind": "ffr.lift.30"
+  },
+  "spoil_lift31": {
+   "kind": "module",
+   "action": "spoil",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.31"
+  },
+  "reveal_places_lift32": {
+   "kind": "flag",
+   "flag": "ffr.reveal_places",
+   "enabled_bind": "ffr.lift.32"
+  },
+  "reveal_treasure_lift33": {
+   "kind": "flag",
+   "flag": "ffr.reveal_treasure",
+   "enabled_bind": "ffr.lift.33"
+  },
+  "reveal_shards_lift34": {
+   "kind": "flag",
+   "flag": "ffr.reveal_shards",
+   "enabled_bind": "ffr.lift.34"
+  },
+  "reveal_crystals_lift35": {
+   "kind": "flag",
+   "flag": "ffr.reveal_crystals",
+   "enabled_bind": "ffr.lift.35"
+  },
+  "reveal_collected_lift36": {
+   "kind": "flag",
+   "flag": "ffr.reveal_collected",
+   "enabled_bind": "ffr.lift.36"
+  },
+  "search_lift37": {
+   "kind": "module",
+   "action": "search",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.37"
+  },
+  "bview0_lift38": {
+   "kind": "flag",
+   "flag": "ffr.turn_view",
+   "value": 0,
+   "enabled_bind": "ffr.lift.38"
+  },
+  "bview1_lift39": {
+   "kind": "flag",
+   "flag": "ffr.turn_view",
+   "value": 1,
+   "enabled_bind": "ffr.lift.39"
+  },
+  "bview2_lift40": {
+   "kind": "flag",
+   "flag": "ffr.turn_view",
+   "value": 2,
+   "enabled_bind": "ffr.lift.40"
+  },
+  "vview0_lift41": {
+   "kind": "module",
+   "action": "vview",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.41"
+  },
+  "vview1_lift42": {
+   "kind": "module",
+   "action": "vview",
+   "argument": 1,
+   "enabled_bind": "ffr.lift.42"
+  },
+  "cat0_lift43": {
+   "kind": "module",
+   "action": "cat",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.43"
+  },
+  "cat1_lift44": {
+   "kind": "module",
+   "action": "cat",
+   "argument": 1,
+   "enabled_bind": "ffr.lift.44"
+  },
+  "cat2_lift45": {
+   "kind": "module",
+   "action": "cat",
+   "argument": 4,
+   "enabled_bind": "ffr.lift.45"
+  },
+  "cat3_lift46": {
+   "kind": "module",
+   "action": "cat",
+   "argument": 2,
+   "enabled_bind": "ffr.lift.46"
+  },
+  "cat4_lift47": {
+   "kind": "module",
+   "action": "cat",
+   "argument": 3,
+   "enabled_bind": "ffr.lift.47"
+  },
+  "draces_lift48": {
+   "kind": "module",
+   "action": "draces",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.48"
+  },
+  "dfilter0_lift49": {
+   "kind": "module",
+   "action": "dfilter",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.49"
+  },
+  "dfilter1_lift50": {
+   "kind": "module",
+   "action": "dfilter",
+   "argument": 1,
+   "enabled_bind": "ffr.lift.50"
+  },
+  "dsort0_lift51": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 0,
+   "enabled_bind": "ffr.lift.51"
+  },
+  "dsort1_lift52": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 1,
+   "enabled_bind": "ffr.lift.52"
+  },
+  "dsort2_lift53": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 2,
+   "enabled_bind": "ffr.lift.53"
+  },
+  "dsort3_lift54": {
+   "kind": "module",
+   "action": "dsort",
+   "argument": 3,
+   "enabled_bind": "ffr.lift.54"
   }
  },
  "derived": [
@@ -493,6 +800,330 @@
     "ffr.dialog",
     "ffr.dlog.up"
    ]
+  },
+  {
+   "name": "ffr.lift.1",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 1
+  },
+  {
+   "name": "ffr.lift.2",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 2
+  },
+  {
+   "name": "ffr.lift.3",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 3
+  },
+  {
+   "name": "ffr.lift.4",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 4
+  },
+  {
+   "name": "ffr.lift.5",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 5
+  },
+  {
+   "name": "ffr.lift.6",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 6
+  },
+  {
+   "name": "ffr.lift.7",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 7
+  },
+  {
+   "name": "ffr.lift.8",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 8
+  },
+  {
+   "name": "ffr.lift.9",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 9
+  },
+  {
+   "name": "ffr.lift.10",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 10
+  },
+  {
+   "name": "ffr.lift.11",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 11
+  },
+  {
+   "name": "ffr.lift.12",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 12
+  },
+  {
+   "name": "ffr.lift.13",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 13
+  },
+  {
+   "name": "ffr.lift.14",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 14
+  },
+  {
+   "name": "ffr.lift.15",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 15
+  },
+  {
+   "name": "ffr.lift.16",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 16
+  },
+  {
+   "name": "ffr.lift.17",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 17
+  },
+  {
+   "name": "ffr.lift.18",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 18
+  },
+  {
+   "name": "ffr.lift.19",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 19
+  },
+  {
+   "name": "ffr.lift.20",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 20
+  },
+  {
+   "name": "ffr.lift.21",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 21
+  },
+  {
+   "name": "ffr.lift.22",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 22
+  },
+  {
+   "name": "ffr.lift.23",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 23
+  },
+  {
+   "name": "ffr.lift.24",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 24
+  },
+  {
+   "name": "ffr.lift.25",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 25
+  },
+  {
+   "name": "ffr.lift.26",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 26
+  },
+  {
+   "name": "ffr.lift.27",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 27
+  },
+  {
+   "name": "ffr.lift.28",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 28
+  },
+  {
+   "name": "ffr.lift.29",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 29
+  },
+  {
+   "name": "ffr.lift.30",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 30
+  },
+  {
+   "name": "ffr.lift.31",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 31
+  },
+  {
+   "name": "ffr.lift.32",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 32
+  },
+  {
+   "name": "ffr.lift.33",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 33
+  },
+  {
+   "name": "ffr.lift.34",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 34
+  },
+  {
+   "name": "ffr.lift.35",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 35
+  },
+  {
+   "name": "ffr.lift.36",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 36
+  },
+  {
+   "name": "ffr.lift.37",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 37
+  },
+  {
+   "name": "ffr.lift.38",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 38
+  },
+  {
+   "name": "ffr.lift.39",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 39
+  },
+  {
+   "name": "ffr.lift.40",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 40
+  },
+  {
+   "name": "ffr.lift.41",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 41
+  },
+  {
+   "name": "ffr.lift.42",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 42
+  },
+  {
+   "name": "ffr.lift.43",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 43
+  },
+  {
+   "name": "ffr.lift.44",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 44
+  },
+  {
+   "name": "ffr.lift.45",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 45
+  },
+  {
+   "name": "ffr.lift.46",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 46
+  },
+  {
+   "name": "ffr.lift.47",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 47
+  },
+  {
+   "name": "ffr.lift.48",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 48
+  },
+  {
+   "name": "ffr.lift.49",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 49
+  },
+  {
+   "name": "ffr.lift.50",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 50
+  },
+  {
+   "name": "ffr.lift.51",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 51
+  },
+  {
+   "name": "ffr.lift.52",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 52
+  },
+  {
+   "name": "ffr.lift.53",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 53
+  },
+  {
+   "name": "ffr.lift.54",
+   "cmp": "eq",
+   "a": "@drag_payload",
+   "b": 54
   }
  ],
  "enforce": [
@@ -712,52 +1343,28 @@
     "image": "module:ffr:blank",
     "dynamic_markers": [
      {
-      "group": "isl0",
-      "count": 12,
-      "x": "ffr.map.isl0_{i}.x",
-      "y": "ffr.map.isl0_{i}.y",
-      "icon_src_bind": "ffr.map.isl0_{i}.src",
-      "size_world": 1024
+      "group": "wt0_",
+      "count": 20,
+      "x": "ffr.map.wt0_{i}.x",
+      "y": "ffr.map.wt0_{i}.y",
+      "icon_src_bind": "ffr.map.wt0_{i}.src",
+      "size_world": 4096.0
      },
      {
-      "group": "isl1",
-      "count": 12,
-      "x": "ffr.map.isl1_{i}.x",
-      "y": "ffr.map.isl1_{i}.y",
-      "icon_src_bind": "ffr.map.isl1_{i}.src",
-      "size_world": 724
+      "group": "wt1_",
+      "count": 20,
+      "x": "ffr.map.wt1_{i}.x",
+      "y": "ffr.map.wt1_{i}.y",
+      "icon_src_bind": "ffr.map.wt1_{i}.src",
+      "size_world": 2048.0
      },
      {
-      "group": "isl2",
-      "count": 12,
-      "x": "ffr.map.isl2_{i}.x",
-      "y": "ffr.map.isl2_{i}.y",
-      "icon_src_bind": "ffr.map.isl2_{i}.src",
-      "size_world": 512
-     },
-     {
-      "group": "isl3",
-      "count": 12,
-      "x": "ffr.map.isl3_{i}.x",
-      "y": "ffr.map.isl3_{i}.y",
-      "icon_src_bind": "ffr.map.isl3_{i}.src",
-      "size_world": 362
-     },
-     {
-      "group": "isl4",
-      "count": 12,
-      "x": "ffr.map.isl4_{i}.x",
-      "y": "ffr.map.isl4_{i}.y",
-      "icon_src_bind": "ffr.map.isl4_{i}.src",
-      "size_world": 256
-     },
-     {
-      "group": "isl5",
-      "count": 12,
-      "x": "ffr.map.isl5_{i}.x",
-      "y": "ffr.map.isl5_{i}.y",
-      "icon_src_bind": "ffr.map.isl5_{i}.src",
-      "size_world": 181
+      "group": "wt2_",
+      "count": 20,
+      "x": "ffr.map.wt2_{i}.x",
+      "y": "ffr.map.wt2_{i}.y",
+      "icon_src_bind": "ffr.map.wt2_{i}.src",
+      "size_world": 1024.0
      },
      {
       "group": "wt3_",
@@ -911,6 +1518,14 @@
       "size": 320
      },
      {
+      "group": "tag",
+      "count": 128,
+      "x": "ffr.map.tag{i}.x",
+      "y": "ffr.map.tag{i}.y",
+      "icon_src_bind": "ffr.map.tag{i}.src",
+      "size": 224
+     },
+     {
       "group": "lm",
       "count": 256,
       "x": "ffr.map.lm{i}.x",
@@ -970,8 +1585,62 @@
       112
      ],
      "color": "#00000000",
+     "drop_action": "tab0_lift1",
+     "need_bind": "ffr.map_tab"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      968,
+      206,
+      112
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "1",
+     "need_bind": "ffr.map_tab",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      968,
+      206,
+      112
+     ],
+     "color": "#00000000",
      "on_tap": "tab0",
      "need_bind": "ffr.map_tab"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      206,
+      968,
+      207,
+      112
+     ],
+     "color": "#00000000",
+     "drop_action": "tab1_lift2",
+     "need_bind": "ffr.tabs"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      206,
+      968,
+      207,
+      112
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "2",
+     "need_bind": "ffr.tabs",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -994,8 +1663,62 @@
       112
      ],
      "color": "#00000000",
+     "drop_action": "tab2_lift3",
+     "need_bind": "ffr.tabs"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      413,
+      968,
+      207,
+      112
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "3",
+     "need_bind": "ffr.tabs",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      413,
+      968,
+      207,
+      112
+     ],
+     "color": "#00000000",
      "on_tap": "tab2",
      "need_bind": "ffr.tabs"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      620,
+      968,
+      206,
+      112
+     ],
+     "color": "#00000000",
+     "drop_action": "tab3_lift4",
+     "need_bind": "ffr.tabs"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      620,
+      968,
+      206,
+      112
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "4",
+     "need_bind": "ffr.tabs",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -1018,8 +1741,62 @@
       112
      ],
      "color": "#00000000",
+     "drop_action": "tab4_lift5",
+     "need_bind": "ffr.tabs"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      826,
+      968,
+      207,
+      112
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "5",
+     "need_bind": "ffr.tabs",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      826,
+      968,
+      207,
+      112
+     ],
+     "color": "#00000000",
      "on_tap": "tab4",
      "need_bind": "ffr.tabs"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1033,
+      968,
+      207,
+      112
+     ],
+     "color": "#00000000",
+     "drop_action": "tab5_lift6",
+     "need_bind": "ffr.tabs"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1033,
+      968,
+      207,
+      112
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "6",
+     "need_bind": "ffr.tabs",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -1037,9 +1814,9 @@
      "type": "rect",
      "rect": [
       30,
-      132,
+      120,
       1180,
-      192
+      188
      ],
      "color": "#00000000",
      "on_tap": "member0",
@@ -1051,9 +1828,9 @@
      "type": "rect",
      "rect": [
       30,
-      338,
+      314,
       1180,
-      192
+      188
      ],
      "color": "#00000000",
      "on_tap": "member1",
@@ -1065,9 +1842,9 @@
      "type": "rect",
      "rect": [
       30,
-      544,
+      508,
       1180,
-      192
+      188
      ],
      "color": "#00000000",
      "on_tap": "member2",
@@ -1079,9 +1856,9 @@
      "type": "rect",
      "rect": [
       30,
-      750,
+      702,
       1180,
-      192
+      188
      ],
      "color": "#00000000",
      "on_tap": "member3",
@@ -1093,9 +1870,36 @@
      "type": "rect",
      "rect": [
       30,
-      942,
-      200,
-      26
+      890,
+      300,
+      78
+     ],
+     "color": "#00000000",
+     "drop_action": "party_previous_lift7",
+     "need_bind": "ffr.party_list"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      890,
+      300,
+      78
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "7",
+     "need_bind": "ffr.party_list",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      890,
+      300,
+      78
      ],
      "color": "#00000000",
      "on_tap": "party_previous",
@@ -1104,10 +1908,37 @@
     {
      "type": "rect",
      "rect": [
-      1010,
-      942,
-      200,
-      26
+      910,
+      890,
+      300,
+      78
+     ],
+     "color": "#00000000",
+     "drop_action": "party_next_lift8",
+     "need_bind": "ffr.party_list"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      910,
+      890,
+      300,
+      78
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "8",
+     "need_bind": "ffr.party_list",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      910,
+      890,
+      300,
+      78
      ],
      "color": "#00000000",
      "on_tap": "party_next",
@@ -1158,7 +1989,7 @@
      "marker_tap_groups": [
       "lm"
      ],
-     "marker_hit_px": 44,
+     "marker_hit_px": 60,
      "image_bind": "ffr.map.base"
     },
     {
@@ -1181,9 +2012,65 @@
       100
      ],
      "color": "#00000000",
+     "drop_action": "ffr_town_map_in_lift9",
+     "need_bind": "ffr.map.town_follow",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      138,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "9",
+     "need_bind": "ffr.map.town_follow",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      138,
+      100,
+      100
+     ],
+     "color": "#00000000",
      "on_tap": "ffr_town_map_in",
      "need_bind": "ffr.map.town_follow",
      "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      138,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "drop_action": "ffr_town_map_in_look_lift10",
+     "need_bind": "ffr.map.town_look",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      138,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "10",
+     "need_bind": "ffr.map.town_look",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -1218,9 +2105,65 @@
       100
      ],
      "color": "#00000000",
+     "drop_action": "ffr_town_map_out_lift11",
+     "need_bind": "ffr.map.town_follow",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      242,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "11",
+     "need_bind": "ffr.map.town_follow",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      242,
+      100,
+      100
+     ],
+     "color": "#00000000",
      "on_tap": "ffr_town_map_out",
      "need_bind": "ffr.map.town_follow",
      "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      242,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "drop_action": "ffr_town_map_out_look_lift12",
+     "need_bind": "ffr.map.town_look",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      242,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "12",
+     "need_bind": "ffr.map.town_look",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -1256,6 +2199,34 @@
      ],
      "src": "module:ffr:btn:home",
      "need_bind": "ffr.map.town_look"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      842,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "drop_action": "ffr_town_map_home_lift13",
+     "need_bind": "ffr.map.town",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      842,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "13",
+     "need_bind": "ffr.map.town",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -1314,7 +2285,7 @@
      "marker_tap_groups": [
       "lm"
      ],
-     "marker_hit_px": 44
+     "marker_hit_px": 60
     },
     {
      "type": "image",
@@ -1347,9 +2318,65 @@
       100
      ],
      "color": "#00000000",
+     "drop_action": "ffr_world_map_in_lift14",
+     "need_bind": "ffr.map.world_follow",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      138,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "14",
+     "need_bind": "ffr.map.world_follow",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      138,
+      100,
+      100
+     ],
+     "color": "#00000000",
      "on_tap": "ffr_world_map_in",
      "need_bind": "ffr.map.world_follow",
      "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      138,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "drop_action": "ffr_world_map_in_look_lift15",
+     "need_bind": "ffr.map.world_look",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      138,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "15",
+     "need_bind": "ffr.map.world_look",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -1384,9 +2411,65 @@
       100
      ],
      "color": "#00000000",
+     "drop_action": "ffr_world_map_out_lift16",
+     "need_bind": "ffr.map.world_follow",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      242,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "16",
+     "need_bind": "ffr.map.world_follow",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      242,
+      100,
+      100
+     ],
+     "color": "#00000000",
      "on_tap": "ffr_world_map_out",
      "need_bind": "ffr.map.world_follow",
      "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      242,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "drop_action": "ffr_world_map_out_look_lift17",
+     "need_bind": "ffr.map.world_look",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      242,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "17",
+     "need_bind": "ffr.map.world_look",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -1432,6 +2515,34 @@
       100
      ],
      "color": "#00000000",
+     "drop_action": "ffr_world_map_home_lift18",
+     "need_bind": "ffr.map.world",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      842,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "18",
+     "need_bind": "ffr.map.world",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      842,
+      100,
+      100
+     ],
+     "color": "#00000000",
      "on_tap": "ffr_world_map_home",
      "need_bind": "ffr.map.world",
      "haptic": "light"
@@ -1456,6 +2567,34 @@
       100
      ],
      "color": "#00000000",
+     "drop_action": "hud_lift19",
+     "need_bind": "ffr.map.hud_tap",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      362,
+      100,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "19",
+     "need_bind": "ffr.map.hud_tap",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      362,
+      100,
+      100
+     ],
+     "color": "#00000000",
      "on_tap": "hud",
      "need_bind": "ffr.map.hud_tap",
      "haptic": "light"
@@ -1466,7 +2605,7 @@
       46,
       144,
       560,
-      72
+      84
      ],
      "src_bind": "ffr.map.scope_src",
      "need_bind": "ffr.map.scope"
@@ -1475,9 +2614,37 @@
      "type": "rect",
      "rect": [
       40,
-      138,
+      136,
       212,
-      84
+      100
+     ],
+     "color": "#00000000",
+     "drop_action": "scope_world_lift20",
+     "need_bind": "ffr.map.scope",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      40,
+      136,
+      212,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "20",
+     "need_bind": "ffr.map.scope",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      40,
+      136,
+      212,
+      100
      ],
      "color": "#00000000",
      "on_tap": "scope_world",
@@ -1488,9 +2655,37 @@
      "type": "rect",
      "rect": [
       256,
-      138,
+      136,
       356,
-      84
+      100
+     ],
+     "color": "#00000000",
+     "drop_action": "scope_here_lift21",
+     "need_bind": "ffr.map.scope",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      256,
+      136,
+      356,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "21",
+     "need_bind": "ffr.map.scope",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      256,
+      136,
+      356,
+      100
      ],
      "color": "#00000000",
      "on_tap": "scope_here",
@@ -1501,9 +2696,9 @@
      "type": "image",
      "rect": [
       46,
-      860,
+      848,
       420,
-      76
+      88
      ],
      "src_bind": "ffr.map.back_src",
      "need_bind": "ffr.map.back"
@@ -1512,9 +2707,37 @@
      "type": "rect",
      "rect": [
       40,
-      854,
+      840,
       432,
-      88
+      104
+     ],
+     "color": "#00000000",
+     "drop_action": "scope_here_lift22",
+     "need_bind": "ffr.map.back",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      40,
+      840,
+      432,
+      104
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "22",
+     "need_bind": "ffr.map.back",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      40,
+      840,
+      432,
+      104
      ],
      "color": "#00000000",
      "on_tap": "scope_here",
@@ -1536,9 +2759,9 @@
      "type": "image",
      "rect": [
       470,
-      764,
+      728,
       620,
-      48
+      84
      ],
      "src_bind": "ffr.map.inside_src",
      "need_bind": "ffr.map.card_inside"
@@ -1547,9 +2770,37 @@
      "type": "rect",
      "rect": [
       470,
-      764,
+      728,
       620,
-      48
+      84
+     ],
+     "color": "#00000000",
+     "drop_action": "inside_lift23",
+     "need_bind": "ffr.map.card_inside",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      728,
+      620,
+      84
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "23",
+     "need_bind": "ffr.map.card_inside",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      728,
+      620,
+      84
      ],
      "color": "#00000000",
      "on_tap": "inside",
@@ -1562,7 +2813,7 @@
       470,
       242,
       620,
-      514
+      478
      ],
      "src_bind": "ffr.map.in_src",
      "need_bind": "ffr.map.in_open"
@@ -1571,9 +2822,9 @@
      "type": "rect",
      "rect": [
       470,
-      612,
+      556,
       620,
-      144
+      164
      ],
      "color": "#00000000",
      "need_bind": "ffr.map.in_fit1",
@@ -1581,11 +2832,24 @@
     },
     {
      "type": "rect",
+     "id": "ffr_touch_intap1",
      "rect": [
       470,
-      676,
+      632,
       620,
-      72
+      80
+     ],
+     "color": "#00000000",
+     "pan_zoom": true,
+     "need_bind": "ffr.map.in_fit1"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      632,
+      620,
+      80
      ],
      "color": "#00000000",
      "on_tap": "intap",
@@ -1597,9 +2861,9 @@
      "type": "rect",
      "rect": [
       470,
-      540,
+      476,
       620,
-      216
+      244
      ],
      "color": "#00000000",
      "need_bind": "ffr.map.in_fit2",
@@ -1607,41 +2871,28 @@
     },
     {
      "type": "rect",
+     "id": "ffr_touch_intap2",
      "rect": [
       470,
-      604,
+      552,
       620,
-      144
+      160
+     ],
+     "color": "#00000000",
+     "pan_zoom": true,
+     "need_bind": "ffr.map.in_fit2"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      552,
+      620,
+      160
      ],
      "color": "#00000000",
      "on_tap": "intap",
      "need_bind": "ffr.map.in_fit2",
-     "payload": "$tap",
-     "haptic": "light"
-    },
-    {
-     "type": "rect",
-     "rect": [
-      470,
-      468,
-      620,
-      288
-     ],
-     "color": "#00000000",
-     "need_bind": "ffr.map.in_fit3",
-     "input_block": true
-    },
-    {
-     "type": "rect",
-     "rect": [
-      470,
-      532,
-      620,
-      216
-     ],
-     "color": "#00000000",
-     "on_tap": "intap",
-     "need_bind": "ffr.map.in_fit3",
      "payload": "$tap",
      "haptic": "light"
     },
@@ -1651,63 +2902,38 @@
       470,
       396,
       620,
-      360
+      324
      ],
      "color": "#00000000",
-     "need_bind": "ffr.map.in_fit4",
+     "need_bind": "ffr.map.in_fit3",
      "input_block": true
+    },
+    {
+     "type": "rect",
+     "id": "ffr_touch_intap3",
+     "rect": [
+      470,
+      472,
+      620,
+      240
+     ],
+     "color": "#00000000",
+     "pan_zoom": true,
+     "need_bind": "ffr.map.in_fit3"
     },
     {
      "type": "rect",
      "rect": [
       470,
-      460,
+      472,
       620,
-      288
+      240
      ],
      "color": "#00000000",
      "on_tap": "intap",
-     "need_bind": "ffr.map.in_fit4",
+     "need_bind": "ffr.map.in_fit3",
      "payload": "$tap",
      "haptic": "light"
-    },
-    {
-     "type": "rect",
-     "rect": [
-      470,
-      324,
-      620,
-      432
-     ],
-     "color": "#00000000",
-     "need_bind": "ffr.map.in_fit5",
-     "input_block": true
-    },
-    {
-     "type": "rect",
-     "rect": [
-      470,
-      388,
-      620,
-      360
-     ],
-     "color": "#00000000",
-     "on_tap": "intap",
-     "need_bind": "ffr.map.in_fit5",
-     "payload": "$tap",
-     "haptic": "light"
-    },
-    {
-     "type": "rect",
-     "rect": [
-      470,
-      252,
-      620,
-      504
-     ],
-     "color": "#00000000",
-     "need_bind": "ffr.map.in_fit6",
-     "input_block": true
     },
     {
      "type": "rect",
@@ -1715,11 +2941,36 @@
       470,
       316,
       620,
-      432
+      404
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.in_fit4",
+     "input_block": true
+    },
+    {
+     "type": "rect",
+     "id": "ffr_touch_intap4",
+     "rect": [
+      470,
+      392,
+      620,
+      320
+     ],
+     "color": "#00000000",
+     "pan_zoom": true,
+     "need_bind": "ffr.map.in_fit4"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      392,
+      620,
+      320
      ],
      "color": "#00000000",
      "on_tap": "intap",
-     "need_bind": "ffr.map.in_fit6",
+     "need_bind": "ffr.map.in_fit4",
      "payload": "$tap",
      "haptic": "light"
     },
@@ -1729,11 +2980,38 @@
       470,
       242,
       620,
-      514
+      478
      ],
      "color": "#00000000",
-     "need_bind": "ffr.map.in_view",
+     "need_bind": "ffr.map.in_fit5",
      "input_block": true
+    },
+    {
+     "type": "rect",
+     "id": "ffr_touch_intap5",
+     "rect": [
+      470,
+      318,
+      620,
+      400
+     ],
+     "color": "#00000000",
+     "pan_zoom": true,
+     "need_bind": "ffr.map.in_fit5"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      318,
+      620,
+      400
+     ],
+     "color": "#00000000",
+     "on_tap": "intap",
+     "need_bind": "ffr.map.in_fit5",
+     "payload": "$tap",
+     "haptic": "light"
     },
     {
      "type": "rect",
@@ -1741,7 +3019,32 @@
       470,
       242,
       620,
-      514
+      478
+     ],
+     "color": "#00000000",
+     "need_bind": "ffr.map.in_view",
+     "input_block": true
+    },
+    {
+     "type": "rect",
+     "id": "ffr_touch_inview",
+     "rect": [
+      470,
+      242,
+      620,
+      478
+     ],
+     "color": "#00000000",
+     "pan_zoom": true,
+     "need_bind": "ffr.map.in_view"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      242,
+      620,
+      478
      ],
      "color": "#00000000",
      "on_tap": "inview",
@@ -1755,7 +3058,7 @@
       470,
       242,
       620,
-      64
+      76
      ],
      "color": "#00000000",
      "need_bind": "ffr.map.in_more",
@@ -1765,26 +3068,26 @@
      "type": "image",
      "rect": [
       472,
-      306,
+      318,
       616,
-      72
+      80
      ],
      "src_bind": "ffr.map.in.row{i}",
      "src_hold": false,
      "need_bind": "ffr.map.in_open",
      "repeat": 48,
      "repeat_bind": "ffr.map.in.n",
-     "repeat_dy": 72,
+     "repeat_dy": 80,
      "id": "ffr_in_{i}",
      "scroll": {
       "id": "ffr.map.in",
       "rect": [
        472,
-       306,
+       318,
        616,
-       448
+       400
       ],
-      "row_h": 72,
+      "row_h": 80,
       "count_bind": "ffr.map.in.n",
       "reset_bind": "ffr.map.in_reset",
       "show_bind": "ffr.map.in_open",
@@ -1795,6 +3098,33 @@
      },
      "on_tap": "inrow",
      "payload": "{i}"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      812,
+      396,
+      124
+     ],
+     "color": "#00000000",
+     "drop_action": "mark_close_lift24",
+     "need_bind": "ffr.map.card"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      470,
+      812,
+      396,
+      124
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "24",
+     "need_bind": "ffr.map.card",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -1817,9 +3147,65 @@
       124
      ],
      "color": "#00000000",
+     "drop_action": "travel_lift25",
+     "need_bind": "ffr.map.card_go",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      866,
+      812,
+      224,
+      124
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "25",
+     "need_bind": "ffr.map.card_go",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      866,
+      812,
+      224,
+      124
+     ],
+     "color": "#00000000",
      "on_tap": "travel",
      "need_bind": "ffr.map.card_go",
      "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      866,
+      812,
+      224,
+      124
+     ],
+     "color": "#00000000",
+     "drop_action": "travel_cancel_lift26",
+     "need_bind": "ffr.map.card_cancel",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      866,
+      812,
+      224,
+      124
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "26",
+     "need_bind": "ffr.map.card_cancel",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -1919,9 +3305,37 @@
      "type": "rect",
      "rect": [
       30,
-      472,
-      76,
-      136
+      452,
+      78,
+      176
+     ],
+     "color": "#00000000",
+     "drop_action": "drawer0_lift27",
+     "need_bind": "ffr.map.dm",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      452,
+      78,
+      176
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "27",
+     "need_bind": "ffr.map.dm",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      452,
+      78,
+      176
      ],
      "color": "#00000000",
      "on_tap": "drawer0",
@@ -2010,10 +3424,38 @@
     {
      "type": "rect",
      "rect": [
-      1134,
-      472,
-      76,
-      136
+      1132,
+      452,
+      78,
+      176
+     ],
+     "color": "#00000000",
+     "drop_action": "drawer1_lift28",
+     "need_bind": "ffr.map.dl",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1132,
+      452,
+      78,
+      176
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "28",
+     "need_bind": "ffr.map.dl",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1132,
+      452,
+      78,
+      176
      ],
      "color": "#00000000",
      "on_tap": "drawer1",
@@ -2030,6 +3472,34 @@
      ],
      "src_bind": "ffr.map.hide_quests_src",
      "need_bind": "ffr.map.toggles"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      646,
+      100,
+      92
+     ],
+     "color": "#00000000",
+     "drop_action": "hide_quests_lift29",
+     "need_bind": "ffr.map.toggles",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      646,
+      100,
+      92
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "29",
+     "need_bind": "ffr.map.toggles",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -2064,6 +3534,34 @@
       92
      ],
      "color": "#00000000",
+     "drop_action": "hide_interactive_lift30",
+     "need_bind": "ffr.map.toggles",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      744,
+      100,
+      92
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "30",
+     "need_bind": "ffr.map.toggles",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1100,
+      744,
+      100,
+      92
+     ],
+     "color": "#00000000",
      "on_tap": "hide_interactive",
      "need_bind": "ffr.map.toggles",
      "haptic": "light"
@@ -2078,6 +3576,34 @@
      ],
      "src_bind": "ffr.map.spoil_src",
      "need_bind": "ffr.map.spoil"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1002,
+      138,
+      98,
+      100
+     ],
+     "color": "#00000000",
+     "drop_action": "spoil_lift31",
+     "need_bind": "ffr.map.spoil",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1002,
+      138,
+      98,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "31",
+     "need_bind": "ffr.map.spoil",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -2124,9 +3650,65 @@
       96
      ],
      "color": "#00000000",
+     "drop_action": "reveal_places_lift32",
+     "need_bind": "ffr.map.spoil_open",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      330,
+      500,
+      96
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "32",
+     "need_bind": "ffr.map.spoil_open",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      330,
+      500,
+      96
+     ],
+     "color": "#00000000",
      "on_tap": "reveal_places",
      "need_bind": "ffr.map.spoil_open",
      "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      426,
+      500,
+      96
+     ],
+     "color": "#00000000",
+     "drop_action": "reveal_treasure_lift33",
+     "need_bind": "ffr.map.spoil_open",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      426,
+      500,
+      96
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "33",
+     "need_bind": "ffr.map.spoil_open",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -2150,6 +3732,34 @@
       96
      ],
      "color": "#00000000",
+     "drop_action": "reveal_shards_lift34",
+     "need_bind": "ffr.map.spoil_open",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      522,
+      500,
+      96
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "34",
+     "need_bind": "ffr.map.spoil_open",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      522,
+      500,
+      96
+     ],
+     "color": "#00000000",
      "on_tap": "reveal_shards",
      "need_bind": "ffr.map.spoil_open",
      "haptic": "light"
@@ -2163,9 +3773,65 @@
       96
      ],
      "color": "#00000000",
+     "drop_action": "reveal_crystals_lift35",
+     "need_bind": "ffr.map.spoil_open",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      618,
+      500,
+      96
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "35",
+     "need_bind": "ffr.map.spoil_open",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      618,
+      500,
+      96
+     ],
+     "color": "#00000000",
      "on_tap": "reveal_crystals",
      "need_bind": "ffr.map.spoil_open",
      "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      714,
+      500,
+      96
+     ],
+     "color": "#00000000",
+     "drop_action": "reveal_collected_lift36",
+     "need_bind": "ffr.map.spoil_open",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      596,
+      714,
+      500,
+      96
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "36",
+     "need_bind": "ffr.map.spoil_open",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -2200,6 +3866,34 @@
       100
      ],
      "color": "#00000000",
+     "drop_action": "search_lift37",
+     "need_bind": "ffr.map.search",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      904,
+      138,
+      98,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "37",
+     "need_bind": "ffr.map.search",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      904,
+      138,
+      98,
+      100
+     ],
+     "color": "#00000000",
      "on_tap": "search",
      "need_bind": "ffr.map.search",
      "haptic": "light"
@@ -2208,9 +3902,9 @@
      "type": "image",
      "rect": [
       46,
-      144,
+      136,
       944,
-      792
+      808
      ],
      "src_bind": "ffr.map.search_src",
      "need_bind": "ffr.map.search_open"
@@ -2219,9 +3913,9 @@
      "type": "rect",
      "rect": [
       46,
-      144,
+      136,
       944,
-      792
+      808
      ],
      "color": "#00000000",
      "need_bind": "ffr.map.search_open",
@@ -2229,17 +3923,57 @@
     },
     {
      "type": "rect",
+     "id": "ffr_touch_stap",
      "rect": [
       46,
-      144,
+      136,
       944,
-      792
+      808
+     ],
+     "color": "#00000000",
+     "pan_zoom": true,
+     "need_bind": "ffr.map.search_open"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      46,
+      136,
+      944,
+      808
      ],
      "color": "#00000000",
      "on_tap": "stap",
      "need_bind": "ffr.map.search_open",
      "payload": "$tap",
      "haptic": "light"
+    },
+    {
+     "type": "image",
+     "rect": [
+      46,
+      136,
+      140,
+      156
+     ],
+     "src_bind": "ffr.map.skey_src",
+     "src_hold": false,
+     "need_bind": "ffr.map.skey",
+     "x_bind": "ffr.map.skey_x",
+     "y_bind": "ffr.map.skey_y"
+    },
+    {
+     "type": "rect",
+     "id": "ffr_touch_btap",
+     "rect": [
+      0,
+      112,
+      1240,
+      968
+     ],
+     "color": "#00000000",
+     "pan_zoom": true,
+     "need_bind": "ffr.battle_menu"
     },
     {
      "type": "rect",
@@ -2263,9 +3997,65 @@
       88
      ],
      "color": "#00000000",
+     "drop_action": "bview0_lift38",
+     "need_bind": "ffr.in_battle",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      316,
+      12,
+      221,
+      88
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "38",
+     "need_bind": "ffr.in_battle",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      316,
+      12,
+      221,
+      88
+     ],
+     "color": "#00000000",
      "on_tap": "bview0",
      "need_bind": "ffr.in_battle",
      "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      545,
+      12,
+      221,
+      88
+     ],
+     "color": "#00000000",
+     "drop_action": "bview1_lift39",
+     "need_bind": "ffr.in_battle",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      545,
+      12,
+      221,
+      88
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "39",
+     "need_bind": "ffr.in_battle",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -2289,6 +4079,34 @@
       88
      ],
      "color": "#00000000",
+     "drop_action": "bview2_lift40",
+     "need_bind": "ffr.in_battle",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      774,
+      12,
+      221,
+      88
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "40",
+     "need_bind": "ffr.in_battle",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      774,
+      12,
+      221,
+      88
+     ],
+     "color": "#00000000",
      "on_tap": "bview2",
      "need_bind": "ffr.in_battle",
      "haptic": "light"
@@ -2302,9 +4120,65 @@
       88
      ],
      "color": "#00000000",
+     "drop_action": "vview0_lift41",
+     "need_bind": "ffr.victory",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      12,
+      280,
+      88
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "41",
+     "need_bind": "ffr.victory",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      420,
+      12,
+      280,
+      88
+     ],
+     "color": "#00000000",
      "on_tap": "vview0",
      "need_bind": "ffr.victory",
      "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      708,
+      12,
+      280,
+      88
+     ],
+     "color": "#00000000",
+     "drop_action": "vview1_lift42",
+     "need_bind": "ffr.victory",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      708,
+      12,
+      280,
+      88
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "42",
+     "need_bind": "ffr.victory",
+     "haptic": "off"
     },
     {
      "type": "rect",
@@ -2358,9 +4232,9 @@
      "type": "image",
      "rect": [
       440,
-      882,
+      862,
       360,
-      64
+      88
      ],
      "src_bind": "ffr.dlog.latest_src",
      "need_bind": "ffr.dlog.latest"
@@ -2369,9 +4243,9 @@
      "type": "rect",
      "rect": [
       440,
-      878,
+      858,
       360,
-      72
+      96
      ],
      "color": "#00000000",
      "need_bind": "ffr.dialog",
@@ -2381,9 +4255,9 @@
      "type": "rect",
      "rect": [
       440,
-      878,
+      858,
       360,
-      72
+      96
      ],
      "color": "#00000000",
      "on_tap": "dlatest",
@@ -2394,9 +4268,36 @@
      "type": "rect",
      "rect": [
       30,
-      128,
+      116,
       236,
-      76
+      100
+     ],
+     "color": "#00000000",
+     "drop_action": "cat0_lift43",
+     "need_bind": "ffr.items"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      116,
+      236,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "43",
+     "need_bind": "ffr.items",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      116,
+      236,
+      100
      ],
      "color": "#00000000",
      "on_tap": "cat0",
@@ -2406,9 +4307,36 @@
      "type": "rect",
      "rect": [
       266,
-      128,
+      116,
       236,
-      76
+      100
+     ],
+     "color": "#00000000",
+     "drop_action": "cat1_lift44",
+     "need_bind": "ffr.items"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      266,
+      116,
+      236,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "44",
+     "need_bind": "ffr.items",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      266,
+      116,
+      236,
+      100
      ],
      "color": "#00000000",
      "on_tap": "cat1",
@@ -2418,9 +4346,36 @@
      "type": "rect",
      "rect": [
       502,
-      128,
+      116,
       236,
-      76
+      100
+     ],
+     "color": "#00000000",
+     "drop_action": "cat2_lift45",
+     "need_bind": "ffr.items"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      502,
+      116,
+      236,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "45",
+     "need_bind": "ffr.items",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      502,
+      116,
+      236,
+      100
      ],
      "color": "#00000000",
      "on_tap": "cat2",
@@ -2430,9 +4385,36 @@
      "type": "rect",
      "rect": [
       738,
-      128,
+      116,
       236,
-      76
+      100
+     ],
+     "color": "#00000000",
+     "drop_action": "cat3_lift46",
+     "need_bind": "ffr.items"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      738,
+      116,
+      236,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "46",
+     "need_bind": "ffr.items",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      738,
+      116,
+      236,
+      100
      ],
      "color": "#00000000",
      "on_tap": "cat3",
@@ -2442,12 +4424,52 @@
      "type": "rect",
      "rect": [
       974,
-      128,
+      116,
       236,
-      76
+      100
+     ],
+     "color": "#00000000",
+     "drop_action": "cat4_lift47",
+     "need_bind": "ffr.items"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      974,
+      116,
+      236,
+      100
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "47",
+     "need_bind": "ffr.items",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      974,
+      116,
+      236,
+      100
      ],
      "color": "#00000000",
      "on_tap": "cat4",
+     "need_bind": "ffr.items"
+    },
+    {
+     "type": "rect",
+     "id": "ffr_touch_itap",
+     "rect": [
+      0,
+      222,
+      1240,
+      746
+     ],
+     "color": "#00000000",
+     "pan_zoom": true,
      "need_bind": "ffr.items"
     },
     {
@@ -2673,16 +4695,16 @@
      "type": "image",
      "rect": [
       30,
-      276,
+      300,
       88,
-      68
+      80
      ],
      "src_bind": "ffr.dex.rail{i}",
      "src_hold": false,
      "need_bind": "ffr.dex.races",
      "repeat": 32,
      "repeat_bind": "ffr.dex.rails",
-     "repeat_dy": 68,
+     "repeat_dy": 80,
      "on_tap": "drail",
      "payload": "{i}",
      "id": "ffr_rail_{i}",
@@ -2690,11 +4712,11 @@
       "id": "ffr.rail",
       "rect": [
        30,
-       276,
+       300,
        88,
-       676
+       652
       ],
-      "row_h": 68,
+      "row_h": 80,
       "count_bind": "ffr.dex.rails",
       "show_bind": "ffr.dex.races",
       "fling": true
@@ -2704,7 +4726,7 @@
      "type": "image",
      "rect": [
       126,
-      276,
+      300,
       404,
       84
      ],
@@ -2721,9 +4743,9 @@
       "id": "ffr.dex",
       "rect": [
        126,
-       276,
+       300,
        404,
-       676
+       652
       ],
       "row_h": 1,
       "count_bind": "ffr.dex.h",
@@ -2740,7 +4762,7 @@
      "type": "image",
      "rect": [
       30,
-      276,
+      300,
       500,
       84
      ],
@@ -2757,9 +4779,9 @@
       "id": "ffr.dex.flat",
       "rect": [
        30,
-       276,
+       300,
        500,
-       676
+       652
       ],
       "row_h": 1,
       "count_bind": "ffr.dex.h",
@@ -2776,9 +4798,37 @@
      "type": "rect",
      "rect": [
       142,
-      204,
+      216,
       120,
-      64
+      76
+     ],
+     "color": "#00000000",
+     "drop_action": "draces_lift48",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      142,
+      216,
+      120,
+      76
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "48",
+     "need_bind": "ffr.bestiary",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      142,
+      216,
+      120,
+      76
      ],
      "color": "#00000000",
      "on_tap": "draces",
@@ -2789,9 +4839,37 @@
      "type": "rect",
      "rect": [
       266,
-      204,
+      216,
       120,
-      64
+      76
+     ],
+     "color": "#00000000",
+     "drop_action": "dfilter0_lift49",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      266,
+      216,
+      120,
+      76
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "49",
+     "need_bind": "ffr.bestiary",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      266,
+      216,
+      120,
+      76
      ],
      "color": "#00000000",
      "on_tap": "dfilter0",
@@ -2802,9 +4880,37 @@
      "type": "rect",
      "rect": [
       390,
-      204,
+      216,
       120,
-      64
+      76
+     ],
+     "color": "#00000000",
+     "drop_action": "dfilter1_lift50",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      390,
+      216,
+      120,
+      76
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "50",
+     "need_bind": "ffr.bestiary",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      390,
+      216,
+      120,
+      76
      ],
      "color": "#00000000",
      "on_tap": "dfilter1",
@@ -2817,7 +4923,35 @@
       30,
       132,
       125,
-      64
+      76
+     ],
+     "color": "#00000000",
+     "drop_action": "dsort0_lift51",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      132,
+      125,
+      76
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "51",
+     "need_bind": "ffr.bestiary",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      30,
+      132,
+      125,
+      76
      ],
      "color": "#00000000",
      "on_tap": "dsort0",
@@ -2830,7 +4964,35 @@
       155,
       132,
       125,
-      64
+      76
+     ],
+     "color": "#00000000",
+     "drop_action": "dsort1_lift52",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      155,
+      132,
+      125,
+      76
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "52",
+     "need_bind": "ffr.bestiary",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      155,
+      132,
+      125,
+      76
      ],
      "color": "#00000000",
      "on_tap": "dsort1",
@@ -2843,7 +5005,35 @@
       280,
       132,
       125,
-      64
+      76
+     ],
+     "color": "#00000000",
+     "drop_action": "dsort2_lift53",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      280,
+      132,
+      125,
+      76
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "53",
+     "need_bind": "ffr.bestiary",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      280,
+      132,
+      125,
+      76
      ],
      "color": "#00000000",
      "on_tap": "dsort2",
@@ -2856,7 +5046,35 @@
       405,
       132,
       125,
-      64
+      76
+     ],
+     "color": "#00000000",
+     "drop_action": "dsort3_lift54",
+     "need_bind": "ffr.bestiary",
+     "haptic": "light"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      405,
+      132,
+      125,
+      76
+     ],
+     "color": "#00000000",
+     "draggable": true,
+     "drag_scale": 1.0,
+     "payload": "54",
+     "need_bind": "ffr.bestiary",
+     "haptic": "off"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      405,
+      132,
+      125,
+      76
      ],
      "color": "#00000000",
      "on_tap": "dsort3",
@@ -2865,26 +5083,50 @@
     },
     {
      "type": "rect",
+     "id": "ffr_touch_qtap",
      "rect": [
       0,
-      128,
+      116,
       590,
-      840
+      852
+     ],
+     "color": "#00000000",
+     "pan_zoom": true,
+     "need_bind": "ffr.quests"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      116,
+      590,
+      852
      ],
      "color": "#00000000",
      "on_tap": "qtap",
      "need_bind": "ffr.quests",
-     "payload": "$tap",
-     "on_swipe_up": "scroll_down",
-     "on_swipe_down": "scroll_up"
+     "payload": "$tap"
+    },
+    {
+     "type": "rect",
+     "id": "ffr_touch_qtapc",
+     "rect": [
+      590,
+      116,
+      650,
+      100
+     ],
+     "color": "#00000000",
+     "pan_zoom": true,
+     "need_bind": "ffr.quests"
     },
     {
      "type": "rect",
      "rect": [
       590,
-      128,
+      116,
       650,
-      76
+      100
      ],
      "color": "#00000000",
      "on_tap": "qtapc",
@@ -2893,11 +5135,24 @@
     },
     {
      "type": "rect",
+     "id": "ffr_touch_qtapd",
      "rect": [
       590,
-      866,
+      854,
       650,
-      76
+      100
+     ],
+     "color": "#00000000",
+     "pan_zoom": true,
+     "need_bind": "ffr.quests"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      590,
+      854,
+      650,
+      100
      ],
      "color": "#00000000",
      "on_tap": "qtapd",

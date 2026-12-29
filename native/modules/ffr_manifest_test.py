@@ -17,8 +17,8 @@ OVERLAPS = {
        "topmost widget (mod_input.cpp searches backwards), and itap's own hit-test finds nothing in the lists"
        for state in ("items", "items_eq", "items_list", "items_visions", "items_visions_all")},
 }
-# Touch targets for the list, drawer and view controls: at least 64 px on each side
-MIN_SIDE, SIZED = 64, {"bview0", "bview1", "bview2", "vview0", "vview1", "drawer0", "drawer1", "mrow", "hide_quests", "hide_interactive", "dsort0", "dsort1", "dsort2", "dsort3", "draces", "dfilter0", "dfilter1", "drow", "drail", "irow", "dearlier", "dlatest"}
+# Touch targets for the list, drawer and view controls: at least 76 px (over 5 mm) on each side
+MIN_SIDE, SIZED = 76, {"inside", "scope_world", "scope_here", "party_next", "party_previous", "cat0", "cat4", "reveal_places", "spoil", "search", "bview0", "bview1", "bview2", "vview0", "vview1", "drawer0", "drawer1", "mrow", "hide_quests", "hide_interactive", "dsort0", "dsort1", "dsort2", "dsort3", "draces", "dfilter0", "dfilter1", "drow", "drail", "irow", "dearlier", "dlatest"}
 
 
 def gate_open(gate, values):
@@ -116,7 +116,7 @@ class Manifest(unittest.TestCase):
         for i in range(4):
             self.assertEqual(manifest["actions"][f"dsort{i}"], {"kind": "module", "action": "dsort", "argument": i})
             tab = next(w for w in widgets if w.get("on_tap") == f"dsort{i}")
-            self.assertEqual((tab["need_bind"], tab["rect"]), ("ffr.bestiary", [30 + i * 125, 132, 125, 64]))
+            self.assertEqual((tab["need_bind"], tab["rect"]), ("ffr.bestiary", [30 + i * 125, 132, 125, 76]))
             self.assertLessEqual(tab["rect"][1] + tab["rect"][3], rows["rect"][1])  # the list's region starts below them
         self.assertLessEqual(rows["rect"][1] + rows["rect"][3], 968)  # above the tab bar
 
@@ -172,8 +172,9 @@ class Manifest(unittest.TestCase):
         x, y, w, h = doc["scroll"]["rect"]
         self.assertEqual((doc["need_bind"], doc["scroll"]["show_bind"], doc["scroll"]["reset_bind"]), ("ffr.items.vis", "ffr.items.vis", "ffr.vtext_id"))
         self.assertTrue(x >= left[0] + left[2] and x + w <= 1210 and y + h <= 968 and left[1] + left[3] <= 968)
-        # the Quests' list still scrolls with a swipe (the module's scroll action)
-        self.assertEqual(next(w for w in widgets if w.get("on_tap") == "qtap")["on_swipe_up"], "scroll_down")
+        # the Quests' list scrolls with a swipe the module makes out itself (StepTouch): its area has a touch pad, no swipe of the host's
+        self.assertNotIn("on_swipe_up", next(w for w in widgets if w.get("on_tap") == "qtap"))
+        self.assertTrue(any(w.get("id") == "ffr_touch_qtap" and w["pan_zoom"] for w in widgets))
 
     def test_quest_icon_size(self):
         manifest = json.loads(MANIFEST.read_text())
@@ -210,6 +211,32 @@ class Manifest(unittest.TestCase):
         for w in widgets:
             if w.get("on_tap") in SIZED:
                 self.assertGreaterEqual(min(w["rect"][2], w["rect"][3]), MIN_SIDE, w["on_tap"])
+
+    def test_rolled_finger(self):
+        manifest = json.loads(MANIFEST.read_text())
+        widgets, derived = manifest["pages"][0]["widgets"], {d["name"]: d for d in manifest["derived"]}
+        source = (ROOT / "native/modules/0100606026F12000.cpp").read_text()
+        plain, pads = 0, 0
+        for i, w in enumerate(widgets):
+            if w["type"] != "rect" or "on_tap" not in w or w["on_tap"] in ("back", "dlatest") or "on_swipe_up" in w:
+                continue  # (the whole page's Back, the log's Latest over its list, the party's cards that turn a page)
+            below = widgets[i - 1]
+            self.assertEqual((below["rect"], below.get("need_bind")), (w["rect"], w.get("need_bind")), w["on_tap"])
+            self.assertEqual(below["color"], "#00000000")
+            if w.get("payload") == "$tap":  # its live finger, which the module follows by this name
+                pads += 1
+                self.assertTrue(below["pan_zoom"])
+                self.assertIn('{"%s", "%s"' % (below["id"].removeprefix("ffr_touch_"), w["on_tap"]), source)
+                continue
+            plain += 1  # dragged from the button and let go on the same one: its own action, no other's
+            drop = widgets[i - 2]
+            self.assertTrue(below["draggable"])
+            self.assertEqual((drop["rect"], drop.get("need_bind")), (w["rect"], w.get("need_bind")))
+            lift = manifest["actions"][drop["drop_action"]]
+            self.assertEqual({k: v for k, v in lift.items() if k != "enabled_bind"}, manifest["actions"][w["on_tap"]])
+            self.assertEqual((derived[lift["enabled_bind"]]["a"], str(derived[lift["enabled_bind"]]["b"])), ("@drag_payload", below["payload"]))
+        self.assertGreater(plain, 40)
+        self.assertGreaterEqual(pads, 12)
 
     def test_map_drawers(self):
         manifest = json.loads(MANIFEST.read_text())
@@ -280,7 +307,7 @@ class Manifest(unittest.TestCase):
         rows = [w for w in manifest["pages"][0]["widgets"] if w.get("on_tap") == "drow"]
         # two regions, one per mode (Races on: right of the rail; off: the list alone, over the rail's place too: kDexX, kDexW)
         self.assertEqual([(w["need_bind"], w["scroll"]["id"], w["scroll"]["rect"]) for w in rows],
-                         [("ffr.dex.races", "ffr.dex", [126, 276, 404, 676]), ("ffr.dex.flat", "ffr.dex.flat", [30, 276, 500, 676])])
+                         [("ffr.dex.races", "ffr.dex", [126, 300, 404, 652]), ("ffr.dex.flat", "ffr.dex.flat", [30, 300, 500, 652])])
         for row in rows:
             region = row["scroll"]
             # the host scrolls it: 1 px rows (its height as the count), the module's jump (reset, then follow), fling and a bar
@@ -306,17 +333,17 @@ class Manifest(unittest.TestCase):
             if argument is not None:
                 self.assertEqual(manifest["actions"][name], {"kind": "module", "action": "dfilter", "argument": argument})
             area = next(w for w in widgets if w.get("on_tap") == name)
-            self.assertEqual((area["need_bind"], area["rect"]), ("ffr.bestiary", [x, 204, 120, 64]))
+            self.assertEqual((area["need_bind"], area["rect"]), ("ffr.bestiary", [x, 216, 120, 76]))
 
     def test_bestiary_rail(self):
         manifest = json.loads(MANIFEST.read_text())
         cell = next(w for w in manifest["pages"][0]["widgets"] if w.get("on_tap") == "drail")
         region = cell["scroll"]
         # a cell per group, in a column of its own that scrolls when the groups outgrow it (ffr_pages.h kDexRailW, kDexRailH)
-        self.assertEqual(region["rect"], [30, 276, 88, 676])
-        self.assertEqual((region["row_h"], region["count_bind"], region["show_bind"]), (68, "ffr.dex.rails", "ffr.dex.races"))
+        self.assertEqual(region["rect"], [30, 300, 88, 652])
+        self.assertEqual((region["row_h"], region["count_bind"], region["show_bind"]), (80, "ffr.dex.rails", "ffr.dex.races"))
         self.assertEqual(cell["need_bind"], "ffr.dex.races")  # (no rail while Races is off)
-        self.assertEqual((cell["rect"], cell["repeat_dy"], cell["payload"], cell["src_bind"]), ([30, 276, 88, 68], 68, "{i}", "ffr.dex.rail{i}"))
+        self.assertEqual((cell["rect"], cell["repeat_dy"], cell["payload"], cell["src_bind"]), ([30, 300, 88, 80], 80, "{i}", "ffr.dex.rail{i}"))
         self.assertGreaterEqual(cell["repeat"], 16)
         self.assertEqual(manifest["actions"]["drail"], {"kind": "module", "action": "drail", "argument": "$payload"})
 

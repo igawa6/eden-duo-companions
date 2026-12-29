@@ -773,12 +773,20 @@ void PartyList(Canvas& c, const GameState& s, const View& v, const Art& a) {
         if (roster.size() < kPartyCards)
             c.Text(*a.regular, "Tap a member for details", kW / 2, kTabBarY - 18, 24, kInkFaint, Align::Center);
     } else {
-        const int baseline = kTabBarY - 6;
-        if (v.party_page > 0) c.Text(*a.bold, "Previous", 48, baseline, 20, kInk);
-        if (first + kPartyCards < roster.size()) c.Text(*a.bold, "Next", kW - 48, baseline, 20, kInk, Align::Right);
+        // Previous and Next: buttons as wide as a thumb is happy with, dim at either end
+        const int by = kPartyPagerY + 7, bh = kTabBarY - 8 - by, baseline = by + bh / 2 + 10;
+        for (int side = 0; side < 2; ++side) {
+            const bool on = side ? first + kPartyCards < roster.size() : v.party_page > 0;
+            const int bx = side ? kW - 30 - kPartyPagerW : 30;
+            c.Fill(bx, by, kPartyPagerW, bh, on ? C(0xF0182C3A) : C(0x80142836));
+            c.Frame(bx, by, kPartyPagerW, bh, 2, on ? kGold : kLineDim);
+            const float ax = side ? bx + kPartyPagerW - 40.f : bx + 40.f, ay = by + bh / 2.f, d = side ? 12.f : -12.f;
+            c.Triangle(ax - d / 2, ay - 13, ax - d / 2, ay + 13, ax + d, ay, on ? kGold : kLineDim);
+            c.Text(*a.bold, side ? "Next" : "Previous", bx + kPartyPagerW / 2, baseline, 28, on ? kInk : kInkFaint, Align::Center);
+        }
         const size_t pages = (roster.size() + kPartyCards - 1) / kPartyCards;
         const std::string pager = std::to_string(v.party_page + 1) + " / " + std::to_string(pages);
-        c.Text(*a.regular, pager, kW / 2, baseline, 20, kInkDim, Align::Center);
+        c.Text(*a.regular, pager, kW / 2, baseline, 26, kInkDim, Align::Center);
     }
 }
 
@@ -1626,8 +1634,8 @@ Canvas LatestButton(int newer, const Font& f) {
     const std::string label = newer > 0 ? "Latest  (" + std::to_string(newer) + " newer)" : "Latest";
     c.Fill(0, 0, c.w(), c.h(), C(0xF0182C3A));
     c.Frame(0, 0, c.w(), c.h(), 2, kGold);
-    c.Triangle(40.f, 22.f, 64.f, 22.f, 52.f, 40.f, kGold);
-    c.Text(f, label, c.w() / 2 + 16, 42, 26, kInk, Align::Center);
+    c.Triangle(38.f, 33.f, 66.f, 33.f, 52.f, 55.f, kGold);
+    c.Text(f, label, c.w() / 2 + 16, 54, 30, kInk, Align::Center);
     return c;
 }
 
@@ -1643,7 +1651,7 @@ Canvas MapToggle(const Image* icon, const char* name, bool on, const Font& f) {
 
 Canvas SpoilerPanel(unsigned on, const Art& a) {
     Canvas c(kSpoilW, kSpoilH);
-    c.Fill(0, 0, kSpoilW, kSpoilH, C(0xF40E1A23));
+    c.Fill(0, 0, kSpoilW, kSpoilH, C(0xFF0E1A23));
     c.Frame(0, 0, kSpoilW, kSpoilH, 2, kLine);
     if (!a.bold || !a.regular) return c;
     c.Text(*a.bold, "Spoilers", 24, 44, 30, kGold, Align::Left, kSpoilW - 48);
@@ -1653,10 +1661,10 @@ Canvas SpoilerPanel(unsigned on, const Art& a) {
         const int y = kSpoilHeadH + i * kSpoilRowH;
         const bool lit = (on & r.bit) != 0;
         c.Fill(16, y, kSpoilW - 32, 1, kLineDim);
-        c.Text(*a.bold, r.name, 24, y + 42, 26, lit ? kInk : kInkDim, Align::Left, kSpoilW - 160);
-        c.Text(*a.regular, r.what, 24, y + 74, 19, kInkDim, Align::Left, kSpoilW - 160);
+        c.Text(*a.bold, r.name, 24, y + 42, 26, lit ? kInk : kInkDim, Align::Left, kSpoilW - 184);
+        c.Text(*a.regular, r.what, 24, y + 74, 19, kInkDim, Align::Left, kSpoilW - 184);
         // its switch: a track with a knob, gold and to the right when on
-        const float sw = 88, sh = 44, sx = kSpoilW - 24 - sw, sy = y + (kSpoilRowH - sh) / 2, rr = sh / 2;
+        const float sw = 112, sh = 56, sx = kSpoilW - 24 - sw, sy = y + (kSpoilRowH - sh) / 2, rr = sh / 2;
         const Rgba track = lit ? kGold : C(0xFF2A3A46);
         c.Disc(sx + rr, sy + rr, rr, track), c.Disc(sx + sw - rr, sy + rr, rr, track);
         c.Fill(int(sx + rr), int(sy), int(sw - 2 * rr), int(sh), track);
@@ -3121,8 +3129,8 @@ ItemsTap ItemsHit(const GameState& s, const View& v, int x, int y) {
         for (int i = 0; i < g.n; ++i)
             if (In(x, y, g.x(i), kEqChipY, g.w, kEqChipH)) return t.kind = ItemsTap::kMember, t.index = i, t;
         const int id = VisionShown(s, v);
-        if (!v.vis_all && id > 0 && In(x, y, kVisButtonX, kVisButtonY, kVisButtonW, kVisButtonH)) t.kind = ItemsTap::kWearVision, t.id = id;
-        if (!v.vis_all && id > 0 && In(x, y, kVisTabX, kVisTabY, 2 * kVisTabW, kVisTabH)) t.kind = ItemsTap::kVisionTab, t.index = (x - kVisTabX) / kVisTabW;
+        if (!v.vis_all && id > 0 && In(x, y, kVisButtonX - 14, kVisButtonY - 14, kVisButtonW + 28, kVisButtonH + 28)) t.kind = ItemsTap::kWearVision, t.id = id;
+        if (!v.vis_all && id > 0 && In(x, y, kVisTabX, kVisTabY - 16, 2 * kVisTabW, kVisTabH + 22)) t.kind = ItemsTap::kVisionTab, t.index = (x - kVisTabX) / kVisTabW;
         return t;
     }
     if (v.item_cat == 1) {
@@ -3341,14 +3349,14 @@ std::vector<const Quest*> QuestsOf(const GameState& s, int cat) {
 
 QuestsTap QuestsHit(const GameState& s, const View& v, int x, int y) {
     QuestsTap t;
-    if (y >= kQuestCatY && y < kQuestCatY + 76) return t.kind = QuestsTap::kCat, t.index = x < kW / 2 ? 0 : 1, t;
+    if (y >= kQuestCatY - kTapPad && y < kQuestCatY + 76 + kTapPad) return t.kind = QuestsTap::kCat, t.index = x < kW / 2 ? 0 : 1, t;
     const auto list = QuestsOf(s, v.quest_cat);
     if (x >= 30 && x < 30 + kQuestListW && y >= kQuestListY && y < kQuestListY + kQuestRows * kQuestRowH) {
         const int idx = v.quest_scroll + (y - kQuestListY) / kQuestRowH;
         if (idx < int(list.size())) t.kind = QuestsTap::kRow, t.index = idx;
         return t;
     }
-    if (x >= 30 + kQuestListW + 20 && y >= kQuestTrackY && y < kQuestTrackY + kQuestTrackH && v.quest_sel >= 0 && v.quest_sel < int(list.size())) {
+    if (x >= 30 + kQuestListW + 20 && y >= kQuestTrackY - kTapPad && y < kQuestTrackY + kQuestTrackH + kTapPad && v.quest_sel >= 0 && v.quest_sel < int(list.size())) {
         const Quest& q = *list[size_t(v.quest_sel)];
         if (q.can_track && q.prog != 3) t.kind = QuestsTap::kTrack;
     }
@@ -3429,26 +3437,26 @@ void BestiaryTab(Canvas& c, const GameState& s, const View& v, const Art& a) {
         c.Frame(x + 2, kDexTabY, kDexTabW - 4, kDexTabH, 2, on ? kGold : kLineDim);
         if (on) c.Fill(x + 14, kDexTabY + kDexTabH - 6, kDexTabW - 28, 3, kGold);
         if (!on) {
-            c.Text(*a.bold, kDexSortNames[i], x + kDexTabW / 2, kDexTabY + 42, 24, kInkDim, Align::Center, float(kDexTabW - 12), kShadow);
+            c.Text(*a.bold, kDexSortNames[i], x + kDexTabW / 2, kDexTabY + 47, 25, kInkDim, Align::Center, float(kDexTabW - 12), kShadow);
             continue;
         }
 
         // the applied one: its name, then an arrow for the key's way (up: A to Z, the lowest level first; Recent and Wins start down)
-        c.Text(*a.bold, kDexSortNames[i], x + (kDexTabW - 20) / 2, kDexTabY + 42, 24, kInk, Align::Center, float(kDexTabW - 34), kShadow);
+        c.Text(*a.bold, kDexSortNames[i], x + (kDexTabW - 20) / 2, kDexTabY + 47, 25, kInk, Align::Center, float(kDexTabW - 34), kShadow);
         const bool up = (i == kDexByName || i == kDexByLevel) != v.dex_reverse;
-        const float ax = float(x + kDexTabW - 20), top = float(kDexTabY + 20), bottom = float(kDexTabY + 44);
+        const float ax = float(x + kDexTabW - 20), top = float(kDexTabY + 26), bottom = float(kDexTabY + 50);
         c.Fill(int(ax) - 1, int(top) + (up ? 8 : 0), 3, 16, kGold);
         if (up) c.Triangle(ax - 7, top + 9, ax + 8, top + 9, ax + 0.5f, top, kGold);
         else c.Triangle(ax - 7, bottom - 9, ax + 8, bottom - 9, ax + 0.5f, bottom, kGold);
     }
     // "Toggles :", then Races, Boss and Here, lit when on (Here dim while the map is not known)
-    c.Text(*a.bold, "Toggles :", kDexX + 4, kDexInfoY + 41, 22, kInkDim, Align::Left, float(kDexToggleX[0] - kDexX - 8));
+    c.Text(*a.bold, "Toggles :", kDexX + 4, kDexInfoY + 47, 22, kInkDim, Align::Left, float(kDexToggleX[0] - kDexX - 8));
     for (int i = 0; i < 3; ++i) {
         const bool on = i ? v.dex_filters >> (i - 1) & 1 : v.dex_races, off = i == 2 && !DexHereKnown(s);
         const int x = kDexToggleX[i], w = kDexToggleW;
         c.Fill(x, kDexInfoY, w - 4, kDexInfoH, on && !off ? C(0xE02A5568) : C(0xA0142836));
         c.Frame(x, kDexInfoY, w - 4, kDexInfoH, 2, on && !off ? kGold : kLineDim);
-        c.Text(*a.bold, kDexToggleNames[i], x + (w - 4) / 2, kDexInfoY + 41, 22, off ? kInkFaint : on ? kInk : kInkDim, Align::Center, float(w - 12));
+        c.Text(*a.bold, kDexToggleNames[i], x + (w - 4) / 2, kDexInfoY + 47, 24, off ? kInkFaint : on ? kInk : kInkDim, Align::Center, float(w - 12));
     }
     const bool shown = std::any_of(dex.begin(), dex.end(), [&](const BestiaryEntry& e) { return !DexHiding(e, s, v.dex_filters); });
     if (!shown) c.Text(*a.regular, "No monster matches", kDexX + kDexW / 2, kDexListY + 80, 26, kInkFaint, Align::Center, kDexW - 40);
@@ -3685,7 +3693,7 @@ Canvas RailPicture(const std::string& key, const Art& a) {
     if (key.rfind("rl:", 0) != 0 || std::sscanf(key.c_str() + 3, "%d:%d:%63[^\n]", &lit, &value, name) < 2) return c;
     c.Fill(2, 2, kDexRailW - 4, kDexRailH - 6, lit ? C(0xE02A5568) : C(0xA0142836));
     c.Frame(2, 2, kDexRailW - 4, kDexRailH - 6, 2, lit ? kGold : kLineDim);
-    c.Text(*a.bold, RailLabel(a, {value, name}), kDexRailW / 2, 42, 18, lit ? kInk : kGold, Align::Center, kDexRailW - 10);
+    c.Text(*a.bold, RailLabel(a, {value, name}), kDexRailW / 2, 48, 19, lit ? kInk : kGold, Align::Center, kDexRailW - 10);
 
     return c;
 }

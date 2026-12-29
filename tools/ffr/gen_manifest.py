@@ -8,15 +8,14 @@ import json
 import os
 
 W, H, TAB_Y, HEADER_H = 1240, 1080, 968, 112
-CARD_Y, CARD_H, CARD_GAP = 132, 192, 14
+CARD_Y, CARD_H, CARD_GAP = 120, 188, 6
 ROW_Y, ROW_H, ROWS = 222, 84, 7
 MAP = [30, HEADER_H + 16, W - 60, TAB_Y - (HEADER_H + 16) - 16]  # kMapX, kMapY, kMapW, kMapH
 TOWN_N, WORLD_N, MAX_ICONS, MAX_GOALS = 4096, 4096, 64, 16
 # The town picture reaches TOWN_PAD past the capture's square on the left and right (the menu background), so a view as wide as
 # the widget (1180 x 824) never runs off it: keep in step with kTownPad in the module.
 TOWN_PAD = 904
-ISLAND_SIZES, ISLANDS_PER_CLASS = [1024, 724, 512, 362, 256, 181], 12  # kIslandSizes in the module
-TILE_LEVELS, TILES_PER_LEVEL = range(3, 9), 20  # the world map's detail tiles (kTileLv0, kTileLevels, kTilesPerLv)
+TILE_LEVELS, TILES_PER_LEVEL = range(0, 9), 20  # the world map's land (kTileLv0, kTileLevels, kTilesPerLv)
 AREA_SIZES, AREAS_PER_CLASS = [1024, 512, 256], 6  # kAreaSizes, kAreasPerClass in the module
 BUTTONS = {"a": "A", "b": "B", "up": "DUp", "down": "DDown", "left": "DLeft", "right": "DRight",
            "minus": "Minus", "zl": "ZL", "r": "R", "rs": "StickR"}  # (Minus, ZL, R: a fast travel through the game's world map; StickR:
@@ -29,6 +28,36 @@ MAX_LOOT = 128
 MAX_DOTS = 256  # a town's people to talk to (kMaxDots; the host draws up to 4096 slots of a group)
 CURSOR = 120  # the world map's cursor picture (cur:0 / cur:1 in the module)
 MAX_DWELLINGS = 24  # the world map's spots: dwellings, marked points, doors, the airship (kMaxDwellings)
+
+
+TAP_PAD = 12  # kTapPad: the finger's room above and below a button
+
+
+def finger(widgets, actions, derived):
+    """Makes the tap areas forgive a finger that rolls. The host makes no tap of one that moved more than 12 px (under a millimetre):
+    a plain button gets a drop place of its own size and an unseen handle to drag, so a press that lifts anywhere on the button it
+    landed on still counts; an area whose tap point the module reads ("$tap") gets an unseen pan_zoom rect, whose live finger
+    (@view_touch_*) the module follows (StepTouch). Neither draws anything, and the tap areas themselves stay as they were, on top."""
+
+    out, pads, blank = [], {}, "#00000000"
+    for w in widgets:
+        name, roll = w.get("on_tap"), w.pop("roll", True)
+        if name and roll and w["type"] == "rect":
+            gate = {"need_bind": w["need_bind"]} if "need_bind" in w else {}
+            if w.get("payload") == "$tap":
+                pads[name] = n = pads.get(name, 0) + 1
+                many = sum(v.get("on_tap") == name for v in widgets) > 1
+                out.append({"type": "rect", "id": f"ffr_touch_{name}{n if many else ''}", "rect": w["rect"], "color": blank, "pan_zoom": True, **gate})
+            elif "payload" not in w and "on_swipe_up" not in w:
+                n = sum("draggable" in v for v in out) + 1
+                drop = f"{name}_lift{n}"
+                derived.append({"name": f"ffr.lift.{n}", "cmp": "eq", "a": "@drag_payload", "b": n})
+                actions[drop] = {**actions[name], "enabled_bind": f"ffr.lift.{n}"}
+                haptic = {"haptic": w["haptic"]} if "haptic" in w else {}
+                out.append({"type": "rect", "rect": w["rect"], "color": blank, "drop_action": drop, **gate, **haptic})
+                out.append({"type": "rect", "rect": w["rect"], "color": blank, "draggable": True, "drag_scale": 1.0, "payload": str(n), **gate, "haptic": "off"})
+        out.append(w)
+    return out
 
 
 def tap(rect, action, need=None, **extra):
@@ -56,10 +85,10 @@ def main():
         widgets.append(tap([30, CARD_Y + i * (CARD_H + CARD_GAP), W - 60, CARD_H], f"member{i}", "ffr.party_list",
                            on_swipe_up="party_next", on_swipe_down="party_previous"))
     footer = CARD_Y + (party_cards - 1) * (CARD_H + CARD_GAP) + CARD_H
-    widgets.append(tap([30, footer, 200, TAB_Y - footer], "party_previous", "ffr.party_list"))
-    widgets.append(tap([W - 230, footer, 200, TAB_Y - footer], "party_next", "ffr.party_list"))
+    widgets.append(tap([30, footer, 300, TAB_Y - footer], "party_previous", "ffr.party_list"))
+    widgets.append(tap([W - 330, footer, 300, TAB_Y - footer], "party_next", "ffr.party_list"))
     actions["back"] = {"kind": "module", "action": "back", "argument": 0}
-    widgets.append(tap([0, 112, W, TAB_Y - 112], "back", "ffr.party_detail"))
+    widgets.append(tap([0, 112, W, TAB_Y - 112], "back", "ffr.party_detail", roll=False))
     # The live map: one widget for a town or dungeon capture, one for the world map's islands. The module publishes the
     # player every tick (ffr.map.px / py / yaw), the view around them (ffr.map.vx0 ..) and the pictures as module keys; drag and
     # pinch look around.
@@ -71,7 +100,7 @@ def main():
              "view_rect_x0_bind": "ffr.map.vx0", "view_rect_y0_bind": "ffr.map.vy0",
              "view_rect_x1_bind": "ffr.map.vx1", "view_rect_y1_bind": "ffr.map.vy1", "view_rect_pad": 0}
         # a place or a pickup tapped: its card (the module), from the "lm" group only
-        w.update({"on_marker_tap": "mark", "marker_tap_groups": ["lm"], "marker_hit_px": 44})
+        w.update({"on_marker_tap": "mark", "marker_tap_groups": ["lm"], "marker_hit_px": 60})
         if area == "ffr_town":
             w["image_bind"] = "ffr.map.base"
             # The game's menu art fixed behind the map (the capture picture is transparent around the area): only the map moves
@@ -130,23 +159,24 @@ def main():
     actions["travel"] = {"kind": "module", "action": "travel", "argument": 0}
     actions["travel_cancel"] = {"kind": "module", "action": "travel_cancel", "argument": 0}
     sx, sy = MAP[0] + 16, MAP[1] + 16
-    widgets.append({"type": "image", "rect": [sx, sy, 560, 72], "src_bind": "ffr.map.scope_src", "need_bind": "ffr.map.scope"})
-    widgets.append(tap([sx - 6, sy - 6, 196 + 16, 84], "scope_world", "ffr.map.scope", haptic="light"))
-    widgets.append(tap([sx + 210, sy - 6, 560 - 204, 84], "scope_here", "ffr.map.scope", haptic="light"))
-    by = MAP[1] + MAP[3] - 16 - 76
-    widgets.append({"type": "image", "rect": [sx, by, 420, 76], "src_bind": "ffr.map.back_src", "need_bind": "ffr.map.back"})
-    widgets.append(tap([sx - 6, by - 6, 432, 88], "scope_here", "ffr.map.back", haptic="light"))
+    widgets.append({"type": "image", "rect": [sx, sy, 560, 84], "src_bind": "ffr.map.scope_src", "need_bind": "ffr.map.scope"})
+    widgets.append(tap([sx - 6, sy - 8, 196 + 16, 100], "scope_world", "ffr.map.scope", haptic="light"))
+    widgets.append(tap([sx + 210, sy - 8, 560 - 204, 100], "scope_here", "ffr.map.scope", haptic="light"))
+    by = MAP[1] + MAP[3] - 16 - 88
+    widgets.append({"type": "image", "rect": [sx, by, 420, 88], "src_bind": "ffr.map.back_src", "need_bind": "ffr.map.back"})
+    widgets.append(tap([sx - 6, by - 8, 432, 104], "scope_here", "ffr.map.back", haptic="light"))
     cw, ch = 620, 124
     cx, cy = MAP[0] + 440, MAP[1] + MAP[3] - 16 - ch  # between Back (left) and Home (right)
     widgets.append({"type": "image", "rect": [cx, cy, cw, ch], "src_bind": "ffr.map.card_src", "need_bind": "ffr.map.card"})
-    # what the place holds that the map shows (its spoilers on, or collected): a row over its card
-    widgets.append({"type": "image", "rect": [cx, cy - 48, cw, 48], "src_bind": "ffr.map.inside_src", "need_bind": "ffr.map.card_inside"})
+    # what the place holds that the map shows (its spoilers on, or collected): a row over its card, a button all of it (kInsideBarH)
+    BAR = 84
+    widgets.append({"type": "image", "rect": [cx, cy - BAR, cw, BAR], "src_bind": "ffr.map.inside_src", "need_bind": "ffr.map.card_inside"})
     actions["inside"] = {"kind": "module", "action": "inside", "argument": 0}
-    widgets.append(tap([cx, cy - 48, cw, 48], "inside", "ffr.map.card_inside", haptic="light"))
+    widgets.append(tap([cx, cy - BAR, cw, BAR], "inside", "ffr.map.card_inside", haptic="light"))
     # Its list above (the module's kInside*): the place's contents, a row each (and each section's heading) in the host's own scroll
     # region under the panel's header; the map's drags held as the drawers' are
     IX, IY, IW = cx, MAP[1] + 114, cw
-    IH, IHEAD, IROW, IMAX = cy - 48 - 8 - IY, 64, 72, 48
+    IH, IHEAD, IROW, IMAX = cy - BAR - 8 - IY, 76, 80, 48
     widgets.append({"type": "image", "rect": [IX, IY, IW, IH], "src_bind": "ffr.map.in_src", "need_bind": "ffr.map.in_open"})
     # a list that fits: the panel as tall as its rows, at the foot of the square (the module draws them in it); its drags held there.
     # A row tapped (the module finds it from the point): its floor's preview
@@ -194,7 +224,7 @@ def main():
             rows.update(on_tap="mrow", payload="{i}")
         widgets.append(rows)
         widgets.append({"type": "image", "rect": [hx, HY, HW, HH], "src_bind": f"ffr.map.{key}h_src", "need_bind": f"ffr.map.{key}"})
-        widgets.append(tap([hx - 4 if i else hx, HY - 4, HW + 4, HH + 8], f"drawer{i}", f"ffr.map.{key}", haptic="light"))
+        widgets.append(tap([hx - 6 if i else hx, HY - 24, HW + 6, HH + 48], f"drawer{i}", f"ffr.map.{key}", haptic="light"))
     # The map's two switches above Home (ffr_pages.h kToggle*), each a persisted flag (on: its markers hidden, the module publishes
     # none of them): Quests (the objectives, the quest givers, the edge arrows), under it Interactive (the minimap's icons, the people,
     # the world's pins, spots and circles). Both on: the player and the land alone.
@@ -221,7 +251,7 @@ def main():
     # The Search button left of Spoilers, and its panel over the map's left while open (ffr_map_search.h kSearch*): one picture
     # with its own keyboard, the module hit-testing the tap point (the host has no text input). It holds the map's drags.
     SB_X = SPB_X - 98
-    SR_X, SR_Y, SR_W, SR_H = MAP[0] + 16, MAP[1] + 16, 944, 792
+    SR_X, SR_Y, SR_W, SR_H = MAP[0] + 16, MAP[1] + 8, 944, 808
     actions["search"] = {"kind": "module", "action": "search", "argument": 0}
     actions["stap"] = {"kind": "module", "action": "stap", "argument": "$payload"}
     widgets.append({"type": "image", "rect": [SB_X, SPB_Y, MS, MS], "src_bind": "ffr.map.search_btn_src", "need_bind": "ffr.map.search"})
@@ -229,6 +259,9 @@ def main():
     widgets.append({"type": "image", "rect": [SR_X, SR_Y, SR_W, SR_H], "src_bind": "ffr.map.search_src", "need_bind": "ffr.map.search_open"})
     widgets.append({"type": "rect", "rect": [SR_X, SR_Y, SR_W, SR_H], "color": "#00000000", "need_bind": "ffr.map.search_open", "input_block": True})
     widgets.append(tap([SR_X, SR_Y, SR_W, SR_H], "stap", "ffr.map.search_open", payload="$tap", haptic="light"))
+    # the key under the finger, large, over it (SearchKeyPop: kSearchPopW, kSearchPopH, its place relative to the panel)
+    widgets.append({"type": "image", "rect": [SR_X, SR_Y, 140, 156], "src_bind": "ffr.map.skey_src", "src_hold": False, "need_bind": "ffr.map.skey",
+                    "x_bind": "ffr.map.skey_x", "y_bind": "ffr.map.skey_y"})
     # The battle page (the whole screen below the header): the module hit-tests the tap point against the layout it drew
     actions["btap"] = {"kind": "module", "action": "btap", "argument": "$payload"}
     widgets.append(tap([0, HEADER_H, W, H - HEADER_H], "btap", "ffr.battle_menu", payload="$tap"))
@@ -247,7 +280,7 @@ def main():
     # of 1 px (ffr.dlog.h: its height) so that the module's follow (ffr.dlog.follow, its last pixel while the window follows the log)
     # keeps the newest line in view, and Latest or the opening of the tab (ffr.dlog.reset) starts it again there; fling and a bar.
     # The first strip's tap is Earlier (the module refuses the others). Latest floats over the region's foot while scrolled up.
-    DLOG_Y, DLOG_STRIP, DLOG_MAX, LATEST_Y, LATEST_H = HEADER_H + 6, 128, 512, TAB_Y - 86, 76
+    DLOG_Y, DLOG_STRIP, DLOG_MAX, LATEST_Y, LATEST_H = HEADER_H + 6, 128, 512, TAB_Y - 106, 100
     actions["dearlier"] = {"kind": "module", "action": "dearlier", "argument": "$payload"}
     actions["dlatest"] = {"kind": "module", "action": "dlatest", "argument": 0}
     widgets.append({"type": "image", "rect": [0, DLOG_Y, W, DLOG_STRIP], "src_bind": "ffr.dlog.{i}", "need_bind": "ffr.dialog",
@@ -269,14 +302,12 @@ def main():
     # touch before it computes the values that read the scroll offset this tick, so to it the button would still be hidden.)
     LATEST_TAP = [(W - LATEST_W) // 2, LATEST_Y - 4, LATEST_W, LATEST_H - 4]
     widgets.append({"type": "rect", "rect": LATEST_TAP, "color": "#00000000", "need_bind": "ffr.dialog", "input_block": True})
-    widgets.append(tap(LATEST_TAP, "dlatest", "ffr.dlog.latest", haptic="light"))
+    widgets.append(tap(LATEST_TAP, "dlatest", "ffr.dlog.latest", haptic="light", roll=False))
     CATS = [0, 1, 4, 2, 3]  # kItemTabs: Items, Equipment, Visions, Key Items, Artifacts
     tw = (W - 60) // len(CATS)
     for i, cat in enumerate(CATS):
         actions[f"cat{i}"] = {"kind": "module", "action": "cat", "argument": cat}
-        widgets.append(tap([30 + i * tw, 128, tw, 76], f"cat{i}", "ffr.items"))
-    actions["scroll_down"] = {"kind": "module", "action": "scroll", "argument": 1}
-    actions["scroll_up"] = {"kind": "module", "action": "scroll", "argument": -1}
+        widgets.append(tap([30 + i * tw, 128 - TAP_PAD, tw, 76 + 2 * TAP_PAD], f"cat{i}", "ffr.items"))
     # Below the categories, the module hit-tests the tap (its layout changes with the category: the party's cards, the equipment's
     # members and slots)
     actions["itap"] = {"kind": "module", "action": "itap", "argument": "$payload"}
@@ -308,13 +339,13 @@ def main():
     # one module picture per row (kDexRowH), its tap naming its row; the region's rows are 1 px (ffr.dex.h: its height), so that a
     # jump (a reset of the region, then the follow target, the module's DexJumpTarget) sets its exact offset; fling and a bar.
     # Above it, a tab per sort (kDexTabY, kDexTabW, kDexTabH), then the filters and the count (kDexInfoY, kDexInfoH)
-    DEX_X, DEX_W, DEX_TAB_Y, DEX_TAB_W, DEX_TAB_H, DEX_INFO_H = 30, 500, 132, 125, 64, 64
+    DEX_X, DEX_W, DEX_TAB_Y, DEX_TAB_W, DEX_TAB_H, DEX_INFO_H = 30, 500, 132, 125, 76, 76
     DEX_LIST_Y = DEX_TAB_Y + DEX_TAB_H + 8 + DEX_INFO_H + 8
     DEX_LIST_H, DEX_ROW_H, DEX_MAX_ROWS = TAB_Y - 16 - DEX_LIST_Y, 84, 640
     actions["drow"] = {"kind": "module", "action": "drow", "argument": "$payload"}
     # Its rail on the left (kDexRailW, kDexRailH): a cell per group shown, in its own scroll region (the groups may outgrow it); a tap
     # jumps the list to the group's header (the module's follow, as above), then the finger has the list again
-    RAIL_W, RAIL_H = 88, 68
+    RAIL_W, RAIL_H = 88, 80
     actions["drail"] = {"kind": "module", "action": "drail", "argument": "$payload"}
     widgets.append({"type": "image", "rect": [DEX_X, DEX_LIST_Y, RAIL_W, RAIL_H], "src_bind": "ffr.dex.rail{i}", "src_hold": False,
                     "need_bind": "ffr.dex.races", "repeat": 32, "repeat_bind": "ffr.dex.rails", "repeat_dy": RAIL_H,
@@ -344,16 +375,15 @@ def main():
         widgets.append(tap([DEX_X + i * DEX_TAB_W, DEX_TAB_Y, DEX_TAB_W, DEX_TAB_H], f"dsort{i}", "ffr.bestiary", haptic="light"))
     # The quests: the journal's tabs, its list and the chosen quest's Track, hit-tested by the module
     actions["qtap"] = {"kind": "module", "action": "qtap", "argument": "$payload"}
-    # (the list on the left scrolls with a swipe on it, the chosen quest's detail scrolls in the host's own region)
+    # (the list on the left scrolls with a swipe on it, which the module makes out: StepTouch; the chosen quest's detail scrolls in the host's own region)
     QX = 30 + 540 + 20
     actions["qtapd"] = {"kind": "module", "action": "qtapd", "argument": "$payload"}
-    widgets.append(tap([0, 128, QX, TAB_Y - 128], "qtap", "ffr.quests", payload="$tap",
-                       on_swipe_up="scroll_down", on_swipe_down="scroll_up"))
+    widgets.append(tap([0, 128 - TAP_PAD, QX, TAB_Y - 128 + TAP_PAD], "qtap", "ffr.quests", payload="$tap"))
     # the right part of the journal's tabs (Side, from x 590): its own area, as the detail region below takes the rest of that side
     actions["qtapc"] = {"kind": "module", "action": "qtapc", "argument": "$payload"}
-    widgets.append(tap([QX, 128, W - QX, 76], "qtapc", "ffr.quests", payload="$tap"))
+    widgets.append(tap([QX, 128 - TAP_PAD, W - QX, 76 + 2 * TAP_PAD], "qtapc", "ffr.quests", payload="$tap"))
     # Track, under the quest's detail (ffr_pages.h kQuestTrackY, kQuestTrackH)
-    widgets.append(tap([QX, 866, W - QX, 76], "qtapd", "ffr.quests", payload="$tap"))
+    widgets.append(tap([QX, 866 - TAP_PAD, W - QX, 76 + 2 * TAP_PAD], "qtapd", "ffr.quests", payload="$tap"))
     # The quest's detail (its name, place and story): one picture in 128 px strips that the host scrolls itself, under the finger,
     # with its own fling and bar (ffr_pages.h kQuestDoc*: x 590, y 230, w 620, h 596). A new quest starts at the top (ffr.qtext_id).
     widgets.append({"type": "image", "rect": [590, 230, 620, 128], "src_bind": "ffr.qtext.{i}", "need_bind": "ffr.quests",
@@ -371,10 +401,8 @@ def main():
              "icon_src_bind": "ffr.map.icon{i}.src", "size": 52}
     dots = {"group": "dot", "count": MAX_DOTS, "x": "ffr.map.dot{i}.x", "y": "ffr.map.dot{i}.y",
             "icon_src_bind": "ffr.map.dot{i}.src", "size": 52}  # (first: under the icons)
-    islands = [{"group": f"isl{c}", "count": ISLANDS_PER_CLASS, "x": f"ffr.map.isl{c}_{{i}}.x", "y": f"ffr.map.isl{c}_{{i}}.y",
-                "icon_src_bind": f"ffr.map.isl{c}_{{i}}.src", "size_world": size} for c, size in enumerate(ISLAND_SIZES)]
-    # the world map's detail tiles, over the islands (the module draws the islands smoothed once the view magnifies their captures,
-    # and the islands' own pictures go): one group per level, each tile a square of WORLD_N / 2^level
+    # the world map's land, in tiles the module draws from the islands' captures, smoothed for the zoom: one group per level, each
+    # tile a square of WORLD_N / 2^level
     tiles = [{"group": f"wt{lv}_", "count": TILES_PER_LEVEL, "x": f"ffr.map.wt{lv}_{{i}}.x", "y": f"ffr.map.wt{lv}_{{i}}.y",
               "icon_src_bind": f"ffr.map.wt{lv}_{{i}}.src", "size_world": WORLD_N / 2 ** lv} for lv in TILE_LEVELS]
     # the objectives (the game's marked quest target in gold, the side quests in progress in blue), over the other icons, in
@@ -386,6 +414,8 @@ def main():
     # each place's name, in a tag under its pin (a square picture centred on the pin; drawn before the pins, never tapped)
     names = {"group": "lmn", "count": MAX_MARKS, "x": "ffr.map.lmn{i}.x", "y": "ffr.map.lmn{i}.y",
              "icon_src_bind": "ffr.map.lmn{i}.src", "size": 320}
+    short_names = {"group": "tag", "count": MAX_MARKS, "x": "ffr.map.tag{i}.x", "y": "ffr.map.tag{i}.y",
+                   "icon_src_bind": "ffr.map.tag{i}.src", "size": 224}  # (kTagSmall: most names, in a smaller picture)
     # the world map's own spots (the espers' dwellings, the story's marked points and doors, the airship), each in the game's own
     # icon, under the places' pins
     dwellings = {"group": "esp", "count": MAX_DWELLINGS, "x": "ffr.map.esp{i}.x", "y": "ffr.map.esp{i}.y",
@@ -409,7 +439,7 @@ def main():
         "ffr_town": {"min": [-TOWN_PAD, 0], "max": [TOWN_N + TOWN_PAD, TOWN_N], "image": "module:ffr:blank",
                      "dynamic_markers": pulses + [dots, icons, marks, goal, arrow]},
         "ffr_world": {"min": [0, 0], "max": [WORLD_N, WORLD_N], "image": "module:ffr:blank",
-                      "dynamic_markers": islands + tiles + areas + pulses + [dwellings, names, marks, cursor, goal, arrow]},
+                      "dynamic_markers": tiles + areas + pulses + [dwellings, names, short_names, marks, cursor, goal, arrow]},
     }}
     # No module instance (another game build, a missing or failed library): a notice over the whole page, since the host
     # publishes module_ready / module_error and the module's own picture never arrives
@@ -426,6 +456,7 @@ def main():
     quest_areas = [w["rect"] for w in widgets if w.get("on_tap", "").startswith("qtap")]
     for px, py in [(325, 166), (915, 166), (100, 300), (W - 100, 900)]:
         assert any(x <= px < x + w and y <= py < y + h for x, y, w, h in quest_areas), f"no Quests tap area at {px},{py}"
+    widgets = finger(widgets, actions, derived)
     manifest = {
         "format": 1,
         "title_id": "0100606026F12000",
