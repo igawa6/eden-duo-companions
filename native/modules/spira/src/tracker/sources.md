@@ -54,6 +54,22 @@ Chapter 5 never proves that its own side missions or the ending are complete.
 The story percentage can carry over to another playthrough and cannot prove
 these milestones.
 
+## Capture records
+
+The PS2 [capture query](https://github.com/khasinski/final-fantasy-x-decomp/blob/feb2b4989b9ccd04b8f8478f1a3b35affce04255/src/game/atel/atel_event.c#L1510)
+explains the history index. The remaster [save layout](https://github.com/fahrenheit-crew/fahrenheit/blob/c649d2906c51db5f647f0d63c33a7e1bafea777c/src/core/ffx/savedata.cs#L346)
+locates the counts. [Farplane's area list](https://github.com/topher-au/Farplane/blob/943b2c77cee47e06237a99286dd207480b561183/FFX/Values/MonsterArenaData.cs#L33-L186)
+helps check the relation between counters and areas. The 102 entries skip
+indices 43 and 59 and keep the two Gemini records separate. The Journal
+uses its original area order, with Calm Lands first.
+
+For X-2, Fahrenheit documents the [recruit and trap records](https://github.com/fahrenheit-crew/fahrenheit/blob/c649d2906c51db5f647f0d63c33a7e1bafea777c/src/core/ffx2/savedata.cs#L229-L280),
+[actor slots and sizes](https://github.com/fahrenheit-crew/fahrenheit/blob/c649d2906c51db5f647f0d63c33a7e1bafea777c/src/core/ffx2/plysave.cs),
+and [cup flags and entry counts](https://github.com/fahrenheit-crew/fahrenheit/blob/c649d2906c51db5f647f0d63c33a7e1bafea777c/src/core/ffx2/savedata.cs#L80-L120).
+[Farplane's trap panel](https://github.com/topher-au/Farplane/blob/943b2c77cee47e06237a99286dd207480b561183/FFX2/EditorPanels/CreatureTrapping.xaml.cs#L91)
+identifies the pod types. These are read-only observations. A cup entry
+does not imply a win. The roster covers currently recruited creatures.
+
 ## Local checks
 
 From the project root, compile the standalone tests with assertions enabled.

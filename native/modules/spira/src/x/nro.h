@@ -28,7 +28,8 @@ public:
 
     // Finds the program with this full ID, independent of the collection
     // launcher's main build. Any other loaded program is passed over.
-    bool sample(const EdenDsmodHostApi& host, const uint8_t (&id)[32]) {
+    bool sample(const EdenDsmodHostApi& host, const uint8_t (&id)[32],
+                const NroData* previous = nullptr) {
         if (!host.main_base || !host.is_mapped || !host.read_memory ||
             host.main_size > UINT64_MAX - host.main_base) {
             clear();
@@ -47,6 +48,11 @@ public:
             first_ = last_ = 0;
             image_ = bss_ = 0;
         }
+        // The collection can reuse the other game's mapping. Treat the
+        // old location only as a hint. Its header, build ID and writable
+        // range must all verify anew before exposing any program data.
+        if (previous && previous->main_ == main_ && previous->module_ != module_ &&
+            previous->module_ && header(host, previous->module_, id)) return true;
         const uint64_t main_end = main_ + host.main_size;
         const uint64_t heap_lo = host.get_heap_begin ? host.get_heap_begin(host.userdata) : 0;
         const uint64_t heap_hi = host.get_heap_end ? host.get_heap_end(host.userdata) : 0;

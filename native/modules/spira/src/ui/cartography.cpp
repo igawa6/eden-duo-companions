@@ -185,12 +185,12 @@ void paint(Canvas& c,const Chart& m){
     Field field;
     field.draw_path(m,kind);
     field.weather(kind,world?0u:scatter(unsigned(m.area()+1)));
-    const bool rose=m.x2();
-    const Color sea=rose?0x22235c:0x0d315b;
-    const Color mid=rose?0x2a6294:0x1c709d;
-    const Color shoal=rose?0x69c3d5:0x63ddda;
-    const Color dark=rose?0x44376a:0x344a74;
-    const Color mist=rose?0xd9c2d5:0xc4d5e3;
+    const bool sequel=m.x2();
+    const Color sea=sequel?0x172452:0x0d315b;
+    const Color mid=sequel?0x25588e:0x1c709d;
+    const Color shoal=sequel?0x86bad7:0x63ddda;
+    const Color dark=sequel?0x283452:0x304671;
+    const Color mist=sequel?0xc7c9c8:0xb8cbdc;
     for(int j=0;j<height;++j){
         auto* row=c.pixels.data()+(j+top)*W+left;
         const auto* base=field.cells.data()+j/2*Field::w;
@@ -212,7 +212,10 @@ void paint(Canvas& c,const Chart& m){
                 if(w<.7f)water=blend(water,0xc0ffff,int(74*(1-w/.7f)));
             }
             Color color=water;
-            if(z>=0)color=earth(z,shade,fine,kind,float(i),float(j));
+            if(z>=0){
+                color=earth(z,shade,fine,kind,float(i),float(j));
+                if(sequel)color=blend(color,0xecc580,31);
+            }
             if(std::fabs(z)<1.2f)color=blend(color,0xfff0c8,int((1.2f-std::fabs(z))*176));
             // Cloud banks never contain undiscovered map labels, facility
             // markers or roads, even if their edges happen to be translucent.
@@ -253,8 +256,9 @@ void compass(Canvas& c,int x,int y,int r,Color brass){
 }
 void engrave(Canvas& c,bool world,const Palette& p){
     const int l=left,t=top,r=l+width-1,b=t+height-1;
-    for(int i=1;i<16;++i)c.fill(l+width*i/16,t,1,height,0xb4edff,i%4?28:48);
-    for(int j=1;j<8;++j)c.fill(l,t+height*j/8,width,1,0xb4edff,j%4?29:51);
+    const Color line=p.sequel?0xffe4b2:0xb4edff;
+    for(int i=1;i<16;++i)c.fill(l+width*i/16,t,1,height,line,i%4?28:48);
+    for(int j=1;j<8;++j)c.fill(l,t+height*j/8,width,1,line,j%4?29:51);
     for(int x=l+10;x<r;x+=14){
         int tick=(x-l-10)%70?4:8;
         c.fill(x,t,1,tick,p.mist,166);c.fill(x,b-tick,1,tick,p.mist,166);
@@ -276,16 +280,23 @@ void engrave(Canvas& c,bool world,const Palette& p){
         float z=96+94*k;
         c.arc(cx,cy,z,z,-89,0,1,p.edge,40);
     }
-    compass(c,cx,cy,world?43:36,0xffedc0);
+    const int radius=world?43:36;
+    if(p.sequel){
+        for(int k=0;k<4;++k){
+            c.arc(cx,cy,radius+7,radius+7,k*90+9,k*90+81,2.6f,0x1c202b,168);
+            c.arc(cx,cy,radius+7,radius+7,k*90+9,k*90+81,1.2f,0xffdc8b,217);
+        }
+    }
+    compass(c,cx,cy,radius,p.sequel?0xffdb8e:0xffedc0);
 }
 void route(Canvas& c,Point a,Point b,bool city){
-    // A thin gold trace links visited stops. Keep the relief visible even
-    // where a number of routes converge on the same entrance.
+    // Muted links stay in the background. The gold route is drawn after
+    // this cache is restored because the player's selection can change.
     const float ax=left+a.x,ay=top+a.y,bx=left+b.x,by=top+b.y;
     c.line(ax,ay+1.5f,bx,by+1.5f,9.f,0x081b36,111);
     c.line(ax,ay,bx,by,7.f,city?0x153450:0x29344b,244);
-    c.line(ax,ay,bx,by,3.8f,city?0x91fff6:0xffcf71,242);
-    c.line(ax,ay-.7f,bx,by-.7f,1.f,0xfff6dd,204);
+    c.line(ax,ay,bx,by,3.3f,city?0x91fff6:0xbdd1ee,183);
+    c.line(ax,ay-.7f,bx,by-.7f,1.f,0xeaffff,138);
 }
 
 void district(Canvas& c,Point a,Land type,int id,bool single,std::string_view name){

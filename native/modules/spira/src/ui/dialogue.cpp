@@ -139,13 +139,13 @@ void View::dialogue(const Journal& j,const Host* host) {
         range+=" of "+std::to_string(total);
     }
     label(host,body31,301,214,range,258);
-    if (j.x2) panel(c,p,585,170,267,65,book.saved_only,true);
+    if (j.x2) block(host,585,170,267,65,book.saved_only);
     else if (!overlay(menu,host,c.pixels.data(),W,H,{585,170,267,65},Overlay::Strip))
         plate(c,585,170,267,65,book.saved_only);
     ribbon(c,623,202,book.saved_only,p.mist);
     const auto toggle=book.saved_only?"ALL LINES":"SAVED  "+std::to_string(book.saved_count());
     label(host,strong26,746,212,toggle,184,book.saved_only?gold:white,Center);
-    if (j.x2)panel(c,p,892,170,299,65,false,true);
+    if (j.x2)block(host,892,170,299,65,false);
     else if (!overlay(menu,host,c.pixels.data(),W,H,{892,170,299,65},Overlay::Strip))
         plate(c,892,170,299,65);
     label(host,strong26,915,212,"AUTO OPEN",171,p.mist);
@@ -153,7 +153,7 @@ void View::dialogue(const Journal& j,const Host* host) {
     for (int i=0;i<3;i++) {
         const int x=i==0?43:i==1?444:846;
         const bool enabled=i==0?book.previous():i==1?book.older!=0:!live;
-        if (j.x2)panel(c,p,x,850,348,82,enabled&&i==2,true);
+        if (j.x2)block(host,x,850,348,82,enabled&&i==2);
         else if (!overlay(menu,host,c.pixels.data(),W,H,{x,850,348,82},Overlay::Strip))
             plate(c,x,850,348,82,enabled&&i==2);
         label(host,strong32,x+174,902,i==0?"Earlier":i==1?"Later":"Latest",170,

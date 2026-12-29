@@ -25,10 +25,28 @@ struct Outfit {
     static Box slot(int i){return {43,475+i*130,502,130};}
     static Box filter(int i){return i?Box{1012,419,185,56}:Box{877,419,135,56};}
     static Box row(int i){return {556,475+81*i,641,81};}
+    static constexpr Box compare{556,419,321,56};
+    static constexpr Box back{43,253,270,94};
+    static constexpr Box previous{877,253,120,94};
+    static constexpr Box next{1077,253,120,94};
+
+    // Owned puts the equipped piece first. Only alternatives belong
+    // in the comparison carousel, including separately worn copies.
+    int first_alternative(int slot) const {
+        return count&&choices[0]==worn[slot]?1:0;
+    }
     int selected() const {return focus<0?-1:choices[focus];}
     int pages() const {return count?(count+3)/4:1;}
     int page() const {return focus<0?0:focus/4;}
     int visible() const {return count-page()*4<4?count-page()*4:4;}
+};
+
+// Compare effect IDs, even if duplicate effects occupy different slots.
+// Empty sockets are counted separately and never treated as abilities.
+struct AbilityPair {
+    bool shared[2][4]{};
+    int different[2]{},empty[2]{};
+    AbilityPair(const loadout::Gear* equipped,const loadout::Gear& candidate);
 };
 
 // This is a local cursor. No inventory action changes a party member or save.
@@ -36,13 +54,15 @@ struct Loadout {
     int section=0; // 0 items, 1 equipment, 2 battle report
     int selection[2]{0,-1}; // Inventory indices, before equipment filters.
     int wearer=-1,slot=0;
-    bool bag_only=false;
+    bool bag_only=false,comparing=false;
     int report_page=0;
+    int report_age=0; // Zero is the latest completed fight.
     bool latest=false;
 
     Outfit outfit(const Journal&) const;
     bool pick(const Journal&,int64_t payload);
     bool can_switch(const Journal&) const;
+    bool can_recall(const Journal&,int direction) const;
     const BattleReport* report(const Journal&) const;
     int pages(const Journal&) const;
     int page(const Journal&) const;

@@ -45,7 +45,7 @@ void distance(const std::vector<int>& mask,std::vector<int>& value){
 atlas::Point RoomArt::project(atlas::FloorPoint p)const{
     return {int(std::lround(offset_x+p.x*zoom)),int(std::lround(offset_y+p.y*zoom))};
 }
-void RoomArt::build(Canvas& c,bool rose){
+void RoomArt::build(Canvas& c,bool sequel){
     int l=1000,t=1000,r=0,b=0;
     for(int i=0;i<plan.count;++i){
         const auto& f=plan.triangles[i];
@@ -64,9 +64,9 @@ void RoomArt::build(Canvas& c,bool rose){
         triangle(mask,project(tri.a),project(tri.b),project(tri.c));
     }
     distance(mask,delta);
-    const auto deep=rose?0x160e32:0x091636,sea=rose?0x51316d:0x164f61;
-    const auto low=rose?0x664777:0x21676e,high=rose?0xc6a2c8:0x78c6ba;
-    const auto edge=rose?0xffdada:0xe0fff1,foam=rose?0xe0a2dc:0x7fdbda;
+    const auto deep=sequel?0x111521:0x0b1539,sea=sequel?0x334972:0x235478;
+    const auto low=sequel?0x515769:0x2b617e,high=sequel?0xe3dabb:0x8ccfcf;
+    const auto edge=sequel?0xffe6a8:0xd6fff6,foam=sequel?0xd9b77a:0x7fcfef;
     // The player's top-down geometry sits on a dark menu-coloured panel.
     // Fine survey lines fade toward the sides and never represent exits.
     for(int y=0;y<height;++y){
@@ -89,10 +89,12 @@ void RoomArt::build(Canvas& c,bool rose){
                 if(d<6)hue=blend(hue,edge,260-d*41);
                 if(d>=36&&d<=38)hue=blend(hue,foam,54);
             }
-            if((x-width/2)%48==0||(y-height/2)%48==0)
-                hue=blend(hue,edge,mask[i]?28:19);
-            if((x-width/2)%192==0||(y-height/2)%192==0)
-                hue=blend(hue,edge,mask[i]?20:22);
+            const int dx=std::abs(x-width/2),dy=std::abs(y-height/2);
+            if(dx%48==0||dy%48==0)hue=blend(hue,edge,mask[i]?22:18);
+            if(dx%192==0||dy%192==0){
+                const bool tick=(dx%192==0?(dy+5)%48:(dx+5)%48)<=10;
+                hue=blend(hue,edge,tick?66:19);
+            }
             dest[x]=pixel(hue);
         }
     }

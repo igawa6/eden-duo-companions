@@ -25,7 +25,8 @@ public:
     bool program_loaded() const {
         return module_.image_bytes() == image_size && module_.end() - module_.begin() == data_size;
     }
-    bool sample(const EdenDsmodHostApi& host, Frame& out, bool with_loadout = false);
+    bool sample(const EdenDsmodHostApi& host, Frame& out, bool with_loadout = false,
+                const NroData* previous = nullptr, bool with_captures = false);
 
 private:
     NroData module_;

@@ -1,5 +1,6 @@
 // Synthetic values for checking the interface without a game or a handheld.
 #include "ui/view.h"
+#include "profile_sample.h"
 #include <fstream>
 #include <string>
 #include <iostream>
@@ -34,6 +35,7 @@ int main(int argc,char** argv){
     x.party[1]={"Yuna",nullptr,481,512,67,84,38,true};
     x.party[2]={"Auron",nullptr,156,1030,15,33,100,true};
     x.count=3;
+    x.party[0].growth=demo::example(0);
     j.observe(x);
     x.party[0].hp=395;x.party[1].hp=512;x.party[1].mp=53;
     j.observe(x);
@@ -168,12 +170,23 @@ int main(int argc,char** argv){
         auto home=panel;
         home.act("tab",5);
         render(which+"home",home);
+        home.act("tab",2);home.act("group",2);home.act("goal",0);
+        render(which+"pinned",home);
+        home.act("tab",5);render(which+"goal",home);
         render(which+"items",panel);
         auto status=panel;
         status.act("tab",0);status.act("member",0);
         render(which+"status",status);
+        if(!sequel){
+            status.act("profile",1);
+            render(which+"growth",status);
+            status.act("profile",2);
+            render(which+"modes",status);
+        }
         panel.act("loadout",1);
         render(which+"gear",panel);
+        panel.loadout.pick(panel,(int64_t(670)<<32)|194);
+        render(which+"compare",panel);
         f.mode=Mode::Battle;
         panel.observe(f);
         for(int sec=0;sec<18;++sec){
@@ -188,6 +201,10 @@ int main(int argc,char** argv){
         f.mode=Mode::Battle;panel.observe(f);
         panel.act("fight",1);
         render(which+"latest",panel);
+        ++f.play_seconds;f.party[0].hp-=10;panel.observe(f);
+        f.mode=Mode::Field;panel.observe(f);
+        panel.act("recall",1);
+        render(which+"archive",panel);
     }
     std::sort(elapsed.begin(),elapsed.end());
     std::cout<<"Median redraw "<<elapsed[elapsed.size()/2]<<" ms on this host\n";

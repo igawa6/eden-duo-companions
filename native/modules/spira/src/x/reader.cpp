@@ -1,6 +1,7 @@
 #include "reader.h"
 #include "loadout/read.h"
 #include "dialogue/window.h"
+#include <algorithm>
 #include <cstddef>
 #include <cstring>
 
@@ -12,7 +13,7 @@ constexpr size_t party = 0x3d58, primers = 0x3d10, gil = 0x3d48, config = 0x3d0c
 constexpr dialogue::Window event_line{0x393acea0, 0x1e0, 0x98, 0, true, live_offset + 0x634c};
 constexpr size_t clock_offset = 0xbc, story = 0xbec;
 constexpr size_t actors = 0x55cc, stride = 0x94, cap = 0x3a;
-constexpr size_t normal = 7, records = 8;
+constexpr size_t normal = Progress::heroes, records = 8;
 static_assert(live_offset + actors + records * stride <= data_size);
 constexpr const char* names[records] = {
     "Tidus", "Yuna", "Auron", "Kimahri", "Wakka", "Lulu", "Rikku", "Seymour"
@@ -30,6 +31,34 @@ bool health(const uint8_t* p) {
     return hp > 0 && hp <= 99999 && mp <= 9999 &&
            dword(p + 0x1c) <= hp && dword(p + 0x20) <= mp &&
            p[cap] == 100 && p[0x39] <= p[cap];
+}
+
+// Use only bytes already sampled for HP/MP. Optional fields can be in
+// transition while the party is valid. Do not discard the formation or
+// carry results forward from a previous save when a check fails.
+Progress read_progress(unsigned id, const uint8_t* p) {
+    Progress out;
+    if (id >= normal) return out;
+    out.hero = uint8_t(id);
+    std::copy_n(p + 0x2f, out.stats.size(), out.stats.begin());
+    const uint32_t total = dword(p + 0x14), carried = dword(p + 0x18);
+    if (p[0x3b] <= 99 && p[0x3c] <= 101 && total <= Progress::ap_limit && carried <= total) {
+        out.levels = int8_t(p[0x3b]);
+        out.spent = p[0x3c];
+        out.total = total;
+        out.carried = carried;
+    }
+    // The tail of the 20-entry table is for unused modes and summons.
+    // A counter can reach zero before the learned bit is awarded.
+    const uint32_t learned = dword(p + 0x88);
+    if (p[0x38] < Progress::modes && (learned & (1u << p[0x38])) &&
+        !(learned >> Progress::modes)) {
+        out.drive = int8_t(p[0x38]);
+        out.learned = learned;
+        for (unsigned i = 0; i < Progress::modes; ++i)
+            out.remaining[i] = word(p + 0x60 + 2 * i);
+    }
+    return out;
 }
 
 struct FieldInfo {
@@ -105,25 +134,45 @@ bool equipment(const Read& read, const uint8_t* players, Frame& frame) {
 }
 
 void inventory(const EdenDsmodHostApi& h, uint64_t address, Frame& frame,
-               const uint8_t* players, const uint8_t* lineup, uint32_t phase) {
+               const uint8_t* players, const uint8_t* lineup, uint32_t phase,
+               bool with_loadout, bool with_captures) {
     const auto read = [&](size_t offset, void* data, size_t size) {
         constexpr auto span = actors + records * stride;
         return offset < span && size <= span - offset &&
                h.read_memory(h.userdata, address + offset, data, size);
     };
-    loadout::read_detail::items<112>(read, 0x3ecc, frame.loadout);
-    frame.loadout.gear_known = equipment(read, players, frame);
+    if (with_loadout) {
+        loadout::read_detail::items<112>(read, 0x3ecc, frame.loadout);
+        frame.loadout.gear_known = equipment(read, players, frame);
+    }
+    if (with_captures) {
+        // The arena menu order differs from the capture counter order.
+        // Two unused indices are skipped by the catalog.
+        uint8_t counts[captures::Arena::span];
+        if (loadout::read_detail::stable(read, 0x420c, counts)) {
+            auto& arena = frame.arena;
+            arena.known = true;
+            for (int i = 0; i < arena.span; ++i) {
+                if (i == 43 || i == 59) continue;
+                if (counts[i] > 10) { arena = {}; break; }
+                arena.counts[i] = counts[i];
+            }
+        }
+    }
     // A load or combat transition can replace otherwise valid tables.
     uint8_t ids[20], room[2], event[2], current[4];
     if (!read(party, ids, sizeof ids) || std::memcmp(ids, lineup, sizeof ids) ||
         !read(0, room, sizeof room) || word(room) != frame.location ||
         !read(story, event, sizeof event) || word(event) != frame.story ||
         !h.read_memory(h.userdata, address - 0x30, current, sizeof current) ||
-        dword(current) != phase) frame.loadout = {};
+        dword(current) != phase) {
+        frame.loadout = {};
+        frame.arena = {};
+    }
 }
 
 bool field(const EdenDsmodHostApi& h, uint64_t address, Frame& value, FieldInfo& info,
-           bool with_loadout) {
+           bool with_loadout, bool with_captures) {
     // The caller bounds the span against its guest mapping. The SDK can fail a
     // read when the guest unmaps memory between consecutive samples.
     uint8_t players[records * stride], common[party + 20 - config];
@@ -185,11 +234,13 @@ bool field(const EdenDsmodHostApi& h, uint64_t address, Frame& value, FieldInfo&
         m.max_hp = dword(p + 0x24);
         m.max_mp = dword(p + 0x28);
         m.gauge = p[0x39];
+        m.growth = read_progress(who, p);
         if (!m.hp) m.status = "KO";
     }
     if (!value.count || !value.party[0].active) return false;
     info.settings = dword(common);
-    if (with_loadout) inventory(h, address, value, players, lineup, info.phase);
+    if (with_loadout || with_captures)
+        inventory(h, address, value, players, lineup, info.phase, with_loadout, with_captures);
     // A past member can speak on screen after leaving the formation.
     // Never add them to the roster on this evidence alone.
     for (size_t id = 0; id < records; ++id)
@@ -251,13 +302,14 @@ void battle(const EdenDsmodHostApi& h, const NroData& module, Frame& frame) {
 }
 } // namespace
 
-bool Reader::sample(const EdenDsmodHostApi& h, Frame& out, bool with_loadout) {
-    if (!module_.sample(h, program_id) || !program_loaded())
+bool Reader::sample(const EdenDsmodHostApi& h, Frame& out, bool with_loadout,
+                    const NroData* previous, bool with_captures) {
+    if (!module_.sample(h, program_id, previous) || !program_loaded())
         return false;
 
     Frame next;
     FieldInfo info;
-    if (!field(h, module_.begin() + live_offset, next, info, with_loadout)) return false;
+    if (!field(h, module_.begin() + live_offset, next, info, with_loadout, with_captures)) return false;
     if (info.phase == 8) battle(h, module_, next);
     // The event caption window is separate from the script data. Only
     // the selected page of an open window can enter dialogue history.

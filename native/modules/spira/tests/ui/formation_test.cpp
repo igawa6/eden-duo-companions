@@ -4,6 +4,65 @@
 using namespace spira;
 using namespace spira::ui;
 
+static void sequel_formation(View& view,int count){
+    Frame f;
+    f.game=Game::X2;
+    f.mode=Mode::Field;
+    f.chapter=1;
+    f.count=count;
+    f.party[0]={"Rikku","Thief",342,342,40,52,-1,true,8};
+    f.party[1]={"Paine","Warrior",362,444,29,51,-1,true,9};
+    f.party[2]={"Yuna","Songstress",0,99999,9999,9999,-1,true,99};
+    Journal j;
+    j.observe(f);
+    j.act("tab",0);
+    const auto field=view.paint(j).pixels;
+    f.mode=Mode::Battle;
+    j.observe(f);
+    const auto& battle=view.paint(j).pixels;
+    // The title changes. The entire formation, including portraits, roles,
+    // levels, both gauges and the footer, stays put.
+    assert(field!=battle);
+    assert(std::equal(field.begin()+153*W,field.end(),battle.begin()+153*W));
+
+    ++f.play_seconds;
+    f.party[0].hp-=104;
+    f.party[0].mp+=12;
+    f.party[1].hp+=72;
+    f.party[1].mp-=12;
+    f.party[2].hp=99999;
+    f.party[2].mp=0;
+    j.observe(f);
+    const auto changed=view.paint(j).pixels;
+    for(int tick=0;tick<13;++tick)j.observe(f);
+    const auto settled=view.paint(j).pixels;
+    for(int row=0;row<count;++row){
+        const int span=count==1?325:579;
+        const int top=253+span*row/count,end=253+span*(row+1)/count;
+        const int middle=(top+end)/2;
+        int text[2]{},bar[2]{};
+        for(int y=top;y<end;++y)for(int x=0;x<W;++x){
+            const auto i=y*W+x;
+            if(changed[i]==settled[i])continue;
+            // Flashes cannot cover the labels, current values or limits.
+            const int stat=y>=middle;
+            const int baseline=middle+(stat?1:-1)*(count==3?41:53);
+            if(y>=baseline+16){
+                assert(y<baseline+29&&x>=548&&x<1155);
+                ++bar[stat];
+            }else{
+                assert(y>=baseline-36&&y<baseline+10&&x>=623&&x<790);
+                ++text[stat];
+            }
+        }
+        assert(text[0]>100&&text[1]>100&&bar[0]>100&&bar[1]>100);
+    }
+    f.mode=Mode::Field;
+    j.observe(f);
+    const auto& returned=view.paint(j).pixels;
+    assert(std::equal(settled.begin()+153*W,settled.end(),returned.begin()+153*W));
+}
+
 int main(){
     View view;
     Journal j;
@@ -61,4 +120,5 @@ int main(){
     f.mode=Mode::Field;
     j.observe(f);
     assert(original!=view.paint(j).pixels);
+    for(int count:{1,2,3})sequel_formation(view,count);
 }

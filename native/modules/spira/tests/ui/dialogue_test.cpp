@@ -177,9 +177,10 @@ void bookmarks(Game game) {
     }
     assert(tap(3) && book.visible().size()==History::capacity);
     assert(book.visible().front().lines[0]=="Card 14.");
-    j.act("game",game==Game::X?1:0);
-    assert(!j.book().saved_count());
-    j.act("game",game==Game::X?0:1);
+    // A stale selector action cannot replace the current game's history.
+    assert(!j.act("game",game==Game::X?1:0));
+    assert(!j.books[game==Game::X].saved_count());
+    assert(j.book().saved_count()==History::capacity);
     assert(tap(-1));
     f.play_seconds=5;
     line("Starting over.");

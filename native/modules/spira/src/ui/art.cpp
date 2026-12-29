@@ -1,6 +1,36 @@
 #include "art.h"
+#include "icons/backdrop.h"
 
 namespace spira::ui {
+void formation_strip(Canvas& c,int x,int y,int w,int h,int seam,int slope,bool reserve) {
+    if(w<56||h<4)return;
+    const int right=x+w;
+    c.fill(x+2,y+3,w,h,0x101128,113);
+    for(int row=0;row<h;++row){
+        const int v=row*255/(h-1), shine=255-std::abs(255-2*v);
+        const Color violet=reserve?blend(0x242542,0x121327,v):
+                                    blend(0x373869,0x171935,v);
+        const Color silver=reserve?blend(0x2a2d4f,0x414467,shine):
+                                    blend(0xb4b9d1,0xe5e7f2,shine);
+        const int edge=std::clamp(seam+slope*row/(h-1),x+12,right-38);
+        const int yy=y+row;
+        // Let the menu paper show through each plate. Two thin, parallel
+        // bevels follow the same diagonal even where the row is compact.
+        c.fill(x,yy,edge-x,1,violet,reserve?218:184);
+        c.hgrad(edge-10,yy,10,1,pale,pale,0,68);
+        c.fill(edge,yy,3,1,pale,140);
+        c.fill(edge+3,yy,9,1,blend(violet,silver,128),224);
+        c.fill(edge+12,yy,2,1,white,139);
+        c.hgrad(edge+14,yy,17,1,blend(silver,white,58),silver,237,230);
+        c.fill(edge+31,yy,right-edge-31,1,silver,230);
+    }
+    c.grad(x,y,w,4,white,white,reserve?64:100,0);
+    c.fill(x,y,1,h,pale,131);
+    c.fill(right-1,y,1,h,ink,126);
+    c.fill(x,y+h-2,w,1,ink,122);
+    c.fill(x,y+h-1,w,1,ink,236);
+}
+
 namespace {
 // A fixed seed gives the same spray after every refresh.
 struct Scatter {
@@ -11,7 +41,7 @@ struct Scatter {
     }
 };
 }
-void backdrop(Canvas& c,bool x2,bool textured) {
+void backdrop(Canvas& c,bool x2,bool textured,const EdenDsmodHostApi* host) {
     const auto p=Palette::for_game(x2);
     Scatter rnd;
     if(!x2) {
@@ -30,53 +60,38 @@ void backdrop(Canvas& c,bool x2,bool textured) {
         c.grad(0,826,W,254,p.abyss,p.abyss,0,151);
         return;
     }
-    // The neutral stipple is the original X-2 menu backing. Tint it in layers
-    // to keep the grain visible behind the bright bands and quieter text.
-    c.grad(0,0,W,204,p.sky,p.horizon,textured?211:255);
-    c.grad(0,204,W,515,p.horizon,p.field,textured?211:255);
-    c.grad(0,719,W,H-719,p.field,p.abyss,textured?211:255);
-    c.disc(140,444,695,p.bloom,152,true);
-    {
-        // Loops, sweeping ribbons and a half-tone print from the sphere camera.
-        c.disc(1010,113,642,0xff716e,222,true);
-        c.disc(924,51,260,0xffdaa4,135,true);
-        c.disc(27,868,500,0xe857ab,136,true);
-        c.disc(1231,782,556,0x4387fc,159,true);
-        for(int j=0;j<56;j++) {
-            float t=j/55.f;
-            c.curve({220,253-80*t},{516,142-80*t},{715,-128+190*t},{1290,32+203*t},
-                    2.6f,blend(0xff4572,0xffd890,j*4),95,6);
-            c.curve({-128,440+260*t},{380,1289-181*t},{746,664+273*t},{1274,903-423*t},
-                    1.8f,blend(0xb759ed,0xff809e,j*4),48,4);
+    // X-2's menu paper stays visible beneath the dial. Keep all decoration
+    // on the cached layer, including the edge of the sphere at lower right.
+    if(!textured){
+        c.grad(0,0,W,H,0x989991,0x53545c);
+        for(int i=0;i<2600;i++){
+            int x=rnd.pick(W),y=rnd.pick(H);
+            c.disc(x,y,5+rnd.pick(48),i%2?white:ink,4+rnd.pick(9),true);
         }
-        for(int i=0;i<7;i++) {
-            const float r=174+double(i*i)*4.25;
-            c.arc(913,126,r,r*.73f,69,284,i==3?6:1.6f,p.mist,i==3?44:111);
-            c.arc(37,841,r+90,r*.67f,-66,129,1.8f,p.spark,99);
-        }
-        for(int k=0;k<44;k++) {
-            float a=(k*6+85)*pi/180;
-            float x=913+265*std::cos(a),y=126+194*std::sin(a);
-            c.gem(int(x),int(y),k%3?4:6,k%3?4:9,p.mist,137);
-        }
-        for(int j=0;j<14;j++)for(int i=0;i<44;i++){
-            c.disc(392+i*16+j%2*8,j*15-35-i*1.5f,3.6f-j*.22f,p.mist,55,true);
-            if(i<13)c.disc(1190+i*13-j*4,467+j*14,1.7f+j*.22f,p.spark,73);
-        }
-        for(int i=0;i<16;i++){
-            float s=i*1.5f;
-            c.curve({434,194},{676,85+s},{685,-90+s},{1216,102-s},i==1?4:1.6f,p.mist,i==1?173:59);
-        }
-        for(int x:{492,636,710,860})c.sparkle(x,70+int(52*std::sin(x*.027f)),x==710?19:10,white);
     }
-    for(int i=0;i<203;i++){
-        int x=rnd.pick(W),y=rnd.pick(H);
-        c.disc(x,y,.7f+rnd.pick(6)*.32f,white,35+rnd.pick(145));
-        if(i%17==0)c.sparkle(x,y,4+rnd.pick(6),p.mist,181);
+    c.grad(0,0,W,H,0x474854,0x151b2b,100,185);
+    const auto mounted=icons::scenery(host,c.pixels.data(),W,H);
+    if(!mounted.dial){
+        constexpr int cx=428,cy=68;
+        for(int r:{121,130,195,222,229,330,334})
+            c.ring(cx,cy,r,2,0x121522,64);
+        for(int k=0;k<120;k++){
+            const float angle=k*pi/60;
+            const float u=std::cos(angle),v=std::sin(angle);
+            const int inner=k%5?211:196;
+            c.line(cx+inner*u,cy+inner*v,cx+221*u,cy+221*v,k%5?1.5f:3.f,0x131826,73);
+            if(k%10==0)c.gem(cx+168*u,cy+168*v,4,6,p.mist,80);
+        }
     }
-    c.grad(0,0,W,108,ink,ink,85,0);
-    c.hgrad(0,0,617,214,p.abyss,p.abyss,187,0);
-    c.grad(0,925,W,155,p.abyss,p.abyss,0,226);
+    if(!mounted.globe){
+        c.disc(1060,878,487,0x0c224b,211);
+        c.disc(940,685,360,0x3e76b0,138,true);
+        c.arc(1060,878,485,485,180,294,4,0xb2d9f7,131);
+        c.arc(1060,878,477,477,180,294,8,0x709fd2,75);
+    }
+    c.grad(0,0,W,240,0x12131d,0x12131d,100,0);
+    c.hgrad(0,0,590,148,0x11141f,0x11141f,162,0);
+    c.grad(0,807,W,H-807,p.abyss,p.abyss,0,207);
 }
 void crest(Canvas& c,int x,int y,float r,Color col,int a) {
     // Petals around a suspended drop, drawn at the requested scale.
@@ -216,7 +231,61 @@ void rail(Canvas& c,const Palette& p,int x,int y,int w) {
     c.hgrad(x,y,w/2,1,p.edge,p.mist,15,172);
     c.hgrad(x+w/2,y,w-w/2,1,p.mist,p.edge,172,26);
 }
+// X-2 commands have a polished left bevel and a dark face for pale type.
+// The underlying paper shows through the translucent mineral bands.
+void stone(Canvas& c,int x,int y,int w,int h,bool focus) {
+    const Color light=focus?0xffedb0:0xd3c9a4;
+    const int lip=std::min(w*2/5,156);
+    c.fill(x+3,y+4,w,h,0x060608,190);
+    c.grad(x,y,w,h,focus?0x968658:0x6c6a58,focus?0x52462e:0x37362e,207,228);
+    c.hgrad(x,y,lip,h,light,light,focus?191:133,0);
+    c.hgrad(x+w-lip,y,lip,h,0x141510,0x12120d,0,111);
+    c.grad(x,y,w,h/3,light,light,focus?115:84,0);
+    c.grad(x,y+h-11,w,10,0x100f0a,0x100f0a,0,87);
+    // Vary the grain with the block's origin, never with time or selection.
+    Scatter grain{unsigned(31*x+719*y)};
+    for(int i=0;i<w/9;i++){
+        int u=x+5+grain.pick(w-10),v=y+4+grain.pick(h-8);
+        int length=std::min({u-x-3,y+h-v-3,8+int(grain.pick(65))});
+        int bend=int(grain.pick(7))-3;
+        Color tint=i%3?0x0f0e08:light;
+        c.line(u,v,u-length/2+bend,v+length/2,1+grain.pick(6),tint,17);
+        c.line(u-length/2+bend,v+length/2,u-length,v+length,2,tint,14);
+    }
+    c.fill(x,y,w,2,light,focus?255:167);
+    c.fill(x,y+2,w-2,1,white,focus?142:68);
+    c.fill(x,y,3,h,light,184);
+    c.fill(x+w-3,y+2,3,h-2,0x171612,210);
+    c.fill(x+1,y+h-3,w-2,2,0x090906,219);
+    c.fill(x,y+h-1,w,1,light,focus?235:125);
+    if(focus)c.fill(x+4,y+4,w-8,1,light,86);
+}
+
+// A folded gold pointer with a recessed center, mirrored for previous.
+void quill(Canvas& c,int x,int y,int dir,bool compact){
+    const int w=compact?34:56,h=compact?10:16;
+    for(int i=0;i<=w;i++){
+        const int u=x+dir*(i-w/2),edge=h-i*h/w,cut=std::max(0,h-3*i*h/w);
+        for(int s:{-1,1}){
+            const int start=s>0?cut:-edge;
+            c.fill(u,y+start+2,1,edge-cut+1,0x0c0a0d,222);
+            c.grad(u,y+start,1,edge-cut+1,s>0?0xffdb86:0xffffe8,s>0?0x805011:0xb97720);
+        }
+    }
+    c.line(x-dir*w/2,y-h,x+dir*w/2,y,1.4f,0xfffad7);
+    c.line(x-dir*w/2,y+h,x+dir*w/2,y,1.4f,0xf1cd7b);
+}
 void window(Canvas& c,const Palette& p,int x,int y,int w,int h) {
+    if(p.sequel){
+        c.fill(x+3,y+5,w,h,0x080911,145);
+        c.grad(x,y,w,h,0x3c3d39,0x171923,171,196);
+        c.hgrad(x,y,std::min(w,202),h,0xb6a671,0xb6a671,64,0);
+        c.hgrad(x,y,w,2,p.mist,p.edge,200,75);
+        c.fill(x,y,2,h,p.edge,161);
+        c.fill(x,y+h-2,w,2,0x0d0d0c,212);
+        c.fill(x+w-2,y,2,h,0x0d0d0c,169);
+        return;
+    }
     // One translucent field for the whole formation or list, with inlaid edges.
     c.fill(x+1,y+6,w,h,ink,114);
     c.grad(x,y,w,h,p.field,p.abyss,211,231);
@@ -242,6 +311,7 @@ void window(Canvas& c,const Palette& p,int x,int y,int w,int h) {
     c.grad(x+1,y+1,w-2,5,p.mist,p.edge,53,0);
 }
 void panel(Canvas& c,const Palette& p,int x,int y,int w,int h,bool selected,bool lite) {
+    if(p.sequel){stone(c,x,y,w,h,selected);return;}
     c.fill(x+1,y+3,w,h,ink,135);
     c.grad(x,y,w,h,selected?p.bloom:p.dusk,p.abyss,lite?206:228,237);
     c.grad(x+1,y+1,w-2,h/2,p.edge,p.bloom,selected?66:42,0);

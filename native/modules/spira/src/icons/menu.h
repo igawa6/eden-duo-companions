@@ -6,7 +6,7 @@
 
 namespace spira::icons {
 
-enum class MenuSheet { XBattle, XWindow, X2Battle1, X2Battle2, X2MenuA, X2MenuB, XFrame };
+enum class MenuSheet { XBattle, XWindow, X2Battle1, X2Battle2, X2MenuA, X2MenuB, XFrame, X2Shapes, X2Stone, Count };
 struct MenuRect { int x, y, w, h; };
 
 // One instance per View on the image worker. The caller chooses which sprites
@@ -17,7 +17,8 @@ public:
     // the destination may clip at any canvas edge. A miss (including a fully
     // transparent crop) returns false without touching the opaque RGBA8 canvas.
     bool draw(const EdenDsmodHostApi* host, MenuSheet sheet, MenuRect src,
-              std::uint32_t* rgba, int width, int height, MenuRect dst, int opacity = 255);
+              std::uint32_t* rgba, int width, int height, MenuRect dst, int opacity = 255,
+              bool mirrored = false);
 
     // Discard hits and misses together if a View is reused across mounts.
     void clear();
@@ -36,7 +37,7 @@ private:
 
     const std::uint8_t* compressed(const EdenDsmodHostApi&, MenuSheet);
     Sheet sheets[4];
-    bool missing[7]{};
+    bool missing[unsigned(MenuSheet::Count)]{};
     unsigned next_sheet = 0;
     Sprite sprites[32];
     unsigned first = 0, count = 0;

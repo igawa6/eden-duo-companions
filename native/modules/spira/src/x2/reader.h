@@ -173,8 +173,89 @@ inline void inventory(const EdenDsmodHostApi& host, const Range& range, Address 
         frame.loadout = {};
 }
 
+// Use the default species string only. Custom nicknames and the player's
+// character name table are deliberately outside the requested range.
+inline void species(const uint8_t* src, captures::Creature& out) {
+    std::array<char, 40> name{};
+    for (std::size_t i = 0; i < name.size(); ++i) {
+        if (!src[i]) {
+            if (i && dialogue::detail::alpha(name.front())) out.species = name;
+            return;
+        }
+        const char c = dialogue::detail::letter(src[i]);
+        if (!c || c < ' ' || c > '~') return;
+        name[i] = c;
+    }
+}
+
+// Roster slots can have gaps after releases. Unlike the three formation
+// slots, a joined creature in reserve is still in the collection.
+template<class Read>
+inline bool roster(const Read& read, const uint8_t* slots, captures::Creator& out) {
+    constexpr unsigned first = 15, capacity = 8;
+    uint8_t n, verify, records[capacity * kStride];
+    if (!read(0x11b1, &n, 1) || n > capacity) return false;
+    uint8_t defaults[capacity * 40];
+    const bool names = n && loadout::read_detail::stable(read, 0xce84 + first * 40, defaults);
+    if (!loadout::read_detail::stable(read, kPly + first * kStride, records) ||
+        !read(0x11b1, &verify, 1) || n != verify) return false;
+    int count = 0;
+    for (unsigned i = 0; i < capacity; ++i) {
+        const uint8_t* row = records + i * kStride;
+        const auto* hp = row + kHealth - kPly;
+        const bool active = std::find(slots, slots + 3, first + i) != slots + 3;
+        if (!(hp[kFlags] & 1)) {
+            if (active) return false;
+            continue;
+        }
+        Member member_data;
+        if (!member(hp, first + i, member_data) || !hp[kLevel] || hp[kLevel] > 99) return false;
+        ++count;
+        auto& c = out.roster[i];
+        c.active = active;
+        c.hp = member_data.hp;
+        c.max_hp = member_data.max_hp;
+        c.mp = member_data.mp;
+        c.max_mp = member_data.max_mp;
+        c.level = hp[kLevel];
+        c.size = row[0x7a] <= 3 ? row[0x7a] : 0;
+        if (names) species(defaults + i * 40, c);
+    }
+    if (count != n) return false;
+    out.count = count;
+    return true;
+}
+
+template<class Read>
+inline void creator(const Read& read, const uint8_t* slots, Frame& frame) {
+    captures::Creator result;
+    if (!roster(read, slots, result)) result = {};
+    uint8_t pods[9];
+    if (loadout::read_detail::stable(read, 0x10fc, pods) && pods[0] <= 8) {
+        constexpr uint8_t ids[] = {0x14, 0x1e, 0x32, 0x50};
+        result.pod_count = pods[0];
+        for (int i = 1; i <= pods[0]; ++i) {
+            const auto* id = std::find(ids, ids + 4, pods[i]);
+            if (id == ids + 4) { result.pods = {}; result.pod_count = -1; break; }
+            ++result.pods[id - ids];
+        }
+    }
+    // The ten bytes are entries in cups. They do not record victories.
+    uint8_t cups[0xf7];
+    if (loadout::read_detail::stable(read, 0x44d, cups)) {
+        result.unlocked = cups[0xef] | ((cups[0xf5] & 3) << 8);
+        std::copy_n(cups, result.entries.size(), result.entries.begin());
+    }
+    uint8_t check[3], room[2], event[2], chapter;
+    if (read(kSlots, check, sizeof check) && !std::memcmp(check, slots, sizeof check) &&
+        read(0, room, 2) && half(room) == frame.location &&
+        read(kStory, event, 2) && half(event) == frame.story &&
+        read(kChapter, &chapter, 1) && chapter == std::max(0, frame.chapter))
+        frame.creator = result;
+}
+
 inline bool party(const EdenDsmodHostApi& host, const Range& range, Address hp, Frame& out,
-                  Lineup* lineup = nullptr, bool with_loadout = false) {
+                  Lineup* lineup = nullptr, bool with_loadout = false, bool with_captures = false) {
     if (!range.contains(hp)) return false;
     const Address origin = hp - kHealth;
     uint8_t actors[kSize], common[kInventory + 30 - kConfig], head[0xc0], story[2], chapter;
@@ -200,9 +281,11 @@ inline bool party(const EdenDsmodHostApi& host, const Range& range, Address hp, 
     f.chapter = chapter ? chapter : -1;
     f.location = half(head);
     f.story = half(story);
-    // The title screen initializes a full demonstration party without
-    // a room, story position or chapter. Hide it until a game loads.
-    if (!f.location && !f.story && !chapter) return false;
+    // A fresh title has no room. After Game Over the same demo lineup
+    // occupies room 23 with the previous clock still running. The two
+    // opening characters are already real before the first chapter.
+    const bool demo = f.location == 23 && slots[0] == 0 && slots[1] == 1 && slots[2] == 2;
+    if ((!f.location || demo) && !f.story && !chapter) return false;
 
     // Preserve the game's order. Add joined reserves after the active slots.
     unsigned seen = 0;
@@ -235,6 +318,10 @@ inline bool party(const EdenDsmodHostApi& host, const Range& range, Address hp, 
         f.party[f.count++].active = false;
     }
     if (with_loadout) inventory(host, range, origin, actors, slots, f);
+    if (with_captures)
+        creator([&](std::size_t offset, void* dst, std::size_t n) {
+            return offset < range.end - origin && range.read(host, origin + offset, dst, n);
+        }, slots, f);
     out = f;
     return true;
 }
@@ -397,8 +484,9 @@ public:
         return nro_.image_bytes() == detail::kImageSize &&
                nro_.end() - nro_.begin() == detail::kWritableSize;
     }
-    bool sample(const EdenDsmodHostApi& host, Frame& out, bool with_loadout = false) {
-        if (!nro_.sample(host, detail::kModuleBuild) || !program_loaded()) {
+    bool sample(const EdenDsmodHostApi& host, Frame& out, bool with_loadout = false,
+                const NroData* previous = nullptr, bool with_captures = false) {
+        if (!nro_.sample(host, detail::kModuleBuild, previous) || !program_loaded()) {
             progress_at_ = 0;
             captions_.reset();
             return false;
@@ -407,7 +495,7 @@ public:
         const auto hp = module.first + detail::kLiveHealth;
         const auto base = detail::owner(host, module, hp);
         detail::Lineup lineup;
-        if (!detail::party(host, module, hp, out, &lineup, with_loadout)) {
+        if (!detail::party(host, module, hp, out, &lineup, with_loadout, with_captures)) {
             progress_at_ = 0;
             captions_.reset();
             return false;

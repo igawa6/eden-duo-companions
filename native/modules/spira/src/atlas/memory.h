@@ -37,8 +37,7 @@ public:
         }
         loaded=true;
     }
-    void publish(const Host& h,const Chart (&charts)[2]){
-        bool sync=false;
+    bool publish(const Host& h,const Chart (&charts)[2],bool sync=false){
         if(loaded&&h.get_i64){
             for(int t=0;t<2;++t)for(int w=0;w<Visits::words;++w){
                 auto& seen=stored[t].data[w];
@@ -58,6 +57,7 @@ public:
                 h.publish_i64(h.userdata,id+6,static_cast<std::int64_t>(charts[t].saved.data[w]));
             }
         }
+        return sync;
     }
 };
 } // namespace spira::atlas

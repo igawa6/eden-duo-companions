@@ -1,5 +1,6 @@
 #pragma once
 #include "scene.h"
+#include "contacts.h"
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -119,11 +120,15 @@ struct Workers {
         const unsigned name=sequel?0x5a:0x2e,flags=sequel?0x60:0x34,hide=sequel?0x110:0xd8;
         Byte data[0x114];
         if(!read(base,data,hide+4)||half(data+name)!=unsigned(id))return false;
-        if((word(data+flags)&8)||(guide&&!(word(data+flags)&(1u<<27))))return false;
-        if(!heading&&(guide||stationary)&&(word(data+hide)&0x80000000u))return false;
+        // A script can accept signals (bit 3) while its actor is moving
+        // on the map. The guide checks bit 27. Interaction checks are
+        // separate from displaying the player and scripted guide icons.
+        const auto mask=word(data+flags);
+        if(guide ? !(mask&(1u<<27)) : !contact_detail::enabled(mask,stationary))return false;
+        if(!heading&&(word(data+hide)&0x80000000u))return false;
         Byte type;
         if(!read(address(data),&type,1)||type==4||edge!=(type==5||type==6))return false;
-        if(stationary&&(type!=3||!(data[sequel?0xfb:0xc3]&1)))return false;
+        if(!guide&&(type!=(stationary?3:1)||!(data[sequel?0xfb:0xc3]&1)))return false;
         const bool line=type==2||type==5;
         if(heading&&(line||type==3||type==6))return false;
         Byte coords[60];

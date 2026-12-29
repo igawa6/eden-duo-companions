@@ -1,6 +1,7 @@
 // Exercise the entire map surface without a game, save, device or network.
 #include "../atlas/synthetic_floor.h"
 #include "ui/view.h"
+#include <algorithm>
 #include <cassert>
 #include <cmath>
 #include <cstdint>
@@ -47,6 +48,7 @@ void village(bool sequel){
     assert(!j.scene.insert({8,0,NAN,Sign::Door}));
     assert(j.scene.insert({6,4000,0,Sign::Door}));
     assert(j.scene.insert({7,38,38,Sign::Person,true})); // invalid service
+    assert(j.chart().saved.record(sequel?162:41));
     auto pixels=view.paint(j,&disk.host).pixels;
     auto pins=view.markers();
     assert(view.paint(j,&disk.host).pixels==pixels);
@@ -56,6 +58,16 @@ void village(bool sequel){
     assert(pins.items[pins.index(2)].sign==Sign::Shop);
     assert(pins.items[pins.index(2)].services==Shop);
     for(int id:{0,2,3,4,5})assert(hit(pins,id)==id);
+    // Cancel must return to the same picture with every earlier room covered.
+    j.marker=4;
+    const auto selected=view.paint(j,&disk.host).pixels;
+    const auto reset=j.chart().reset;
+    assert(j.act("chart",3)&&j.chart().confirm);
+    assert(view.paint(j,&disk.host).pixels!=selected);
+    assert(!j.act("chart",0)&&!j.act("chart",1));
+    assert(j.act("chart",6)&&!j.chart().confirm&&!j.chart().recalled);
+    assert(j.marker==4&&j.chart().reset==reset&&view.paint(j,&disk.host).pixels==selected);
+    j.marker=-1;
     // Changing only yaw must move the arrow inside its own bounds. No
     // second read of geometry, no shifted background or displaced marker.
     auto reads=disk.reads;
@@ -69,19 +81,28 @@ void village(bool sequel){
         ++diff;
     }
     assert(diff>300);
-    j.marker=4;
+    pixels=next;
     j.scene.player.x+=10;
     j.scene.player.z+=10;
-    view.paint(j,&disk.host);
+    const auto& shifted=view.paint(j,&disk.host).pixels;
+    // Neither rail moves with the live position.
+    assert(std::equal(pixels.begin(),pixels.begin()+top*W,shifted.begin()));
+    const int footer=(top+height)*W;
+    assert(std::equal(pixels.begin()+footer,pixels.end(),shifted.begin()+footer));
     const auto moved=view.markers().items[0].center;
     assert(moved.x>center.x&&moved.y<center.y&&moved.x-center.x==center.y-moved.y);
     assert(hit(view.markers(),4)==4);
+    j.marker=4;
+    j.scene.yaw=NAN;
+    const auto blank=view.paint(j,&disk.host).pixels;
+    assert(!view.markers().count);
+    j.scene.yaw=0;
     j.scene.location=room+1;
-    view.paint(j,&disk.host);
+    assert(view.paint(j,&disk.host).pixels==blank);
     assert(view.markers().matches(j.chart())&&!view.markers().count);
     j.scene.location=room;
     j.scene.player.z=NAN;
-    view.paint(j,&disk.host);
+    assert(view.paint(j,&disk.host).pixels==blank);
     assert(!view.markers().count);
     j.scene.player.z=0;
     assert(j.act("chart",1));
@@ -116,7 +137,7 @@ void stable_chart(bool sequel){
             f.location=a->places[k].room;
             j.observe(f);j.observe(f);
         }
-        assert(j.act("chart",1)&&j.chart().area()==i);
+        assert(j.act("chart",2)&&j.act("chart",1)&&j.chart().area()==i);
         stable();
     }
     assert(j.act("chart",0));

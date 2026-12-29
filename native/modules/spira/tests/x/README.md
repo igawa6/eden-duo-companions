@@ -66,6 +66,51 @@ Other condition labels remain disabled pending confirmation in gameplay.
   stride and offsets. Its observed Defend indicator agrees with the
   [additional status bits](https://github.com/fahrenheit-crew/fahrenheit/blob/c649d2906c51db5f647f0d63c33a7e1bafea777c/src/core/ffx/status.cs#L226-L243).
 
+### Character progression in 1.2.1
+
+The [remaster record](https://github.com/fahrenheit-crew/fahrenheit/blob/c649d2906c51db5f647f0d63c33a7e1bafea777c/src/core/ffx/plysave.cs#L13-L95)
+agrees with the [PS2 party structure](https://github.com/khasinski/final-fantasy-x-decomp/blob/feb2b4989b9ccd04b8f8478f1a3b35affce04255/include/ffx/types_save.h#L4-L39)
+for the fields used here. The existing Switch reader supplies the build check,
+party membership, actor stride and field sample. Only the seven regular allies
+can supply progression, and only while in the formation. Battle HP, MP and
+Overdrive still come from the verified combat actors. Growth shows field stats.
+
+- The [AP calculation and spending rules](https://github.com/khasinski/final-fantasy-x-decomp/blob/feb2b4989b9ccd04b8f8478f1a3b35affce04255/src/game/battle/ms_save.c#L918-L967)
+  distinguish lifetime AP from progress toward the next level. The curve uses
+  available plus spent levels. It rounds two terms down independently through
+  level 100, then uses the late-game cost. Spent levels stop counting at 101.
+  A balance of 99 shows MAX. A transient reading at or over the next threshold
+  hides the distance until the game finishes distributing AP.
+- The [player table description](https://github.com/khasinski/final-fantasy-x-decomp/blob/feb2b4989b9ccd04b8f8478f1a3b35affce04255/include/ffx/types_save.h#L166-L181)
+  suggests where to find the curve parameters. The [asset worker](../../src/ui/growth.cpp)
+  checks the mounted remaster's table name, dimensions and bounds. It keeps seven
+  small numeric records for the current mount. The Android package contains no
+  game table. Missing data leaves the target unknown.
+- The [Overdrive logic](https://github.com/khasinski/final-fantasy-x-decomp/blob/feb2b4989b9ccd04b8f8478f1a3b35affce04255/src/game/battle/ms_limit.c#L25-L115)
+  separates credits remaining from the learned bit. Only the first 17 counters
+  apply. An unlearned zero can be pending, and an unavailable counter reads as
+  a dash. The equipped mode must be among the learned modes. The short
+  [condition summaries](https://github.com/khasinski/final-fantasy-x-decomp/blob/feb2b4989b9ccd04b8f8478f1a3b35affce04255/src/game/battle/ms_limit.c#L177-L413)
+  are guidance. The game's counters determine what qualifies.
+
+These comparisons explain the fields. The PS2 project [cautions that names
+and comments are interpretations](https://github.com/khasinski/final-fantasy-x-decomp#use-of-ai).
+No PS2 addresses are used. See the [device checks](../../../../../packages/Spira/README.md#coverage).
+
+### Monster Arena in 1.2.1
+
+The [capture catalog](../../src/tracker/hunts.h) links 102 species to their
+history counters. The [research notes](../../src/tracker/sources.md#capture-records)
+explain the two gaps and the separate Gemini records. The reader compares two
+104-byte samples at offset `0x420c` of the verified field state. It rechecks
+formation, room, story and phase before accepting the result. An unknown
+record leaves the counters blank and cannot mark an area complete.
+
+The Journal requests counts for its index, Monster Arena and Area conquests.
+Home also requests them for its partial-party Journal total or a pinned area.
+The 1, 5 and 10 goals only change the display. The automatic list marks an
+area after one capture of each species. No capture count is persisted.
+
 ## Host tests
 
 Set `DSMOD_INCLUDE` to the folder containing `dsmod_module_abi.h`. Run from

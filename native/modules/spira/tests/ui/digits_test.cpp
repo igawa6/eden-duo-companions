@@ -22,7 +22,8 @@ struct Check {
 // Give each crop its own synthetic ink. The asymmetric test cells make
 // partial draws, bad ordering and misplaced bounds visible to the checks.
 bool spira::icons::Menu::draw(const EdenDsmodHostApi* host, MenuSheet sheet, MenuRect src,
-                              Pixel* pixels, int w, int h, MenuRect dst, int opacity) {
+                              Pixel* pixels, int w, int h, MenuRect dst, int opacity, bool mirrored) {
+    assert(!mirrored);
     auto& check = *static_cast<Check*>(host->userdata);
     assert(sheet == (check.x2 ? MenuSheet::X2Battle1 : MenuSheet::XBattle));
     assert(opacity == check.opacity && src.w == 50);

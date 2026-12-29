@@ -95,7 +95,7 @@ struct GameView {
             ptr(address,script+0x400+i);
             put(script+0x400+i,i==3?2:1,1);
             put(address+(sequel?0x5a:0x2e),i,2);
-            put(address+(sequel?0x60:0x34),1u<<27);
+            put(address+(sequel?0x60:0x34),(1u<<27)|0x82u);
             real(address+xyz,4.5f+i);real(address+xyz+8,-7.f);
             real(address+xyz+52,-1.58f);
         }
@@ -117,11 +117,20 @@ void exercise(bool sequel){
     assert(now.points[1].x==10&&now.points[1].z==5);
     assert(now.points[2].sign==Sign::Talk&&now.points[2].id==0);
     assert(vm.reads<60&&vm.byte_count<4800);
+    // During Luca's opening chase, bit 3 stays set on the controlled
+    // actor and all its neighbours, even as the coordinates change.
+    for(int id:{0,1,2,3})vm.put(vm.row(id)+(sequel?0x60:0x34),(1u<<27)|0x8au);
+    vm.put(vm.row(0)+(sequel?0x6c:0x40),UINT32_MAX);
     const auto position=vm.row(1)+vm.xyz;
     vm.real(position,-31.25f);vm.real(position+52,0);
     assert(sample()&&now.player.x==-31.25f&&now.yaw==0&&now.count==3);
     // Recheck the two door/save markers and current interaction on a fast tick.
     assert(vm.reads<44&&vm.byte_count<3400);
+    vm.put(vm.ctx+(sequel?0x288:0x208),0,1);
+    assert(sample()&&now.count==3&&now.points[2].sign==Sign::Person);
+    vm.put(vm.row(1)+(sequel?0x60:0x34),8);
+    assert(!sample()&&!now.valid(vm.frame.location,sequel));
+    vm.put(vm.row(1)+(sequel?0x60:0x34),1u<<27);
     vm.put(vm.ctx+(sequel?0x28c:0x20c),0xffff,2);
     assert(sample()&&now.points[2].sign==Sign::Person);
     vm.put(vm.row(2)+(sequel?0x110:0xd8),0x80000000u);
@@ -169,7 +178,7 @@ void point_counters(bool sequel){
         assert(n<=1);
         return n>0;
     };
-    vm.put(kind,3,1);vm.put(flags,0);
+    vm.put(kind,3,1);vm.put(flags,0x82);
     assert(!shown());
     vm.put(on,1,1);assert(shown());
     vm.disable_after=zone+vm.xyz;
@@ -178,9 +187,12 @@ void point_counters(bool sequel){
     vm.put(on,0,1);assert(!shown());
     vm.put(on,1,1);vm.put(hidden,0x80000000u);assert(!shown());
     vm.put(hidden,0);vm.put(flags,8);assert(!shown());
-    vm.put(flags,0);vm.put(kind,1,1);assert(!shown());
+    vm.put(flags,0x8a);vm.put(kind,1,1);assert(!shown());
     vm.put(kind,3,1);assert(shown());
-    vm.put(active,0,1);assert(!shown());
+    vm.put(active,0,1);assert(shown());
+    vm.put(flags,0x0a);assert(!shown());
+    vm.put(flags,0x88);assert(!shown());
+    vm.put(flags,0x8a);vm.put(active,2,1);assert(!shown());
     vm.put(active,1,1);assert(shown());
     layout.sequel=!sequel;assert(!shown());
     layout.sequel=sequel;layout.location++;assert(!shown());
