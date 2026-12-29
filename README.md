@@ -82,7 +82,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.1.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a><br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
 | 63 | [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze) | `0100C1F0051B6000` | 1.0.2 (v131072) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/donkey-kong-country-tropical-freeze-1.0.0) | ⭐<br><a href="https://github.com/Sauce4117"><img src="https://img.shields.io/badge/Sauce4117-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sauce4117"></a> |
 | 64 | [Persona 4 Golden](#persona-4-golden) | `010062B01525C000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona-4-golden-1.0.0) | ⭐<br><a href="https://github.com/revvv991"><img src="https://img.shields.io/badge/revvv991-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="revvv991"></a> |
-| 65 | [FINAL FANTASY X/X-2 HD Remaster](#final-fantasy-x-x-2-hd-remaster) | `0100BC300CB48000` | 1.0.0 (English) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-x-x-2-hd-remaster-1.1.0) | ⭐<br><a href="https://github.com/Borealising"><img src="https://img.shields.io/badge/Borealising-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Borealising"></a> |
+| 65 | [FINAL FANTASY X/X-2 HD Remaster](#final-fantasy-x-x-2-hd-remaster) | `0100BC300CB48000` | 1.0.0 (English) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-x-x-2-hd-remaster-1.2.1) | ⭐<br><a href="https://github.com/Borealising"><img src="https://img.shields.io/badge/Borealising-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Borealising"></a> |
 | 66 | [OCTOPATH TRAVELER](#octopath-traveler) | `010057D006492000` | 1.0.5 (v327680) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/octopath-traveler-1.0.0) | ⭐<br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
 | 67 | [Hades](#hades) | `0100535012974000` | Base, v589824 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-1.0.1) | ⭐<br><a href="https://github.com/nathacks"><img src="https://img.shields.io/badge/nathacks-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="nathacks"></a> |
 | 68 | [Rhythm Heaven Groove](#rhythm-heaven-groove) | `0100D9F01D474000` | Base (no update) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/rhythm-heaven-groove-1.0.0) | ⭐<br><a href="https://github.com/yizerah"><img src="https://img.shields.io/badge/yizerah-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="yizerah"></a> |
@@ -2013,25 +2013,24 @@ Contributed by [revvv991](https://github.com/revvv991). Code: GPL-3.0-or-later. 
 <details>
 <summary>Details</summary>
 
-`0100BC300CB48000` · English collection 1.0.0 (`1CE9F39DDB8A1A93`) · Spira 1.1.0 · runtime 25 · Android `arm64-v8a`
+`0100BC300CB48000` · English collection 1.0.0 (`1CE9F39DDB8A1A93`) · Spira 1.2.1 · runtime 25 · Android `arm64-v8a`
 
-| X-2 Home | X ally status | X-2 battle report |
+| Launch | X Growth | X-2 Battle |
 |:---:|:---:|:---:|
-| <img src="screenshots/final-fantasy-x/x2-home.png" width="220" alt="FINAL FANTASY X/X-2: X-2 Home"> | <img src="screenshots/final-fantasy-x/x-ally.png" width="220" alt="FINAL FANTASY X/X-2: X ally status"> | <img src="screenshots/final-fantasy-x/x2-battle.png" width="220" alt="FINAL FANTASY X/X-2: X-2 battle report"> |
+| <img src="screenshots/final-fantasy-x/launch.png" width="220" alt="Spira launch menu"> | <img src="screenshots/final-fantasy-x/x-growth.png" width="220" alt="Sphere Levels, AP and field stats in X"> | <img src="screenshots/final-fantasy-x/x2-formation.png" width="220" alt="HP changes beside the X-2 party in battle"> |
 
-**Spira** opens the selected game's Home screen when the collection loads X or X-2. It reads portraits, menu textures and lettering from your game.
+**Spira** opens the matching Home when the collection loads X or X-2. At the launcher you can browse either guide.
 
-- **Home and Party** show area, HP, MP and recent battle changes. Tap an ally to inspect their status and gear.
-- **Map** shows visited regions, connected stops and supported local rooms. Zoom in or tap a marker.
-- **Journal** tracks 250 goals across the two games. Reveal names and hints separately.
-- **Loadout** lists inventory and equipment. Battle reports summarize observed HP and MP changes.
+- **Home and Party** show HP, MP and recent battle changes. Tap an ally for status and gear. In X, check AP, Sphere Levels and Overdrive modes. X-2 keeps the field layout in battle.
+- **Map** shows visited regions, routes between known stops and supported local rooms. Zoom in or tap a marker.
+- **Journal** tracks 250 goals across both games. Pin one per game to Home. Check Monster Arena captures in X or the Creature Creator roster, trap pods and Fiend Arena in X-2.
+- **Loadout** compares equipment and shows inventory, the current battle and five recent reports.
 - **Dialogue** lets you review and bookmark recent English subtitles for the session.
 
-The companion only reads the game; your save is not changed. Journal checks and visited rooms are kept on your device.
+Spira only reads the game. Checks, pins and visited rooms stay on the device. Portraits, menu textures, lettering and room floors come from your own game.
 
-- **Compatibility.** English collection 1.0.0 only. Tested by the author on an AYN Thor in early play: both games on Eden Duo 1.4.2, and X on Peanuts Native. The first search for the running game can take about 12 seconds.
+- **Compatibility.** English collection 1.0.0 only. Tested on an AYN Thor in early play in both games on Eden Duo 1.4.2 and an isolated Peanuts Native build. The first search for the running game can take about 12 seconds.
 
-The companion ships no game art: portraits, menu textures, lettering and room floors are read from your own copy of the game.
 Contributed by [Borealising](https://github.com/Borealising). GPLv3. [Build, previews and test coverage](packages/Spira/README.md)
 
 </details>

@@ -14,8 +14,9 @@ def check_manifest(panel, groups):
     assert panel['module']['build_ids'] == ['1CE9F39DDB8A1A93D95309C346E66D9D00000000000000000000000000000000']
     assert panel['canvas_w'] == 1240 and panel['canvas_h'] == 1080
     persisted = panel['persist_flags']
-    flags = [k for k in persisted if not k.startswith('spira.atlas.') and k!='spira.reduce_motion']
+    flags = [k for k in persisted if not k.startswith(('spira.atlas.','spira.goal.')) and k!='spira.reduce_motion']
     memory = {f'spira.atlas.{t}.{w}' for t in (1,2) for w in range(10)}
+    memory.update({'spira.goal.1','spira.goal.2'})
     assert len(persisted)==len(set(persisted))==251+len(memory)
     assert set(persisted)==set(flags)|memory|{'spira.reduce_motion'}
     assert panel['enforce_gate']=={'point': 'spira.atlas.sync', 'max': 1}
@@ -71,14 +72,61 @@ def check_manifest(panel, groups):
             active.append(widget)
 
     disjoint('loadout','outfit','paged')
-    disjoint('loadout','fight','paged')
+    disjoint('loadout','fight','paged','older','newer')
+    disjoint('map','picture','step','service','floor','here','memory','local')
+    assert at(992,881,{'spira.service':1})==dict(kind='module',action='chart',argument=9)
+    for direction,x,bind in ((1,600,'older'),(-1,910,'newer')):
+        assert at(x,294,{'spira.'+bind:1})==dict(kind='module',action='recall',argument=direction)
     disjoint('loadout','paged',gearrows=6)
     disjoint('map','picture','step','open','floor','here','memory','local')
     disjoint('confirm')
     disjoint('history','earlier','later')
+    disjoint('overview','switch_game')
+    assert at(912,201,{'spira.overview':1})==dict(kind='module',action='fiends',argument=0)
+    for page in (1,2,3,4):
+        disjoint('switch_game',fiends=page)
+        status={'spira.fiends':page}
+        def collection(x,y,n):
+            assert at(x,y,status)==dict(kind='module',action='fiends',argument=n)
+        collection(108,201,1)
+        if page<=2:
+            for x,y,n in ((1075,201,2),(164,889,5),(493,889,6),(887,889,7)):
+                collection(x,y,n)
+        else:
+            collection(444,201,3)
+            collection(735,201,4)
+        if page==1:
+            for i in range(13):
+                collection(250+582*(i//7),296+84*(i%7),10+i)
+            assert at(859,799,status)=={}
+        else:
+            assert at(246,296,status)=={}
+            if page==2:
+                collection(342,201,8)
+                collection(899,201,9)
+            if page==3:
+                assert at(1084,201,status)=={}
+            if page==4:
+                collection(1084,201,2)
     for count in range(1,5):
         disjoint('paged',members=count)
+    disjoint('profile','paged',members=4)
+    disjoint('profile','paged','modes',members=4)
+    for i in range(3):
+        hit=at(395+188*i,202,{'spira.profile':1})
+        assert hit==dict(kind='module',action='profile',argument=i)
+        assert not at(395+188*i,202,{'spira.members':4})
+    for x,direction in ((163,-1),(1050,1)):
+        assert at(x,890,{'spira.modes':1})==dict(kind='module',action='modes',argument=direction)
+        assert not at(x,890,{'spira.profile':1})
+    disjoint('hub','guidehome','switch_game')
+    disjoint('overview','switch_game')
+    disjoint('guide','back','paged','switch_game')
     disjoint('hub','guidehome')
+    disjoint('hub','guidehome','sequel')
+    for n,(x,y) in enumerate(((610,201),(600,340),(900,530),(1130,730),(190,300),(290,445),(140,610),(315,730))):
+        for game in (0,1):
+            assert at(x,y,{'spira.hub':1,'spira.sequel':game})==dict(kind='module',action='hub',argument=n)
     disjoint('waiting')
     disjoint('launcher')
     disjoint('overview')
@@ -95,9 +143,11 @@ def check_manifest(panel, groups):
         assert at(620,554+178*game,launcher)==dict(kind='module',action='browse',argument=game)
         assert not at(620,554+178*game,navigation)
         assert not at(961+164*game,78,launcher)
-        assert at(961+164*game,78,navigation)==dict(kind='module',action='game',argument=game)
-    for n,(x,y) in enumerate(((610,201),(240,400),(620,400),(980,400),(300,600),(900,600),(300,740),(900,740))):
-        assert at(x,y,{'spira.hub':1})==dict(kind='module',action='hub',argument=n)
+        # Unused header pixels must not consume a tap after either launch.
+        for x in (879+164*game,961+164*game,1042+164*game):
+            assert not at(x,78,navigation)
+            assert at(x,78,{**navigation,'spira.switch_game':1})==dict(
+                kind='module',action='game',argument=game)
     for i,tab in enumerate((5,0,1,2,3,4)):
         x=1240*i//6+100
         assert not at(x,1020,launcher)
@@ -157,6 +207,8 @@ def check_manifest(panel, groups):
                 status={'spira.guide':1,'spira.paged':int(size>6),'spira.back':1}
                 assert at(81,205,status)==dict(kind="module",action="group",argument=-1)
                 assert at(558,200,status)['argument']==0
+                assert at(658,201,status)==dict(kind='module',action='goal',argument=0)
+                assert at(782,201,status)==dict(kind='module',action='goal',argument=1)
                 assert at(603,885,status)['argument']==1
                 for row in range(6):
                     y=305+row*89
@@ -174,7 +226,7 @@ def check_manifest(panel, groups):
                     assert hit['kind']=='flag' and hit['flag']==f'spira.{game}.{g}.{i:02d}'
                     used.add(hit['flag'])
     assert used==set(flags)
-    print('Six tabs, native chart gestures, visit storage and 250 journal bindings passed')
+    print('Six tabs, chart gestures, visits, capture controls and 250 journal bindings passed')
 
 def check_archive(path):
     source = Path(__file__).resolve().parents[2] / 'packages/Spira/dualscreen'

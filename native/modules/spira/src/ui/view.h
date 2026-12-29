@@ -1,5 +1,6 @@
 #pragma once
 #include "journal.h"
+#include "growth.h"
 #include "icons/portraits.h"
 #include "icons/menu.h"
 #include "icons/typeface.h"
@@ -16,6 +17,7 @@ class View {
     icons::Menu menu;
     icons::Typeface font;
     spira::loadout::Names gear_names;
+    GrowthTable growth_table;
     MapArt map_art;
     RoomArt room_art;
     atlas::Markers pins;
@@ -28,11 +30,16 @@ class View {
                Align=Left,int=255,bool=true,int=0);
     void heading(const Journal&,const char*,const Host*);
     void tabs(const Journal&,const Host*);
+    void block(const Host*,int x,int y,int w,int h,bool active=false);
     void groups(const Journal&,const Host*);
+    void fiends(const Journal&,const Host*);
     void list(const Journal&,const Host*);
-    void pointer(bool,const Host*,int,int,int);
+    void pointer(bool,const Host*,int,int,int,bool compact=false);
     void page_number(const Journal&,const Host*);
+    void profile_header(const Journal&,const Host*);
     void status(const Journal&,const Host*);
+    void growth(const Member&,const Host*);
+    void modes(const Journal&,const Member&,const Host*);
     void home(const Journal&,const Host*);
     void party(const Journal&,const Host*);
     void waiting(const Journal&,const Host*);
@@ -40,6 +47,7 @@ class View {
     void loadout(const Journal&,const Host*);
     void report(const Journal&,const Host*);
     void map(const Journal&,const Host*);
+    void row_portrait(const Member&,int left,int bottom,int radius,const Host*);
     void member(const Member&,const Recent&,int,int,int,bool,bool,const Host*);
 public:
     const Canvas& last()const{return c;}

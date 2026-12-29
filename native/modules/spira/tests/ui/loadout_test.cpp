@@ -1,5 +1,6 @@
 // Synthetic inventory only. No file archive, guest memory or device required.
 #include "ui/view.h"
+#include <algorithm>
 #include <cassert>
 #include <iostream>
 #include <utility>
@@ -206,10 +207,118 @@ void gear(Game game,View& view){
     assert(cursor.outfit(j).size==1 && cursor.selected(j)==-1);
     assert(cursor.pick(j,tap(Outfit::slot(1))) && !cursor.pick(j,tap(Outfit::row(0))));
     paint(view,j);
-    assert(j.act("game",int(game==Game::X)));
+    // The title selection owns the active game until it exits. A stale
+    // top-right tap must never replace its live equipment with another list.
+    assert(!j.act("game",int(game==Game::X)));
+    assert(j.active()&&cursor.section==1);
+    j.set_program(game==Game::X?Game::X2:Game::X);
+    assert(j.act("tab",int(Tab::Loadout)));
     assert(j.act("loadout",1) && !j.active());
     assert(!cursor.outfit(j).size && !cursor.pick(j,0));
     paint(view,j);
+}
+
+void comparisons(Game game,View& view){
+    Journal j;
+    auto frame=inventory(game);
+    j.observe(frame);
+    j.act("tab",int(Tab::Loadout));
+    j.act("loadout",1);
+    auto& cursor=j.loadout;
+    const auto before=j;
+    auto pick=[&](Outfit::Box b){return cursor.pick(j,tap(b));};
+    assert(pick(Outfit::compare)&&cursor.comparing);
+    assert(loadout_changed(before,j));
+    assert(cursor.selected(j)==4&&j.pages()==1&&!j.act("turn",1));
+    assert(!pick(Outfit::slot(0))&&!pick(Outfit::row(0)));
+    paint(view,j);
+    const auto equipped=view.last().pixels;
+    assert(pick(Outfit::previous));
+    assert(cursor.selected(j)==(game==Game::X?9:3));
+    paint(view,j);
+    // The equipped item and wearer stay in place. Ability difference
+    // marks below this heading are allowed to change with the candidate.
+    for(int y=360;y<526;++y){
+        const int start=y*W+43;
+        assert(std::equal(equipped.begin()+start,equipped.begin()+start+570,
+                          view.last().pixels.begin()+start));
+    }
+    // Individually worn copies remain identifiable even with identical IDs.
+    if(game==Game::X2){
+        assert(frame.loadout.gear[cursor.selected(j)].wearer==1);
+        auto old=j;
+        --frame.loadout.gear[4].quantity;
+        j.observe(frame);
+        assert(loadout_changed(old,j)); // Same accessory, off-page stack.
+        old=j;
+        --frame.loadout.gear[5].quantity;
+        j.observe(frame);
+        assert(!loadout_changed(old,j)); // Different accessory.
+    }
+    paint(view,j);
+    assert(pick(Outfit::next)&&cursor.selected(j)==4);
+    if(game==Game::X2){
+        // The opposite slot is outside the current page and its ID differs
+        // from both comparison cards. A change still refreshes its footer.
+        auto changed=frame;
+        changed.loadout.gear[1].id=0x9033;
+        j.observe(changed);
+        assert(cursor.comparing&&cursor.selected(j)==4);
+        const auto previous=j;
+        const auto pixels=view.paint(j).pixels;
+        changed.loadout.gear[1].id=0x901d;
+        j.observe(changed);
+        assert(loadout_changed(previous,j)&&cursor.comparing&&cursor.selected(j)==4);
+        const auto& updated=view.paint(j).pixels;
+        assert(std::equal(pixels.begin()+359*W,pixels.begin()+797*W,updated.begin()+359*W));
+        assert(!std::equal(pixels.begin()+808*W,pixels.begin()+941*W,updated.begin()+808*W));
+        j.observe(frame);
+    }
+    assert(pick(Outfit::back)&&!cursor.comparing&&cursor.selected(j)==4);
+    assert(pick(Outfit::filter(1))&&pick(Outfit::row(2)));
+    assert(pick(Outfit::compare)&&cursor.selected(j)==6);
+    assert(pick(Outfit::previous)&&cursor.selected(j)==5);
+    assert(j.frame.loadout==frame.loadout);
+    std::swap(frame.loadout.gear[5],frame.loadout.gear[6]);
+    j.observe(frame);
+    assert(cursor.comparing&&cursor.selected(j)==6);
+    frame.loadout.gear_known=false;
+    j.observe(frame);
+    assert(!cursor.comparing&&!pick(Outfit::compare));
+    frame.loadout.gear_known=true;
+    frame.loadout.gear_count=1;
+    j.observe(frame);
+    assert(pick(Outfit::filter(0))&&!pick(Outfit::compare));
+    // Empty worn slot and exactly one bag entry.
+    auto single=inventory(game).loadout.gear[4];
+    frame.loadout.gear[0]=single;
+    j.observe(frame);
+    assert(pick(Outfit::compare)&&cursor.selected(j)==0);
+    assert(!pick(Outfit::next)&&!pick(Outfit::previous));
+    paint(view,j);
+    assert(j.act("loadout",0)&&!cursor.comparing);
+    j.act("loadout",1);
+    assert(pick(Outfit::compare));
+    frame.loadout.gear_count=0;
+    j.observe(frame);
+    assert(!cursor.comparing&&cursor.selected(j)<0);
+}
+
+void abilities(){
+    auto piece=inventory(Game::X).loadout.gear[0];
+    auto candidate=piece;
+    // One shared ability in a different slot, one duplicate, one new ability.
+    candidate.abilities[0]=candidate.abilities[1];
+    candidate.abilities[3]=0x807a;
+    const AbilityPair pair(&piece,candidate);
+    assert(pair.shared[0][1]&&pair.shared[1][0]&&!pair.shared[1][1]);
+    assert(pair.different[0]==2&&pair.different[1]==2);
+    assert(pair.empty[0]==1&&pair.empty[1]==1);
+    candidate.slots=2;
+    const AbilityPair vacant(nullptr,candidate);
+    assert(!vacant.different[0]&&vacant.different[1]==2&&!vacant.empty[1]);
+    const AbilityPair same(&piece,piece);
+    assert(!same.different[0]&&!same.different[1]);
 }
 
 void reserves(View& view){
@@ -247,7 +356,9 @@ int main(){
     for(auto game:{Game::X,Game::X2}){
         list(game,view);
         gear(game,view);
+        comparisons(game,view);
     }
+    abilities();
     reserves(view);
     std::cout<<"Read-only inventory and equipment checks passed.\n";
 }

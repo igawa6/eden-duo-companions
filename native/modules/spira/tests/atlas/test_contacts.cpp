@@ -54,6 +54,7 @@ struct View {
     uint64_t worker(int i) const { return row(i) + (sequel ? 0x5a : 0x2e); }
     void actor(int i, unsigned who) {
         put(worker(i), i, 2);
+        put(worker(i)+6, 0x82);
         put(id(i), who, 2);
         put(id(i) + 2, 1);
         put(id(i) + 3, 1);
@@ -99,6 +100,28 @@ void stable(bool sequel) {
     assert(!c.count && c.target == -1);
 }
 
+void walking(bool sequel) {
+    View v(sequel);
+    Contacts all, next;
+    v.put(v.worker(2)+6, (1u<<27)|0x8a, 4);
+    v.put(v.worker(2)+18, UINT32_MAX, 4);
+    v.put(v.check(), 0);
+    assert(contacts(v, all) && all.count == 3 && all.target == -1);
+    assert(all.rows[1] == 2 && all.kinds[1] == 1);
+    // Selection can leave an old worker index even across a table change.
+    v.put(v.check()+4, 500, 2);
+    assert(contacts(v, next, false, &all) && next.target == -1 && next.count == 3);
+    v.put(v.check(), 1);
+    assert(!contacts(v, next, false, &all) && !next.count);
+    v.put(v.check()+4, 2, 2);
+    assert(contacts(v, next, false, &all) && next.target == 2 && next.count == 3);
+    v.put(v.check()+4, 0xffff, 2);
+    v.toggle = v.check();
+    assert(!contacts(v, next) && !next.count);
+    v.put(v.check(), 2);
+    assert(!contacts(v, next) && !next.count);
+}
+
 void invalid(bool sequel) {
     View v(sequel);
     Contacts c;
@@ -121,7 +144,11 @@ void invalid(bool sequel) {
     reject(v.check()+4, 4);
     reject(v.check()+4, 2); // Player is never a contact.
     reject(v.worker(2), 1);
-    reject(v.worker(2) + 6, 8);
+    reject(v.worker(2) + 6, 2);
+    reject(v.worker(2) + 6, 128);
+    reject(v.worker(2) + 6, 32);
+    reject(v.worker(2) + 7, 2);
+    reject(v.worker(2) + 8, 8);
     reject(v.worker(2) + 18, 8);
     reject(v.id(2) + 2, 1);
     reject(v.id(2) + 3, 1);
@@ -166,6 +193,7 @@ void limits(bool sequel) {
 int main() {
     for (bool sequel : {false, true}) {
         stable(sequel);
+        walking(sequel);
         invalid(sequel);
         limits(sequel);
     }

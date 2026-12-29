@@ -1,81 +1,16 @@
 #include "icons/portraits.h"
+#include "portrait_fixture.h"
 
 #include <array>
 #include <cassert>
 #include <cstdint>
 #include <cstring>
-#include <vector>
+#include <string>
 
 namespace {
-using Bytes = std::vector<std::uint8_t>;
+using portrait_test::Fixture;
 using spira::icons::Portraits;
 using Frame = std::array<std::uint32_t, 1024>;
-
-void put(Bytes& out, std::size_t at, std::uint32_t value) {
-    for (int j = 0; j < 4; ++j) out[at + j] = (value >> (8 * j)) & 255;
-}
-
-// Build a miniature directory with only one usable entry and an asymmetric
-// synthetic BC3 surface. All other records are empty.
-struct Fixture {
-    Bytes archive;
-    EdenDsmodHostApi host{};
-    bool sequel;
-    unsigned requests = 0;
-    std::size_t body = 0;
-    static constexpr unsigned header = 512;
-    Fixture(bool x2, const char* name, unsigned slot, unsigned w, unsigned h, unsigned mips = 0) : sequel(x2) {
-        host.userdata = this;
-        host.read_romfs = read;
-        const unsigned count = slot + 1;
-        const unsigned index = 16 + count * 64;
-        const unsigned row = 16 + count * 32 + slot * 32;
-        const unsigned span = 4 + std::strlen(name) + 1;
-        const unsigned table = index + span;
-        const unsigned size = header + w * h + mips;
-        const unsigned blocks = (size + 65535) / 65536;
-        body = table + 2 * blocks;
-        archive.resize(body + size);
-        std::memcpy(archive.data(), "SRYK", 4);
-        put(archive, 4, body);
-        put(archive, 8, count);
-        put(archive, row + 8, size);
-        put(archive, row + 16, body);
-        put(archive, index, span);
-        std::memcpy(&archive[index + 4], name, span - 4);
-        const unsigned tail = size % 65536;
-        archive[body - 2] = tail & 255;
-        archive[body - 1] = tail >> 8;
-        auto* p = &archive[body];
-        std::memcpy(p, "RYHP", 4);
-        put(archive, body + 80, w * h + mips);
-        put(archive, body + header - 173, w);
-        put(archive, body + header - 169, h);
-        std::memcpy(p + header - 42, "DXT5", 4);
-        // Each 4 KiB column covers 16 pixels across and all 256 rows.
-        // A column's first half covers the bottom of the original image.
-        // Bottom left/right are green/red. Top left/right are blue/yellow.
-        constexpr unsigned colors[] = {0x07e0, 0xf800, 0x001f, 0xffe0};
-        for (unsigned i = 0; i < w * h; i += 16) {
-            const unsigned quadrant = (i >= 32768 ? 1 : 0) + (i % 4096 >= 2048 ? 2 : 0);
-            p[header + i] = 255;
-            p[header + i + 8] = colors[quadrant] & 255;
-            p[header + i + 9] = colors[quadrant] >> 8;
-        }
-    }
-
-    static std::size_t read(void* user, const char* path, std::uint64_t off,
-                            void* dst, std::size_t n) {
-        auto& f = *static_cast<Fixture*>(user);
-        const char* wanted = f.sequel ? "aoc:data/FFX2_Data.vbf" : "data/FFX_Data.vbf";
-        assert(std::strcmp(path, wanted) == 0);
-        ++f.requests;
-        if (!dst) return f.archive.size();
-        assert(off < f.archive.size() && n <= f.archive.size() - off && n <= 65536);
-        std::memcpy(dst, &f.archive[off], n);
-        return n;
-    }
-};
 
 void check(Fixture& f, const char* actor) {
     Frame color{};
@@ -92,6 +27,12 @@ void check(Fixture& f, const char* actor) {
     const auto cached = f.requests;
     color.fill(0);
     assert(draw(actor) && color[16 * 32 + 16] == 0xff0000ffu && f.requests == cached);
+    // Reusing the sprite in a full-width roster frame does not reload it.
+    assert(color[2 * 32 + 2] == 0);
+    assert(art.draw(&f.host, f.sequel, actor, color.data(), 32, 32, 16, 16, 14,
+                    nullptr, spira::icons::PortraitShape::Full));
+    assert(f.requests == cached && color[2 * 32 + 2] == 0xffff0000u);
+    assert(color[29 * 32 + 29] == 0xff0000ffu && color[30 * 32 + 29] == 0);
     const auto original = color;
     for (unsigned at : {0u, 80u, Fixture::header - 173, Fixture::header - 169, Fixture::header - 42}) {
         f.archive[f.body + at] ^= 1;
@@ -110,14 +51,49 @@ int main() {
     Fixture x(false, "ffx_data/gamedata/ps3data/menu/cloudsavetex/nvn/face01.dds.phyre",
               2704, 256, 256);
     check(x, "Tidus");
+    Portraits guests;
+    Frame guest{};
+    const auto prior = x.requests;
+    assert(!guests.draw(&x.host, false, "Seymour", guest.data(), 32, 32, 16, 16, 14));
+    assert(x.requests == prior);  // Do not read masked Rikku as Seymour.
     Fixture y(true, "ffx-2_data/gamedata/ps3data/menu/cloudsavetex/nvn/1_1.dds.phyre", 4242, 256, 256, 24064);
     check(y, "Yuna");
     Fixture r(true, "ffx-2_data/gamedata/ps3data/menu/cloudsavetex/nvn/2_11.dds.phyre",
               4260, 256, 256, 24064);
     check(r, "Rikku");
     Fixture p(true, "ffx-2_data/gamedata/ps3data/menu/cloudsavetex/nvn/3_4.dds.phyre",
-              4284, 256, 256, 24064);
+              4282, 256, 256, 24064);
     check(p, "Paine");
+
+    // Save file names and positions differ by actor. Some outfits only
+    // have a portrait in the regular menu. Both must keep all four corners.
+    auto costume = [](const char* who, const char* job, unsigned slot, const char* id) {
+        const bool menu = slot < 4242;
+        const auto path = std::string("ffx-2_data/gamedata/ps3data/menu/") +
+                          (menu ? "face_data" : "cloudsavetex") + "/nvn/" + id + ".dds.phyre";
+        Fixture f(true, path.c_str(), slot, 256, 256, menu ? 0 : 24064);
+        Portraits art;
+        Frame out{};
+        assert(art.draw(&f.host, true, who, out.data(), 32, 32, 16, 16, 14,
+                        job, spira::icons::PortraitShape::Full));
+        assert(out[2*32+2] == 0xffff0000u && out[2*32+29] == 0xff00ffffu);
+        assert(out[29*32+2] == 0xff00ff00u && out[29*32+29] == 0xff0000ffu);
+    };
+    costume("Yuna", "Psychic", 4249, "1_28");
+    costume("Rikku", "Psychic", 4264, "2_28");
+    costume("Paine", "Psychic", 4279, "3_28");
+    costume("Yuna", "Festivalist", 4250, "1_29");
+    costume("Rikku", "Festivalist", 4266, "2_30");
+    costume("Paine", "Festivalist", 4281, "3_31");
+    costume("Rikku", "Mascot", 4263, "2_26");
+    costume("Paine", "Mascot", 4278, "3_27");
+    costume("Rikku", "Trainer", 4218, "rikkuface_012");
+    costume("Paine", "Trainer", 4201, "paineface_012");
+    costume("Yuna", "Floral Fallal", 4238, "yunaface_015");
+    costume("Rikku", "Machina Maw", 4221, "rikkuface_015");
+    costume("Paine", "Full Throttle", 4204, "paineface_015");
+    costume("Rikku", "Psychic", 4222, "rikkuface_016");
+    costume("Paine", "Festivalist", 4206, "paineface_017");
 
     // A dressphere change reloads only the requested person. If a KO hides
     // the current job, keep their previously observed costume.
@@ -150,4 +126,11 @@ int main() {
     assert(padded.draw(&alt.host,true,"Paine",framed.data(),32,32,16,16,14,"Warrior"));
     assert(framed[13*32+10]==0xff00ff00u && framed[13*32+22]==0xff0000ffu);
     assert(framed[6*32+16]==0);
+    for(unsigned i=0;i<65536;i+=16)
+        if(i%4096>=2048)x.archive[x.body+Fixture::header+i]=0;
+    Frame front{},sequel{};
+    auto full=spira::icons::PortraitShape::Full;
+    assert(padded.draw(&x.host,false,"Tidus",front.data(),32,32,16,16,14,nullptr,full));
+    assert(padded.draw(&alt.host,true,"Paine",sequel.data(),32,32,16,16,14,"Warrior",full));
+    assert(front==sequel && front[29*32+2]==0xff00ff00u && front[29*32+29]==0xff0000ffu);
 }

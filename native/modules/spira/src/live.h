@@ -2,6 +2,8 @@
 #include <cstdint>
 #include "dsmod_module_abi.h"
 #include "loadout/snapshot.h"
+#include "x/progress.h"
+#include "tracker/captures.h"
 
 namespace spira {
 enum class Game : uint8_t { Unknown, X, X2 };
@@ -13,6 +15,7 @@ struct Member {
     int gauge = -1; // 0..100 when known, e.g. overdrive or ATB
     bool active = true;
     int level = -1; // 1..99 for validated X-2 party members
+    x::Progress growth{}; // FFX field record, optional even for a valid party
 };
 // A snapshot of the current visible subtitle. Kept in memory for the current session only.
 struct Utterance {
@@ -35,5 +38,7 @@ struct Frame {
     const char* label = nullptr; // optional short location or mode label
     Utterance line{};
     loadout::Snapshot loadout{};
+    captures::Arena arena{};
+    captures::Creator creator{};
 };
 }  // namespace spira

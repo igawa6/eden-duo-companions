@@ -4,15 +4,16 @@ One Android arm64 companion covers both games in the English Switch collection 1
 
 ## Using the lower screen
 
-- **Home** opens automatically when the collection loads X or X-2. At the launcher you can browse either adventure on the lower screen. Switching tabs or games there never sends game input. Home shows journal totals before a save loads, then the current area, portraits, progress, gil and play time. Tap Transitions to toggle the small highlight on bottom tab changes.
-- **Party** follows the game in progress. Tap a portrait to inspect an ally, then use the arrows to switch members. In battle a signed number beside a bar shows a recent HP or MP change. X shows Overdrive and Defend. X-2 shows known dresspheres and story percentage.
-- **Map** shows visited areas and routes. Pinch to zoom or drag a zoomed map. Tap a marker for details. Supported rooms can show a local floor, player arrow, exits and services. When coordinates are unavailable, as on the opening Zanarkand overpass, the floor can appear without a player arrow. Past visits can reveal locations from earlier saves and require confirmation.
-- **Journal** includes Journey for story milestones and Collections for items and other optional goals. Tap X or X-2 at the top to browse that game's lists. Tap a circle to mark an entry by hand. Manual checks and visited rooms persist on the device and may carry across saves. Checks supplied by the game, including X's language volumes and X-2's owned outfits, follow the loaded save.
-- **Spoilers** stay covered until you reveal an entry or list. Select a row, then tap the bottom strip to see its name. Tap again for a hint. Some acquired items show their names automatically. Switching lists hides revealed entries again. The 139 X and 111 X-2 entries are selected goals. The checkmarks never affect the game's completion percentage.
-- **Loadout** lets you inspect items, equipped gear and other owned pieces. Battle reports summarize observed HP and MP changes. Events between samples can cancel out, and a report cannot identify the cause of a change.
+- **Home** opens automatically when the collection loads X or X-2. Browse either guide at the launcher. The guide selector disappears when a game starts. Tap the location for Map, a shortcut for its page or a portrait for Status. Transitions toggles the 150 ms highlight on bottom tab changes.
+- **Party** shows active members and reserves. In X, Growth shows Sphere Levels, AP and eight field stats. Modes lists the 17 Overdrive modes and remaining requirements. In X-2 the same rows stay in place in battle, with signed HP and MP changes beside each bar.
+- **Map** follows the player when the field supplies a reliable position. Pinch to zoom, drag or tap a marker. Region connects visited stops and cycles known services. Past visits asks before revealing places from other saves. A marked route cannot guarantee an exit is open.
+- **Journal** tracks 139 goals in X and 111 in X-2. Tap the circle to change a manual check, Pin to show one goal on Home or Next to find the next unfinished entry. Tap the bottom strip to uncover a name, then again for a hint. Names of some acquired items appear automatically. Checks, pins and visits stay on this device and may carry between saves. Live records follow the loaded game.
+- **Monster Arena** in X tracks 102 species in 13 areas. Set a goal of one, five or ten of each species. Here selects the current area where supported. Next area skips completed sets. Full first-capture sets count toward the area checklist.
+- **Creature Creator** in X-2 shows recruits, reserves and trap pod counts. Fiend Arena lists cup availability and entry counts, including losses. Tap Show names to reveal hidden cups. A dash means the game reading is unavailable.
+- **Loadout** lists items and equipment. Select a slot to compare compatible pieces. The current and five recent battle reports summarize observed HP and MP changes. Events between samples can cancel out. Reports cannot identify what caused a change.
 - **Dialogue** keeps up to 96 recent subtitle cards per game in memory. Enable English subtitles. Tap Earlier, Later or Latest to review them. Tap a ribbon to bookmark a subtitle and Saved to review up to 96 saved cards per game. Auto open can follow a conversation from Home or Party and return when it ends. It leaves combat and manual browsing alone. Fast skips, hidden screens and unsupported pages can leave gaps. Closing the game or loading a save more than five seconds earlier clears the corresponding history and bookmarks.
 
-Spira reads game memory and local files. It never writes game memory, sends game inputs, edits saves or writes conversations to disk. The image worker decodes portraits, fonts, battle digits and menu textures from the player's game when needed. A drawn emblem fills in where a face is unavailable. No game art, fonts, dialogue or save data ship in the package.
+Spira reads game memory and local files. It never writes game memory, sends game inputs, edits saves or writes conversations to disk. The image worker decodes portraits, fonts, battle digits and menu textures from the player's game when needed. A drawn emblem fills in where a face is unavailable. The package includes open fallback fonts and no game files or player data.
 
 ## Build and test
 
@@ -26,7 +27,7 @@ python tools/spira/fetch_fonts.py
 python tools/spira/build.py --sdk "$EDEN_SOURCE_ROOT/src"
 GAMES=spira SPIRA_ANDROID_SO="$PWD/build/spira/0100BC300CB48000.so" \
   bash tools/build_release.sh dist
-python tools/spira/checks.py dist/0100BC300CB48000-Spira-1.1.0.dsmod.zip
+python tools/spira/checks.py dist/0100BC300CB48000-Spira-1.2.1.dsmod.zip
 ```
 
 The explicit font setup downloads three pinned, hash-checked [Google Fonts](https://github.com/google/fonts) files to `build/spira/fonts`. Barlow Semi Condensed and Spectral use the SIL Open Font License. The build works offline after setup and needs no game files. It compiles the journal, checks every touch target and runs synthetic reader, rendering and module tests before building and stripping the library. The shared packager adds the library digest. Set `SPIRA_VERSION` to override the release version.
@@ -41,9 +42,11 @@ The [layout generator](../../tools/spira/manifest.py) uses group sizes from the 
 
 ## Coverage
 
-Version 1.1.0 includes synthetic tests for the game readers, tab and shortcut routing, maps, character status, inventory, battle reports, dialogue bookmarks, icons and all 250 journal bindings. The author also [played it on an AYN Thor](https://github.com/igawa6/eden-duo-companions/pull/148#issuecomment-8110764708): both games up to the first battle on Eden Duo 1.4.2, and X on a Peanuts Native test build. X-2 on Peanuts Native was not tested with this version. The opening Zanarkand roadway showed its floor without a player arrow.
+Spira 1.2.1 includes synthetic tests for both game readers, the runtime, portraits, the launch screen, tab and shortcut routing, all 250 journal bindings, the two collection trackers, character progression, map markers, equipment comparisons, battle reports and dialogue bookmarks.
 
-The [1.0.0 test build report and screenshots](https://github.com/igawa6/eden-duo-companions/pull/148#issuecomment-8109724323) cover early play in X and X-2 on an AYN Thor in Eden Duo 1.4.2 and an isolated Peanuts Native build. One Eden Duo crash during the first X battle transition did not recur on retry. Its cause remains unknown. Existing X-2 saves, later parties, all outfits and partly translated Al Bhed subtitles still need live coverage.
+The AYN Thor checks used the English 1.0.0 collection on Eden Duo 1.4.2 and an isolated Peanuts Native test app. The opening Zanarkand map now tracks Tidus in both hosts. Auron's Power Break took his MP from 33 to 25 in both. X-2 kept the field rows in battle and displayed signed changes. [Thor results and remaining coverage](https://github.com/Borealising/Spira-Companion/blob/v1.2.1/docs/1.2.1.md#ayn-thor-results)
+
+The [1.1.0 report](https://github.com/igawa6/eden-duo-companions/pull/148#issuecomment-8110764708) and [1.0.0 test build report](https://github.com/igawa6/eden-duo-companions/pull/148#issuecomment-8109724323) document earlier builds. A crash at the first X battle transition on the 1.0.0 test build did not recur on retry. Its cause remains unknown.
 
 [Native module](../../native/modules/spira/src/module.cpp) · [X reader](../../native/modules/spira/tests/x/README.md) · [X-2 reader](../../native/modules/spira/tests/x2/README.md) · [Portrait tests](../../native/modules/spira/tests/icons/README.md) · [Journal references, contains spoilers](../../native/modules/spira/src/tracker/sources.md)
 

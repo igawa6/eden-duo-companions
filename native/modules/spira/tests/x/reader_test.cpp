@@ -179,6 +179,109 @@ void reads_party_and_refreshes() {
     assert(!reader.sample(p.host, f)); // A bench without a front line is incomplete.
 }
 
+void character_progress() {
+    LoadedProgram p;
+    p.select_x();
+    auto& game = p.sample;
+    auto& b = game.bytes;
+    // An out-of-order front line, a reserve and a guest. Growth is tied
+    // to the player table, never to the slot that renders the portrait.
+    b[roster + 4] = 7;
+    b[actor + 7 * stride + 0x2c] = 1;
+    constexpr auto wakka = actor + 4 * stride;
+    for (unsigned id : {0, 1, 4, 7}) {
+        const auto base = actor + id * stride;
+        game.put(base + 0x14, 800000 + id);
+        game.put(base + 0x18, 97 + id);
+        b[base + 0x3b] = 9 + id;
+        b[base + 0x3c] = 20 + id;
+        for (int i = 0; i < 8; ++i) b[base + 0x2f + i] = uint8_t(100 + i + id);
+        b[base + 0x38] = 16;
+        game.put(base + 0x88, (1u << 16) | 4);
+        for (unsigned i = 0; i < 17; ++i) {
+            const auto count = i == 2 || i == 16 ? 0 : 300 + i + id;
+            b[base + 0x60 + 2 * i] = uint8_t(count);
+            b[base + 0x61 + 2 * i] = uint8_t(count >> 8);
+        }
+    }
+    Reader reader;
+    Frame f;
+    for (int i = 0; i < 12 && !f.count; ++i) reader.sample(p.host, f);
+    assert(f.count == 4 && !f.party[3].growth.present());
+    assert(f.party[0].growth.hero == 4 && f.party[1].growth.hero == 0);
+    assert(f.party[2].growth.hero == 1 && !f.party[2].active);
+    const auto& a = f.party[0].growth;
+    assert(a.levels == 13 && a.spent == 24 && a.total == 800004 && a.carried == 101);
+    for (unsigned i = 0; i < 8; ++i) assert(a.stats[i] == 104 + i);
+    assert(a.drive == 16 && a.has_mode(16) && a.has_mode(2) && !a.has_mode(17));
+    assert(a.remaining[0] == 304 && a.remaining[15] == 319 && a.remaining[16] == 0);
+    p.reads = p.amount = 0;
+    game.put(wakka + 0x60, 0xffff0000); // pending, then unavailable
+    assert(reader.sample(p.host, f) && p.reads == 7 && p.amount == 1574);
+    assert(a.remaining[0] == 0 && !a.has_mode(0) && a.remaining[1] == 65535);
+    game.put(wakka + 0x88, a.learned | 1);
+    assert(reader.sample(p.host, f) && a.has_mode(0));
+    for (auto invalid : {0u, 1u, 0xffffffffu}) {
+        game.put(wakka + 0x88, invalid);
+        assert(reader.sample(p.host, f) && !a.equipped() && !a.learned && a.levels == 13);
+    }
+    game.put(wakka + 0x88, (1u << 17) - 1);
+    for (unsigned i = 0; i < 17; ++i) {
+        b[wakka + 0x38] = uint8_t(i);
+        assert(reader.sample(p.host, f) && a.equipped() && a.drive == int(i));
+    }
+    b[wakka + 0x38] = 255;
+    assert(reader.sample(p.host, f) && !a.equipped());
+    b[wakka + 0x38] = 0;
+    game.put(wakka + 0x14, 999999999);
+    b[wakka + 0x3b] = 99;
+    b[wakka + 0x3c] = 101;
+    assert(reader.sample(p.host, f) && a.levels == 99 && a.spent == 101);
+    for (int i = 0; i < 4; ++i) {
+        game.put(wakka + 0x14, i == 2 ? 1000000000 : 1000);
+        game.put(wakka + 0x18, i == 3 ? 1001 : 1);
+        b[wakka + 0x3b] = i == 0 ? 100 : 0;
+        b[wakka + 0x3c] = i == 1 ? 102 : 0;
+        assert(reader.sample(p.host, f) && a.levels < 0 && !a.total && !a.carried);
+        assert(a.equipped() && a.stats[7] == 111 && f.party[0].hp == 504);
+    }
+    std::swap(b[roster], b[roster + 3]);
+    assert(reader.sample(p.host, f) && a.hero == 1 && a.levels == 10);
+    assert(f.party[2].growth.hero == 4 && !f.party[2].active);
+}
+
+void capture_history() {
+    LoadedProgram p;
+    p.select_x();
+    Reader reader;
+    Frame f;
+    for (int i=0;i<12&&!f.count;i++) reader.sample(p.host, f);
+    assert(f.count && !f.arena.known);
+    auto& b=p.sample.bytes;
+    constexpr size_t first=0x420c;
+    auto sample=[&](){return reader.sample(p.host,f,false,nullptr,true);};
+    assert(sample() && f.arena.known && !f.arena.counts[0]);
+    b[first+8]=1;
+    b[first+77]=4;
+    b[first+78]=7;
+    b[first+103]=10;
+    b[first+43]=b[first+59]=0xff;
+    assert(sample() && f.arena.known && f.arena.counts[8]==1 &&
+           f.arena.counts[77]==4 && f.arena.counts[78]==7 && f.arena.counts[103]==10);
+    assert(!f.arena.counts[43] && !f.arena.counts[59]);
+    b[first+103]=11;
+    assert(sample() && !f.arena.known && !f.arena.counts[8] && f.count);
+    b[first+103]=10;
+    p.change_after_read=p.body+first+78;
+    assert(sample() && !f.arena.known && f.count);
+    assert(sample() && f.arena.known && f.arena.counts[78]==6);
+    p.blocked=p.body+first;
+    assert(sample() && !f.arena.known && f.count);
+    p.blocked=0;
+    assert(sample() && f.arena.known);
+    assert(reader.sample(p.host,f) && !f.arena.known);
+}
+
 void current_bag_and_equipment() {
     LoadedProgram p;
     p.select_x();
@@ -429,6 +532,7 @@ void battle_rows() {
     assert(r.sample(p.host, f) && f.mode == Mode::Battle && f.count == 3);
     assert(f.party[0].active && f.party[0].hp == 409 && f.party[0].mp == 38);
     assert(f.party[0].gauge == 64 && f.party[1].hp == 405);
+    assert(f.party[0].growth.hero == 4 && f.party[2].growth.hero == 1);
     assert(!f.party[2].active && f.party[2].hp == 501 && f.party[2].mp == 41);
     p.put(row(0) + 0xd6, 1u << 11, 2);
     p.put(row(1) + 0xd6, 1u << 11, 2);
@@ -573,6 +677,8 @@ void resolves_separate_program() {
 
 int main() {
     reads_party_and_refreshes();
+    character_progress();
+    capture_history();
     current_bag_and_equipment();
     only_current_members();
     invalid_samples();

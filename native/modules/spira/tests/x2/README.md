@@ -3,8 +3,10 @@
 The reader uses DSMod’s copying memory callback. It verifies the active
 program’s full 32-byte build ID, image size and writable span before using
 the observed roster location. The launcher, X and X-2 share a title ID.
-The loaded program distinguishes them. The title screen also has a sample
-party with no room, chapter or story position. It stays hidden.
+The loaded program distinguishes them. A fresh title has no room, chapter
+or story position. After Game Over the title can keep the clock running
+and give the sample trio room 23. Both states stay hidden. The two
+opening members in room 286 remain visible before Chapter 1.
 
 The reader rechecks the lineup, 128-byte player records and vitals on each
 sample. A failed read leaves the previous output untouched. It reads the
@@ -15,6 +17,24 @@ The three lineup slots determine which characters are active and their order.
 A joined member outside those slots appears after the active party. Pointers
 into game memory never reach the display. Captured creatures use their slot
 numbers. The reader does not request their custom names.
+
+## Creature Creator
+
+Only this Journal page requests the eight recruitment records. The
+joined flags must add up to the reported count. A vacant slot in the
+middle of the table is valid. A creature listed in the active trio
+must have a joined record. Missing or unstable rows give an unavailable
+roster. Spira uses the default species table when it can decode a name
+and uses the slot number otherwise.
+
+Pod counts and tournament entries are separate readings. An unknown
+pod type makes the pod panel unavailable. A roster mismatch leaves
+valid cup and pod information intact. A different party, room, story
+or chapter during the sample discards the collection data. Neither a
+failed sample nor a zero count creates a persistent checkmark. See
+[capture references](../../src/tracker/sources.md#capture-records).
+
+## Story and battle readings
 
 The story percentage uses the game’s voice flags. The reader checks the total
 before counting them and leaves the percentage unknown on a bad or incomplete

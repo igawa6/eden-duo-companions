@@ -18,9 +18,17 @@ struct Box {
     }
 };
 using Labels=std::array<Box,64>;
+// Stops run from the current place to the selection, inclusive. An
+// empty trace means that no link chain is known from the current place.
+struct Route {
+    std::array<int,64> stops{};
+    int count=0;
+    int links()const{return count-1;}
+};
 struct Camera {
     double zoom=1, x=0, y=0;
     bool project(std::int64_t payload, Point& out) const;
+    bool shows(Point at,int margin=28) const;
 };
 
 // Integers below 2^48 survive both the JSON and numeric paths of runtime 25.
@@ -38,10 +46,11 @@ class Chart {
     bool sequel;
     int current=-1, at=-1, selected=-1, node=-1;
     int candidate=-1, last_time=-1, story=-1, chapter=-1;
-    bool local=false, detached=false, interior=false;
+    bool local=false, detached=false, interior=false, inspecting=false;
     int raw=-1;
     Visits journey;
     int first(int area) const;
+    int next_service() const;
     void choose(int r, int i, bool detail);
     void start_over();
 public:
@@ -54,7 +63,7 @@ public:
     void observe(const Frame&,bool gap=false);
     void detach();
     void open();
-    bool act(int command);
+    bool act(int command,const Camera& camera={});
     bool pick(std::int64_t payload, const Camera&);
     bool known(int r,int i) const;
     bool visited(int r) const {return first(r)>=0;}
@@ -71,8 +80,11 @@ public:
     int room() const {return node;}
     int count() const;
     bool shown(int index) const;
+    bool past(int index) const;
     int size() const;
     unsigned facilities(int r,int i) const;
+    Route route() const;
+    bool can_cycle_service()const{return next_service()>=0;}
     unsigned doorway(int raw_destination)const;
     const char* name(int index) const;
     Point position(int index) const;

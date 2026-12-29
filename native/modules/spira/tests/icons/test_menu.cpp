@@ -1,4 +1,5 @@
 #include "icons/menu.h"
+#include "icons/surface.h"
 
 #include <array>
 #include <cassert>
@@ -9,6 +10,7 @@
 namespace {
 using Byte = std::uint8_t;
 using Pixel = std::uint32_t;
+using spira::icons::Format;
 using spira::icons::Menu;
 using spira::icons::MenuSheet;
 using Rect = spira::icons::MenuRect;
@@ -34,7 +36,11 @@ struct Source {
         bytes[at] = Byte(a);
         put(at + 8, rgb565);
     }
-    Source(bool x2, unsigned slot, const char* name, unsigned head = 3149) : header(head), sequel(x2) {
+    Source(bool x2, unsigned slot, const char* name, unsigned head = 3149, unsigned rows = 1024,
+           unsigned columns = 1024, Format format = Format::BC3)
+        : header(head), sequel(x2) {
+        const bool bc1 = format == Format::BC1;
+        const unsigned payload = rows * columns / (bc1 ? 2 : 1);
         host.userdata = this;
         host.read_romfs = read;
         host.get_i64 = query;
@@ -55,22 +61,25 @@ struct Source {
         bytes[body - 1] = Byte(header >> 8);
         std::memcpy(&bytes[body], "RYHP", 4);
         put(body + 80, payload);
-        put(body + header - 173, 1024);
-        put(body + header - 169, 1024);
-        std::memcpy(&bytes[body + header - 42], "DXT5", 4);
+        put(body + header - 173, columns);
+        put(body + header - 169, rows);
+        std::memcpy(&bytes[body + header - 42], bc1 ? "DXT1" : "DXT5", 4);
+        if (bc1) return;
 
         // A GOB contains 16x32 BC3 pixels. The top row of the last GOB
         // in a 16-GOB column is block row 7, offset 192 + 16.
         constexpr unsigned last = 15 * 512 + 192 + 16;
-        constexpr unsigned top = payload / 2 + last;
+        const unsigned top = (rows == 512 ? 0 : payload / 2) + last;
         block(top, 0xf800);
         bytes[body + header + top + 10] = 0x1f;
         bytes[body + header + top + 14] = 0x55; // blue in the second row
         block(top + 32, 0x07e0, 0);             // (4, 0) transparent green
         block(top + 256, 0x001f, 128);          // (8, 0) half-blue
         block(top + 8192, 0xffe0);              // (16, 0)
-        block(payload / 2, 0xf800);             // (0, 511)
-        block(last, 0x07e0);                    // (0, 512)
+        if (rows > 512) {
+            block(payload / 2, 0xf800);         // (0, 511)
+            block(last, 0x07e0);                // (0, 512)
+        }
         block(0, 0x07e0);                       // bottom left
         block(payload - 16, 0x001f);            // top right
         block(63 * 8192 + 256 + 32, 0xffe0);   // bottom right
@@ -169,6 +178,38 @@ void check(Source& file, MenuSheet sheet) {
     menu.clear();
     assert(draw(unit, unit) && pixels[0] == red);
 }
+
+void check_stone() {
+    Source stone(true, 3873, "ffx-2_data/gamedata/ps3data/menu/menu_plate/tex/nvn/12288_19_0_0_256_256.dds.phyre",
+                 3173, 512, 512, Format::BC1);
+    const unsigned base = stone.body + stone.header;
+    // BC1 uses 8-byte blocks and one band of 16 columns, each 32 pixels wide.
+    constexpr unsigned left = 15 * 512 + 208, right = 15 * 8192 + 296;
+    stone.put(base + left, 0xf800);
+    stone.put(base + left + right, 0x07e0);
+    stone.put(base, 0x001f);
+    stone.put(base + right, 0xffe0);
+    stone.put(base + left + 8 + 4, 0xffffffff); // Transparent block beside red.
+
+    Menu menu;
+    Pixel p = yellow;
+    auto draw = [&](int x, int y) {
+        return menu.draw(&stone.host, MenuSheet::X2Stone, {x, y, 1, 1}, &p, 1, 1, {0, 0, 1, 1});
+    };
+    assert(!draw(512, 0) && !draw(0, 512) && !stone.calls);
+    // A mismatched codec must leave the destination alone.
+    std::memcpy(&stone.bytes[base - 42], "DXT5", 4);
+    assert(!draw(0, 0) && p == yellow);
+    std::memcpy(&stone.bytes[base - 42], "DXT1", 4);
+    menu.clear();
+    assert(draw(0, 0) && p == red);
+    const auto calls = stone.calls;
+    assert(!draw(4, 0) && p == red);
+    assert(draw(511, 0) && p == green);
+    assert(draw(0, 511) && p == blue);
+    assert(draw(511, 511) && p == yellow);
+    assert(stone.calls == calls);
+}
 }  // namespace
 
 int main() {
@@ -178,6 +219,31 @@ int main() {
     Source d(true, 3765, "ffx-2_data/gamedata/ps3data/menu_us/nvn/b_menu2.dds.phyre");
     Source e(true, 3761, "ffx-2_data/gamedata/ps3data/menu_us/shape/tex/nvn/15872_19_0_0_256_256.dds.phyre", 3173);
     Source f(true, 3767, "ffx-2_data/gamedata/ps3data/menu_us/menu_plate/tex/nvn/12032_19_0_0_256_256.dds.phyre", 3173);
+    Source shapes(true, 3838, "ffx-2_data/gamedata/ps3data/menu/shape/tex/nvn/15680_19_0_0_256_128.dds.phyre",
+                  3165, 512);
+    {
+        Menu menu;
+        std::array<Pixel, 17> pixels{};
+        auto sprite = [&](int row, bool flip) {
+            return menu.draw(&shapes.host, MenuSheet::X2Shapes, {0, row, 17, 1}, pixels.data(),
+                             17, 1, {0, 0, 17, 1}, 255, flip);
+        };
+        assert(!sprite(512, false) && !shapes.calls);
+        assert(sprite(0, false) && pixels.front() == red && pixels.back() == yellow);
+        const auto before = shapes.calls;
+        assert(sprite(0, true) && pixels.back() == red && pixels.front() == yellow);
+        assert(shapes.calls == before);
+        assert(sprite(511, false) && pixels.front() == green);
+        // A scaled sprite too large for the cache. Clip all but its last
+        // pixel and mirror the complete sprite, not just the visible part.
+        for (bool flip : {false, true}) {
+            assert(menu.draw(&shapes.host, MenuSheet::X2Shapes, {0, 0, 17, 1}, pixels.data(),
+                             1, 1, {-4095, -63, 4096, 64}, 255, flip));
+            assert(pixels[0] == (flip ? red : yellow));
+        }
+        assert(shapes.calls == before);
+    }
+    check_stone();
     check(a, MenuSheet::XBattle);
     check(b, MenuSheet::XWindow);
     check(c, MenuSheet::X2Battle1);

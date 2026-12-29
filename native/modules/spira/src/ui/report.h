@@ -2,6 +2,7 @@
 #include "live.h"
 #include <array>
 #include <cstdint>
+#include <memory>
 #include <string>
 
 namespace spira::ui {
@@ -39,11 +40,16 @@ struct BattleReport {
 };
 
 struct BattleReports {
+    static constexpr int capacity=5;
     BattleReport current,latest;
-    // Returns true at a boundary, when a pinned page no longer identifies
-    // the same report. Keep only the current and most recent encounters.
+    int completed() const;
+    const BattleReport* past(int age) const;
+    // A boundary resets the report selection and the party page.
     bool observe(const Frame& before,const Frame& after,bool gap);
 private:
+    // The renderer copies the journal each time it queues a frame. Share
+    // immutable older fights instead of copying every member's two strings.
+    std::array<std::shared_ptr<const BattleReport>,capacity-1> older{};
     uint64_t next_revision=0;
 };
 } // namespace spira::ui

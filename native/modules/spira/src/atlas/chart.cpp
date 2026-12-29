@@ -5,17 +5,33 @@
 #include <cstring>
 
 namespace spira::atlas {
+namespace {
+double origin(double pan,int span,double zoom){
+    return std::clamp(pan,0.,span*(1.-1./zoom));
+}
+bool valid(const Camera& view){
+    return std::isfinite(view.x)&&std::isfinite(view.y)&&
+           std::isfinite(view.zoom)&&view.zoom>=1&&view.zoom<=4.001;
+}
+} // namespace
 bool Camera::project(std::int64_t payload,Point& out) const {
     // DSMod's $tap is widget-relative and packs x in the high word.
-    if(payload<0||!std::isfinite(x)||!std::isfinite(y)||!std::isfinite(zoom)||
-       zoom<1||zoom>4.001)return false;
+    if(payload<0||!valid(*this))return false;
     const auto tx=std::uint32_t(payload>>32),ty=std::uint32_t(payload);
     if(tx>=width||ty>=height)return false;
     const auto axis=[&](double pan,int span,int pixel){
-        return int(std::clamp(pan,0.,span*(1.-1./zoom))+pixel/zoom);
+        return int(origin(pan,span,zoom)+pixel/zoom);
     };
     out={axis(x,width,int(tx)),axis(y,height,int(ty))};
     return true;
+}
+bool Camera::shows(Point at,int margin) const{
+    if(margin<0||!valid(*this))return false;
+    const auto inside=[&](int point,double pan,int span){
+        const double pos=point-origin(pan,span,zoom);
+        return pos>=margin&&pos<span/zoom&&pos+margin<=span/zoom;
+    };
+    return inside(at.x,x,width)&&inside(at.y,y,height);
 }
 
 bool Visits::has(int room) const {
@@ -49,6 +65,59 @@ unsigned Chart::facilities(int r,int i) const {
     if(!known(r,i))return 0;
     return services(sequel,region(sequel,r)->places[i].room,story,chapter);
 }
+namespace {
+// Each connection costs one step. The chart describes regional links,
+// including lifts and boats. It cannot say whether a door is open.
+struct Connections {
+    static constexpr int capacity=int(Route{}.stops.size());
+    std::array<int,capacity> parent{},distance{};
+    explicit Connections(const Chart& m){
+        parent.fill(-1);
+        distance.fill(capacity);
+        const auto* area=region(m.x2(),m.area());
+        if(!area||area->count>capacity||!m.shown(m.here()))return;
+        std::array<int,capacity> queue{};
+        int end=0;
+        queue[end++]=m.here();
+        distance[m.here()]=0;
+        for(int i=0;i<end;++i){
+            const int from=queue[i];
+            for(int k=0;k<area->link_count;++k){
+                const Link link=area->links[k];
+                const int to=link.a==from?link.b:link.b==from?link.a:-1;
+                if(to<0||!m.shown(to)||distance[to]!=capacity)continue;
+                parent[to]=from;
+                distance[to]=distance[from]+1;
+                queue[end++]=to;
+            }
+        }
+    }
+};
+} // namespace
+Route Chart::route() const{
+    Route result;
+    if(area()<0||!shown(here())||!shown(node)||size()>Connections::capacity)return result;
+    const Connections paths(*this);
+    if(paths.distance[node]==Connections::capacity)return result;
+    result.count=paths.distance[node]+1;
+    for(int i=node;i>=0;i=paths.parent[i])result.stops[paths.distance[i]]=i;
+    return result;
+}
+int Chart::next_service() const{
+    if(confirm||area()<0||!shown(node)||size()>Connections::capacity)return -1;
+    // Cycle in increasing link distance, with unconnected stops last.
+    // Recheck chapter/story conditions and the spoiler cover on each tap.
+    const Connections paths(*this);
+    auto rank=[&](int i){return paths.distance[i]*Connections::capacity+i;};
+    auto service=[&](int i){return facilities(selected,i)&(Save|Shop|Inn|Transport);};
+    const int cursor=service(node)?rank(node):-1;
+    int first=-1,next=-1;
+    for(int i=0;i<size();++i)if(i!=node&&service(i)){
+        if(first<0||rank(i)<rank(first))first=i;
+        if(rank(i)>cursor&&(next<0||rank(i)<rank(next)))next=i;
+    }
+    return next<0?first:next;
+}
 unsigned Chart::doorway(int destination)const{
     // The current room has a visible door. Only describe a public service
     // at the other end. This grants no visit, name, route or objective.
@@ -63,6 +132,15 @@ int Chart::size() const {
 }
 bool Chart::shown(int i) const {
     return local?known(selected,i):visited(i);
+}
+bool Chart::past(int i) const {
+    // Hidden stops must be indistinguishable from unvisited ones. A world
+    // area belongs to this run if any of its rooms has been seen this time.
+    if(!recalled||!shown(i))return false;
+    const auto* a=region(sequel,local?selected:i);
+    if(local)return !journey.has(a->places[i].room);
+    for(int k=0;k<a->count;++k)if(journey.has(a->places[k].room))return false;
+    return true;
 }
 int Chart::count() const {
     int n=0;
@@ -121,6 +199,7 @@ void Chart::choose(int r,int i,bool detail){
     ++revision;
 }
 void Chart::open(){
+    inspecting=false;
     confirm=false;
     if(live()){choose(current,at,true);interior=can_enter();}
     else if(known(selected,node))choose(selected,node,false);
@@ -134,6 +213,7 @@ void Chart::open(){
 }
 void Chart::detach(){
     if(current>=0||candidate>=0||confirm)++revision;
+    if(interior)++reset;
     detached=true;
     candidate=current=at=raw=-1;
     interior=false;
@@ -141,7 +221,7 @@ void Chart::detach(){
 }
 void Chart::start_over(){
     journey={};
-    recalled=false;
+    recalled=inspecting=false;
     detach();
     choose(-1,-1,false);
     ++reset;
@@ -186,19 +266,31 @@ void Chart::observe(const Frame& f,bool gap){
     if(!a||i<0||i>=a->count)return;
     const int id=a->places[i].room;
     if(id<=0||id>=Visits::capacity)return;
+    // The player may be inspecting another region or following a route.
+    // Keep that selection while the live origin changes beneath it.
+    const bool browsing=inspecting&&known(selected,node);
+    const auto before=browsing?anchor():Point{};
     journey.record(id);
     saved.record(id);
     current=r;at=i;raw=f.location;
+    if(!has_memory())recalled=confirm=false;
+    if(browsing){
+        // A discovery can rescale the route diagram. Restore the full map
+        // only if the target moved in the new projection.
+        const auto after=anchor();
+        if(after.x!=before.x||after.y!=before.y)++reset;
+        ++revision;
+        return;
+    }
     const bool new_area=r!=selected;
     // A new room can change the projection of *all* visited rooms. A
     // close-up of the old layout could otherwise show no markers at all.
     if(local&&!new_area)++reset;
     choose(r,i,local||new_area);
     interior=local&&can_enter();
-    if(recalled&&!has_memory())recalled=false;
     confirm=false;
 }
-bool Chart::act(int cmd){
+bool Chart::act(int cmd,const Camera& camera){
     if(confirm){
         if(cmd!=6&&cmd!=7)return false;
         confirm=false;
@@ -212,13 +304,26 @@ bool Chart::act(int cmd){
     }
     switch(cmd){
     case 0: // World
-        choose(selected,node,false);++reset;return true;
+        if(local)choose(selected,node,false);
+        inspecting=known(selected,node);
+        return true;
     case 1: // Regional routes
         if(!known(selected,node))return false;
-        choose(selected,node,true);++reset;return true;
+        inspecting=true;
+        choose(selected,node,true);return true;
     case 8: // Actual layout of the current room
         if(!can_enter())return false;
         open();return true;
+    case 9: {
+        const int stop=next_service();
+        if(stop<0)return false;
+        // Local marker gestures are handled on the delivered floor. A
+        // regional gesture may be using an unavailable floor's fallback.
+        inspecting=true;interior=false;
+        choose(selected,stop,true);
+        if(!camera.shows(anchor()))++reset;
+        return true;
+    }
     case 2: // Here
         if(!live())return false;
         open();return true;
@@ -232,9 +337,10 @@ bool Chart::act(int cmd){
         for(int k=1;k<n;++k){
             int i=(focus()+n+k*step)%n;
             if(!shown(i))continue;
+            inspecting=true;interior=false;
             if(local)choose(selected,i,true);
             else choose(i,i==current?at:first(i),false);
-            ++reset;
+            if(!camera.shows(anchor()))++reset;
             return true;
         }
         return false;
@@ -315,6 +421,7 @@ bool Chart::pick(std::int64_t payload,const Camera& view){
         for(int i=0;i<int(used.size());++i)if(used[i].includes(hit)){best=i;break;}
     }
     if(best<0)return false;
+    inspecting=true;interior=false;
     if(local)choose(selected,best,true);
     else choose(best,best==current?at:best==selected?node:first(best),true);
     return true;

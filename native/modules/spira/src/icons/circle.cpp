@@ -45,8 +45,8 @@ Word blend(const Word* src, int side, Sample u, Sample v, Word background, unsig
 }
 }  // namespace
 
-bool circle(const Word* source, int side, Word* canvas, int width, int height,
-            int cx, int cy, int radius) {
+bool sample_portrait(const Word* source, int side, Word* canvas, int width, int height,
+                     int cx, int cy, int radius, PortraitShape shape) {
     if (!source || !canvas || side < 1 || side > 1024 || width < 1 || height < 1 ||
         width > 8192 || height > 8192 || cx < 0 || cx >= width || cy < 0 || cy >= height ||
         radius < 1 || radius > 512) return false;
@@ -57,11 +57,14 @@ bool circle(const Word* source, int side, Word* canvas, int width, int height,
         const int dy = 2 * (y - cy) + 1;
         const auto v = coordinate(y - cy, radius, side);
         for (int x = std::max(0, cx - radius); x < std::min(width, cx + radius); ++x) {
-            const int dx = 2 * (x - cx) + 1;
-            const int d2 = dx * dx + dy * dy;
-            if (d2 >= outer) continue;
-            const unsigned coverage = d2 <= inner ? 256 :
-                unsigned((2 * radius + 1 - std::sqrt(float(d2))) * 128);
+            unsigned coverage = 256;
+            if (shape == PortraitShape::Circle) {
+                const int dx = 2 * (x - cx) + 1;
+                const int d2 = dx * dx + dy * dy;
+                if (d2 >= outer) continue;
+                if (d2 > inner)
+                    coverage = unsigned((2 * radius + 1 - std::sqrt(float(d2))) * 128);
+            }
             const auto u = coordinate(x - cx, radius, side);
             Word& dst = canvas[y * width + x];
             dst = blend(source, side, u, v, dst, coverage);

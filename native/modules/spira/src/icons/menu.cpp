@@ -22,7 +22,8 @@ struct Source {
     unsigned slot;
     const char* path;
     std::size_t header = 3149;
-    int width = 1024;
+    int width = 1024, height = 1024;
+    Format format = Format::BC3;
 };
 constexpr Source sources[] = {
     {false, 2548, "ffx_data/gamedata/ps3data/menu_us/nvn/battle.dds.phyre"},
@@ -32,10 +33,13 @@ constexpr Source sources[] = {
     {true, 3761, "ffx-2_data/gamedata/ps3data/menu_us/shape/tex/nvn/15872_19_0_0_256_256.dds.phyre", 3173},
     {true, 3767, "ffx-2_data/gamedata/ps3data/menu_us/menu_plate/tex/nvn/12032_19_0_0_256_256.dds.phyre", 3173},
     {false, 2627, "ffx_data/gamedata/ps3data/menu/nvn/battle_kuang.dds.phyre", 3149, 2048},
+    {true, 3838, "ffx-2_data/gamedata/ps3data/menu/shape/tex/nvn/15680_19_0_0_256_128.dds.phyre",
+     3165, 1024, 512},
+    {true, 3873, "ffx-2_data/gamedata/ps3data/menu/menu_plate/tex/nvn/12288_19_0_0_256_256.dds.phyre",
+     3173, 512, 512, Format::BC1},
 };
-constexpr int rows = 1024;
 unsigned payload(const Source& source) {
-    return source.width * rows; // 16 bytes per 4x4 BC3 block
+    return source.width * source.height / (source.format == Format::BC1 ? 2 : 1);
 }
 
 unsigned le32(const Byte* b) {
@@ -48,8 +52,9 @@ std::unique_ptr<Byte[]> load(const EdenDsmodHostApi& host, const Source& source)
     const auto header = source.header;
     const auto* p = texture.bytes.get();
     if (!p || texture.size != header + payload(source) || std::memcmp(p, "RYHP", 4) ||
-        le32(p + 80) != payload(source) || std::memcmp(p + header - 42, "DXT5", 4) ||
-        le32(p + header - 173) != unsigned(source.width) || le32(p + header - 169) != rows) return {};
+        le32(p + 80) != payload(source) ||
+        std::memcmp(p + header - 42, source.format == Format::BC1 ? "DXT1" : "DXT5", 4) ||
+        le32(p + header - 173) != unsigned(source.width) || le32(p + header - 169) != unsigned(source.height)) return {};
     return std::move(texture.bytes);
 }
 
@@ -62,7 +67,7 @@ Tap tap(int pos, int size, int output) {
     return {u / 256, unsigned(u & 255)};
 }
 
-Pixel sample(const Surface& image, Rect src, Tap u, Tap v) {
+Pixel sample(const Surface& image, int rows, Rect src, Tap u, Tap v) {
     const int x = src.x + u.offset, y = rows - 1 - src.y - v.offset;
     const auto top = image.pixel(x, y);
     if (!u.weight && !v.weight) return top;
@@ -105,7 +110,7 @@ bool composite(Pixel& dst, Pixel src, int opacity) {
 
 void Menu::clear() { *this = Menu{}; }
 
-// Keep up to 4 MiB of BC3 data, enough for either game. A mount that is
+// Keep up to 4 MiB of compressed data. A mount that is
 // still opening may become available on the next redraw. Remember absent
 // or malformed members on mounted sources for the lifetime of the View.
 const Byte* Menu::compressed(const EdenDsmodHostApi& host, MenuSheet id) {
@@ -117,7 +122,7 @@ const Byte* Menu::compressed(const EdenDsmodHostApi& host, MenuSheet id) {
 
     // The wide frame sheet occupies two consecutive 1 MiB slots. Store
     // its owner first so rotation always evicts it before reusing either.
-    const unsigned slots = source.width / 1024;
+    const unsigned slots = (payload(source) + (1u << 20) - 1) >> 20;
     for (unsigned i = 0; i < slots; ++i)
         sheets[(next_sheet + i) % std::size(sheets)].bytes.reset();
     auto& slot = sheets[next_sheet];
@@ -132,13 +137,13 @@ const Byte* Menu::compressed(const EdenDsmodHostApi& host, MenuSheet id) {
 }
 
 bool Menu::draw(const EdenDsmodHostApi* host, MenuSheet id, Rect src, Pixel* rgba,
-                int width, int height, Rect dst, int opacity) {
+                int width, int height, Rect dst, int opacity, bool mirrored) {
     static_assert(std::size(sources) == sizeof(missing) / sizeof(missing[0]));
     const unsigned index = unsigned(id);
     if (!host || !host->read_romfs || !rgba || index >= std::size(sources) || missing[index] ||
         width <= 0 || height <= 0 || width > 8192 || height > 8192 ||
         src.w <= 0 || src.h <= 0 || src.x < 0 || src.y < 0 ||
-        src.x > sources[index].width - src.w || src.y > rows - src.h ||
+        src.x > sources[index].width - src.w || src.y > sources[index].height - src.h ||
         dst.w <= 0 || dst.h <= 0 || dst.w > 8192 || dst.h > 8192 ||
         dst.x <= -dst.w || dst.y <= -dst.h || dst.x >= width || dst.y >= height ||
         opacity <= 0 || opacity > 255) return false;
@@ -161,7 +166,7 @@ bool Menu::draw(const EdenDsmodHostApi* host, MenuSheet id, Rect src, Pixel* rgb
     // A scaled sprite remains usable after its source sheet has rotated out.
     const auto& source = sources[index];
     const Surface image(cached ? nullptr : compressed(*host, id), payload(source),
-                        source.width, rows, Format::BC3, 16);
+                        source.width, source.height, source.format, 16);
     if (!cached && !image) return false;
     if (!cached && size <= budget / 2) {
         while (count == capacity || cached_pixels + size > budget) {
@@ -176,7 +181,7 @@ bool Menu::draw(const EdenDsmodHostApi* host, MenuSheet id, Rect src, Pixel* rgb
             for (int y = 0; y < dst.h; ++y) {
                 const auto v = tap(y, src.h, dst.h);
                 for (int x = 0; x < dst.w; ++x)
-                    pixels[y * dst.w + x] = sample(image, src, tap(x, src.w, dst.w), v);
+                    pixels[y * dst.w + x] = sample(image, source.height, src, tap(x, src.w, dst.w), v);
             }
             cached = pixels.get();
             sprites[(first + count) % capacity] = {id, src, dst.w, dst.h, std::move(pixels)};
@@ -192,8 +197,9 @@ bool Menu::draw(const EdenDsmodHostApi* host, MenuSheet id, Rect src, Pixel* rgb
         const auto v = tap(y, src.h, dst.h);
         auto* row = rgba + (dst.y + y) * width;
         for (int x = std::max(0, -dst.x); x < right; ++x) {
-            const auto color = cached ? cached[y * dst.w + x]
-                                      : sample(image, src, tap(x, src.w, dst.w), v);
+            const int u = mirrored ? dst.w - x - 1 : x;
+            const auto color = cached ? cached[y * dst.w + u]
+                                      : sample(image, source.height, src, tap(u, src.w, dst.w), v);
             drew |= composite(row[dst.x + x], color, opacity);
         }
     }

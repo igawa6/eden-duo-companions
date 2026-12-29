@@ -1,5 +1,7 @@
 #include "view.h"
+#include "digits.h"
 #include "journal_icons.h"
+#include "menu_labels.h"
 #include "overlay.h"
 
 namespace spira::ui {
@@ -33,65 +35,108 @@ void View::home(const Journal& j,const Host* host){
 
     const int journey=tracker::group(j.x2,0).size;
     const int collection=j.count(false),complete=j.count(true);
-    if(live){
-        const int count=std::min(f.count,3);
-        for(int i=0;i<count;i++){
-            const auto& m=f.party[i];
-            const int x=43+i*385,cx=x+189;
-            plate(x,255,379,277);
-            const Color glow=m.max_hp&&m.hp<m.max_hp/4?0xff8a81:j.x2?0xffb3db:0x9feaff;
-            c.disc(cx,352,145,glow,101,true);
-            c.arc(cx,350,88,88,192,348,1.8f,glow,185);
-            c.arc(cx,350,88,88,12,168,1.8f,glow,185);
-            for(int sign:{-1,1})c.gem(cx+92*sign,350,5,7,gold);
-            orb(c,cx,350,77,glow);
-            if(!m.name||(j.x2&&!m.status)||
-               !portraits.draw(host,j.x2,m.name,c.pixels.data(),W,H,cx,350,75,m.status))
-                label(host,display71,cx,375,m.name?string(m.name,1):"?",110,white,Center);
-            label(host,strong36,cx,469,m.name?m.name:"Ally",335,white,Center);
-            for(int b=0;b<2;++b){
-                int left=x+20+175*b;
-                auto value=b?m.mp:m.hp,cap=b?m.max_mp:m.max_hp;
-                Color hue=b?(j.x2?0x88efcd:0xc9a5ff):j.x2?0xffdc74:0x84edbb;
-                if(!b&&cap&&value*4<cap)hue=0xff9588;
-                label(host,strong23,left,500,b?"MP":"HP",49,hue);
-                label(host,strong26,left+157,500,cap?to_string(value):"--",101,white,Right);
-                bar(c,left,508,157,7,cap?float(value)/cap:0,hue);
+    // Both adventures share these touch targets. Only the artwork and the
+    // contents of each ally row change when the player changes games.
+    const int count=live?std::min(f.count,3):0;
+    for(int i=0;i<count;i++){
+        const auto& m=f.party[i];
+        const int y=255+i*186;
+        const bool low=m.max_hp&&m.hp*4<m.max_hp;
+        const Color accent=low?0xff9386:gold;
+        plate(506,y,691,178);
+        // A single full-height portrait box keeps shoulders intact and
+        // both games aligned. Let the panel show through transparent areas.
+        const Color tint=j.x2||low?accent:0x9feaff;
+        c.hgrad(508,y+2,231,174,tint,tint,j.x2?84:62,0);
+        if(j.x2){
+            c.hgrad(678,y+2,517,54,0x161315,0x14191c,124,61);
+            c.hgrad(678,y+55,517,1,p.edge,p.mist,75,3);
+        }else{
+            c.hgrad(678,y+2,517,54,0x1a1c46,0x202245,157,65);
+            c.hgrad(678,y+55,517,1,p.edge,p.mist,119,11);
+        }
+        row_portrait(m,508,y+176,87,host);
+        label(host,strong40,692,y+42,m.name?m.name:"Ally",j.x2?233:476,
+              !m.max_hp||m.hp?white:0xffada6);
+        if(j.x2){
+            if(m.status)label(host,strong32,1168,y+40,m.status,235,
+                              m.max_hp&&!m.hp?accent:p.mist,Right);
+            if(m.level>0){
+                if(!menu_labels::level.draw(c,menu,host,692,y+87,25))
+                    label(host,strong26,692,y+109,"Lv.",45,gold);
+                label(host,strong36,792,y+112,to_string(m.level),57,white,Right);
             }
+        }else if(m.gauge>=0){
+            if(!menu_labels::overdrive.draw(c,menu,host,692,y+75,16))
+                label(host,strong23,692,y+91,"Overdrive",109,gold);
+            label(host,strong32,747,y+130,to_string(m.gauge)+"%",109,gold,Center);
+            bar(c,694,y+149,106,9,m.gauge*.01f,m.gauge==100?0xffde62:0xfc944d);
         }
-        if(count<3){
-            int x=43+385*count,w=1197-x;
-            plate(x,255,w,277);
-            journal_icon(c,x+w/2,339,45,j.x2,-1,p.mist);
-            label(host,strong36,x+w/2,426,"Collections",w-30,gold,Center);
-            label(host,strong32,x+w/2,480,fraction(complete,collection),w-30,white,Center);
+        // Each game uses its own labels, numerals and gauge colors on
+        // the same HP and MP lines. Leave room for two five-digit values.
+        for(int b=0;b<2;b++){
+            const auto value=b?m.mp:m.hp,cap=b?m.max_mp:m.max_hp;
+            const Color hue=j.x2?(b?0x88efcd:accent):(b?0xc9a5ff:low?0xff9588:0x84edbb);
+            const int base=y+90+b*53;
+            if(!menu_labels::stats[j.x2][b].draw(c,menu,host,823,base-22,27))
+                label(host,strong29,823,base,b?"MP":"HP",54,hue);
+            auto amount=[&](uint32_t n,int right){
+                const int size=j.x2?(n>=10000?24:28):(n>=10000?28:32);
+                if(!cap||!digits(c,menu,host,j.x2,n,right,base+3,size))
+                    label(host,strong29,right,base,cap?to_string(n):"--",114,white,Right);
+            };
+            amount(value,1007);
+            c.line(1027,base+3,1038,base-23,2,p.mist,210);
+            amount(cap,1168);
+            bar(c,826,base+9,342,8,cap?float(value)/cap:0,hue);
         }
-    }else{
-        // Only device checkmarks are known before the selected save is loaded.
-        plate(43,255,1154,277);
-        int done=complete+j.done(0),total=collection+journey;
-        c.disc(207,392,145,p.hot,72,true);
-        c.ring(207,392,104,2,p.edge,133);
-        c.ring(207,392,94,7,p.abyss);
-        if(done)c.arc(207,392,94,94,-90,-90+360.f*done/total,7,gold);
-        journal_icon(c,207,392,56,j.x2,-1,gold);
-        label(host,j.x2?display55:strong54,366,359,"Journal",530,white);
-        label(host,strong40,1090,357,fraction(done,total),271,gold,Right);
-        bar(c,366,392,724,13,float(done)/total,p.hot);
-        label(host,body34,366,473,"Collections",390,p.mist);
-        label(host,strong32,1090,473,fraction(complete,collection),234,white,Right);
-        pointer(j.x2,host,1150,394,1);
+    }
+    if(count<3){
+        const int y=255+186*count,h=550-186*count,cy=y+h/2;
+        const int done=complete+j.done(0),total=collection+journey;
+        // At the title screen leave the surface of the sphere visible.
+        // A partial roster still needs an edge between its last ally
+        // and the shortcut sitting in the remaining space.
+        if(count||!j.x2)plate(506,y,691,h);
+        else{
+            c.hgrad(506,y,691,h,0x171717,0x0a1029,62,46);
+            c.hgrad(506,y,691,2,p.edge,p.edge,122,16);
+            c.hgrad(506,y+h-2,691,2,p.edge,p.edge,99,12);
+        }
+        const int radius=count==0?99:57;
+        const int cx=count==0?851:602,mid=count==0?851:883;
+        const int base=count==0?cy-77:cy;
+        if(!count)c.disc(cx,base,radius-1,p.abyss,127);
+        c.ring(cx,base,radius,9,p.abyss);
+        c.ring(cx,base,radius+9,1.5f,p.edge);
+        if(done)c.arc(cx,base,radius,radius,-90,-90+360.f*done/total,8,gold);
+        journal_icon(c,cx,base,radius/2,j.x2,-1,gold);
+        label(host,display47,mid,cy+(count==0?122:-3),"Journal",375,white,Center);
+        label(host,strong32,mid,cy+(count==0?181:53),fraction(done,total),290,gold,Center);
+        pointer(j.x2,host,1145,cy,1);
     }
     auto tile=[&](int i,string title,string value){
-        int x=43+i%2*584,y=548+i/2*134;
-        plate(x,y,570,124);
-        if(i<=1)journal_icon(c,x+63,y+62,34,j.x2,i,gold);
-        else emblem(c,x+63,y+62,30,i==2?(live?3:13):12,gold);
-        label(host,strong36,x+125,y+52,title,382,white);
-        label(host,body31,x+125,y+95,value,382,p.mist);
-        arrow(c,x+528,y+62,1,11,gold);
+        const int x=43,y=255+i*140;
+        if(j.x2)block(host,x,y,440,134,i==0&&j.goal().group>=0);
+        else{
+            plate(x,y,440,134);
+            c.disc(x+63,y+67,60,p.spark,64,true);
+            c.ring(x+63,y+67,44,1.5f,p.edge,138);
+        }
+        if(i<=1)journal_icon(c,x+63,y+67,34,j.x2,i==0&&j.goal().group>=0?j.goal().group:i,gold);
+        else emblem(c,x+63,y+67,30,i==2?(live?3:13):12,gold);
+        const int left=x+117,width=j.x2?291:272;
+        label(host,strong36,left,y+58,title,width,white);
+        label(host,body31,left,y+103,value,width,j.x2?gold:p.mist);
+        if(!j.x2)arrow(c,x+411,y+67,1,10,gold);
+        else if(i==0&&j.goal().group>=0)pointer(true,host,x,y+67,1);
     };
-    tile(0,"Journey",fraction(j.done(0),journey)+" milestones");
+    const auto goal=j.goal();
+    if(goal.group>=0){
+        bool done=tracker::checked(tracker::group(j.x2,goal.group),j.marks(goal.group),goal.row);
+        tile(0,done?"Goal complete":"Pinned goal",
+             string(j.section(goal.group))+"  "+(goal.row<9?"0":"")+to_string(goal.row+1));
+    }else tile(0,"Journey",fraction(j.done(0),journey)+" milestones");
     tile(1,j.x2?"Dresspheres":"Al Bhed primers",fraction(j.done(1),tracker::group(j.x2,1).size)+" recorded");
     if(live){
         const auto& reports=j.reports[j.x2];
@@ -100,20 +145,23 @@ void View::home(const Journal& j,const Host* host){
         for(int i=0;i<fight.count;i++)lost+=fight.members[i].hp.lost;
         tile(2,reports.current.count?"Current battle":"Battle report",
              fight.count?to_string(lost)+" HP lost":"No battle recorded");
-    }else tile(2,"Map",to_string(j.chart().saved.count())+" rooms visited");
+    }else{
+        const auto rooms=j.chart().saved.count();
+        tile(2,"Map",to_string(rooms)+(rooms==1?" room visited":" rooms visited"));
+    }
     const auto n=j.book().saved_count();
     tile(3,"Saved dialogue",to_string(n)+(n==1?" line":" lines"));
     plate(43,824,1154,110);
     c.fill(836,846,1,66,p.edge,105);
-    auto stat=[&](int x,string name,string value){
-        label(host,strong29,x,888,name,192,gold);
-        label(host,strong32,x+305,889,value,189,white,Right);
+    auto stat=[&](int x,string name,string value,const menu_labels::Label* art=nullptr){
+        if(!art||!art->draw(c,menu,host,x,862,32))
+            label(host,strong29,x,888,name,192,gold);
+        label(host,strong32,x+305,889,value,211,white,Right);
     };
     if(live){
         c.fill(427,846,1,66,p.edge,105);
-        auto pad=[](int v){return (v<10?"0":"")+to_string(v);};
-        stat(78,"Gil",f.gil<0?"--":to_string(f.gil));
-        stat(477,"Time",f.play_seconds<0?"--":pad(f.play_seconds/3600)+":"+pad(f.play_seconds/60%60));
+        stat(78,"Gil",status_amount(f.gil),j.x2?&menu_labels::gil:nullptr);
+        stat(477,"Time",play_time_text(f.play_seconds));
     }else{
         emblem(c,99,879,28,12,gold);
         label(host,strong29,151,888,"Auto open dialogue",500,gold);

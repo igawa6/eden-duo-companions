@@ -18,6 +18,14 @@ places a scene in the margin. The opening of X and the early ruins use this
 treatment to avoid giving away their geographic context. The chart only
 labels visited places and checks both ends of a link before revealing it.
 
+The gold trace uses the fewest known links from the current room to the
+selected stop in its region. The count measures connections, not travel
+time or distance. **Next service** cycles through visible rooms with a save
+sphere, shop, inn or transport, starting with the nearest connections.
+Rooms with no known route come last. When the current room is unknown or
+in another region, the arrows and service button still browse known places
+in chart order. The trace and link count return once a route is known.
+
 ## Room identity
 
 Both existing readers use the current room at the start of the live record.
@@ -200,6 +208,20 @@ interaction controller. It reads the current actor's field X, Z and yaw.
 The arrow points right at zero radians and up at a quarter turn. The local
 projection keeps one scale for both axes. The field coordinate system does
 not establish geographic north.
+
+The PS2 [guide lookup](https://github.com/khasinski/final-fantasy-x-decomp/blob/feb2b4989b9ccd04b8f8478f1a3b35affce04255/src/game/atel/atel_field.c#L377-L409)
+uses actor bit 27 for the map. The [script interpreter](https://github.com/khasinski/final-fantasy-x-decomp/blob/feb2b4989b9ccd04b8f8478f1a3b35affce04255/src/game/atel/atel_script.c#L2877)
+updates bit 3 for [signal handling](https://github.com/khasinski/final-fantasy-x-decomp/blob/feb2b4989b9ccd04b8f8478f1a3b35affce04255/src/game/atel/atel_signal.c#L355).
+On the Thor, the controlled worker in X-2's Luca docks retained both
+bits as it moved. The player and guide icons now use the map bit
+independently of interaction eligibility.
+
+The [interaction check](https://github.com/khasinski/final-fantasy-x-decomp/blob/feb2b4989b9ccd04b8f8478f1a3b35affce04255/src/game/atel/atel_actor.c#L936-L944)
+can leave an old target after the button press. Only a live selection can
+highlight it. During normal walking, [trigger activation](https://github.com/khasinski/final-fantasy-x-decomp/blob/feb2b4989b9ccd04b8f8478f1a3b35affce04255/src/game/atel/atel_script.c#L1835-L1879)
+and the [character interaction conditions](https://github.com/khasinski/final-fantasy-x-decomp/blob/feb2b4989b9ccd04b8f8478f1a3b35affce04255/src/game/atel/atel_script.c#L1681-L1756)
+decide eligibility. The [unbound member value](https://github.com/khasinski/final-fantasy-x-decomp/blob/feb2b4989b9ccd04b8f8478f1a3b35affce04255/include/ffx/types_atel.h#L686)
+appeared on the Celsius save sphere and other non-party characters.
 
 Visible guide doors and saves use the game's marker membership. A segment
 uses its midpoint. Interactions additionally check the worker's identity,

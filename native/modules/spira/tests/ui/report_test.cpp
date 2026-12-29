@@ -1,5 +1,6 @@
 // Invented actors and observations. Only measured changes belong in a report.
 #include "ui/view.h"
+#include <algorithm>
 #include <cassert>
 #include <iostream>
 #include <utility>
@@ -34,6 +35,26 @@ void paint(View& view,const Journal& j){
     const auto& pixels=view.paint(j).pixels;
     assert(pixels.size()==W*H);
     for(auto color:pixels)assert(color>>24==255);
+}
+
+void stable_rows(Game game,View& view){
+    Journal j;
+    auto f=party(game);
+    f.party[1].active=f.party[2].active=false;
+    open(j,f);
+    f.mode=Mode::Battle;
+    j.observe(f);
+    j.observe(f);
+    const auto solo=view.paint(j).pixels;
+    f.party[1].active=f.party[2].active=true;
+    j.observe(f);
+    const auto& trio=view.paint(j).pixels;
+    assert(j.loadout.report(j)->count==3);
+    assert(!std::equal(solo.begin()+540*W,solo.begin()+780*W,trio.begin()+540*W));
+    // The new members use reserved rows. The first participant and the
+    // total remain readable in the same place throughout the transition.
+    assert(std::equal(solo.begin()+403*W,solo.begin()+528*W,trio.begin()+403*W));
+    assert(std::equal(solo.begin()+805*W,solo.begin()+875*W,trio.begin()+805*W));
 }
 
 void encounter(Game game,View& view){
@@ -127,6 +148,71 @@ void encounter(Game game,View& view){
     assert(!cursor.report(j) && !book.latest.count);
 }
 
+void archive(Game game,View& view){
+    Journal j;
+    auto f=party(game);
+    open(j,f);
+    const auto& book=j.reports[j.x2];
+    const auto& cursor=j.loadout;
+    assert(!book.past(-1)&&!book.past(0)&&!book.past(BattleReports::capacity));
+    assert(!j.act("recall",1)&&!j.act("recall",-1));
+    // Each battle has a distinct HP change, including after eviction.
+    auto finish=[&](int amount,bool gap=false){
+        f.mode=Mode::Battle;
+        f.party[0].hp=800;
+        j.observe(f);
+        assert(cursor.report(j)==&book.current&&!j.act("recall",1));
+        f.party[0].hp-=amount;
+        ++f.play_seconds;
+        j.observe(f);
+        f.mode=Mode::Field;
+        j.observe(f,gap);
+        assert(cursor.report(j)==&book.latest&&book.latest.partial==gap);
+        assert(cursor.report_age==0&&cursor.report_page==0);
+    };
+    finish(1);
+    assert(book.completed()==1&&!j.act("recall",1));
+    f.party[3].active=true;
+    for(int n=2;n<=6;++n)finish(n,n==4);
+    assert(book.completed()==5&&!j.act("recall",-1)&&!j.act("recall",0));
+    assert(!j.act("recall",2)&&!j.act("recall",-2));
+    assert(j.act("turn",1)&&cursor.report_page==1);
+    for(int age=1;age<5;++age){
+        auto old=j;
+        assert(j.act("recall",1)&&cursor.report_age==age&&!cursor.report_page);
+        assert(loadout_changed(old,j));
+        const auto* stored=cursor.report(j);
+        assert(stored==book.past(age)&&stored->members[0].hp.lost==uint64_t(6-age));
+        assert(stored->partial==(age==2));
+    }
+    assert(!j.act("recall",1)&&!j.act("fight",0));
+    paint(view,j);
+    auto queued=j;
+    assert(j.act("recall",-1)&&cursor.report_age==3);
+    assert(j.act("fight",1)&&cursor.report(j)==&book.latest&&!cursor.report_age);
+    finish(7);
+    assert(queued.loadout.report(queued)->members[0].hp.lost==2);
+    assert(book.past(4)->members[0].hp.lost==3);
+    f.mode=Mode::Battle;
+    j.observe(f);
+    assert(j.act("fight",1)&&j.act("recall",1)&&cursor.report_age==1);
+    auto old=j;
+    ++f.play_seconds;
+    j.observe(f);
+    assert(!loadout_changed(old,j));
+    assert(j.act("fight",0)&&!cursor.report_age&&cursor.report(j)==&book.current);
+    assert(j.act("fight",1)&&j.act("recall",1));
+    f.play_seconds-=10;
+    f.mode=Mode::Field;
+    j.observe(f);
+    assert(!book.completed()&&!cursor.report(j)&&!cursor.report_age);
+    finish(8);
+    assert(book.completed()==1&&!book.past(1));
+    finish(9);
+    j.observe({});
+    assert(!book.completed()&&!j.act("recall",1));
+}
+
 void boundaries(Game game,View& view){
     Journal j;
     auto f=party(game);
@@ -197,8 +283,10 @@ void boundaries(Game game,View& view){
 int main(){
     View view;
     for(auto game:{Game::X,Game::X2}){
+        stable_rows(game,view);
         encounter(game,view);
+        archive(game,view);
         boundaries(game,view);
     }
-    std::cout<<"Battle observations, continuity, conditions and report paging passed.\n";
+    std::cout<<"Battle readings, continuity, party paging and five-fight history passed.\n";
 }

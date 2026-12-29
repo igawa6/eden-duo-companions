@@ -9,3 +9,7 @@ def party_widgets(area):
             area((43, 253+top, 1154, bottom-top), 'member', row,
                  binding='members', match=count)
     area((43, 157, 256, 96), 'member', -1, binding='members', match=4)
+    for panel in range(3):
+        area((300+188*panel, 157, 186, 96), 'profile', panel, 'profile')
+    for i in range(2):
+        area((43+818*i, 838, 336, 102), 'modes', 2*i-1, 'modes')

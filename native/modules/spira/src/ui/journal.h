@@ -1,6 +1,7 @@
 #pragma once
 #include "live.h"
 #include "history.h"
+#include "fiends.h"
 #include "status.h"
 #include "atlas/chart.h"
 #include "atlas/scene.h"
@@ -51,7 +52,32 @@ struct Recent {
     }
 };
 
+// A bookmark contains only a list and a row. Persist neither names nor reveals.
+struct Goal {
+    int group=-1, row=-1;
+    int code()const{return group<0?0:1+64*group+row;}
+    static Goal decode(bool sequel,int64_t code){
+        if(code<1||code>64*tracker::groups(sequel))return {};
+        int g=int(code-1)/64,i=int(code-1)%64;
+        return i<tracker::group(sequel,g).size?Goal{g,i}:Goal{};
+    }
+};
+
 struct Journal {
+    Goal goals[2]{};
+    const Goal& goal()const{return goals[x2];}
+    bool pinned(int i)const{return group()>=0&&goal().group==group()&&goal().row==i;}
+    int next_missing()const{
+        int g=group();
+        if(g<0)return -1;
+        return tracker::next(tracker::group(x2,g),selected(),1,marks(g),true);
+    }
+    void select_entry(int g,int i){
+        leave_list();
+        list=g;
+        page[x2][g]=i/rows;
+        focus[x2][g]=i;
+    }
     // Flags are local checkmarks. Automatic evidence is kept separate and expires with the data.
     tracker::Flags flags[2][tracker::max_groups]{};
     bool x2=false;
@@ -61,6 +87,16 @@ struct Journal {
     atlas::Scene scene;
     int marker=-1;
     Loadout loadout;
+    Fiends fiends;
+    bool collecting() const { return tab == Tab::Journal && fiends.open(); }
+    bool needs_captures() const {
+        if(collecting())return true;
+        if(x2)return false;
+        // Short lineups show the Journal total on Home. A pinned area
+        // also needs its live completion state when the party is full.
+        if(tab==Tab::Home)return active()&&(frame.count<3||goal().group==5);
+        return tab==Tab::Journal&&(group()<0||group()==5);
+    }
     BattleReports reports[2];
     const atlas::Chart& chart()const{return charts[x2];}
     atlas::Chart& chart(){return charts[x2];}
@@ -101,10 +137,13 @@ struct Journal {
     // lifetimes. Browsing a journal never changes the detected program.
     Game program=Game::Unknown;
     bool launcher()const{return tab==Tab::Collection;}
+    // Only the collection's guides are interchangeable. A verified title
+    // owns the screen even before a saved party becomes available.
+    bool can_switch_game()const{return !launcher()&&program==Game::Unknown;}
     void set_program(Game next){
         if(program==next)return;
         if(frame.game!=Game::Unknown&&frame.game!=next)observe({});
-        program=next;profile={};
+        program=next;profile={};fiends={};
         leave_list();chart().confirm=false;marker=-1;
         conversation=false;tab=next==Game::Unknown?Tab::Collection:Tab::Home;list=-1;party_page=0;
         x2=next==Game::X2;
@@ -119,10 +158,11 @@ struct Journal {
         int g=group();
         if(launcher())return 0;
         if(tab==Tab::Home)return active()?701:700;
-        if(tab==Tab::Party)return active()?(profile.open()?600+profile.index:1):2;
+        if(tab==Tab::Party)return active()?(profile.open()?profile.slot(frame):1):2;
         if(tab==Tab::Dialogue)return 4;
         if(tab==Tab::Map)return 5+4*(chart().area()+1)+2*int(chart().inside())+int(chart().confirm);
         if(tab==Tab::Loadout)return 200+100*loadout.section+loadout.page(*this);
+        if(collecting())return fiends.slot();
         if(g<0)return 3;
         return page_key(x2,g,page[x2][g]);
     }
@@ -137,6 +177,8 @@ struct Journal {
     }
     void observe(const Frame& f,bool gap=false){
         if(f.game!=Game::Unknown)set_program(f.game);
+        if (fiends.open() && (f.game == Game::Unknown ||
+            (frame.play_seconds >= 0 && f.play_seconds < frame.play_seconds))) fiends = {};
         observe_loadout(*this,f,gap);
         if(f.location!=frame.location||f.game!=frame.game||f.mode==Mode::Battle||
            (frame.play_seconds>=0&&f.play_seconds<frame.play_seconds)){
@@ -177,6 +219,7 @@ struct Journal {
     tracker::Flags automatic(int g)const{
         if(!active())return 0;
         if(g==0)return tracker::milestones(x2,frame.story,frame.chapter);
+        if(!x2 && g==5)return captures::completed_areas(frame.arena);
         if(g!=(x2?tracker::dressphere_group:tracker::primer_group))return 0;
         const auto word=x2?frame.dresspheres:frame.primers;
         return word<0?0:tracker::Flags(word)&tracker::mask(tracker::group(x2,g));
@@ -189,9 +232,9 @@ struct Journal {
             n+=complete?done(g):tracker::group(x2,g).size;
         return n;
     }
-    bool act(const char* what,int v) {
+    bool act(const char* what,int v,const atlas::Camera& camera={}) {
         if(!what)return false;
-        if(!std::strcmp(what,"browse")&&launcher()&&(v==0||v==1)){
+        if(!std::strcmp(what,"browse")&&launcher()&&program==Game::Unknown&&(v==0||v==1)){
             x2=bool(v);
             return act("tab",int(Tab::Home));
         }
@@ -200,6 +243,11 @@ struct Journal {
             if(v>=1&&v<=3){
                 if(!active()||v>frame.count)return act("tab",int(Tab::Journal));
                 return act("tab",int(Tab::Party))&&act("member",v-1);
+            }
+            if(v==4&&goal().group>=0){
+                act("tab",int(Tab::Journal));
+                select_entry(goal().group,goal().row);
+                return true;
             }
             if(v==4||v==5)return act("tab",int(Tab::Journal))&&act("group",v-4);
             if(v==6){
@@ -219,29 +267,33 @@ struct Journal {
             leave_list();
             chart().confirm=false;
             marker=-1;
-            tab=Tab(v);profile={};
+            tab=Tab(v);profile={};fiends={};
             if(tab==Tab::Map)chart().open();
             if(tab==Tab::Loadout)loadout={};
             list=-1;
-            if(tab==Tab::Party){
-                party_page=0;
-                if(program!=Game::Unknown)x2=program==Game::X2;
-            }
+            // Home always shows the front line. Reset the page used by the
+            // redraw check even when returning from a reserve's profile.
+            if(tab==Tab::Party||tab==Tab::Home)party_page=0;
+            if(tab==Tab::Party&&program!=Game::Unknown)x2=program==Game::X2;
             return true;
         }
-        if(!std::strcmp(what,"game")&&(v==0||v==1)){
+        if(!std::strcmp(what,"game")&&can_switch_game()&&(v==0||v==1)){
             conversation=false;
             if(x2!=bool(v)){
-                profile={};
+                profile={};fiends={};
                 leave_list();chart().confirm=false;marker=-1;
                 x2=bool(v);list=-1;party_page=0;loadout={};
                 if(tab==Tab::Map)chart().open();
             }
             return true;
         }
+        if(tab==Tab::Journal&&!std::strcmp(what,"fiends"))
+            return group()<0 && fiends.act(x2,frame,v);
+        if(collecting())return false;
         if(tab==Tab::Map){
-            if(std::strcmp(what,"chart")||!chart().act(v))return false;
-            marker=-1;
+            if(std::strcmp(what,"chart")||!chart().act(v,camera))return false;
+            // The past-visits prompt leaves the chosen actor in place.
+            if(!chart().inside()||v==2||v==8)marker=-1;
             return true;
         }
         if(tab==Tab::Loadout)return loadout.act(*this,what,v);
@@ -257,6 +309,17 @@ struct Journal {
         if(!std::strcmp(what,"group")&&tab==Tab::Journal&&v>=-1&&v<tracker::groups(x2)){
             leave_list();list=v;return true;
         }
+        if(group()>=0&&!std::strcmp(what,"goal")){
+            if(v==0){
+                goals[x2]=pinned(selected())?Goal{}:Goal{group(),selected()};
+                return true;
+            }
+            if(v!=1)return false;
+            int i=next_missing();
+            if(i<0||i==selected())return false;
+            select_entry(group(),i);
+            return true;
+        }
         if(!std::strcmp(what,"reveal") && group()>=0){
             if(v==0){list_open=!list_open;cover();return true;}
             if(v==1){
@@ -268,7 +331,8 @@ struct Journal {
             return false;
         }
         if(tab==Tab::Party&&active()&&(!std::strcmp(what,"member")||
-           (profile.open()&&!std::strcmp(what,"turn"))))
+           (profile.open()&&(!std::strcmp(what,"turn")||!std::strcmp(what,"profile")||
+                             !std::strcmp(what,"modes")))))
             return profile.act(frame,party_page,what,v);
         if(!std::strcmp(what,"turn")&&(v==-1||v==1)&&pages()>1){
             int n=(offset()+v+pages())%pages();

@@ -96,7 +96,7 @@
 #   DKCTF_ANDROID_SO                    Donkey Kong Country: Tropical Freeze (dsmod-dkctf, Android only, opt-in GAMES=dkctf)
 #   P4G_ANDROID_SO                      Persona 4 Golden (dsmod-p4g, Android only, opt-in GAMES=p4g)
 #   SPIRA_ANDROID_SO                    FINAL FANTASY X/X-2 HD Remaster (tools/spira/build.py, Android only, opt-in GAMES=spira)
-#   SPIRA_VERSION defaults to 1.1.0.
+#   SPIRA_VERSION defaults to 1.2.1.
 #   HADES_LINUX_SO / HADES_ANDROID_SO   Hades (dsmod-hades, opt-in GAMES=hades)
 #   OT1_LINUX_SO / OT1_ANDROID_SO       OCTOPATH TRAVELER (dsmod-octopath-traveler, opt-in GAMES=ot1)
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
@@ -600,7 +600,7 @@ fi
 if want spira; then
   # Collection 1.0.0. X and X-2 share the launcher ID and the module also checks the active program.
   # shellcheck disable=SC2046
-  pkg Spira Spira "${SPIRA_VERSION:-1.1.0}" --min-runtime 25 \
+  pkg Spira Spira "${SPIRA_VERSION:-1.2.1}" --min-runtime 25 \
     --module "android-arm64-v8a=$SPIRA_ANDROID_SO" \
     $(build_ids Spira)
 fi

@@ -14,7 +14,7 @@ struct Guest {
     static constexpr uint64_t base = 0x80000000;
     static constexpr size_t first_hp = 0x9000;
     static constexpr size_t purse = first_hp - 0x9f4;
-    uint8_t data[0xa000]{};
+    uint8_t data[0xe200]{};
     EdenDsmodHostApi api{};
     unsigned reads = 0, writes = 0, outside = 0;
     size_t transferred = 0;
@@ -156,6 +156,58 @@ void party_membership() {
     g.actor(1)[16] = 1;
     slots[0] = slots[1] = slots[2] = 0xff;
     assert(!g.decode(f));
+}
+
+void creature_creator() {
+    Guest g;
+    Frame f;
+    constexpr uint64_t origin = Guest::first_hp - 0x81cc;
+    auto* d = g.data + origin;
+    auto sample = [&]() {
+        return x2::detail::party(g.api, {Guest::base, Guest::base + sizeof g.data},
+                                 Guest::base + Guest::first_hp, f, nullptr, false, true);
+    };
+    const auto& data=f.creator;
+    assert(g.decode(f) && data.count==-1 && data.pod_count==-1 && data.unlocked==-1);
+    assert(sample() && !data.count && !data.pod_count && !data.unlocked);
+    d[0x10fc]=5;
+    const uint8_t pods[]={20,20,30,50,80};
+    std::memcpy(d+0x10fd,pods,5);
+    d[0x44d+0xef]=0x45;
+    d[0x44d+0xf5]=3;
+    d[0x44d+9]=4;
+    d[0x11b1]=2;
+    for(int i:{15,22}){
+        auto* p=g.actor(i);
+        Guest::put(p,345);Guest::put(p+4,23);
+        Guest::put(p+8,812);Guest::put(p+12,44);
+        p[16]=1;
+        p[25]=42;
+        p[0x7a-0x1c]=2;
+    }
+    d[0x77e8+2]=15;
+    d[0xce84+40*15]='A'+15;
+    d[0xce84+40*15+1]='b'+15;
+    d[0xce84+40*22]=0x13; // Non-printing control. Use the slot label.
+    assert(sample() && data.count==2 && data.pod_count==5 && data.pods[0]==2 &&
+           data.pods[3]==1 && data.unlocked==0x345 && data.entries[9]==4);
+    assert(data.roster[0].active && !data.roster[7].active && data.roster[7].hp==345 &&
+           data.roster[7].level==42 && !data.roster[4].max_hp && data.roster[0].size==2);
+    assert(!std::strcmp(data.roster[0].species.data(),"Ab") && !data.roster[7].species[0]);
+    d[0x10fe]=4;
+    assert(sample() && data.pod_count==-1 && data.count==2);
+    d[0x10fc]=9;
+    assert(sample() && data.pod_count==-1 && data.count==2);
+    g.change_after_read=g.base+g.first_hp+22*0x80;
+    assert(sample() && data.count==-1 && !data.roster[0].hp && f.count==4);
+    g.actor(22)[16]=0;
+    assert(sample() && data.count==-1 && f.count==4);
+    d[0x11b1]=1;
+    assert(sample() && data.count==1 && !data.roster[7].max_hp);
+    g.unavailable=g.base+origin+0x44d;
+    assert(sample() && data.unlocked==-1 && data.count==1);
+    g.unavailable=0;
+    assert(g.decode(f) && data.count==-1 && !data.roster[0].hp);
 }
 
 void bag_and_accessories() {
@@ -698,12 +750,25 @@ void separate_module() {
     Guest::put(block + 0xbec, 0);
     block[0x114c] = 0;
     assert(!reader.sample(api, f));
-    Guest::put(block, 11);
+    // The title initializes again in a different room after a defeat.
+    // Its retained play clock must not make the sample party appear live.
+    Guest::put(block, 23);
+    assert(!reader.sample(api, f) && reader.program_loaded());
+    block[0x114c] = 1;
+    assert(reader.sample(api, f) && f.count == 3);
+    block[0x114c] = 0;
+    Guest::put(block + 0xbec, 2);
+    assert(reader.sample(api, f));
+    Guest::put(block + 0xbec, 0);
     m.g.actor(0)[16] = 0;
     auto* slots = m.g.data + Guest::purse + 16;
     slots[0] = 1;
     slots[1] = 2;
     slots[2] = 0xff;
+    assert(reader.sample(api, f) && f.count == 2);
+    Guest::put(block, 286);
+    assert(reader.sample(api, f) && f.count == 2 && f.party[0].hp == 401);
+    Guest::put(block, 11);
     assert(reader.sample(api, f) && f.count == 2 && f.party[0].hp == 401);
     m.loaded = false;
     assert(!reader.sample(api, f) && f.party[0].hp == 401);
@@ -773,6 +838,7 @@ void unavailable_memory() {
 
 int main() {
     labels_and_vitals();
+    creature_creator();
     bag_and_accessories();
     party_membership();
     dressphere_order();
