@@ -308,7 +308,7 @@ static void book() {
 struct Mock {
     EdenDsmodHostApi host{};
     std::map<std::string,int64_t> values;
-    std::string token;
+    std::string token,visible;
     bool begun=false;
     int images=0;
     int read_flags=0;
@@ -367,9 +367,12 @@ struct Mock {
             assert(get(p).begun);get(p).values[k]=v;
         };
         host.publish_text=[](void* p,const char* k,const char* value){
-            assert(get(p).begun&&!std::strcmp(k,"spira.frame"));get(p).token=value;
+            assert(get(p).begun&&(!std::strcmp(k,"spira.frame")||!std::strcmp(k,"spira.next")));
+            if(!std::strcmp(k,"spira.frame"))get(p).visible=value;
+            get(p).token=value;
         };
         host.get_i64=[](void* p,const char* k,int64_t)->int64_t {
+            if(!std::strncmp(k,"@view_touch_",12))return 0;
             assert(std::strstr(k,"@flag:spira.")==k);++get(p).read_flags;
             if(!std::strcmp(k,"@flag:spira.goal.2"))return get(p).saved_goal;
             if(!std::strcmp(k,"@flag:spira.atlas.2.6"))return INT64_C(1)<<(311%48);
@@ -501,6 +504,32 @@ static void launch(const EdenDsmodModuleApi& api,const EdenDsmodModuleExtensions
     api.destroy(state);
 }
 
+static void movie_queue(const EdenDsmodModuleApi& api,const EdenDsmodModuleExtensions& ext){
+    Mock m;
+    m.host.title_id=api.title_id;
+    m.host.get_i64=[](void* p,const char* key,int64_t fallback)->int64_t{
+        return !std::strcmp(key,"@flag:spira.pad")?Mock::get(p).values["focus"]:fallback;
+    };
+    void* s=api.create(&m.host,nullptr);assert(s);
+    auto tick=[&]{api.tick(s,&m.host);};
+    auto deliver=[&]{assert(ext.load_image(s,&m.host,m.token.c_str(),&m,Mock::sink));};
+    tick();
+    assert(!m.values["spira.prefetch"]&&m.visible==m.token);
+    deliver();tick();tick();
+    const auto first=m.visible;
+    m.values["focus"]=1;tick();
+    const auto second=m.token;
+    assert(m.values["spira.prefetch"]&&second!=first&&m.visible==first);
+    m.values["focus"]=2;tick();
+    assert(m.visible==first&&m.token==second);
+    deliver();tick();
+    assert(m.visible==second&&m.token!=second&&m.values["spira.prefetch"]);
+    // A tap still takes priority over a pending focus frame.
+    assert(ext.on_action(s,"browse",1));tick();
+    assert(m.token==m.visible&&!m.values["spira.prefetch"]&&!m.values["spira.launcher"]);
+    api.destroy(s);
+}
+
 static void abi(){
     assert(!eden_dsmod_get_module(EDEN_DSMOD_MODULE_ABI_VERSION,0));
     assert(!eden_dsmod_get_extensions(0,EDEN_DSMOD_EXT_HASH));
@@ -512,6 +541,7 @@ static void abi(){
     assert(!api->supports_build("1CE9F39DDB8A1A93D95309C346E66D9D00000000000000000000000000000001"));
     assert(!api->supports_build(nullptr)&&!api->supports_build("1111111111111111"));
     launch(*api,*ext);
+    movie_queue(*api,*ext);
     Mock m;
     assert(!api->create(&m.host,nullptr));
     m.host.title_id=api->title_id;
@@ -536,7 +566,12 @@ static void abi(){
     assert(m.values["spira.launcher"]&&!m.values["spira.navigation"]&&!m.values["spira.waiting"]);
     assert(!ext->on_action(state,"tab",1)&&!ext->on_action(state,"game",0));
     assert(!ext->on_action(state,"shortcut",0)&&!ext->on_action(state,"browse",2));
-    action("browse",0);
+    assert(!ext->on_action(state,"launch",-1));
+    assert(!ext->on_action(state,"launch",int64_t(1240)<<32));
+    assert(!ext->on_action(state,"launch",(int64_t(1085)<<32)|1080));
+    assert(ext->on_action(state,"launch",(int64_t(650)<<32)|120));
+    assert(!ext->on_action(state,"launch",1));
+    render();
     assert(m.values["spira.hub"]&&!m.values["spira.animating"]&&m.values["spira.switch_game"]);
     action("tab",2);
     assert(m.values["spira.animating"]);

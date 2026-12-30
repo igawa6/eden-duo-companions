@@ -92,7 +92,7 @@ def android(ndk, flags, tmp, readers, ui, output):
     binary = tmp / (TITLE + '.so')
     run(clang, *flags, '-fPIC', '-shared', '-static-libstdc++',
         '-Wl,-z,defs,-z,max-page-size=16384,--exclude-libs,ALL',
-        *readers, *ui, '-lz', '-o', binary)
+        *readers, *ui, '-lz', '-lmediandk', '-o', binary)
     run(clang.parent / 'llvm-strip', '--strip-unneeded', binary)
     symbols = subprocess.check_output(
         [clang.parent / 'llvm-nm', '-D', '--defined-only', binary], text=True)

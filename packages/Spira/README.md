@@ -4,6 +4,10 @@ One Android arm64 companion covers both games in the English Switch collection 1
 
 ## Using the lower screen
 
+X and X-2 preview side by side as soon as the collection menu appears. Each panel plays up to six short, silent scenes from your installation, fading between them independently. Hold either side to bring it forward or tap it to browse a guide. Start a game on the upper screen and its panel expands into Home when Spira detects the program loading. Turn **Transitions** off on Home for a still launcher.
+
+Press **Minus + ZR** together (Select + R2 on an AYN Thor with standard bindings). Release both and move with the D-pad or left stick. A gold line marks the highlighted title. Press **A** to open a guide or activate a control. Press **B** to return control to the game. Use touch to pan or pinch the map.
+
 - **Home** opens automatically when the collection loads X or X-2. Browse either guide at the launcher. The guide selector disappears when a game starts. Tap the location for Map, a shortcut for its page or a portrait for Status. Transitions toggles the 150 ms highlight on bottom tab changes.
 - **Party** shows active members and reserves. In X, Growth shows Sphere Levels, AP and eight field stats. Modes lists the 17 Overdrive modes and remaining requirements. In X-2 the same rows stay in place in battle, with signed HP and MP changes beside each bar.
 - **Map** follows the player when the field supplies a reliable position. Pinch to zoom, drag or tap a marker. Region connects visited stops and cycles known services. Past visits asks before revealing places from other saves. A marked route cannot guarantee an exit is open.
@@ -13,7 +17,7 @@ One Android arm64 companion covers both games in the English Switch collection 1
 - **Loadout** lists items and equipment. Select a slot to compare compatible pieces. The current and five recent battle reports summarize observed HP and MP changes. Events between samples can cancel out. Reports cannot identify what caused a change.
 - **Dialogue** keeps up to 96 recent subtitle cards per game in memory. Enable English subtitles. Tap Earlier, Later or Latest to review them. Tap a ribbon to bookmark a subtitle and Saved to review up to 96 saved cards per game. Auto open can follow a conversation from Home or Party and return when it ends. It leaves combat and manual browsing alone. Fast skips, hidden screens and unsupported pages can leave gaps. Closing the game or loading a save more than five seconds earlier clears the corresponding history and bookmarks.
 
-Spira reads game memory and local files. It never writes game memory, sends game inputs, edits saves or writes conversations to disk. The image worker decodes portraits, fonts, battle digits and menu textures from the player's game when needed. A drawn emblem fills in where a face is unavailable. The package includes open fallback fonts and no game files or player data.
+Spira reads game memory and local files. It never writes game memory, sends game inputs, edits saves or writes conversations to disk. The image worker decodes launch illustrations, title art, portraits, fonts, battle digits and menu textures from the player's game when needed. The launcher uses Android’s software AVC decoder. If video or artwork is unavailable, it uses stills or original scenery. A drawn emblem fills in where a face is unavailable. The package includes open fallback fonts and no game files or player data.
 
 ## Build and test
 
@@ -27,7 +31,7 @@ python tools/spira/fetch_fonts.py
 python tools/spira/build.py --sdk "$EDEN_SOURCE_ROOT/src"
 GAMES=spira SPIRA_ANDROID_SO="$PWD/build/spira/0100BC300CB48000.so" \
   bash tools/build_release.sh dist
-python tools/spira/checks.py dist/0100BC300CB48000-Spira-1.2.1.dsmod.zip
+python tools/spira/checks.py dist/0100BC300CB48000-Spira-1.3.0.dsmod.zip
 ```
 
 The explicit font setup downloads three pinned, hash-checked [Google Fonts](https://github.com/google/fonts) files to `build/spira/fonts`. Barlow Semi Condensed and Spectral use the SIL Open Font License. The build works offline after setup and needs no game files. It compiles the journal, checks every touch target and runs synthetic reader, rendering and module tests before building and stripping the library. The shared packager adds the library digest. Set `SPIRA_VERSION` to override the release version.
@@ -42,9 +46,11 @@ The [layout generator](../../tools/spira/manifest.py) uses group sizes from the 
 
 ## Coverage
 
-Spira 1.2.1 includes synthetic tests for both game readers, the runtime, portraits, the launch screen, tab and shortcut routing, all 250 journal bindings, the two collection trackers, character progression, map markers, equipment comparisons, battle reports and dialogue bookmarks.
+Spira 1.3.0 includes synthetic tests for both game readers, the runtime, portraits, the launch screen, tab and shortcut routing, all 250 journal bindings, the two collection trackers, character progression, map markers, equipment comparisons, battle reports and dialogue bookmarks.
 
-The AYN Thor checks used the English 1.0.0 collection on Eden Duo 1.4.2 and an isolated Peanuts Native test app. The opening Zanarkand map now tracks Tidus in both hosts. Auron's Power Break took his MP from 33 to 25 in both. X-2 kept the field rows in battle and displayed signed changes. [Thor results and remaining coverage](https://github.com/Borealising/Spira-Companion/blob/v1.2.1/docs/1.2.1.md#ayn-thor-results)
+The [1.3.0 device report](https://github.com/Borealising/Spira-Companion/blob/v1.3.0/docs/1.3.0.md#ayn-thor-results) covers both games on an AYN Thor, frame timing, controller navigation and the limits of the early-game checks. The new launcher reads both movie directories from the base game and the X-2 title artwork from the add-on. A missing clip on one side leaves the other side playing.
+
+The 1.2.1 AYN Thor checks used the English 1.0.0 collection on Eden Duo 1.4.2 and an isolated Peanuts Native test app. The opening Zanarkand map now tracks Tidus in both hosts. Auron's Power Break took his MP from 33 to 25 in both. X-2 kept the field rows in battle and displayed signed changes. [Thor results and remaining coverage](https://github.com/Borealising/Spira-Companion/blob/v1.2.1/docs/1.2.1.md#ayn-thor-results)
 
 The [1.1.0 report](https://github.com/igawa6/eden-duo-companions/pull/148#issuecomment-8110764708) and [1.0.0 test build report](https://github.com/igawa6/eden-duo-companions/pull/148#issuecomment-8109724323) document earlier builds. A crash at the first X battle transition on the 1.0.0 test build did not recur on retry. Its cause remains unknown.
 

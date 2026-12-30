@@ -37,7 +37,7 @@ public:
         }
         loaded=true;
     }
-    bool publish(const Host& h,const Chart (&charts)[2],bool sync=false){
+    bool publish(const Host& h,const Chart (&charts)[2],bool sync=false,bool mirror=false){
         if(loaded&&h.get_i64){
             for(int t=0;t<2;++t)for(int w=0;w<Visits::words;++w){
                 auto& seen=stored[t].data[w];
@@ -51,13 +51,13 @@ public:
             }
         }
         h.publish_i64(h.userdata,"spira.atlas.sync",sync);
-        if(sync){
+        if(sync||mirror){
             for(int t=0;t<2;++t)for(int w=0;w<Visits::words;++w){
                 char id[48];key(id,t,w);
                 h.publish_i64(h.userdata,id+6,static_cast<std::int64_t>(charts[t].saved.data[w]));
             }
         }
-        return sync;
+        return sync||mirror;
     }
 };
 } // namespace spira::atlas

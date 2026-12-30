@@ -19,22 +19,31 @@ def check_manifest(panel, groups):
     memory.update({'spira.goal.1','spira.goal.2'})
     assert len(persisted)==len(set(persisted))==251+len(memory)
     assert set(persisted)==set(flags)|memory|{'spira.reduce_motion'}
-    assert panel['enforce_gate']=={'point': 'spira.atlas.sync', 'max': 1}
+    assert panel['enforce_gate']=={'point': 'spira.flush', 'max': 1}
     scheduled = {rule['action'] for rule in panel['enforce']}
-    assert scheduled=={'save.'+k for k in memory}
+    assert scheduled=={'save.'+k for k in memory}|{'remember.focus'}
+    assert panel['actions']['remember.focus']=={'kind':'set_value','flag':'spira.pad','value':'$spira.focus'}
     for key in memory:
         assert panel['actions']['save.'+key]=={'kind':'set_value','flag':key,'value':'$'+key}
     assert len(set(flags)) == len(flags) == 250
-    assert set(persisted) == set(panel['flags'])
+    assert set(persisted)|{'spira.pad'} == set(panel['flags'])
     assert not any(panel['flags'].values())
     assert all(re.fullmatch(r'spira\.[12]\.[0-7]\.[0-5][0-9]', k) for k in flags)
     assert len(panel['pages']) == 1
-    image, *widgets = panel['pages'][0]['widgets']
+    prefetch, image, *widgets = panel['pages'][0]['widgets']
+    assert prefetch=={'type':'image','rect':[0,0,1,1],'src_hold':False,
+                      'src_bind':'spira.next','need_bind':'spira.prefetch'}
+    assert image['rect']==[0,0,1240,1080]
     assert image['src_bind'] == 'spira.frame' and image['src_hold']
     for w in widgets:
         x,y,width,height = w['rect']
         assert 0 <= x < x+width <= 1240 and 0 <= y < y+height <= 1080
-        assert min(width,height) >= 72, w
+        if w['on_tap'].startswith('browse.'):
+            # Focus indicators sit on top of the full-size launch target.
+            assert w['need_bind']=='spira.launcher' and y>=1052 and width>=160
+            assert height==2*panel['nav']['frame']
+        else:
+            assert min(width,height) >= 72, w
         action = panel['actions'][w['on_tap']]
         assert action['kind'] in ('flag','module','view_zoom_step','view_reset')
         assert w['on_tap'] not in scheduled
@@ -50,6 +59,8 @@ def check_manifest(panel, groups):
                     ('hide_bind' not in w or
                      w['keep_min']<=status.get(w['hide_bind'],0)<=w['keep_max']))
         hits=[panel['actions'][w['on_tap']] for w in widgets if match(w)]
+        if len(hits)==2 and hits[0].get('action')=='launch':
+            return hits[-1]  # underlines above the shared gesture target
         assert len(hits)<=1, (x,y,hits)
         return hits[0] if hits else {}
 
@@ -62,6 +73,7 @@ def check_manifest(panel, groups):
         state.update({'spira.'+key:value for key,value in values.items()})
         active=[]
         for widget in widgets:
+            if widget.get('id')=='spira-launch':continue
             if 'need_bind' in widget and not state.get(widget['need_bind']): continue
             if 'hide_bind' in widget and not (
                 widget['keep_min']<=state.get(widget['hide_bind'],0)<=widget['keep_max']): continue
@@ -134,15 +146,26 @@ def check_manifest(panel, groups):
              **{'row.'+str(i):10000+i for i in range(6)})
 
     launcher={'spira.launcher':1}
-    assert at(620,904,launcher)==dict(kind='flag',flag='spira.reduce_motion')
+    order=panel['pages'][0]['nav_order']
+    assert len(set(order))==len(order)==len(widgets)-1 and 'spira-launch' not in order
+    assert panel['nav']['enabled'] and panel['nav']['toggle']=='Minus+ZR'
+    assert order[:2]==[w['id'] for w in widgets[1:3]]==['launch-x','launch-x2']
+    by_id={w['id']:w for w in widgets}
+    assert [by_id[k]['on_tap'] for k in order[2:8]]==['tab.'+str(i) for i in (5,0,1,2,3,4)]
+    assert [k for k in order if by_id[k].get('need_bind')=='spira.launcher']==order[:2]
+    launch_hit=dict(kind='module',action='launch',argument='$payload')
+    assert all(at(x,y,launcher)==launch_hit for x,y in ((0,0),(1100,61),(790,125),(420,1020),(627,950),(1239,1079)))
     assert at(680,200,{'spira.history':1})['argument']==3
     for row in range(3):
         assert at(1140,329+152*row,{'spira.history':1})['argument']==4+row
     navigation={'spira.navigation':1}
     for game in range(2):
-        assert at(620,554+178*game,launcher)==dict(kind='module',action='browse',argument=game)
+        assert at(180+600*game,994,launcher)==launch_hit
+        l,t,w,h=by_id[order[game]]['rect']
+        assert (l+w<=530-86 if game==0 else l>=710+86-1052//6)
+        assert at(l+w//2,t+h//2,launcher)==dict(kind='module',action='browse',argument=game)
         assert not at(620,554+178*game,navigation)
-        assert not at(961+164*game,78,launcher)
+        assert at(961+164*game,78,launcher)==launch_hit
         # Unused header pixels must not consume a tap after either launch.
         for x in (879+164*game,961+164*game,1042+164*game):
             assert not at(x,78,navigation)
@@ -150,7 +173,7 @@ def check_manifest(panel, groups):
                 kind='module',action='game',argument=game)
     for i,tab in enumerate((5,0,1,2,3,4)):
         x=1240*i//6+100
-        assert not at(x,1020,launcher)
+        assert at(x,1020,launcher)['action'] in ('launch','browse')
         hit=at(x,1020,navigation)
         assert (hit['action'],hit['argument'])==('tab',tab)
     assert at(680,887,{'spira.history':1}) == {}

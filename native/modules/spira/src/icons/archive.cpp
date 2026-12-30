@@ -161,33 +161,61 @@ bool Archive::visit(void* context, bool (*entry)(void*, std::uint32_t, const cha
 }
 
 Blob Archive::member(std::uint32_t slot, const char* path) const {
+    return range(slot, path, 0, 0, 0);
+}
+
+Blob Archive::slice(std::uint32_t slot, const char* path, unsigned exact,
+                    unsigned first, unsigned bytes) const {
+    if (!exact || !bytes || first >= exact || bytes > exact - first) return {};
+    return range(slot, path, exact, first, bytes);
+}
+
+Blob Archive::range(std::uint32_t slot, const char* path, unsigned exact,
+                    unsigned first, unsigned bytes) const {
     if (slot >= count || !path || !*path) return {};
     Byte record[32];
     if (!read(16 + 32 * (count + slot), record, sizeof(record))) return {};
     const auto size = le64(record + 8);
     auto offset = le64(record + 16);
     const auto name = le64(record + 24);
-    if (size == 0 || size > block_size * max_blocks || offset < ceiling ||
+    constexpr unsigned atlas_blocks = 513;
+    if (size == 0 || size > block_size * atlas_blocks || offset < ceiling ||
         offset >= length || name >= blocks - names) return {};
+    if (exact ? size != exact : size > block_size * max_blocks) return {};
+    if (!exact) bytes = unsigned(size);
+    if (bytes > block_size * max_blocks) return {};
 
     char actual[256];
     const auto nchars = std::strlen(path) + 1;
     if (nchars > sizeof(actual) || nchars > blocks - names - name ||
         !read(names + name, actual, nchars) || std::memcmp(actual, path, nchars)) return {};
 
-    Byte sizes[2 * max_blocks];
+    Byte sizes[2 * atlas_blocks];
     const auto n = (size + block_size - 1) / block_size;
     const std::uint64_t entries = std::uint64_t(blocks) + 2ULL * le32(record);
     if (entries + 2 * n > ceiling || !read(entries, sizes, 2 * n)) return {};
 
-    Blob output{std::unique_ptr<Byte[]>(new(std::nothrow) Byte[size]), std::size_t(size)};
+    Blob output{std::unique_ptr<Byte[]>(new(std::nothrow) Byte[bytes]), bytes};
     if (!output.bytes) return {};
-    std::unique_ptr<Byte[]> packed;
-    for (unsigned i = 0; i < n; ++i) {
+    std::unique_ptr<Byte[]> packed, partial;
+    for (unsigned i = 0; i * block_size < first + bytes; ++i) {
         unsigned stored = sizes[i * 2] | (sizes[i * 2 + 1] << 8);
         if (!stored) stored = block_size;
-        const unsigned wanted = std::min<unsigned>(block_size, unsigned(size) - i * block_size);
-        Byte* dst = output.bytes.get() + i * block_size;
+        if (stored > length - offset) return {};
+        const unsigned at = i * block_size;
+        if (at + block_size <= first) {
+            offset += stored;
+            continue;
+        }
+        const unsigned wanted = std::min<unsigned>(block_size, unsigned(size) - at);
+        const unsigned start = std::max(first, at), end = std::min(first + bytes, at + wanted);
+        const bool whole = end - start == wanted;
+        if (!whole && !partial) {
+            partial.reset(new(std::nothrow) Byte[block_size]);
+            if (!partial) return {};
+        }
+        Byte* target = output.bytes.get() + (start - first);
+        Byte* dst = whole ? target : partial.get();
         if (stored == wanted) {
             if (!read(offset, dst, stored)) return {};
         } else {
@@ -195,6 +223,7 @@ Blob Archive::member(std::uint32_t slot, const char* path) const {
             if (!packed || !read(offset, packed.get(), stored) ||
                 !expand(packed.get(), stored, dst, wanted)) return {};
         }
+        if (!whole) std::memcpy(target, dst + (start - at), end - start);
         offset += stored;
     }
     return output;

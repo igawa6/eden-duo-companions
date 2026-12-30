@@ -8,7 +8,11 @@ BUILD = '1CE9F39DDB8A1A93D95309C346E66D9D00000000000000000000000000000000'
 def manifest(group_sizes):
     # The release packager injects the actual module path and digest after compilation.
     module = {'abi': 1, 'build_ids': [BUILD]}
-    widgets = [{'type': 'image', 'rect': [0, 0, 1240, 1080],
+    # An image behind the opaque canvas requests the next movie frame
+    # without replacing the visible key before the host has drawn it.
+    widgets = [{'type': 'image', 'rect': [0, 0, 1, 1], 'src_hold': False,
+                'src_bind': 'spira.next', 'need_bind': 'spira.prefetch'},
+               {'type': 'image', 'rect': [0, 0, 1240, 1080],
                 'src_bind': 'spira.frame', 'src_hold': True}]
     flags, actions = {}, {}
 
@@ -27,8 +31,18 @@ def manifest(group_sizes):
             w.update(hide_bind='spira.' + binding, keep_min=match, keep_max=match)
         widgets.append(w)
 
+    # A fixed-scale gesture target reports a held finger, and carries the
+    # full tap coordinate so the sloping boundary can move. The controller
+    # anchors turn the host's frame into an underline below each focused
+    # logo. They always hit the same side, even at maximum panel travel.
+    actions['launch']={'kind':'module','action':'launch','argument':'$payload'}
+    widgets.append({'type':'rect','rect':[0,0,1240,1080],'color':'#00000000',
+                    'id':'spira-launch','on_tap':'launch','need_bind':'spira.launcher',
+                    'pan_zoom':True,'min_zoom':1,'max_zoom':1,'payload':'$tap'})
+    for game, center in enumerate((324,858)):
+        area((center-108,1059,216,8),'browse',game,'launcher')
+        widgets[-1]['id']=('launch-x','launch-x2')[game]
     party_widgets(area)
-    area((430,860,380,92), '', flag='spira.reduce_motion', need='launcher')
     area((575,155,285,90), 'history', 3, 'history')
     for i in range(3):
         area((1096,253+152*i,101,152), 'history', 4+i, 'history')
@@ -49,7 +63,6 @@ def manifest(group_sizes):
     area((845, 844, 350, 100), 'history', 0, 'later')
     for i in range(2):
         area((879+164*i, 22, 164, 112), 'game', i, 'switch_game')
-        area((128, 480+178*i, 984, 148), 'browse', i, 'launcher')
         area((43+i*586, 695, 569, 233), 'shortcut', i, 'waiting')
         # The first equipment portrait starts at y=253.
         area((866+226*i, 157, 117, 96), 'turn', 2*i-1, 'paged')
@@ -149,11 +162,32 @@ def manifest(group_sizes):
             flags[key] = 0
             actions['save.'+key] = {'kind': 'set_value', 'flag': key, 'value': '$'+key}
             store.append({'action': 'save.'+key, 'every_ms': 1})
+    # @nav is sampled after the native tick. Latch just a focus change
+    # for the following tick. It never becomes a persistent preference.
+    persisted=list(flags)
+    flags['spira.pad']=0
+    actions['remember.focus']={'kind':'set_value','flag':'spira.pad','value':'$spira.focus'}
+    store.append({'action':'remember.focus','every_ms':1})
+    derived=[
+        {'name':'spira.focus','expr':'spira.launcher && @nav.active && @nav.index < 2 ? @nav.index + 1 : 0'},
+        {'name':'spira.flush','expr':'spira.atlas.sync || (spira.launcher && spira.focus != @flag:spira.pad)'},
+    ]
+    # The gesture surface must never be a third choice. Keep the six
+    # tabs together, followed by each panel in reading order, so a new
+    # page's controls don't come between consecutive tab choices.
+    def priority(w):
+        x,y=w['rect'][:2]
+        return (0 if w['on_tap'].startswith('browse.') else
+                1 if w['on_tap'].startswith('tab.') else 2, y, x)
+    for i,w in enumerate(widgets[3:]):
+        w.setdefault('id',f'focus-{i}')
+    order=[w['id'] for w in sorted(widgets[3:], key=priority)]
     data = {'format': 1, 'title_id': TITLE, 'name': 'Spira', 'min_runtime': 25,
             'requires_module': True, 'module': module,
-            'canvas_w': 1240, 'canvas_h': 1080, 'background': '#FF17143C', 'nav': False,
+            'canvas_w': 1240, 'canvas_h': 1080, 'background': '#FF17143C',
+            'nav': {'enabled':True,'toggle':'Minus+ZR','color':'#FFFFDE94','frame':4}, 'derived':derived,
             'module_tick_hidden': False,
-            'enforce_gate': {'point': 'spira.atlas.sync', 'max': 1}, 'enforce': store,
-            'flags': flags, 'persist_flags': list(flags),
-            'actions': actions, 'pages': [{'id': 'spira', 'widgets': widgets}]}
+            'enforce_gate': {'point': 'spira.flush', 'max': 1}, 'enforce': store,
+            'flags': flags, 'persist_flags': persisted,
+            'actions': actions, 'pages': [{'id': 'spira', 'widgets': widgets,'nav_order':order}]}
     return data

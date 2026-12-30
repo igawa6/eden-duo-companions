@@ -24,6 +24,8 @@ class Archive {
     std::uint32_t blocks = 0;
 
     bool read(std::uint64_t offset, void* output, std::size_t size) const;
+    Blob range(std::uint32_t slot, const char* path, unsigned exact,
+               unsigned first, unsigned bytes) const;
 
 public:
     Archive(const EdenDsmodHostApi& h, const char* path);
@@ -35,6 +37,10 @@ public:
     // A false result from the visitor stops the scan and rejects the index.
     bool visit(void* context, bool (*entry)(void*, std::uint32_t, const char*)) const;
     Blob member(std::uint32_t slot, const char* path) const;
+    // Large texture atlases are read in small horizontal bands. Never lift
+    // the whole-member allocation limit for ordinary asset requests.
+    Blob slice(std::uint32_t slot, const char* path, unsigned exact,
+               unsigned first, unsigned bytes) const;
 };
 
 }  // namespace spira::icons

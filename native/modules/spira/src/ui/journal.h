@@ -1,6 +1,7 @@
 #pragma once
 #include "live.h"
 #include "history.h"
+#include "launch_state.h"
 #include "fiends.h"
 #include "status.h"
 #include "atlas/chart.h"
@@ -105,6 +106,7 @@ struct Journal {
     int party_page=0;
     PartyFocus profile;
     bool reduced_motion=false;
+    Launch launch;
     // Reveals last only while viewing this list. Save flags never opt into spoilers.
     bool list_open=false;
     bool name_open=false;
@@ -143,7 +145,7 @@ struct Journal {
     void set_program(Game next){
         if(program==next)return;
         if(frame.game!=Game::Unknown&&frame.game!=next)observe({});
-        program=next;profile={};fiends={};
+        program=next;profile={};fiends={};launch={};
         leave_list();chart().confirm=false;marker=-1;
         conversation=false;tab=next==Game::Unknown?Tab::Collection:Tab::Home;list=-1;party_page=0;
         x2=next==Game::X2;

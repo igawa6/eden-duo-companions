@@ -63,17 +63,15 @@ void View::label(const Host* host,const Face& fallback,int x,int baseline,
 
 const Canvas& View::paint(const Journal& j,const Host* host) {
     pins={};
-    if(j.launcher()){
-        // Reuse the normal backdrop buffer. A change to Transitions only
-        // redraws the setting and never advances the water or sky.
-        constexpr int launch=-2;
-        if(painted!=launch){
-            launch_scene(scene);
-            painted=launch;
-        }
-        c.pixels=scene.pixels;
-        launch_options(c,j.reduced_motion);
+    if(!j.launch.opening&&!departing.empty())std::vector<Color>().swap(departing);
+    if(j.launcher()||(j.launch.opening&&j.launch.opening<=Launch::expand_ms)){
+        painted=-2;
+        collection.draw(c,scene,host,j.launch,j.reduced_motion);
         return c;
+    }
+    if(painted==-2){
+        if(j.launch.opening)departing=c.pixels;
+        collection={}; // release both reels as soon as Home starts to appear
     }
     // A presentation can be created before the host mounts RomFS. Refresh
     // once it appears, without decoding the backdrop again on every HP change.
@@ -115,6 +113,11 @@ const Canvas& View::paint(const Journal& j,const Host* host) {
     else if(j.collecting())fiends(j,host);
     else if(j.group()==-1)groups(j,host);else list(j,host);
     tabs(j,host);
+    if(j.launch.opening&&!departing.empty()){
+        int mix=Launch::ease(j.launch.opening-Launch::expand_ms,Launch::dissolve_ms);
+        for(size_t i=0;i<c.pixels.size();++i)
+            c.pixels[i]=0xff000000u|blend(departing[i],c.pixels[i],mix);
+    }
     return c;
 }
 namespace {
