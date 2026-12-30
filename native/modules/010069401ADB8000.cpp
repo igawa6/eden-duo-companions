@@ -34,7 +34,9 @@ enum {
     OFF_WORLD_MAP_PTR   = 0x02904360u, /* .bss -> WorldMapMgr (+0x2C10C = w, h, ..., sx, sy) */
     OFF_STAGE_MGR_PTR   = 0x02904948u, /* .bss -> Active Stage Battle Manager */
     OFF_FL_MINIMAP_PTR  = 0x03914D28u, /* .bss -> UcUI_FlMiniMap* singleton */
-    OFF_PARAM_MGR_PTR   = 0x03AF67F0u, /* .bss -> ParamMgr -> [+0x8] float table (3788/3789) */
+    OFF_FL_QUESTINFO_PTR = 0x03914D30u, /* .bss -> UcUI_FlQuestInfo* singleton (ZR objective HUD) */
+    OFF_PARAM_MGR_PTR   = 0x03AF67F0u, /* .bss -> ParamMgr -> [+0x8] float table (3788/3789, 4276=QI Y) */
+    PARAM_FL_QI_Y       = 0x10B4u,     /* Param index 4276: UcUI_FlQuestInfo screen Y (-305.0 default) */
 
     SAVE_GOLD           = 0x000020u,
     SAVE_FAME           = 0x000024u,
@@ -312,7 +314,8 @@ typedef struct UoState {
     int pending_pin_write;
     int32_t pending_pin_qid;
     int map_filter;     /* 0=All, 1=Deliveries, 2=Towns, 3=Quests, 4=Tasks, 5=Rapport */
-    int map_zoom;       /* 0=Wide, 1=Med (default), 2=Close, 3=Near */
+    int map_zoom;       /* 0=Full, 1=Wide, 2=Med (default), 3=Close, 4=Near */
+    int map_zoom_gen;   /* Monotonic generation counter hashed by map widget group to force redraw on +/- */
     int guide_tab;      /* 0=Economy, 1=Counters, 2=Tactics, 3=Valor & Towns */
     int battle_page;
     int battle_view;    /* 0=Live Map & Units, 1=Deploy Matchup Advisor */
@@ -340,11 +343,20 @@ typedef struct UoState {
     int auto_battle;
     int hide_top_minimap; /* 0=Off, 1=Map Tab, 2=Map + Battle */
 
-    /* Tracked UI pointers whose +0x410 secondary draw-hide bit we modified (for clean restore) */
+    /* Tracked UI pointers whose +0x410 (CTask) and +0x3d0/+0x7b0 (CUIForm 0x3c) hide bits we set */
     uint64_t fl_hidden_ptr;
     uint64_t wi_hidden_ptr;
     uint64_t clk_hidden_ptr;
     uint64_t st_hidden_ptr;
+    uint64_t fl_form_ptr;
+    uint64_t wi_form_ptr;
+    uint64_t clk_form_ptr;
+    uint64_t st_form_ptr;
+    /* Tracked UcUI_FlQuestInfo Y reposition (ParamMgr[0x10B4] + live +0x214) while minimap is hidden */
+    int qi_moved;
+    uint64_t qi_param_addr;
+    uint64_t qi_ptr_saved;
+    float qi_orig_y;
     int ticks_since_sample;
 
     /* Live world-to-Minimap_BG.ftx transform (0x225694 + 0x3f0f9c) */
@@ -1912,13 +1924,14 @@ static void publish_map_page(UoState *st, const EdenDsmodHostApi *h) {
     }
     pub_f(h, "map.px", (double)ow_px);
     pub_f(h, "map.py", (double)ow_py);
+    pub_i(h, "map.zoom_gen", st->map_zoom_gen > 0 ? st->map_zoom_gen : 1);
     {
-        static const float OW_ZOOM_HW[4] = {460.0f, 290.0f, 175.0f, 105.0f};
+        static const float OW_ZOOM_HW[5] = {960.0f, 520.0f, 300.0f, 180.0f, 105.0f};
         int zl = st->map_zoom;
         if (zl < 0) zl = 0;
-        if (zl > 3) zl = 3;
+        if (zl > 4) zl = 4;
         float hw = OW_ZOOM_HW[zl];
-        float hh = hw * 0.60f;
+        float hh = (zl == 0) ? 540.0f : (hw * 0.60f);
         float cx = ow_px, cy = ow_py;
         if (cx < hw) cx = hw;
         if (cx > 1920.0f - hw) cx = 1920.0f - hw;
@@ -2085,9 +2098,13 @@ static void publish_map_page(UoState *st, const EdenDsmodHostApi *h) {
                st->bat_struct_cnt, st->bat_col_cnt);
     } else {
         static const char *const FNAME[6] = {"All", "Deliveries", "Towns & Forts", "Quests", "Tasks & Loot", "Rapport"};
-        pub_sf(h, "map.title", "%s  ·  %s  ·  %d Need Delivery  ·  %d Quests",
+        static const char *const ZNAME[5] = {"Full", "Wide", "Med", "Close", "Near"};
+        int zl = st->map_zoom;
+        if (zl < 0) zl = 0;
+        if (zl > 4) zl = 4;
+        pub_sf(h, "map.title", "%s  ·  %s  ·  Zoom: %s  ·  %d Quests",
                uo_region_name(st, st->current_region), FNAME[st->map_filter % 6],
-               st->pin_del_cnt, st->pin_q_cnt + st->pin_pq_cnt);
+               ZNAME[zl], st->pin_q_cnt + st->pin_pq_cnt);
         if (st->map_filter == 1) {
             pub_sf(h, "map.sub", "Amber Box = Town/City Needs Delivery (%d shown)  ·  Drag / Pinch", st->pin_del_cnt);
         } else if (st->map_filter == 2) {
@@ -2559,32 +2576,101 @@ static int check_ui_class(const EdenDsmodHostApi *h, uint64_t ui_ptr, const char
     return memcmp(buf, expected, elen) == 0;
 }
 
-static void sync_ui_minimap_hide(const EdenDsmodHostApi *h, uint64_t ui_ptr,
-                                 const char *expected_cls, int want_hide,
-                                 uint64_t *tracked_ptr) {
+static void sync_ui_flag_bits(const EdenDsmodHostApi *h, uint64_t ui_ptr,
+                              const char *expected_cls, uint32_t offset, uint8_t mask,
+                              int want_hide, uint64_t *tracked_ptr) {
     if (!h || !h->write_memory) return;
     if (!ui_ptr || !check_ui_class(h, ui_ptr, expected_cls)) {
         if (*tracked_ptr && *tracked_ptr != ui_ptr) *tracked_ptr = 0;
         return;
     }
-    /* Use +0x410 bit 1 (secondary draw-hide mask checked at 0x54eebc).
-     * Unlike +0x408, the game's HUD SetVisible() calls do not overwrite +0x410,
-     * eliminating 1-2 frame minimap flicker and avoiding conflicts with game-hidden states. */
     uint8_t fl = 0;
-    if (!rmem(h, ui_ptr + 0x410u, &fl, 1)) return;
+    if (!rmem(h, ui_ptr + (uint64_t)offset, &fl, 1)) return;
     if (want_hide) {
-        if ((fl & 0x02u) == 0) {
-            uint8_t nw = (uint8_t)(fl | 0x02u);
-            if (h->write_memory(h->userdata, ui_ptr + 0x410u, &nw, 1)) {
+        if ((fl & mask) == 0) {
+            uint8_t nw = (uint8_t)(fl | mask);
+            if (h->write_memory(h->userdata, ui_ptr + (uint64_t)offset, &nw, 1)) {
                 *tracked_ptr = ui_ptr;
             }
+        } else if (*tracked_ptr == ui_ptr && (fl & mask) != mask) {
+            uint8_t nw = (uint8_t)(fl | mask);
+            h->write_memory(h->userdata, ui_ptr + (uint64_t)offset, &nw, 1);
         }
         /* Already hidden and not by us: do not claim ownership. */
     } else if (*tracked_ptr == ui_ptr) {
-        uint8_t nw = (uint8_t)(fl & (uint8_t)~0x02u);
-        h->write_memory(h->userdata, ui_ptr + 0x410u, &nw, 1);
+        uint8_t nw = (uint8_t)(fl & (uint8_t)~mask);
+        h->write_memory(h->userdata, ui_ptr + (uint64_t)offset, &nw, 1);
         *tracked_ptr = 0;
     }
+}
+
+static void sync_ui_minimap_hide(const EdenDsmodHostApi *h, uint64_t ui_ptr,
+                                 const char *expected_cls, uint32_t form_off, int want_hide,
+                                 uint64_t *tracked_task_ptr, uint64_t *tracked_form_ptr) {
+    /* Hide at BOTH layers:
+     * 1. CUIForm hide mask 0x3c at +0x3d0 (or +0x7b0 on UcUI_WorldInfo): the exact 3 flags
+     *    UcUI_WorldInfo::Hide() sets at 0x3eb0fc..0x3eb124, untouched between transitions.
+     * 2. CTask secondary draw-hide bit 0x02 at +0x410 (checked at 0x54eebc), untouched by
+     *    the game's HUD SetVisible() loop. */
+    sync_ui_flag_bits(h, ui_ptr, expected_cls, form_off, 0x3Cu, want_hide, tracked_form_ptr);
+    sync_ui_flag_bits(h, ui_ptr, expected_cls, 0x410u,   0x02u, want_hide, tracked_task_ptr);
+}
+
+static void sync_questinfo_top_corner(UoState *st, const EdenDsmodHostApi *h,
+                                      int64_t reloc, int want_move) {
+    if (!st || !h || !h->write_memory) return;
+    if (want_move) {
+        uint64_t qi_ptr = ru64(h, data_addr(h, OFF_FL_QUESTINFO_PTR, reloc));
+        if (!qi_ptr || !check_ui_class(h, qi_ptr, "UcUI_FlQuestInfo")) return;
+        uint64_t pmgr = ru64(h, data_addr(h, OFF_PARAM_MGR_PTR, reloc));
+        uint64_t ptbl = pmgr ? ru64(h, pmgr + 0x8u) : 0;
+        if (!ptbl) return;
+        uint64_t paddr = ptbl + (uint64_t)PARAM_FL_QI_Y * 4u;
+        int ok = 0;
+        float cur_y = rf32(h, paddr, &ok);
+        if (!ok || !isfinite(cur_y)) return;
+        if (!st->qi_moved) {
+            /* Default ParamMgr[0x10B4] is -305.0 (below minimap); guard against bogus reads. */
+            if (cur_y < -450.0f || cur_y > 0.0f) return;
+            st->qi_orig_y = cur_y;
+            st->qi_param_addr = paddr;
+            st->qi_ptr_saved = qi_ptr;
+        }
+        /* Shift UcUI_FlQuestInfo smoothly up by 190px (-305 -> -495, 45px below top edge).
+         * UcUI_FlQuestInfo::Update (0x3f1b30) reads ParamMgr[0x10B4] every frame, so updating
+         * both the param slot and live +0x214 moves the ZR objective banner with zero flicker. */
+        float target_y = st->qi_orig_y - 190.0f;
+        if (target_y < -510.0f) target_y = -510.0f;
+        if (fabsf(cur_y - target_y) > 0.5f) {
+            if (h->write_memory(h->userdata, paddr, &target_y, sizeof(target_y))) {
+                st->qi_moved = 1;
+                st->qi_param_addr = paddr;
+                st->qi_ptr_saved = qi_ptr;
+            }
+        } else if (!st->qi_moved) {
+            st->qi_moved = 1;
+        }
+        h->write_memory(h->userdata, qi_ptr + 0x214u, &target_y, sizeof(target_y));
+    } else if (st->qi_moved) {
+        if (st->qi_param_addr) {
+            h->write_memory(h->userdata, st->qi_param_addr, &st->qi_orig_y, sizeof(st->qi_orig_y));
+        }
+        if (st->qi_ptr_saved && check_ui_class(h, st->qi_ptr_saved, "UcUI_FlQuestInfo")) {
+            h->write_memory(h->userdata, st->qi_ptr_saved + 0x214u, &st->qi_orig_y, sizeof(st->qi_orig_y));
+        }
+        st->qi_moved = 0;
+        st->qi_param_addr = 0;
+        st->qi_ptr_saved = 0;
+    }
+}
+
+static void restore_top_hud(UoState *st, const EdenDsmodHostApi *host) {
+    if (!st || !host) return;
+    sync_ui_minimap_hide(host, st->fl_hidden_ptr  ? st->fl_hidden_ptr  : st->fl_form_ptr,  "UcUI_FlMiniMap", 0x3D0u, 0, &st->fl_hidden_ptr,  &st->fl_form_ptr);
+    sync_ui_minimap_hide(host, st->clk_hidden_ptr ? st->clk_hidden_ptr : st->clk_form_ptr, "UcUI_FlClock",   0x3D0u, 0, &st->clk_hidden_ptr, &st->clk_form_ptr);
+    sync_ui_minimap_hide(host, st->wi_hidden_ptr  ? st->wi_hidden_ptr  : st->wi_form_ptr,  "UcUI_WorldInfo", 0x7B0u, 0, &st->wi_hidden_ptr,  &st->wi_form_ptr);
+    sync_ui_minimap_hide(host, st->st_hidden_ptr  ? st->st_hidden_ptr  : st->st_form_ptr,  "UcUI_StMiniMap", 0x3D0u, 0, &st->st_hidden_ptr,  &st->st_form_ptr);
+    sync_questinfo_top_corner(st, host, 0, 0);
 }
 
 static void apply_top_minimap_hide(UoState *st, const EdenDsmodHostApi *h,
@@ -2596,23 +2682,32 @@ static void apply_top_minimap_hide(UoState *st, const EdenDsmodHostApi *h,
     if (st->hide_top_minimap == 1) want_hide = on_map;
     else if (st->hide_top_minimap == 2) want_hide = (on_map || on_battle);
 
-    /* Overworld minimap: [main + 0x3914D28] -> UcUI_FlMiniMap
-     * Its parent (+0x68) is UcUI_WorldInfo, whose sibling child is UcUI_FlClock
-     * (the wooden frame + sun/moon clock dial). Hiding all three removes the whole
-     * top-right minimap box cleanly with no black square left behind! */
+    /* Overworld minimap: [main + 0x3914D28] -> UcUI_FlMiniMap.
+     * Its parent (+0x68) is UcUI_WorldInfo, which holds direct pointers to
+     * UcUI_FlMiniMap (+0x448) and UcUI_FlClock (+0x468, wooden frame + clock dial). */
     uint64_t fl_ptr = ru64(h, data_addr(h, OFF_FL_MINIMAP_PTR, reloc));
     uint64_t wi_ptr = (fl_ptr && check_ui_class(h, fl_ptr, "UcUI_FlMiniMap")) ? ru64(h, fl_ptr + 0x68u) : 0;
     uint64_t clk_ptr = 0;
     if (wi_ptr && check_ui_class(h, wi_ptr, "UcUI_WorldInfo")) {
-        uint64_t sib = ru64(h, wi_ptr + 0x70u);
-        for (int k = 0; sib && k < 12; ++k) {
-            if (check_ui_class(h, sib, "UcUI_FlClock")) { clk_ptr = sib; break; }
-            sib = ru64(h, sib + 0x88u);
+        uint64_t direct_clk = ru64(h, wi_ptr + 0x468u);
+        if (direct_clk && check_ui_class(h, direct_clk, "UcUI_FlClock")) {
+            clk_ptr = direct_clk;
+        } else {
+            uint64_t sib = ru64(h, wi_ptr + 0x70u);
+            for (int k = 0; sib && k < 12; ++k) {
+                if (check_ui_class(h, sib, "UcUI_FlClock")) { clk_ptr = sib; break; }
+                sib = ru64(h, sib + 0x88u);
+            }
         }
     }
-    sync_ui_minimap_hide(h, fl_ptr,  "UcUI_FlMiniMap", want_hide, &st->fl_hidden_ptr);
-    sync_ui_minimap_hide(h, clk_ptr, "UcUI_FlClock",   want_hide, &st->clk_hidden_ptr);
-    sync_ui_minimap_hide(h, wi_ptr,  "UcUI_WorldInfo", want_hide, &st->wi_hidden_ptr);
+    sync_ui_minimap_hide(h, fl_ptr,  "UcUI_FlMiniMap", 0x3D0u, want_hide, &st->fl_hidden_ptr,  &st->fl_form_ptr);
+    sync_ui_minimap_hide(h, clk_ptr, "UcUI_FlClock",   0x3D0u, want_hide, &st->clk_hidden_ptr, &st->clk_form_ptr);
+    sync_ui_minimap_hide(h, wi_ptr,  "UcUI_WorldInfo", 0x7B0u, want_hide, &st->wi_hidden_ptr,  &st->wi_form_ptr);
+
+    /* While Overworld minimap is hidden, shift UcUI_FlQuestInfo (ZR objective HUD) up
+     * into the top-right corner; restore it immediately when minimap returns or in battle. */
+    int ow_hidden = (st->fl_hidden_ptr != 0 || st->fl_form_ptr != 0);
+    sync_questinfo_top_corner(st, h, reloc, (want_hide && !st->in_stage && ow_hidden) ? 1 : 0);
 
     /* Stage battle minimap: [[STAGE_MGR + 0xBE0] + 0x468] -> UcUI_StMiniMap */
     uint64_t st_ptr = 0;
@@ -2620,7 +2715,7 @@ static void apply_top_minimap_hide(UoState *st, const EdenDsmodHostApi *h,
         uint64_t cockpit = ru64(h, smgr + 0xBE0u);
         if (cockpit) st_ptr = ru64(h, cockpit + 0x468u);
     }
-    sync_ui_minimap_hide(h, st_ptr, "UcUI_StMiniMap", want_hide, &st->st_hidden_ptr);
+    sync_ui_minimap_hide(h, st_ptr, "UcUI_StMiniMap", 0x3D0u, want_hide, &st->st_hidden_ptr, &st->st_form_ptr);
 }
 
 /* ---------- ABI callbacks ---------- */
@@ -2638,7 +2733,8 @@ static void *uo_create(const EdenDsmodHostApi *host, const char *config_json) {
     st->show_tips = 1;
     st->show_rapport_locs = 0;
     st->auto_battle = 1;
-    st->map_zoom = 1; /* Medium zoom default for smooth Overworld auto-follow */
+    st->map_zoom = 2; /* Medium zoom default (0=Full, 1=Wide, 2=Med, 3=Close, 4=Near) */
+    st->map_zoom_gen = 1;
     st->pinned_quest_id = -1;
     load_fms_strings(st, host);
     return st;
@@ -2667,6 +2763,7 @@ static void uo_sample(void *inst, const EdenDsmodHostApi *h) {
     uint64_t save_buf = save_mgr ? ru64(h, save_mgr + 0xF8u) : 0;
 
     if (!save_buf) {
+        restore_top_hud(st, h);
         st->in_game = 0;
         pub_i(h, "in_game", 0);
         pub_i(h, "battle_auto", 0);
@@ -2682,6 +2779,7 @@ static void uo_sample(void *inst, const EdenDsmodHostApi *h) {
     uint32_t fame = ru32(h, save_buf + SAVE_FAME);
     uint32_t char_cnt = ru32(h, save_buf + SAVE_CHARA_COUNT);
     if (char_cnt == 0 || char_cnt > 500u || (magic != 0x44534355u && gold == 0 && fame == 0)) {
+        restore_top_hud(st, h);
         st->in_game = 0;
         pub_i(h, "in_game", 0);
         pub_i(h, "battle_auto", 0);
@@ -3109,13 +3207,28 @@ static void uo_sample(void *inst, const EdenDsmodHostApi *h) {
 }
 
 static void uo_tick(void *inst, const EdenDsmodHostApi *host) {
-    /* With the second screen off the host calls only tick: put the top-screen minimap back. */
+    /* Only restore the top-screen minimap and quest HUD when the second screen is actually off.
+     * Query __aux_present first (1 while active, 0 when hidden) so hosts that throttle sample()
+     * relative to tick() never unhide the minimap mid-frame and cause flickering. */
     UoState *st = (UoState *)inst;
-    if (!st || !host || ++st->ticks_since_sample != 3) return;
-    sync_ui_minimap_hide(host, st->fl_hidden_ptr,  "UcUI_FlMiniMap", 0, &st->fl_hidden_ptr);
-    sync_ui_minimap_hide(host, st->clk_hidden_ptr, "UcUI_FlClock",   0, &st->clk_hidden_ptr);
-    sync_ui_minimap_hide(host, st->wi_hidden_ptr,  "UcUI_WorldInfo", 0, &st->wi_hidden_ptr);
-    sync_ui_minimap_hide(host, st->st_hidden_ptr,  "UcUI_StMiniMap", 0, &st->st_hidden_ptr);
+    if (!st || !host) return;
+    int64_t aux_present = host->get_i64 ? host->get_i64(host->userdata, "__aux_present", -1) : -1;
+    if (aux_present > 0) {
+        st->ticks_since_sample = 0;
+        return;
+    }
+    if (aux_present == 0) {
+        if (st->fl_hidden_ptr || st->clk_hidden_ptr || st->wi_hidden_ptr || st->st_hidden_ptr ||
+            st->fl_form_ptr || st->clk_form_ptr || st->wi_form_ptr || st->st_form_ptr ||
+            st->qi_moved) {
+            restore_top_hud(st, host);
+        }
+        return;
+    }
+    /* Fallback for older hosts without __aux_present: wait 60 ticks (~1s) with no sample. */
+    if (++st->ticks_since_sample == 60) {
+        restore_top_hud(st, host);
+    }
 }
 
 /* ---------- Action extension ---------- */
@@ -3202,8 +3315,11 @@ static EdenDsmodBool uo_on_action(void *inst, const char *action, int64_t arg) {
     } else if (strcmp(action, "map_zoom") == 0) {
         int nz = st->map_zoom + (int)arg;
         if (nz < 0) nz = 0;
-        if (nz > 3) nz = 3;
-        st->map_zoom = nz;
+        if (nz > 4) nz = 4;
+        if (nz != st->map_zoom) {
+            st->map_zoom = nz;
+            st->map_zoom_gen++;
+        }
         return 1;
     } else if (strcmp(action, "guide_tab") == 0) {
         if (arg >= 0 && arg <= 3) { st->guide_tab = (int)arg; return 1; }

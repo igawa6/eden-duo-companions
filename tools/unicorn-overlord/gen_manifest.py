@@ -269,6 +269,9 @@ def map_overworld_widget(wid: str, x: int, y: int, mw: int, mh: int, need_bind: 
         "view_rect_x1_bind": "map.ow_x1",
         "view_rect_y1_bind": "map.ow_y1",
         "view_rect_pad": 0,
+        # Hash map.zoom_gen into the map widget's dependency signature so +/- zoom taps
+        # redraw map_ow_full immediately even while standing still (mod_redraw.cpp hashes groups).
+        "groups": {"_zoom": {"show_bind": "map.zoom_gen"}},
         "marker_x_bind": "map.px",
         "marker_y_bind": "map.py",
         "marker_src": "file:pin_player.png",
@@ -323,6 +326,7 @@ def build_map_page():
         btn(884, 184, 74, 64, "-", "map_zoom_out", bg=BG_BTN, color=COL_TEXT, scale=6, border=2, need_bind="not_in_stage"),
         btn(966, 184, 74, 64, "+", "map_zoom_in",  bg=BG_BTN, color=COL_TEXT, scale=6, border=2, need_bind="not_in_stage"),
         btn(1048, 184, 174, 64, "Follow", "map_reset_ow", bg=BG_BTN_ACT, color=COL_GOLD, scale=4, border=2, need_bind="not_in_stage"),
+        rect(1048, 184, 174, 64, bg=COL_NONE, color=COL_AMBER, frame=3, need_bind="view_custom:map_ow_full", hide_bind="in_stage"),
 
         rect(18, 184, 1020, 64, bg=BG_CARD, color=COL_GOLD_D, frame=2, need_bind="in_stage"),
         label(34, 189, 988, 28, bind_text="map.title", scale=4, color=COL_GOLD, min_scale=3, need_bind="in_stage"),

@@ -72,11 +72,27 @@ int main() {
     assert(inst != nullptr);
     assert(ext->on_action(inst, "map_filter", 2) == 1);
     assert(ext->on_action(inst, "map_zoom", 1) == 1);
+    assert(ext->on_action(inst, "map_zoom", 1) == 1);
+    assert(ext->on_action(inst, "map_zoom", -1) == 1);
+    assert(ext->on_action(inst, "map_zoom", -1) == 1);
     assert(ext->on_action(inst, "map_zoom", -1) == 1);
     assert(ext->on_action(inst, "battle_view", 1) == 1);
     assert(ext->on_action(inst, "battle_view", 0) == 1);
     assert(ext->on_action(inst, "quest_pin", -1) == 1);
     assert(ext->on_action(inst, "unknown_action", 0) == 0);
+
+    // Tick smoke test: must not crash when __aux_present is active (1) or hidden (0).
+    EdenDsmodHostApi dummy_host{};
+    dummy_host.get_i64 = [](void*, const char* key, int64_t fb) -> int64_t {
+        if (key && std::strcmp(key, "__aux_present") == 0) return 1;
+        return fb;
+    };
+    for (int i = 0; i < 10; ++i) api->tick(inst, &dummy_host);
+    dummy_host.get_i64 = [](void*, const char* key, int64_t fb) -> int64_t {
+        if (key && std::strcmp(key, "__aux_present") == 0) return 0;
+        return fb;
+    };
+    api->tick(inst, &dummy_host);
     api->destroy(inst);
 
     std::puts("[PASS] Unicorn Overlord companion ABI, build-ID gate, and action checks passed.");

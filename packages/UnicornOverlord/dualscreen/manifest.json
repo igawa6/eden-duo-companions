@@ -2212,6 +2212,20 @@
     {
      "type": "rect",
      "rect": [
+      1048,
+      184,
+      174,
+      64
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "view_custom:map_ow_full",
+     "hide_bind": "in_stage"
+    },
+    {
+     "type": "rect",
+     "rect": [
       18,
       184,
       1020,
@@ -2308,6 +2322,11 @@
      "view_rect_x1_bind": "map.ow_x1",
      "view_rect_y1_bind": "map.ow_y1",
      "view_rect_pad": 0,
+     "groups": {
+      "_zoom": {
+       "show_bind": "map.zoom_gen"
+      }
+     },
      "marker_x_bind": "map.px",
      "marker_y_bind": "map.py",
      "marker_src": "file:pin_player.png",
@@ -3117,6 +3136,11 @@
      "view_rect_x1_bind": "map.ow_x1",
      "view_rect_y1_bind": "map.ow_y1",
      "view_rect_pad": 0,
+     "groups": {
+      "_zoom": {
+       "show_bind": "map.zoom_gen"
+      }
+     },
      "marker_x_bind": "map.px",
      "marker_y_bind": "map.py",
      "marker_src": "file:pin_player.png",
