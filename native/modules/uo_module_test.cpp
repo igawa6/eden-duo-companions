@@ -71,6 +71,10 @@ int main() {
     void* inst = api->create(nullptr, nullptr);
     assert(inst != nullptr);
     assert(ext->on_action(inst, "map_filter", 2) == 1);
+    assert(ext->on_action(inst, "map_zoom", 1) == 1);
+    assert(ext->on_action(inst, "map_zoom", -1) == 1);
+    assert(ext->on_action(inst, "battle_view", 1) == 1);
+    assert(ext->on_action(inst, "battle_view", 0) == 1);
     assert(ext->on_action(inst, "quest_pin", -1) == 1);
     assert(ext->on_action(inst, "unknown_action", 0) == 0);
     api->destroy(inst);

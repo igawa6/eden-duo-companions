@@ -179,6 +179,23 @@ typedef struct StageEnemy {
     float y;
 } StageEnemy;
 
+typedef struct StageEnemyProfile {
+    int squads;
+    int soldiers;
+    int lv_sum;
+    int lv_min;
+    int lv_max;
+    int armor;
+    int cav;
+    int fly;
+    int arch;
+    int scout;
+    int mag;
+    int heal;
+    int inf;
+    uint16_t class_cnt[80];
+} StageEnemyProfile;
+
 typedef struct TownDef {
     uint8_t fac_type;
     uint8_t max_del;
@@ -247,6 +264,7 @@ typedef struct UoState {
     int stage_unit_count;
     StageEnemy stage_enemies[MAX_STAGE_ENEMIES];
     int stage_enemy_count;
+    StageEnemyProfile enemy_prof;
     MapPin bat_hq_a[MAX_BAT_HQ];
     int bat_hq_a_cnt;
     MapPin bat_hq_e[MAX_BAT_HQ];
@@ -294,8 +312,10 @@ typedef struct UoState {
     int pending_pin_write;
     int32_t pending_pin_qid;
     int map_filter;     /* 0=All, 1=Deliveries, 2=Towns, 3=Quests, 4=Tasks, 5=Rapport */
+    int map_zoom;       /* 0=Wide, 1=Med (default), 2=Close, 3=Near */
     int guide_tab;      /* 0=Economy, 1=Counters, 2=Tactics, 3=Valor & Towns */
     int battle_page;
+    int battle_view;    /* 0=Live Map & Units, 1=Deploy Matchup Advisor */
 
     /* Live Overworld map pins (sampled at 4 Hz from sym_mgr + SAVE_BUF) */
     MapPin pin_pq[MAX_MAP_PQ];
@@ -320,7 +340,7 @@ typedef struct UoState {
     int auto_battle;
     int hide_top_minimap; /* 0=Off, 1=Map Tab, 2=Map + Battle */
 
-    /* Tracked UI pointers whose +0x408 draw-hide bit we modified (for clean restore) */
+    /* Tracked UI pointers whose +0x410 secondary draw-hide bit we modified (for clean restore) */
     uint64_t fl_hidden_ptr;
     uint64_t wi_hidden_ptr;
     uint64_t clk_hidden_ptr;
@@ -1353,7 +1373,352 @@ static void publish_squad_page(UoState *st, const EdenDsmodHostApi *h) {
     }
 }
 
+/* Pick the highest-level recruited bench ally matching a needed counter/role. */
+static int find_best_bench_ally(const UoState *st, int role_kind) {
+    /* role_kind: 0=Magic/Breaker(vs Armor), 1=Archer(vs Flier/Scout),
+     * 2=Flier/Soldier(vs Cav), 3=Healer, 4=Front Tank/Scout, 5=Cavalry */
+    int best = -1;
+    int best_lv = -1;
+    for (int i = 0; i < st->char_count; ++i) {
+        const LiveChar *c = &st->chars[i];
+        if (c->squad_idx < MAX_SQUADS) continue; /* only bench allies */
+        int match = 0;
+        if (role_kind == 0) {
+            match = ((c->f51 & 0x20u) != 0) || c->cls == 17 || c->cls == 18 || c->cls == 29 || c->cls == 30;
+        } else if (role_kind == 1) {
+            match = ((c->f50 & 0x80u) != 0) || c->cls == 9 || c->cls == 10;
+        } else if (role_kind == 2) {
+            match = ((c->f50 & 0x10u) != 0) || c->cls == 5 || c->cls == 6;
+        } else if (role_kind == 3) {
+            match = ((c->f51 & 0x10u) != 0) || c->cls == 5 || c->cls == 6 || c->cls == 27 || c->cls == 28;
+        } else if (role_kind == 4) {
+            match = ((c->f50 & 0x20u) != 0) || ((c->f50 & 0x40u) != 0) ||
+                    c->cls == 1 || c->cls == 2 || c->cls == 3 || c->cls == 4 || c->cls == 15 || c->cls == 16;
+        } else if (role_kind == 5) {
+            match = ((c->f50 & 0x08u) != 0);
+        } else if (role_kind == 6) {
+            /* Anti-magic: Radiant/Sainted Knight, Featherstaff/Shield, or Scout */
+            match = (c->cls == 27 || c->cls == 28 || c->cls == 51 || c->cls == 52 || ((c->f50 & 0x40u) != 0));
+        }
+        if (match && (int)c->lv > best_lv) {
+            best_lv = (int)c->lv;
+            best = i;
+        }
+    }
+    return best;
+}
+
+static void publish_battle_matchup(UoState *st, const EdenDsmodHostApi *h) {
+    int show_m = (st->battle_view == 1);
+    pub_i(h, "bat.v0", show_m ? 0 : 1);
+    pub_i(h, "bat.v1", show_m ? 1 : 0);
+    pub_i(h, "bat.show_ow_mini", (!st->in_stage && !show_m) ? 1 : 0);
+    pub_i(h, "bat.show_bat_mini", (st->in_stage && !show_m) ? 1 : 0);
+
+    const StageEnemyProfile *ep = &st->enemy_prof;
+    int has_en = (st->in_stage && ep->soldiers > 0);
+    int en_avg = has_en ? ((ep->lv_sum + ep->soldiers / 2) / ep->soldiers) : 0;
+
+    if (has_en) {
+        struct { const char *tag; int cnt; } th[7] = {
+            {"Armored", ep->armor}, {"Cav", ep->cav}, {"Flier", ep->fly},
+            {"Archer", ep->arch}, {"Scout", ep->scout}, {"Magic", ep->mag}, {"Healer", ep->heal}
+        };
+        for (int i = 0; i < 6; ++i) {
+            for (int j = i + 1; j < 7; ++j) {
+                if (th[j].cnt > th[i].cnt) {
+                    const char *tt = th[i].tag; int tc = th[i].cnt;
+                    th[i].tag = th[j].tag; th[i].cnt = th[j].cnt;
+                    th[j].tag = tt; th[j].cnt = tc;
+                }
+            }
+        }
+        if (th[0].cnt > 0)
+            pub_sf(h, "bat.en_summary", "%d Enemy Units  ·  Avg Lv %d  ·  Top: %s (%d)",
+                   ep->squads, en_avg, th[0].tag, th[0].cnt);
+        else
+            pub_sf(h, "bat.en_summary", "%d Enemy Units (%d)  ·  Avg Lv %d",
+                   ep->squads, ep->soldiers, en_avg);
+
+        pub_sf(h, "bat.en_line0", "Stage Enemies: %d Squads (%d Soldiers)  ·  Avg Lv %d (Lv %d-%d)",
+               ep->squads, ep->soldiers, en_avg, ep->lv_min, ep->lv_max);
+
+        char tline[180];
+        size_t pos = (size_t)snprintf(tline, sizeof(tline), "Enemy Threats: ");
+        int added = 0;
+        for (int i = 0; i < 7 && added < 5; ++i) {
+            if (th[i].cnt <= 0) continue;
+            pos += (size_t)snprintf(tline + pos, (pos < sizeof(tline)) ? sizeof(tline) - pos : 0,
+                                    "%s%d %s", added ? "  ·  " : "", th[i].cnt, th[i].tag);
+            added++;
+        }
+        if (!added) snprintf(tline, sizeof(tline), "Enemy Threats: %d Infantry Soldiers", ep->inf);
+        pub_s(h, "bat.en_line1", tline);
+    } else {
+        pub_s(h, "bat.en_summary", "Overworld Preview  ·  Enter Stage for live enemies");
+        pub_s(h, "bat.en_line0", "Stage Enemies: Not in a Stage Battle (showing Squad Readiness)");
+        pub_s(h, "bat.en_line1", "Enter any battle to score your squads against that stage's live enemy classes.");
+    }
+
+    if (st->sel_squad < 0 || st->sel_squad >= MAX_SQUADS) st->sel_squad = 0;
+    const LiveSquad *sq = &st->squads[st->sel_squad];
+
+    if (sq->member_count == 0) {
+        pub_portrait(st, h, "bat.m_img", "bat.m_has_img", 0, 0);
+        pub_sf(h, "bat.m_title", "Unit %d - Empty Squad (Max %d Slots)", st->sel_squad + 1, sq->max_slots ? sq->max_slots : 5);
+        pub_s(h, "bat.m_roles", "Tap another squad U1-U10 above, or form this unit in Unit Formations.");
+        pub_s(h, "bat.m_meta", "No soldiers assigned.");
+        pub_s(h, "bat.m_verdict_txt", "EMPTY");
+        pub_i(h, "bat.m_v_good", 0);
+        pub_i(h, "bat.m_v_ok", 0);
+        pub_i(h, "bat.m_v_even", show_m ? 1 : 0);
+        pub_i(h, "bat.m_v_risk", 0);
+        pub_s(h, "bat.m_sug0", "Assign a tank or evasive unit in Front Row + damage/healer in Back Row.");
+        pub_s(h, "bat.m_sug1", "");
+        pub_s(h, "bat.m_sug2", "");
+        pub_s(h, "bat.m_sug3", "");
+        return;
+    }
+
+    const LiveChar *ldr = (sq->leader_char_idx >= 0 && sq->leader_char_idx < st->char_count)
+                          ? &st->chars[sq->leader_char_idx] : 0;
+    char lcfb[36];
+    const char *lcls = ldr ? uo_cls_name(st, ldr->cls, lcfb, sizeof(lcfb)) : "";
+    pub_portrait(st, h, "bat.m_img", "bat.m_has_img", ldr ? ldr->name_id : 0u, show_m);
+    pub_sf(h, "bat.m_title", "U%d: %s  ·  %d/%d Allies  ·  Avg Lv %d",
+           st->sel_squad + 1, ldr ? ldr->name : "Unit",
+           sq->member_count, sq->max_slots ? sq->max_slots : 5, sq->avg_lv);
+
+    int front_cnt = 0, front_tank = 0;
+    int has_armor = 0, has_cav = 0, has_fly = 0, has_arch = 0, has_mag = 0, has_heal = 0, has_anti_cav = 0, has_anti_mag = 0;
+    int ci_mag = -1, ci_arch = -1, ci_fly = -1, ci_cav = -1, ci_heal = -1;
+    int bad_front_ci = -1, back_tank_ci = -1;
+
+    char fbuf[120], bbuf[120];
+    size_t fp = 0, bp = 0;
+    fbuf[0] = '\0'; bbuf[0] = '\0';
+
+    for (int k = 0; k < 6; ++k) {
+        int ci = sq->slot_char_idx[k];
+        if (ci < 0 || ci >= st->char_count) continue;
+        const LiveChar *c = &st->chars[ci];
+        int is_armor = (c->f50 & 0x20u) != 0;
+        int is_fly   = (c->f50 & 0x10u) != 0;
+        int is_cav   = (c->f50 & 0x08u) != 0;
+        int is_arch  = (c->f50 & 0x80u) != 0;
+        int is_scout = (c->f50 & 0x40u) != 0;
+        int is_mag   = (c->f51 & 0x20u) != 0;
+        int is_heal  = (c->f51 & 0x10u) != 0;
+        int is_brk   = (c->cls == 17 || c->cls == 18 || c->cls == 29 || c->cls == 30);
+        int is_tanky = is_armor || is_scout || is_fly || c->cls == 1 || c->cls == 2 ||
+                       c->cls == 3 || c->cls == 4 || c->cls == 15 || c->cls == 16 || c->cls == 61;
+        int is_squishy = (is_mag || is_arch || is_heal) && !is_armor && !is_fly;
+
+        if (k < 3) {
+            front_cnt++;
+            if (is_tanky) front_tank = 1;
+            if (is_squishy && bad_front_ci < 0) bad_front_ci = ci;
+            fp += (size_t)snprintf(fbuf + fp, (fp < sizeof(fbuf)) ? sizeof(fbuf) - fp : 0,
+                                   "%s%s", fp ? ", " : "", c->name);
+        } else {
+            if ((is_armor || is_scout) && back_tank_ci < 0) back_tank_ci = ci;
+            bp += (size_t)snprintf(bbuf + bp, (bp < sizeof(bbuf)) ? sizeof(bbuf) - bp : 0,
+                                   "%s%s", bp ? ", " : "", c->name);
+        }
+        if (is_armor) has_armor++;
+        if (is_cav)   { has_cav++; if (ci_cav < 0) ci_cav = ci; }
+        if (is_fly)   { has_fly++; if (ci_fly < 0) ci_fly = ci; has_anti_cav = 1; }
+        if (c->cls == 5 || c->cls == 6) { has_anti_cav = 1; if (ci_fly < 0) ci_fly = ci; }
+        if (is_arch || c->cls == 9 || c->cls == 10) { has_arch++; if (ci_arch < 0) ci_arch = ci; }
+        if (is_mag || is_brk) { has_mag++; if (ci_mag < 0) ci_mag = ci; }
+        if (is_heal || c->cls == 5 || c->cls == 6 || c->cls == 27 || c->cls == 28) {
+            has_heal++; if (ci_heal < 0) ci_heal = ci;
+        }
+        if (c->cls == 27 || c->cls == 28 || c->cls == 51 || c->cls == 52 || is_scout) {
+            has_anti_mag++;
+        }
+    }
+    pub_sf(h, "bat.m_roles", "Front: %s  ·  Back: %s",
+           fbuf[0] ? fbuf : "None", bbuf[0] ? bbuf : "None");
+
+    int lv_diff = has_en ? (sq->avg_lv - en_avg) : 0;
+    if (has_en)
+        pub_sf(h, "bat.m_meta", "Lv vs Stage: %+d  ·  Leader: %s  ·  Stamina %u  ·  Rapport Links %d",
+               lv_diff, lcls, ldr ? (unsigned)ldr->stam : 6u, sq->rapport_links);
+    else
+        pub_sf(h, "bat.m_meta", "Leader: %s  ·  Stamina %u  ·  Rapport Links %d",
+               lcls, ldr ? (unsigned)ldr->stam : 6u, sq->rapport_links);
+
+    int score = 0;
+    if (front_tank) score += 2; else score -= 3;
+    if (has_heal)   score += 1; else score -= 1;
+    if (bad_front_ci >= 0) score -= 2;
+
+    if (has_en) {
+        if (lv_diff >= 2) score += 3;
+        else if (lv_diff >= 0) score += 1;
+        else if (lv_diff <= -3) score -= 4;
+        else score -= 2;
+
+        if (ep->armor >= 2) score += has_mag ? 2 : -2;
+        if (ep->fly >= 2)   score += has_arch ? 2 : -2;
+        if (ep->cav >= 2)   score += has_anti_cav ? 2 : -1;
+        if (ep->inf >= 4 && has_cav) score += 2;
+        if (ep->scout >= 2 && has_arch) score += 1;
+
+        if (has_fly && ep->arch >= 2) score -= 2;
+        if (has_armor && ep->mag >= 2) score -= 2;
+        if (has_cav && ep->fly >= 2) score -= 2;
+    } else {
+        if (has_mag) score += 1;
+        if (has_arch) score += 1;
+    }
+
+    int v_good = (score >= 4);
+    int v_ok   = (!v_good && score >= 1);
+    int v_even = (!v_good && !v_ok && score >= -1);
+    int v_risk = (score < -1);
+    pub_i(h, "bat.m_v_good", (show_m && v_good) ? 1 : 0);
+    pub_i(h, "bat.m_v_ok",   (show_m && v_ok)   ? 1 : 0);
+    pub_i(h, "bat.m_v_even", (show_m && v_even) ? 1 : 0);
+    pub_i(h, "bat.m_v_risk", (show_m && v_risk) ? 1 : 0);
+    pub_s(h, "bat.m_verdict_txt",
+          v_good ? "STRONG MATCHUP" : (v_ok ? "GOOD MATCHUP" : (v_even ? "EVEN MATCHUP" : "RISKY MATCHUP")));
+
+    if (has_en) {
+        char s0[160];
+        size_t p0 = (size_t)snprintf(s0, sizeof(s0), "Strengths: ");
+        int cnt0 = 0;
+        if (ep->armor > 0 && ci_mag >= 0) {
+            p0 += (size_t)snprintf(s0 + p0, (p0 < sizeof(s0)) ? sizeof(s0) - p0 : 0,
+                                   "%s%s breaks %d Armored", cnt0 ? " · " : "", st->chars[ci_mag].name, ep->armor);
+            cnt0++;
+        }
+        if ((ep->fly > 0 || ep->scout > 0) && ci_arch >= 0) {
+            p0 += (size_t)snprintf(s0 + p0, (p0 < sizeof(s0)) ? sizeof(s0) - p0 : 0,
+                                   "%s%s counters %d Fliers/Scouts", cnt0 ? " · " : "", st->chars[ci_arch].name, ep->fly + ep->scout);
+            cnt0++;
+        }
+        if (ep->cav > 0 && ci_fly >= 0) {
+            p0 += (size_t)snprintf(s0 + p0, (p0 < sizeof(s0)) ? sizeof(s0) - p0 : 0,
+                                   "%s%s counters %d Cav", cnt0 ? " · " : "", st->chars[ci_fly].name, ep->cav);
+            cnt0++;
+        }
+        if (ep->inf >= 3 && ci_cav >= 0 && cnt0 < 2) {
+            p0 += (size_t)snprintf(s0 + p0, (p0 < sizeof(s0)) ? sizeof(s0) - p0 : 0,
+                                   "%s%s 2x vs Infantry", cnt0 ? " · " : "", st->chars[ci_cav].name);
+            cnt0++;
+        }
+        if (!cnt0) {
+            if (front_tank && has_heal) snprintf(s0, sizeof(s0), "Strengths: Durable frontline + sustain (%s).", st->chars[ci_heal].name);
+            else if (front_tank) snprintf(s0, sizeof(s0), "Strengths: Solid frontline; steady neutral matchup vs stage.");
+            else snprintf(s0, sizeof(s0), "Strengths: No hard class counters vs this stage's enemies.");
+        }
+        pub_s(h, "bat.m_sug0", s0);
+    } else {
+        if (front_tank && has_heal)
+            pub_sf(h, "bat.m_sug0", "Strengths: Solid frontline + sustain (%s) with %d/%d slots.",
+                   ci_heal >= 0 ? st->chars[ci_heal].name : "Healer", sq->member_count, sq->max_slots ? sq->max_slots : 5);
+        else
+            pub_sf(h, "bat.m_sug0", "Strengths: %s magic/armor break, %s anti-flier coverage.",
+                   has_mag ? "Has" : "Needs", has_arch ? "has" : "needs");
+    }
+
+    if (has_en) {
+        char s1[160];
+        size_t p1 = (size_t)snprintf(s1, sizeof(s1), "Watch Out: ");
+        int cnt1 = 0;
+        if (lv_diff <= -2) {
+            p1 += (size_t)snprintf(s1 + p1, (p1 < sizeof(s1)) ? sizeof(s1) - p1 : 0,
+                                   "Underleveled (%d vs Lv %d)", sq->avg_lv, en_avg);
+            cnt1++;
+        }
+        if (has_fly && ep->arch > 0) {
+            p1 += (size_t)snprintf(s1 + p1, (p1 < sizeof(s1)) ? sizeof(s1) - p1 : 0,
+                                   "%s%d Enemy Archers (2x vs Flier)", cnt1 ? " · " : "", ep->arch);
+            cnt1++;
+        }
+        if (has_armor && ep->mag > 0) {
+            p1 += (size_t)snprintf(s1 + p1, (p1 < sizeof(s1)) ? sizeof(s1) - p1 : 0,
+                                   "%s%d Enemy Mages (shred Armor)", cnt1 ? " · " : "", ep->mag);
+            cnt1++;
+        }
+        if (has_cav && ep->fly > 0) {
+            p1 += (size_t)snprintf(s1 + p1, (p1 < sizeof(s1)) ? sizeof(s1) - p1 : 0,
+                                   "%s%d Enemy Fliers (2x vs Cav)", cnt1 ? " · " : "", ep->fly);
+            cnt1++;
+        }
+        if (ep->armor >= 2 && !has_mag && cnt1 < 2) {
+            p1 += (size_t)snprintf(s1 + p1, (p1 < sizeof(s1)) ? sizeof(s1) - p1 : 0,
+                                   "%s%d Armored (no Magic/Breaker)", cnt1 ? " · " : "", ep->armor);
+            cnt1++;
+        }
+        if (ep->fly >= 2 && !has_arch && cnt1 < 2) {
+            p1 += (size_t)snprintf(s1 + p1, (p1 < sizeof(s1)) ? sizeof(s1) - p1 : 0,
+                                   "%s%d Fliers (no Archer/Truestrike)", cnt1 ? " · " : "", ep->fly);
+            cnt1++;
+        }
+        if (!cnt1) snprintf(s1, sizeof(s1), "Watch Out: No major hard counters against this unit on the map.");
+        pub_s(h, "bat.m_sug1", s1);
+    } else {
+        if (!front_tank) pub_s(h, "bat.m_sug1", "Watch Out: Fragile Front Row - add a Tank or Evade unit up front.");
+        else if (!has_heal) pub_s(h, "bat.m_sug1", "Watch Out: No healer in squad - watch chip damage over multiple fights.");
+        else pub_s(h, "bat.m_sug1", "Watch Out: Enter a Stage Battle to check enemy class counters live.");
+    }
+
+    if (bad_front_ci >= 0) {
+        char cfb[36];
+        const LiveChar *bc = &st->chars[bad_front_ci];
+        if (back_tank_ci >= 0) {
+            pub_sf(h, "bat.m_sug2", "Arrangement: Swap %s (%s) to Back and %s to Front Row.",
+                   bc->name, uo_cls_name(st, bc->cls, cfb, sizeof(cfb)), st->chars[back_tank_ci].name);
+        } else {
+            pub_sf(h, "bat.m_sug2", "Arrangement: Move %s (%s) from Front to Back Row for safety.",
+                   bc->name, uo_cls_name(st, bc->cls, cfb, sizeof(cfb)));
+        }
+    } else if (!front_tank && back_tank_ci >= 0) {
+        char cfb[36];
+        const LiveChar *bt = &st->chars[back_tank_ci];
+        pub_sf(h, "bat.m_sug2", "Arrangement: Move %s (%s) into Front Row to shield backliners.",
+               bt->name, uo_cls_name(st, bt->cls, cfb, sizeof(cfb)));
+    } else if (front_cnt == 0) {
+        pub_s(h, "bat.m_sug2", "Arrangement: Front Row is empty - move 1-2 sturdy units forward.");
+    } else if (sq->member_count < (sq->max_slots ? sq->max_slots : 5)) {
+        pub_sf(h, "bat.m_sug2", "Arrangement: %d open slot(s) - fill with a counter before deploying.",
+               (sq->max_slots ? sq->max_slots : 5) - sq->member_count);
+    } else {
+        pub_s(h, "bat.m_sug2", "Arrangement: Front/Back positioning looks solid for this formation.");
+    }
+
+    int need_role = -1;
+    const char *need_why = "";
+    if (!front_tank) { need_role = 4; need_why = "to anchor Front Row"; }
+    else if (has_en && ep->mag >= 4 && !has_anti_mag) { need_role = 6; need_why = "for anti-magic defense vs Stage Mages"; }
+    else if (has_en && ep->armor >= 2 && !has_mag) { need_role = 0; need_why = "to break Stage Armored"; }
+    else if (has_en && (ep->fly >= 2 || ep->scout >= 2) && !has_arch) { need_role = 1; need_why = "to counter Stage Fliers/Scouts"; }
+    else if (has_en && ep->cav >= 2 && !has_anti_cav) { need_role = 2; need_why = "to counter Stage Cavalry"; }
+    else if (!has_heal) { need_role = 3; need_why = "for healing sustain"; }
+    else if (has_en && ep->inf >= 4 && !has_cav) { need_role = 5; need_why = "for 2x vs Stage Infantry"; }
+    else if (!has_mag) { need_role = 0; need_why = "for armor-breaking coverage"; }
+
+    if (need_role >= 0) {
+        int bi = find_best_bench_ally(st, need_role);
+        if (bi >= 0) {
+            char cfb[36];
+            const LiveChar *ba = &st->chars[bi];
+            pub_sf(h, "bat.m_sug3", "Bench Swap: Add %s (%s, Lv %u) %s.",
+                   ba->name, uo_cls_name(st, ba->cls, cfb, sizeof(cfb)), (unsigned)ba->lv, need_why);
+        } else {
+            pub_sf(h, "bat.m_sug3", "Roster Tip: Consider shifting a counter from another unit %s.", need_why);
+        }
+    } else {
+        pub_s(h, "bat.m_sug3", "Deploy Ready: Well-rounded squad with no obvious gaps for this stage.");
+    }
+}
+
 static void publish_battle_page(UoState *st, const EdenDsmodHostApi *h) {
+    publish_battle_matchup(st, h);
+    int show_v0 = (st->battle_view == 0);
     if (st->in_stage) {
         char clk[24];
         format_stage_clock(st, clk, sizeof(clk));
@@ -1387,8 +1752,8 @@ static void publish_battle_page(UoState *st, const EdenDsmodHostApi *h) {
                 uint32_t mhp = u->max_hp ? u->max_hp : 100u;
                 uint32_t chp = (u->hp <= mhp) ? u->hp : mhp;
                 int pct = (int)((chp * 100u) / mhp);
-                pub_i(h, ksh, 1);
-                pub_portrait(st, h, ki, khi, u->leader_name_id, 1);
+                pub_i(h, ksh, show_v0 ? 1 : 0);
+                pub_portrait(st, h, ki, khi, u->leader_name_id, show_v0);
                 pub_s(h, kn, u->name);
                 pub_i(h, khp, (int64_t)chp);
                 pub_i(h, kmax, (int64_t)mhp);
@@ -1442,8 +1807,8 @@ static void publish_battle_page(UoState *st, const EdenDsmodHostApi *h) {
                 int s = active_ids[idx];
                 const LiveSquad *sq = &st->squads[s];
                 const LiveChar *ldr = (sq->leader_char_idx >= 0) ? &st->chars[sq->leader_char_idx] : 0;
-                pub_i(h, ksh, 1);
-                pub_portrait(st, h, ki, khi, ldr ? ldr->name_id : 0u, 1);
+                pub_i(h, ksh, show_v0 ? 1 : 0);
+                pub_portrait(st, h, ki, khi, ldr ? ldr->name_id : 0u, show_v0);
                 pub_sf(h, kn, "U%d: %s", s + 1, ldr ? ldr->name : "Unit");
                 pub_i(h, khp, 100);
                 pub_i(h, kmax, 100);
@@ -1540,15 +1905,29 @@ static void publish_map_page(UoState *st, const EdenDsmodHostApi *h) {
         pub_i(h, kf, st->map_filter == f ? 1 : 0);
     }
 
-    /* Overworld player marker in exact Minimap_BG.ftx (1920x1080) coordinates */
+    /* Overworld player marker + live auto-follow view_rect in Minimap_BG.ftx (1920x1080) coords */
+    float ow_px = 960.0f, ow_py = 540.0f;
     if (st->has_pos) {
-        float mx = 960.0f, my = 540.0f;
-        world_to_minimap(st, st->pos_x, st->pos_y, &mx, &my);
-        pub_f(h, "map.px", (double)mx);
-        pub_f(h, "map.py", (double)my);
-    } else {
-        pub_f(h, "map.px", 960.0);
-        pub_f(h, "map.py", 540.0);
+        world_to_minimap(st, st->pos_x, st->pos_y, &ow_px, &ow_py);
+    }
+    pub_f(h, "map.px", (double)ow_px);
+    pub_f(h, "map.py", (double)ow_py);
+    {
+        static const float OW_ZOOM_HW[4] = {460.0f, 290.0f, 175.0f, 105.0f};
+        int zl = st->map_zoom;
+        if (zl < 0) zl = 0;
+        if (zl > 3) zl = 3;
+        float hw = OW_ZOOM_HW[zl];
+        float hh = hw * 0.60f;
+        float cx = ow_px, cy = ow_py;
+        if (cx < hw) cx = hw;
+        if (cx > 1920.0f - hw) cx = 1920.0f - hw;
+        if (cy < hh) cy = hh;
+        if (cy > 1080.0f - hh) cy = 1080.0f - hh;
+        pub_f(h, "map.ow_x0", (double)(cx - hw));
+        pub_f(h, "map.ow_y0", (double)(cy - hh));
+        pub_f(h, "map.ow_x1", (double)(cx + hw));
+        pub_f(h, "map.ow_y1", (double)(cy + hh));
     }
 
     /* Layer visibility by map_filter: 0=All, 1=Deliveries, 2=Towns, 3=Quests, 4=Tasks/Collect, 5=Rapport */
@@ -2188,19 +2567,22 @@ static void sync_ui_minimap_hide(const EdenDsmodHostApi *h, uint64_t ui_ptr,
         if (*tracked_ptr && *tracked_ptr != ui_ptr) *tracked_ptr = 0;
         return;
     }
+    /* Use +0x410 bit 1 (secondary draw-hide mask checked at 0x54eebc).
+     * Unlike +0x408, the game's HUD SetVisible() calls do not overwrite +0x410,
+     * eliminating 1-2 frame minimap flicker and avoiding conflicts with game-hidden states. */
     uint8_t fl = 0;
-    if (!rmem(h, ui_ptr + 0x408u, &fl, 1)) return;
+    if (!rmem(h, ui_ptr + 0x410u, &fl, 1)) return;
     if (want_hide) {
         if ((fl & 0x02u) == 0) {
             uint8_t nw = (uint8_t)(fl | 0x02u);
-            if (h->write_memory(h->userdata, ui_ptr + 0x408u, &nw, 1)) {
+            if (h->write_memory(h->userdata, ui_ptr + 0x410u, &nw, 1)) {
                 *tracked_ptr = ui_ptr;
             }
         }
-        /* Already hidden and not by us: the game did it, so it is not ours to show again. */
+        /* Already hidden and not by us: do not claim ownership. */
     } else if (*tracked_ptr == ui_ptr) {
         uint8_t nw = (uint8_t)(fl & (uint8_t)~0x02u);
-        h->write_memory(h->userdata, ui_ptr + 0x408u, &nw, 1);
+        h->write_memory(h->userdata, ui_ptr + 0x410u, &nw, 1);
         *tracked_ptr = 0;
     }
 }
@@ -2256,6 +2638,7 @@ static void *uo_create(const EdenDsmodHostApi *host, const char *config_json) {
     st->show_tips = 1;
     st->show_rapport_locs = 0;
     st->auto_battle = 1;
+    st->map_zoom = 1; /* Medium zoom default for smooth Overworld auto-follow */
     st->pinned_quest_id = -1;
     load_fms_strings(st, host);
     return st;
@@ -2471,7 +2854,9 @@ static void uo_sample(void *inst, const EdenDsmodHostApi *h) {
                 st->stage_unit_count++;
             }
 
-            /* Scan deployed enemy squads for live Battle Map */
+            /* Scan deployed enemy squads for live Battle Map & Matchup Advisor */
+            memset(&st->enemy_prof, 0, sizeof(st->enemy_prof));
+            st->enemy_prof.lv_min = 99;
             int elim = st->stage_enemy_units;
             if (elim > MAX_STAGE_ENEMIES) elim = MAX_STAGE_ENEMIES;
             for (int i = 0; i < elim; ++i) {
@@ -2480,6 +2865,38 @@ static void uo_sample(void *inst, const EdenDsmodHostApi *h) {
                 uint32_t ehp = ru32(h, uptr + 0x14B0u);
                 uint32_t emax = ru32(h, uptr + 0x14B4u);
                 if (emax > 0 && ehp == 0) continue; /* defeated */
+
+                /* Read 6 embedded UcChara slots (uptr + 0xDD8 + 0x778 + s * 0xF78) for enemy class profile */
+                int sq_soldiers = 0;
+                uint64_t esub = uptr + 0xDD8u;
+                for (int s = 0; s < 6; ++s) {
+                    uint64_t eslot = esub + 0x778u + (uint64_t)s * 0xF78u;
+                    uint8_t ec[64];
+                    if (!rmem(h, eslot, ec, sizeof(ec))) continue;
+                    uint32_t ecid = 0;
+                    uint16_t elv = 0;
+                    memcpy(&ecid, ec + 0, 4);
+                    memcpy(&elv, ec + 60, 2);
+                    uint8_t ecls = ec[40];
+                    if (ecid == 0 || ecls == 0 || ecls >= 80 || elv == 0 || elv > 99) continue;
+                    sq_soldiers++;
+                    st->enemy_prof.soldiers++;
+                    st->enemy_prof.lv_sum += (int)elv;
+                    if ((int)elv < st->enemy_prof.lv_min) st->enemy_prof.lv_min = (int)elv;
+                    if ((int)elv > st->enemy_prof.lv_max) st->enemy_prof.lv_max = (int)elv;
+                    st->enemy_prof.class_cnt[ecls]++;
+                    ClassMeta cm = st->classes[ecls];
+                    if (cm.f50 & 0x20u) st->enemy_prof.armor++;
+                    if (cm.f50 & 0x08u) st->enemy_prof.cav++;
+                    if (cm.f50 & 0x10u) st->enemy_prof.fly++;
+                    if (cm.f50 & 0x80u) st->enemy_prof.arch++;
+                    if (cm.f50 & 0x40u) st->enemy_prof.scout++;
+                    if (cm.f51 & 0x20u) st->enemy_prof.mag++;
+                    if (cm.f51 & 0x10u) st->enemy_prof.heal++;
+                    if (!(cm.f50 & 0x08u) && !(cm.f50 & 0x10u)) st->enemy_prof.inf++;
+                }
+                if (sq_soldiers > 0) st->enemy_prof.squads++;
+
                 int okx = 0, oky = 0;
                 float ex = rf32(h, uptr + 0x680u, &okx);
                 float ey = rf32(h, uptr + 0x688u, &oky);
@@ -2491,6 +2908,7 @@ static void uo_sample(void *inst, const EdenDsmodHostApi *h) {
                 se->x = ex;
                 se->y = ey;
             }
+            if (st->enemy_prof.soldiers == 0) st->enemy_prof.lv_min = 0;
 
             /* Scan ALL Stage Battle objects ([umgr + 0x1D8]..[umgr + 0x1E0], UcUI_StMiniMap @ 0x3fb0ac)
              * for Command Posts, Garrisons/Towns/Forts, Watchtowers/Bridges/Barricades, and Collectibles! */
@@ -2781,11 +3199,20 @@ static EdenDsmodBool uo_on_action(void *inst, const char *action, int64_t arg) {
         return 0;
     } else if (strcmp(action, "map_filter") == 0) {
         if (arg >= 0 && arg <= 5) { st->map_filter = (int)arg; return 1; }
+    } else if (strcmp(action, "map_zoom") == 0) {
+        int nz = st->map_zoom + (int)arg;
+        if (nz < 0) nz = 0;
+        if (nz > 3) nz = 3;
+        st->map_zoom = nz;
+        return 1;
     } else if (strcmp(action, "guide_tab") == 0) {
         if (arg >= 0 && arg <= 3) { st->guide_tab = (int)arg; return 1; }
     } else if (strcmp(action, "battle_page") == 0) {
         st->battle_page += (int)arg;
         if (st->battle_page < 0) st->battle_page = 0;
+        return 1;
+    } else if (strcmp(action, "battle_view") == 0) {
+        st->battle_view = (arg != 0) ? 1 : 0;
         return 1;
     }
     return 0;
