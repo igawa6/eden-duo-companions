@@ -5,6 +5,7 @@
 #include "icons/menu.h"
 #include "icons/typeface.h"
 #include "art.h"
+#include "launch.h"
 #include "cartography.h"
 #include "room.h"
 #include "loadout/names.h"
@@ -23,6 +24,8 @@ class View {
     atlas::Markers pins;
     Canvas c;
     Canvas scene;
+    LaunchArt collection;
+    std::vector<Color> departing;
     Palette p{};
     int painted=-1;
     bool mounted=false;
@@ -50,6 +53,8 @@ class View {
     void row_portrait(const Member&,int left,int bottom,int radius,const Host*);
     void member(const Member&,const Recent&,int,int,int,bool,bool,const Host*);
 public:
+    int clip(int game)const{return collection.reels[game].current();}
+    icons::Playback playback()const{return collection.status;}
     const Canvas& last()const{return c;}
     const atlas::Markers& markers()const{return pins;}
     const Canvas& paint(const Journal&,const Host* host=nullptr);

@@ -9,6 +9,7 @@ faces = [
     ("body", "barlowsemicondensed/BarlowSemiCondensed-Medium.ttf", [24, 28, 31, 34, 38]),
     ("strong", "barlowsemicondensed/BarlowSemiCondensed-SemiBold.ttf", [23, 26, 29, 32, 36, 40, 46, 54]),
     ("display", "spectral/Spectral-MediumItalic.ttf", [39, 47, 55, 71, 80]),
+    ("title", "spectral/Spectral-MediumItalic.ttf", [174]),
 ]
 
 def bake(path):
@@ -27,6 +28,9 @@ def bake(path):
                 h.write(f"extern const Face {key};\n")
                 c.write("static constexpr Glyph chars_"+key+"[] = {\n")
                 for i in range(32, 127):
+                    if role == "title" and chr(i) not in "X-2":
+                        c.write("{0,0,0,0,0,0},\n")
+                        continue
                     mask, (x,y) = font.getmask2(chr(i), mode="L", anchor="ls")
                     w, r = mask.size
                     values = [x, y, w, r, round(font.getlength(chr(i))*64), len(data)]

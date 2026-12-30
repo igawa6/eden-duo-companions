@@ -13,10 +13,25 @@
   "canvas_w": 1240,
   "canvas_h": 1080,
   "background": "#FF17143C",
-  "nav": false,
+  "nav": {
+    "enabled": true,
+    "toggle": "Minus+ZR",
+    "color": "#FFFFDE94",
+    "frame": 4
+  },
+  "derived": [
+    {
+      "name": "spira.focus",
+      "expr": "spira.launcher && @nav.active && @nav.index < 2 ? @nav.index + 1 : 0"
+    },
+    {
+      "name": "spira.flush",
+      "expr": "spira.atlas.sync || (spira.launcher && spira.focus != @flag:spira.pad)"
+    }
+  ],
   "module_tick_hidden": false,
   "enforce_gate": {
-    "point": "spira.atlas.sync",
+    "point": "spira.flush",
     "max": 1
   },
   "enforce": [
@@ -106,6 +121,10 @@
     },
     {
       "action": "save.spira.atlas.2.9",
+      "every_ms": 1
+    },
+    {
+      "action": "remember.focus",
       "every_ms": 1
     }
   ],
@@ -382,7 +401,8 @@
     "spira.atlas.2.6": 0,
     "spira.atlas.2.7": 0,
     "spira.atlas.2.8": 0,
-    "spira.atlas.2.9": 0
+    "spira.atlas.2.9": 0,
+    "spira.pad": 0
   },
   "persist_flags": [
     "spira.reduce_motion",
@@ -660,6 +680,21 @@
     "spira.atlas.2.9"
   ],
   "actions": {
+    "launch": {
+      "kind": "module",
+      "action": "launch",
+      "argument": "$payload"
+    },
+    "browse.0": {
+      "kind": "module",
+      "action": "browse",
+      "argument": 0
+    },
+    "browse.1": {
+      "kind": "module",
+      "action": "browse",
+      "argument": 1
+    },
     "member.0": {
       "kind": "module",
       "action": "member",
@@ -704,10 +739,6 @@
       "kind": "module",
       "action": "modes",
       "argument": 1
-    },
-    "mark.spira.reduce_motion": {
-      "kind": "flag",
-      "flag": "spira.reduce_motion"
     },
     "history.3": {
       "kind": "module",
@@ -804,6 +835,10 @@
       "action": "hub",
       "argument": 8
     },
+    "mark.spira.reduce_motion": {
+      "kind": "flag",
+      "flag": "spira.reduce_motion"
+    },
     "history.2": {
       "kind": "module",
       "action": "history",
@@ -829,11 +864,6 @@
       "action": "game",
       "argument": 0
     },
-    "browse.0": {
-      "kind": "module",
-      "action": "browse",
-      "argument": 0
-    },
     "shortcut.0": {
       "kind": "module",
       "action": "shortcut",
@@ -847,11 +877,6 @@
     "game.1": {
       "kind": "module",
       "action": "game",
-      "argument": 1
-    },
-    "browse.1": {
-      "kind": "module",
-      "action": "browse",
       "argument": 1
     },
     "shortcut.1": {
@@ -2322,12 +2347,29 @@
       "kind": "set_value",
       "flag": "spira.atlas.2.9",
       "value": "$spira.atlas.2.9"
+    },
+    "remember.focus": {
+      "kind": "set_value",
+      "flag": "spira.pad",
+      "value": "$spira.focus"
     }
   },
   "pages": [
     {
       "id": "spira",
       "widgets": [
+        {
+          "type": "image",
+          "rect": [
+            0,
+            0,
+            1,
+            1
+          ],
+          "src_hold": false,
+          "src_bind": "spira.next",
+          "need_bind": "spira.prefetch"
+        },
         {
           "type": "image",
           "rect": [
@@ -2342,6 +2384,49 @@
         {
           "type": "rect",
           "rect": [
+            0,
+            0,
+            1240,
+            1080
+          ],
+          "color": "#00000000",
+          "id": "spira-launch",
+          "on_tap": "launch",
+          "need_bind": "spira.launcher",
+          "pan_zoom": true,
+          "min_zoom": 1,
+          "max_zoom": 1,
+          "payload": "$tap"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            216,
+            1059,
+            216,
+            8
+          ],
+          "color": "#00000000",
+          "on_tap": "browse.0",
+          "need_bind": "spira.launcher",
+          "id": "launch-x"
+        },
+        {
+          "type": "rect",
+          "rect": [
+            750,
+            1059,
+            216,
+            8
+          ],
+          "color": "#00000000",
+          "on_tap": "browse.1",
+          "need_bind": "spira.launcher",
+          "id": "launch-x2"
+        },
+        {
+          "type": "rect",
+          "rect": [
             43,
             253,
             1154,
@@ -2351,7 +2436,8 @@
           "on_tap": "member.0",
           "hide_bind": "spira.members",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-2"
         },
         {
           "type": "rect",
@@ -2365,7 +2451,8 @@
           "on_tap": "member.0",
           "hide_bind": "spira.members",
           "keep_min": 2,
-          "keep_max": 2
+          "keep_max": 2,
+          "id": "focus-3"
         },
         {
           "type": "rect",
@@ -2379,7 +2466,8 @@
           "on_tap": "member.1",
           "hide_bind": "spira.members",
           "keep_min": 2,
-          "keep_max": 2
+          "keep_max": 2,
+          "id": "focus-4"
         },
         {
           "type": "rect",
@@ -2393,7 +2481,8 @@
           "on_tap": "member.0",
           "hide_bind": "spira.members",
           "keep_min": 3,
-          "keep_max": 3
+          "keep_max": 3,
+          "id": "focus-5"
         },
         {
           "type": "rect",
@@ -2407,7 +2496,8 @@
           "on_tap": "member.1",
           "hide_bind": "spira.members",
           "keep_min": 3,
-          "keep_max": 3
+          "keep_max": 3,
+          "id": "focus-6"
         },
         {
           "type": "rect",
@@ -2421,7 +2511,8 @@
           "on_tap": "member.2",
           "hide_bind": "spira.members",
           "keep_min": 3,
-          "keep_max": 3
+          "keep_max": 3,
+          "id": "focus-7"
         },
         {
           "type": "rect",
@@ -2435,7 +2526,8 @@
           "on_tap": "member.minus1",
           "hide_bind": "spira.members",
           "keep_min": 4,
-          "keep_max": 4
+          "keep_max": 4,
+          "id": "focus-8"
         },
         {
           "type": "rect",
@@ -2447,7 +2539,8 @@
           ],
           "color": "#00000000",
           "on_tap": "profile.0",
-          "need_bind": "spira.profile"
+          "need_bind": "spira.profile",
+          "id": "focus-9"
         },
         {
           "type": "rect",
@@ -2459,7 +2552,8 @@
           ],
           "color": "#00000000",
           "on_tap": "profile.1",
-          "need_bind": "spira.profile"
+          "need_bind": "spira.profile",
+          "id": "focus-10"
         },
         {
           "type": "rect",
@@ -2471,7 +2565,8 @@
           ],
           "color": "#00000000",
           "on_tap": "profile.2",
-          "need_bind": "spira.profile"
+          "need_bind": "spira.profile",
+          "id": "focus-11"
         },
         {
           "type": "rect",
@@ -2483,7 +2578,8 @@
           ],
           "color": "#00000000",
           "on_tap": "modes.minus1",
-          "need_bind": "spira.modes"
+          "need_bind": "spira.modes",
+          "id": "focus-12"
         },
         {
           "type": "rect",
@@ -2495,19 +2591,8 @@
           ],
           "color": "#00000000",
           "on_tap": "modes.1",
-          "need_bind": "spira.modes"
-        },
-        {
-          "type": "rect",
-          "rect": [
-            430,
-            860,
-            380,
-            92
-          ],
-          "color": "#00000000",
-          "on_tap": "mark.spira.reduce_motion",
-          "need_bind": "spira.launcher"
+          "need_bind": "spira.modes",
+          "id": "focus-13"
         },
         {
           "type": "rect",
@@ -2519,7 +2604,8 @@
           ],
           "color": "#00000000",
           "on_tap": "history.3",
-          "need_bind": "spira.history"
+          "need_bind": "spira.history",
+          "id": "focus-14"
         },
         {
           "type": "rect",
@@ -2531,7 +2617,8 @@
           ],
           "color": "#00000000",
           "on_tap": "history.4",
-          "need_bind": "spira.history"
+          "need_bind": "spira.history",
+          "id": "focus-15"
         },
         {
           "type": "rect",
@@ -2543,7 +2630,8 @@
           ],
           "color": "#00000000",
           "on_tap": "history.5",
-          "need_bind": "spira.history"
+          "need_bind": "spira.history",
+          "id": "focus-16"
         },
         {
           "type": "rect",
@@ -2555,7 +2643,8 @@
           ],
           "color": "#00000000",
           "on_tap": "history.6",
-          "need_bind": "spira.history"
+          "need_bind": "spira.history",
+          "id": "focus-17"
         },
         {
           "type": "rect",
@@ -2567,7 +2656,8 @@
           ],
           "color": "#00000000",
           "on_tap": "tab.5",
-          "need_bind": "spira.navigation"
+          "need_bind": "spira.navigation",
+          "id": "focus-18"
         },
         {
           "type": "rect",
@@ -2579,7 +2669,8 @@
           ],
           "color": "#00000000",
           "on_tap": "tab.0",
-          "need_bind": "spira.navigation"
+          "need_bind": "spira.navigation",
+          "id": "focus-19"
         },
         {
           "type": "rect",
@@ -2591,7 +2682,8 @@
           ],
           "color": "#00000000",
           "on_tap": "tab.1",
-          "need_bind": "spira.navigation"
+          "need_bind": "spira.navigation",
+          "id": "focus-20"
         },
         {
           "type": "rect",
@@ -2603,7 +2695,8 @@
           ],
           "color": "#00000000",
           "on_tap": "tab.2",
-          "need_bind": "spira.navigation"
+          "need_bind": "spira.navigation",
+          "id": "focus-21"
         },
         {
           "type": "rect",
@@ -2615,7 +2708,8 @@
           ],
           "color": "#00000000",
           "on_tap": "tab.3",
-          "need_bind": "spira.navigation"
+          "need_bind": "spira.navigation",
+          "id": "focus-22"
         },
         {
           "type": "rect",
@@ -2627,7 +2721,8 @@
           ],
           "color": "#00000000",
           "on_tap": "tab.4",
-          "need_bind": "spira.navigation"
+          "need_bind": "spira.navigation",
+          "id": "focus-23"
         },
         {
           "type": "rect",
@@ -2639,7 +2734,8 @@
           ],
           "color": "#00000000",
           "on_tap": "hub.0",
-          "need_bind": "spira.hub"
+          "need_bind": "spira.hub",
+          "id": "focus-24"
         },
         {
           "type": "rect",
@@ -2651,7 +2747,8 @@
           ],
           "color": "#00000000",
           "on_tap": "hub.1",
-          "need_bind": "spira.hub"
+          "need_bind": "spira.hub",
+          "id": "focus-25"
         },
         {
           "type": "rect",
@@ -2663,7 +2760,8 @@
           ],
           "color": "#00000000",
           "on_tap": "hub.2",
-          "need_bind": "spira.hub"
+          "need_bind": "spira.hub",
+          "id": "focus-26"
         },
         {
           "type": "rect",
@@ -2675,7 +2773,8 @@
           ],
           "color": "#00000000",
           "on_tap": "hub.3",
-          "need_bind": "spira.hub"
+          "need_bind": "spira.hub",
+          "id": "focus-27"
         },
         {
           "type": "rect",
@@ -2687,7 +2786,8 @@
           ],
           "color": "#00000000",
           "on_tap": "hub.4",
-          "need_bind": "spira.hub"
+          "need_bind": "spira.hub",
+          "id": "focus-28"
         },
         {
           "type": "rect",
@@ -2699,7 +2799,8 @@
           ],
           "color": "#00000000",
           "on_tap": "hub.5",
-          "need_bind": "spira.hub"
+          "need_bind": "spira.hub",
+          "id": "focus-29"
         },
         {
           "type": "rect",
@@ -2711,7 +2812,8 @@
           ],
           "color": "#00000000",
           "on_tap": "hub.6",
-          "need_bind": "spira.hub"
+          "need_bind": "spira.hub",
+          "id": "focus-30"
         },
         {
           "type": "rect",
@@ -2723,7 +2825,8 @@
           ],
           "color": "#00000000",
           "on_tap": "hub.7",
-          "need_bind": "spira.hub"
+          "need_bind": "spira.hub",
+          "id": "focus-31"
         },
         {
           "type": "rect",
@@ -2735,7 +2838,8 @@
           ],
           "color": "#00000000",
           "on_tap": "hub.8",
-          "need_bind": "spira.guidehome"
+          "need_bind": "spira.guidehome",
+          "id": "focus-32"
         },
         {
           "type": "rect",
@@ -2747,7 +2851,8 @@
           ],
           "color": "#00000000",
           "on_tap": "mark.spira.reduce_motion",
-          "need_bind": "spira.hub"
+          "need_bind": "spira.hub",
+          "id": "focus-33"
         },
         {
           "type": "rect",
@@ -2759,7 +2864,8 @@
           ],
           "color": "#00000000",
           "on_tap": "history.2",
-          "need_bind": "spira.history"
+          "need_bind": "spira.history",
+          "id": "focus-34"
         },
         {
           "type": "rect",
@@ -2771,7 +2877,8 @@
           ],
           "color": "#00000000",
           "on_tap": "history.minus1",
-          "need_bind": "spira.earlier"
+          "need_bind": "spira.earlier",
+          "id": "focus-35"
         },
         {
           "type": "rect",
@@ -2783,7 +2890,8 @@
           ],
           "color": "#00000000",
           "on_tap": "history.1",
-          "need_bind": "spira.later"
+          "need_bind": "spira.later",
+          "id": "focus-36"
         },
         {
           "type": "rect",
@@ -2795,7 +2903,8 @@
           ],
           "color": "#00000000",
           "on_tap": "history.0",
-          "need_bind": "spira.later"
+          "need_bind": "spira.later",
+          "id": "focus-37"
         },
         {
           "type": "rect",
@@ -2807,19 +2916,8 @@
           ],
           "color": "#00000000",
           "on_tap": "game.0",
-          "need_bind": "spira.switch_game"
-        },
-        {
-          "type": "rect",
-          "rect": [
-            128,
-            480,
-            984,
-            148
-          ],
-          "color": "#00000000",
-          "on_tap": "browse.0",
-          "need_bind": "spira.launcher"
+          "need_bind": "spira.switch_game",
+          "id": "focus-38"
         },
         {
           "type": "rect",
@@ -2831,7 +2929,8 @@
           ],
           "color": "#00000000",
           "on_tap": "shortcut.0",
-          "need_bind": "spira.waiting"
+          "need_bind": "spira.waiting",
+          "id": "focus-39"
         },
         {
           "type": "rect",
@@ -2843,7 +2942,8 @@
           ],
           "color": "#00000000",
           "on_tap": "turn.minus1",
-          "need_bind": "spira.paged"
+          "need_bind": "spira.paged",
+          "id": "focus-40"
         },
         {
           "type": "rect",
@@ -2855,19 +2955,8 @@
           ],
           "color": "#00000000",
           "on_tap": "game.1",
-          "need_bind": "spira.switch_game"
-        },
-        {
-          "type": "rect",
-          "rect": [
-            128,
-            658,
-            984,
-            148
-          ],
-          "color": "#00000000",
-          "on_tap": "browse.1",
-          "need_bind": "spira.launcher"
+          "need_bind": "spira.switch_game",
+          "id": "focus-41"
         },
         {
           "type": "rect",
@@ -2879,7 +2968,8 @@
           ],
           "color": "#00000000",
           "on_tap": "shortcut.1",
-          "need_bind": "spira.waiting"
+          "need_bind": "spira.waiting",
+          "id": "focus-42"
         },
         {
           "type": "rect",
@@ -2891,7 +2981,8 @@
           ],
           "color": "#00000000",
           "on_tap": "turn.1",
-          "need_bind": "spira.paged"
+          "need_bind": "spira.paged",
+          "id": "focus-43"
         },
         {
           "type": "rect",
@@ -2903,7 +2994,8 @@
           ],
           "color": "#00000000",
           "on_tap": "group.0",
-          "need_bind": "spira.overview"
+          "need_bind": "spira.overview",
+          "id": "focus-44"
         },
         {
           "type": "rect",
@@ -2915,7 +3007,8 @@
           ],
           "color": "#00000000",
           "on_tap": "group.1",
-          "need_bind": "spira.overview"
+          "need_bind": "spira.overview",
+          "id": "focus-45"
         },
         {
           "type": "rect",
@@ -2927,7 +3020,8 @@
           ],
           "color": "#00000000",
           "on_tap": "group.2",
-          "need_bind": "spira.overview"
+          "need_bind": "spira.overview",
+          "id": "focus-46"
         },
         {
           "type": "rect",
@@ -2939,7 +3033,8 @@
           ],
           "color": "#00000000",
           "on_tap": "group.3",
-          "need_bind": "spira.overview"
+          "need_bind": "spira.overview",
+          "id": "focus-47"
         },
         {
           "type": "rect",
@@ -2951,7 +3046,8 @@
           ],
           "color": "#00000000",
           "on_tap": "group.4",
-          "need_bind": "spira.overview"
+          "need_bind": "spira.overview",
+          "id": "focus-48"
         },
         {
           "type": "rect",
@@ -2963,7 +3059,8 @@
           ],
           "color": "#00000000",
           "on_tap": "group.5",
-          "need_bind": "spira.overview"
+          "need_bind": "spira.overview",
+          "id": "focus-49"
         },
         {
           "type": "rect",
@@ -2975,7 +3072,8 @@
           ],
           "color": "#00000000",
           "on_tap": "group.6",
-          "need_bind": "spira.overview"
+          "need_bind": "spira.overview",
+          "id": "focus-50"
         },
         {
           "type": "rect",
@@ -2987,7 +3085,8 @@
           ],
           "color": "#00000000",
           "on_tap": "group.7",
-          "need_bind": "spira.overview"
+          "need_bind": "spira.overview",
+          "id": "focus-51"
         },
         {
           "type": "rect",
@@ -2999,7 +3098,8 @@
           ],
           "color": "#00000000",
           "on_tap": "fiends.0",
-          "need_bind": "spira.overview"
+          "need_bind": "spira.overview",
+          "id": "focus-52"
         },
         {
           "type": "rect",
@@ -3013,7 +3113,8 @@
           "on_tap": "fiends.1",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-53"
         },
         {
           "type": "rect",
@@ -3027,7 +3128,8 @@
           "on_tap": "fiends.2",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-54"
         },
         {
           "type": "rect",
@@ -3041,7 +3143,8 @@
           "on_tap": "fiends.5",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-55"
         },
         {
           "type": "rect",
@@ -3055,7 +3158,8 @@
           "on_tap": "fiends.6",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-56"
         },
         {
           "type": "rect",
@@ -3069,7 +3173,8 @@
           "on_tap": "fiends.7",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-57"
         },
         {
           "type": "rect",
@@ -3083,7 +3188,8 @@
           "on_tap": "fiends.1",
           "hide_bind": "spira.fiends",
           "keep_min": 2,
-          "keep_max": 2
+          "keep_max": 2,
+          "id": "focus-58"
         },
         {
           "type": "rect",
@@ -3097,7 +3203,8 @@
           "on_tap": "fiends.2",
           "hide_bind": "spira.fiends",
           "keep_min": 2,
-          "keep_max": 2
+          "keep_max": 2,
+          "id": "focus-59"
         },
         {
           "type": "rect",
@@ -3111,7 +3218,8 @@
           "on_tap": "fiends.5",
           "hide_bind": "spira.fiends",
           "keep_min": 2,
-          "keep_max": 2
+          "keep_max": 2,
+          "id": "focus-60"
         },
         {
           "type": "rect",
@@ -3125,7 +3233,8 @@
           "on_tap": "fiends.6",
           "hide_bind": "spira.fiends",
           "keep_min": 2,
-          "keep_max": 2
+          "keep_max": 2,
+          "id": "focus-61"
         },
         {
           "type": "rect",
@@ -3139,7 +3248,8 @@
           "on_tap": "fiends.7",
           "hide_bind": "spira.fiends",
           "keep_min": 2,
-          "keep_max": 2
+          "keep_max": 2,
+          "id": "focus-62"
         },
         {
           "type": "rect",
@@ -3153,7 +3263,8 @@
           "on_tap": "fiends.1",
           "hide_bind": "spira.fiends",
           "keep_min": 3,
-          "keep_max": 3
+          "keep_max": 3,
+          "id": "focus-63"
         },
         {
           "type": "rect",
@@ -3167,7 +3278,8 @@
           "on_tap": "fiends.3",
           "hide_bind": "spira.fiends",
           "keep_min": 3,
-          "keep_max": 3
+          "keep_max": 3,
+          "id": "focus-64"
         },
         {
           "type": "rect",
@@ -3181,7 +3293,8 @@
           "on_tap": "fiends.4",
           "hide_bind": "spira.fiends",
           "keep_min": 3,
-          "keep_max": 3
+          "keep_max": 3,
+          "id": "focus-65"
         },
         {
           "type": "rect",
@@ -3195,7 +3308,8 @@
           "on_tap": "fiends.1",
           "hide_bind": "spira.fiends",
           "keep_min": 4,
-          "keep_max": 4
+          "keep_max": 4,
+          "id": "focus-66"
         },
         {
           "type": "rect",
@@ -3209,7 +3323,8 @@
           "on_tap": "fiends.3",
           "hide_bind": "spira.fiends",
           "keep_min": 4,
-          "keep_max": 4
+          "keep_max": 4,
+          "id": "focus-67"
         },
         {
           "type": "rect",
@@ -3223,7 +3338,8 @@
           "on_tap": "fiends.4",
           "hide_bind": "spira.fiends",
           "keep_min": 4,
-          "keep_max": 4
+          "keep_max": 4,
+          "id": "focus-68"
         },
         {
           "type": "rect",
@@ -3237,7 +3353,8 @@
           "on_tap": "fiends.10",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-69"
         },
         {
           "type": "rect",
@@ -3251,7 +3368,8 @@
           "on_tap": "fiends.11",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-70"
         },
         {
           "type": "rect",
@@ -3265,7 +3383,8 @@
           "on_tap": "fiends.12",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-71"
         },
         {
           "type": "rect",
@@ -3279,7 +3398,8 @@
           "on_tap": "fiends.13",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-72"
         },
         {
           "type": "rect",
@@ -3293,7 +3413,8 @@
           "on_tap": "fiends.14",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-73"
         },
         {
           "type": "rect",
@@ -3307,7 +3428,8 @@
           "on_tap": "fiends.15",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-74"
         },
         {
           "type": "rect",
@@ -3321,7 +3443,8 @@
           "on_tap": "fiends.16",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-75"
         },
         {
           "type": "rect",
@@ -3335,7 +3458,8 @@
           "on_tap": "fiends.17",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-76"
         },
         {
           "type": "rect",
@@ -3349,7 +3473,8 @@
           "on_tap": "fiends.18",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-77"
         },
         {
           "type": "rect",
@@ -3363,7 +3488,8 @@
           "on_tap": "fiends.19",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-78"
         },
         {
           "type": "rect",
@@ -3377,7 +3503,8 @@
           "on_tap": "fiends.20",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-79"
         },
         {
           "type": "rect",
@@ -3391,7 +3518,8 @@
           "on_tap": "fiends.21",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-80"
         },
         {
           "type": "rect",
@@ -3405,7 +3533,8 @@
           "on_tap": "fiends.22",
           "hide_bind": "spira.fiends",
           "keep_min": 1,
-          "keep_max": 1
+          "keep_max": 1,
+          "id": "focus-81"
         },
         {
           "type": "rect",
@@ -3419,7 +3548,8 @@
           "on_tap": "fiends.8",
           "hide_bind": "spira.fiends",
           "keep_min": 2,
-          "keep_max": 2
+          "keep_max": 2,
+          "id": "focus-82"
         },
         {
           "type": "rect",
@@ -3433,7 +3563,8 @@
           "on_tap": "fiends.9",
           "hide_bind": "spira.fiends",
           "keep_min": 2,
-          "keep_max": 2
+          "keep_max": 2,
+          "id": "focus-83"
         },
         {
           "type": "rect",
@@ -3447,7 +3578,8 @@
           "on_tap": "fiends.2",
           "hide_bind": "spira.fiends",
           "keep_min": 4,
-          "keep_max": 4
+          "keep_max": 4,
+          "id": "focus-84"
         },
         {
           "type": "rect",
@@ -3459,7 +3591,8 @@
           ],
           "color": "#00000000",
           "on_tap": "group.minus1",
-          "need_bind": "spira.back"
+          "need_bind": "spira.back",
+          "id": "focus-85"
         },
         {
           "type": "rect",
@@ -3471,7 +3604,8 @@
           ],
           "color": "#00000000",
           "on_tap": "goal.0",
-          "need_bind": "spira.guide"
+          "need_bind": "spira.guide",
+          "id": "focus-86"
         },
         {
           "type": "rect",
@@ -3483,7 +3617,8 @@
           ],
           "color": "#00000000",
           "on_tap": "goal.1",
-          "need_bind": "spira.guide"
+          "need_bind": "spira.guide",
+          "id": "focus-87"
         },
         {
           "type": "rect",
@@ -3495,7 +3630,8 @@
           ],
           "color": "#00000000",
           "on_tap": "reveal.0",
-          "need_bind": "spira.guide"
+          "need_bind": "spira.guide",
+          "id": "focus-88"
         },
         {
           "type": "rect",
@@ -3507,7 +3643,8 @@
           ],
           "color": "#00000000",
           "on_tap": "reveal.1",
-          "need_bind": "spira.guide"
+          "need_bind": "spira.guide",
+          "id": "focus-89"
         },
         {
           "type": "rect",
@@ -3519,7 +3656,8 @@
           ],
           "color": "#00000000",
           "on_tap": "note.0",
-          "need_bind": "spira.note.0"
+          "need_bind": "spira.note.0",
+          "id": "focus-90"
         },
         {
           "type": "rect",
@@ -3531,7 +3669,8 @@
           ],
           "color": "#00000000",
           "on_tap": "note.1",
-          "need_bind": "spira.note.1"
+          "need_bind": "spira.note.1",
+          "id": "focus-91"
         },
         {
           "type": "rect",
@@ -3543,7 +3682,8 @@
           ],
           "color": "#00000000",
           "on_tap": "note.2",
-          "need_bind": "spira.note.2"
+          "need_bind": "spira.note.2",
+          "id": "focus-92"
         },
         {
           "type": "rect",
@@ -3555,7 +3695,8 @@
           ],
           "color": "#00000000",
           "on_tap": "note.3",
-          "need_bind": "spira.note.3"
+          "need_bind": "spira.note.3",
+          "id": "focus-93"
         },
         {
           "type": "rect",
@@ -3567,7 +3708,8 @@
           ],
           "color": "#00000000",
           "on_tap": "note.4",
-          "need_bind": "spira.note.4"
+          "need_bind": "spira.note.4",
+          "id": "focus-94"
         },
         {
           "type": "rect",
@@ -3579,7 +3721,8 @@
           ],
           "color": "#00000000",
           "on_tap": "note.5",
-          "need_bind": "spira.note.5"
+          "need_bind": "spira.note.5",
+          "id": "focus-95"
         },
         {
           "type": "rect",
@@ -3593,7 +3736,8 @@
           "on_tap": "mark.spira.1.0.00",
           "hide_bind": "spira.row.0",
           "keep_min": 10000,
-          "keep_max": 10000
+          "keep_max": 10000,
+          "id": "focus-96"
         },
         {
           "type": "rect",
@@ -3607,7 +3751,8 @@
           "on_tap": "mark.spira.1.0.01",
           "hide_bind": "spira.row.1",
           "keep_min": 10001,
-          "keep_max": 10001
+          "keep_max": 10001,
+          "id": "focus-97"
         },
         {
           "type": "rect",
@@ -3621,7 +3766,8 @@
           "on_tap": "mark.spira.1.0.02",
           "hide_bind": "spira.row.2",
           "keep_min": 10002,
-          "keep_max": 10002
+          "keep_max": 10002,
+          "id": "focus-98"
         },
         {
           "type": "rect",
@@ -3635,7 +3781,8 @@
           "on_tap": "mark.spira.1.0.03",
           "hide_bind": "spira.row.3",
           "keep_min": 10003,
-          "keep_max": 10003
+          "keep_max": 10003,
+          "id": "focus-99"
         },
         {
           "type": "rect",
@@ -3649,7 +3796,8 @@
           "on_tap": "mark.spira.1.0.04",
           "hide_bind": "spira.row.4",
           "keep_min": 10004,
-          "keep_max": 10004
+          "keep_max": 10004,
+          "id": "focus-100"
         },
         {
           "type": "rect",
@@ -3663,7 +3811,8 @@
           "on_tap": "mark.spira.1.0.05",
           "hide_bind": "spira.row.5",
           "keep_min": 10005,
-          "keep_max": 10005
+          "keep_max": 10005,
+          "id": "focus-101"
         },
         {
           "type": "rect",
@@ -3677,7 +3826,8 @@
           "on_tap": "mark.spira.1.0.06",
           "hide_bind": "spira.row.0",
           "keep_min": 10006,
-          "keep_max": 10006
+          "keep_max": 10006,
+          "id": "focus-102"
         },
         {
           "type": "rect",
@@ -3691,7 +3841,8 @@
           "on_tap": "mark.spira.1.0.07",
           "hide_bind": "spira.row.1",
           "keep_min": 10007,
-          "keep_max": 10007
+          "keep_max": 10007,
+          "id": "focus-103"
         },
         {
           "type": "rect",
@@ -3705,7 +3856,8 @@
           "on_tap": "mark.spira.1.0.08",
           "hide_bind": "spira.row.2",
           "keep_min": 10008,
-          "keep_max": 10008
+          "keep_max": 10008,
+          "id": "focus-104"
         },
         {
           "type": "rect",
@@ -3719,7 +3871,8 @@
           "on_tap": "mark.spira.1.0.09",
           "hide_bind": "spira.row.3",
           "keep_min": 10009,
-          "keep_max": 10009
+          "keep_max": 10009,
+          "id": "focus-105"
         },
         {
           "type": "rect",
@@ -3733,7 +3886,8 @@
           "on_tap": "mark.spira.1.0.10",
           "hide_bind": "spira.row.4",
           "keep_min": 10010,
-          "keep_max": 10010
+          "keep_max": 10010,
+          "id": "focus-106"
         },
         {
           "type": "rect",
@@ -3747,7 +3901,8 @@
           "on_tap": "mark.spira.1.0.11",
           "hide_bind": "spira.row.5",
           "keep_min": 10011,
-          "keep_max": 10011
+          "keep_max": 10011,
+          "id": "focus-107"
         },
         {
           "type": "rect",
@@ -3761,7 +3916,8 @@
           "on_tap": "mark.spira.1.0.12",
           "hide_bind": "spira.row.0",
           "keep_min": 10012,
-          "keep_max": 10012
+          "keep_max": 10012,
+          "id": "focus-108"
         },
         {
           "type": "rect",
@@ -3775,7 +3931,8 @@
           "on_tap": "mark.spira.1.0.13",
           "hide_bind": "spira.row.1",
           "keep_min": 10013,
-          "keep_max": 10013
+          "keep_max": 10013,
+          "id": "focus-109"
         },
         {
           "type": "rect",
@@ -3789,7 +3946,8 @@
           "on_tap": "mark.spira.1.0.14",
           "hide_bind": "spira.row.2",
           "keep_min": 10014,
-          "keep_max": 10014
+          "keep_max": 10014,
+          "id": "focus-110"
         },
         {
           "type": "rect",
@@ -3803,7 +3961,8 @@
           "on_tap": "mark.spira.1.0.15",
           "hide_bind": "spira.row.3",
           "keep_min": 10015,
-          "keep_max": 10015
+          "keep_max": 10015,
+          "id": "focus-111"
         },
         {
           "type": "rect",
@@ -3817,7 +3976,8 @@
           "on_tap": "mark.spira.1.0.16",
           "hide_bind": "spira.row.4",
           "keep_min": 10016,
-          "keep_max": 10016
+          "keep_max": 10016,
+          "id": "focus-112"
         },
         {
           "type": "rect",
@@ -3831,7 +3991,8 @@
           "on_tap": "mark.spira.1.0.17",
           "hide_bind": "spira.row.5",
           "keep_min": 10017,
-          "keep_max": 10017
+          "keep_max": 10017,
+          "id": "focus-113"
         },
         {
           "type": "rect",
@@ -3845,7 +4006,8 @@
           "on_tap": "mark.spira.1.0.18",
           "hide_bind": "spira.row.0",
           "keep_min": 10018,
-          "keep_max": 10018
+          "keep_max": 10018,
+          "id": "focus-114"
         },
         {
           "type": "rect",
@@ -3859,7 +4021,8 @@
           "on_tap": "mark.spira.1.0.19",
           "hide_bind": "spira.row.1",
           "keep_min": 10019,
-          "keep_max": 10019
+          "keep_max": 10019,
+          "id": "focus-115"
         },
         {
           "type": "rect",
@@ -3873,7 +4036,8 @@
           "on_tap": "mark.spira.1.0.20",
           "hide_bind": "spira.row.2",
           "keep_min": 10020,
-          "keep_max": 10020
+          "keep_max": 10020,
+          "id": "focus-116"
         },
         {
           "type": "rect",
@@ -3887,7 +4051,8 @@
           "on_tap": "mark.spira.1.0.21",
           "hide_bind": "spira.row.3",
           "keep_min": 10021,
-          "keep_max": 10021
+          "keep_max": 10021,
+          "id": "focus-117"
         },
         {
           "type": "rect",
@@ -3901,7 +4066,8 @@
           "on_tap": "mark.spira.1.0.22",
           "hide_bind": "spira.row.4",
           "keep_min": 10022,
-          "keep_max": 10022
+          "keep_max": 10022,
+          "id": "focus-118"
         },
         {
           "type": "rect",
@@ -3915,7 +4081,8 @@
           "on_tap": "mark.spira.1.0.23",
           "hide_bind": "spira.row.5",
           "keep_min": 10023,
-          "keep_max": 10023
+          "keep_max": 10023,
+          "id": "focus-119"
         },
         {
           "type": "rect",
@@ -3929,7 +4096,8 @@
           "on_tap": "mark.spira.1.0.24",
           "hide_bind": "spira.row.0",
           "keep_min": 10024,
-          "keep_max": 10024
+          "keep_max": 10024,
+          "id": "focus-120"
         },
         {
           "type": "rect",
@@ -3943,7 +4111,8 @@
           "on_tap": "mark.spira.1.0.25",
           "hide_bind": "spira.row.1",
           "keep_min": 10025,
-          "keep_max": 10025
+          "keep_max": 10025,
+          "id": "focus-121"
         },
         {
           "type": "rect",
@@ -3957,7 +4126,8 @@
           "on_tap": "mark.spira.1.0.26",
           "hide_bind": "spira.row.2",
           "keep_min": 10026,
-          "keep_max": 10026
+          "keep_max": 10026,
+          "id": "focus-122"
         },
         {
           "type": "rect",
@@ -3971,7 +4141,8 @@
           "on_tap": "mark.spira.1.0.27",
           "hide_bind": "spira.row.3",
           "keep_min": 10027,
-          "keep_max": 10027
+          "keep_max": 10027,
+          "id": "focus-123"
         },
         {
           "type": "rect",
@@ -3985,7 +4156,8 @@
           "on_tap": "mark.spira.1.1.00",
           "hide_bind": "spira.row.0",
           "keep_min": 10100,
-          "keep_max": 10100
+          "keep_max": 10100,
+          "id": "focus-124"
         },
         {
           "type": "rect",
@@ -3999,7 +4171,8 @@
           "on_tap": "mark.spira.1.1.01",
           "hide_bind": "spira.row.1",
           "keep_min": 10101,
-          "keep_max": 10101
+          "keep_max": 10101,
+          "id": "focus-125"
         },
         {
           "type": "rect",
@@ -4013,7 +4186,8 @@
           "on_tap": "mark.spira.1.1.02",
           "hide_bind": "spira.row.2",
           "keep_min": 10102,
-          "keep_max": 10102
+          "keep_max": 10102,
+          "id": "focus-126"
         },
         {
           "type": "rect",
@@ -4027,7 +4201,8 @@
           "on_tap": "mark.spira.1.1.03",
           "hide_bind": "spira.row.3",
           "keep_min": 10103,
-          "keep_max": 10103
+          "keep_max": 10103,
+          "id": "focus-127"
         },
         {
           "type": "rect",
@@ -4041,7 +4216,8 @@
           "on_tap": "mark.spira.1.1.04",
           "hide_bind": "spira.row.4",
           "keep_min": 10104,
-          "keep_max": 10104
+          "keep_max": 10104,
+          "id": "focus-128"
         },
         {
           "type": "rect",
@@ -4055,7 +4231,8 @@
           "on_tap": "mark.spira.1.1.05",
           "hide_bind": "spira.row.5",
           "keep_min": 10105,
-          "keep_max": 10105
+          "keep_max": 10105,
+          "id": "focus-129"
         },
         {
           "type": "rect",
@@ -4069,7 +4246,8 @@
           "on_tap": "mark.spira.1.1.06",
           "hide_bind": "spira.row.0",
           "keep_min": 10106,
-          "keep_max": 10106
+          "keep_max": 10106,
+          "id": "focus-130"
         },
         {
           "type": "rect",
@@ -4083,7 +4261,8 @@
           "on_tap": "mark.spira.1.1.07",
           "hide_bind": "spira.row.1",
           "keep_min": 10107,
-          "keep_max": 10107
+          "keep_max": 10107,
+          "id": "focus-131"
         },
         {
           "type": "rect",
@@ -4097,7 +4276,8 @@
           "on_tap": "mark.spira.1.1.08",
           "hide_bind": "spira.row.2",
           "keep_min": 10108,
-          "keep_max": 10108
+          "keep_max": 10108,
+          "id": "focus-132"
         },
         {
           "type": "rect",
@@ -4111,7 +4291,8 @@
           "on_tap": "mark.spira.1.1.09",
           "hide_bind": "spira.row.3",
           "keep_min": 10109,
-          "keep_max": 10109
+          "keep_max": 10109,
+          "id": "focus-133"
         },
         {
           "type": "rect",
@@ -4125,7 +4306,8 @@
           "on_tap": "mark.spira.1.1.10",
           "hide_bind": "spira.row.4",
           "keep_min": 10110,
-          "keep_max": 10110
+          "keep_max": 10110,
+          "id": "focus-134"
         },
         {
           "type": "rect",
@@ -4139,7 +4321,8 @@
           "on_tap": "mark.spira.1.1.11",
           "hide_bind": "spira.row.5",
           "keep_min": 10111,
-          "keep_max": 10111
+          "keep_max": 10111,
+          "id": "focus-135"
         },
         {
           "type": "rect",
@@ -4153,7 +4336,8 @@
           "on_tap": "mark.spira.1.1.12",
           "hide_bind": "spira.row.0",
           "keep_min": 10112,
-          "keep_max": 10112
+          "keep_max": 10112,
+          "id": "focus-136"
         },
         {
           "type": "rect",
@@ -4167,7 +4351,8 @@
           "on_tap": "mark.spira.1.1.13",
           "hide_bind": "spira.row.1",
           "keep_min": 10113,
-          "keep_max": 10113
+          "keep_max": 10113,
+          "id": "focus-137"
         },
         {
           "type": "rect",
@@ -4181,7 +4366,8 @@
           "on_tap": "mark.spira.1.1.14",
           "hide_bind": "spira.row.2",
           "keep_min": 10114,
-          "keep_max": 10114
+          "keep_max": 10114,
+          "id": "focus-138"
         },
         {
           "type": "rect",
@@ -4195,7 +4381,8 @@
           "on_tap": "mark.spira.1.1.15",
           "hide_bind": "spira.row.3",
           "keep_min": 10115,
-          "keep_max": 10115
+          "keep_max": 10115,
+          "id": "focus-139"
         },
         {
           "type": "rect",
@@ -4209,7 +4396,8 @@
           "on_tap": "mark.spira.1.1.16",
           "hide_bind": "spira.row.4",
           "keep_min": 10116,
-          "keep_max": 10116
+          "keep_max": 10116,
+          "id": "focus-140"
         },
         {
           "type": "rect",
@@ -4223,7 +4411,8 @@
           "on_tap": "mark.spira.1.1.17",
           "hide_bind": "spira.row.5",
           "keep_min": 10117,
-          "keep_max": 10117
+          "keep_max": 10117,
+          "id": "focus-141"
         },
         {
           "type": "rect",
@@ -4237,7 +4426,8 @@
           "on_tap": "mark.spira.1.1.18",
           "hide_bind": "spira.row.0",
           "keep_min": 10118,
-          "keep_max": 10118
+          "keep_max": 10118,
+          "id": "focus-142"
         },
         {
           "type": "rect",
@@ -4251,7 +4441,8 @@
           "on_tap": "mark.spira.1.1.19",
           "hide_bind": "spira.row.1",
           "keep_min": 10119,
-          "keep_max": 10119
+          "keep_max": 10119,
+          "id": "focus-143"
         },
         {
           "type": "rect",
@@ -4265,7 +4456,8 @@
           "on_tap": "mark.spira.1.1.20",
           "hide_bind": "spira.row.2",
           "keep_min": 10120,
-          "keep_max": 10120
+          "keep_max": 10120,
+          "id": "focus-144"
         },
         {
           "type": "rect",
@@ -4279,7 +4471,8 @@
           "on_tap": "mark.spira.1.1.21",
           "hide_bind": "spira.row.3",
           "keep_min": 10121,
-          "keep_max": 10121
+          "keep_max": 10121,
+          "id": "focus-145"
         },
         {
           "type": "rect",
@@ -4293,7 +4486,8 @@
           "on_tap": "mark.spira.1.1.22",
           "hide_bind": "spira.row.4",
           "keep_min": 10122,
-          "keep_max": 10122
+          "keep_max": 10122,
+          "id": "focus-146"
         },
         {
           "type": "rect",
@@ -4307,7 +4501,8 @@
           "on_tap": "mark.spira.1.1.23",
           "hide_bind": "spira.row.5",
           "keep_min": 10123,
-          "keep_max": 10123
+          "keep_max": 10123,
+          "id": "focus-147"
         },
         {
           "type": "rect",
@@ -4321,7 +4516,8 @@
           "on_tap": "mark.spira.1.1.24",
           "hide_bind": "spira.row.0",
           "keep_min": 10124,
-          "keep_max": 10124
+          "keep_max": 10124,
+          "id": "focus-148"
         },
         {
           "type": "rect",
@@ -4335,7 +4531,8 @@
           "on_tap": "mark.spira.1.1.25",
           "hide_bind": "spira.row.1",
           "keep_min": 10125,
-          "keep_max": 10125
+          "keep_max": 10125,
+          "id": "focus-149"
         },
         {
           "type": "rect",
@@ -4349,7 +4546,8 @@
           "on_tap": "mark.spira.1.2.00",
           "hide_bind": "spira.row.0",
           "keep_min": 10200,
-          "keep_max": 10200
+          "keep_max": 10200,
+          "id": "focus-150"
         },
         {
           "type": "rect",
@@ -4363,7 +4561,8 @@
           "on_tap": "mark.spira.1.2.01",
           "hide_bind": "spira.row.1",
           "keep_min": 10201,
-          "keep_max": 10201
+          "keep_max": 10201,
+          "id": "focus-151"
         },
         {
           "type": "rect",
@@ -4377,7 +4576,8 @@
           "on_tap": "mark.spira.1.2.02",
           "hide_bind": "spira.row.2",
           "keep_min": 10202,
-          "keep_max": 10202
+          "keep_max": 10202,
+          "id": "focus-152"
         },
         {
           "type": "rect",
@@ -4391,7 +4591,8 @@
           "on_tap": "mark.spira.1.2.03",
           "hide_bind": "spira.row.3",
           "keep_min": 10203,
-          "keep_max": 10203
+          "keep_max": 10203,
+          "id": "focus-153"
         },
         {
           "type": "rect",
@@ -4405,7 +4606,8 @@
           "on_tap": "mark.spira.1.2.04",
           "hide_bind": "spira.row.4",
           "keep_min": 10204,
-          "keep_max": 10204
+          "keep_max": 10204,
+          "id": "focus-154"
         },
         {
           "type": "rect",
@@ -4419,7 +4621,8 @@
           "on_tap": "mark.spira.1.2.05",
           "hide_bind": "spira.row.5",
           "keep_min": 10205,
-          "keep_max": 10205
+          "keep_max": 10205,
+          "id": "focus-155"
         },
         {
           "type": "rect",
@@ -4433,7 +4636,8 @@
           "on_tap": "mark.spira.1.2.06",
           "hide_bind": "spira.row.0",
           "keep_min": 10206,
-          "keep_max": 10206
+          "keep_max": 10206,
+          "id": "focus-156"
         },
         {
           "type": "rect",
@@ -4447,7 +4651,8 @@
           "on_tap": "mark.spira.1.2.07",
           "hide_bind": "spira.row.1",
           "keep_min": 10207,
-          "keep_max": 10207
+          "keep_max": 10207,
+          "id": "focus-157"
         },
         {
           "type": "rect",
@@ -4461,7 +4666,8 @@
           "on_tap": "mark.spira.1.2.08",
           "hide_bind": "spira.row.2",
           "keep_min": 10208,
-          "keep_max": 10208
+          "keep_max": 10208,
+          "id": "focus-158"
         },
         {
           "type": "rect",
@@ -4475,7 +4681,8 @@
           "on_tap": "mark.spira.1.2.09",
           "hide_bind": "spira.row.3",
           "keep_min": 10209,
-          "keep_max": 10209
+          "keep_max": 10209,
+          "id": "focus-159"
         },
         {
           "type": "rect",
@@ -4489,7 +4696,8 @@
           "on_tap": "mark.spira.1.2.10",
           "hide_bind": "spira.row.4",
           "keep_min": 10210,
-          "keep_max": 10210
+          "keep_max": 10210,
+          "id": "focus-160"
         },
         {
           "type": "rect",
@@ -4503,7 +4711,8 @@
           "on_tap": "mark.spira.1.2.11",
           "hide_bind": "spira.row.5",
           "keep_min": 10211,
-          "keep_max": 10211
+          "keep_max": 10211,
+          "id": "focus-161"
         },
         {
           "type": "rect",
@@ -4517,7 +4726,8 @@
           "on_tap": "mark.spira.1.2.12",
           "hide_bind": "spira.row.0",
           "keep_min": 10212,
-          "keep_max": 10212
+          "keep_max": 10212,
+          "id": "focus-162"
         },
         {
           "type": "rect",
@@ -4531,7 +4741,8 @@
           "on_tap": "mark.spira.1.2.13",
           "hide_bind": "spira.row.1",
           "keep_min": 10213,
-          "keep_max": 10213
+          "keep_max": 10213,
+          "id": "focus-163"
         },
         {
           "type": "rect",
@@ -4545,7 +4756,8 @@
           "on_tap": "mark.spira.1.2.14",
           "hide_bind": "spira.row.2",
           "keep_min": 10214,
-          "keep_max": 10214
+          "keep_max": 10214,
+          "id": "focus-164"
         },
         {
           "type": "rect",
@@ -4559,7 +4771,8 @@
           "on_tap": "mark.spira.1.2.15",
           "hide_bind": "spira.row.3",
           "keep_min": 10215,
-          "keep_max": 10215
+          "keep_max": 10215,
+          "id": "focus-165"
         },
         {
           "type": "rect",
@@ -4573,7 +4786,8 @@
           "on_tap": "mark.spira.1.2.16",
           "hide_bind": "spira.row.4",
           "keep_min": 10216,
-          "keep_max": 10216
+          "keep_max": 10216,
+          "id": "focus-166"
         },
         {
           "type": "rect",
@@ -4587,7 +4801,8 @@
           "on_tap": "mark.spira.1.2.17",
           "hide_bind": "spira.row.5",
           "keep_min": 10217,
-          "keep_max": 10217
+          "keep_max": 10217,
+          "id": "focus-167"
         },
         {
           "type": "rect",
@@ -4601,7 +4816,8 @@
           "on_tap": "mark.spira.1.2.18",
           "hide_bind": "spira.row.0",
           "keep_min": 10218,
-          "keep_max": 10218
+          "keep_max": 10218,
+          "id": "focus-168"
         },
         {
           "type": "rect",
@@ -4615,7 +4831,8 @@
           "on_tap": "mark.spira.1.2.19",
           "hide_bind": "spira.row.1",
           "keep_min": 10219,
-          "keep_max": 10219
+          "keep_max": 10219,
+          "id": "focus-169"
         },
         {
           "type": "rect",
@@ -4629,7 +4846,8 @@
           "on_tap": "mark.spira.1.2.20",
           "hide_bind": "spira.row.2",
           "keep_min": 10220,
-          "keep_max": 10220
+          "keep_max": 10220,
+          "id": "focus-170"
         },
         {
           "type": "rect",
@@ -4643,7 +4861,8 @@
           "on_tap": "mark.spira.1.2.21",
           "hide_bind": "spira.row.3",
           "keep_min": 10221,
-          "keep_max": 10221
+          "keep_max": 10221,
+          "id": "focus-171"
         },
         {
           "type": "rect",
@@ -4657,7 +4876,8 @@
           "on_tap": "mark.spira.1.2.22",
           "hide_bind": "spira.row.4",
           "keep_min": 10222,
-          "keep_max": 10222
+          "keep_max": 10222,
+          "id": "focus-172"
         },
         {
           "type": "rect",
@@ -4671,7 +4891,8 @@
           "on_tap": "mark.spira.1.2.23",
           "hide_bind": "spira.row.5",
           "keep_min": 10223,
-          "keep_max": 10223
+          "keep_max": 10223,
+          "id": "focus-173"
         },
         {
           "type": "rect",
@@ -4685,7 +4906,8 @@
           "on_tap": "mark.spira.1.3.00",
           "hide_bind": "spira.row.0",
           "keep_min": 10300,
-          "keep_max": 10300
+          "keep_max": 10300,
+          "id": "focus-174"
         },
         {
           "type": "rect",
@@ -4699,7 +4921,8 @@
           "on_tap": "mark.spira.1.3.01",
           "hide_bind": "spira.row.1",
           "keep_min": 10301,
-          "keep_max": 10301
+          "keep_max": 10301,
+          "id": "focus-175"
         },
         {
           "type": "rect",
@@ -4713,7 +4936,8 @@
           "on_tap": "mark.spira.1.3.02",
           "hide_bind": "spira.row.2",
           "keep_min": 10302,
-          "keep_max": 10302
+          "keep_max": 10302,
+          "id": "focus-176"
         },
         {
           "type": "rect",
@@ -4727,7 +4951,8 @@
           "on_tap": "mark.spira.1.3.03",
           "hide_bind": "spira.row.3",
           "keep_min": 10303,
-          "keep_max": 10303
+          "keep_max": 10303,
+          "id": "focus-177"
         },
         {
           "type": "rect",
@@ -4741,7 +4966,8 @@
           "on_tap": "mark.spira.1.3.04",
           "hide_bind": "spira.row.4",
           "keep_min": 10304,
-          "keep_max": 10304
+          "keep_max": 10304,
+          "id": "focus-178"
         },
         {
           "type": "rect",
@@ -4755,7 +4981,8 @@
           "on_tap": "mark.spira.1.3.05",
           "hide_bind": "spira.row.5",
           "keep_min": 10305,
-          "keep_max": 10305
+          "keep_max": 10305,
+          "id": "focus-179"
         },
         {
           "type": "rect",
@@ -4769,7 +4996,8 @@
           "on_tap": "mark.spira.1.3.06",
           "hide_bind": "spira.row.0",
           "keep_min": 10306,
-          "keep_max": 10306
+          "keep_max": 10306,
+          "id": "focus-180"
         },
         {
           "type": "rect",
@@ -4783,7 +5011,8 @@
           "on_tap": "mark.spira.1.3.07",
           "hide_bind": "spira.row.1",
           "keep_min": 10307,
-          "keep_max": 10307
+          "keep_max": 10307,
+          "id": "focus-181"
         },
         {
           "type": "rect",
@@ -4797,7 +5026,8 @@
           "on_tap": "mark.spira.1.3.08",
           "hide_bind": "spira.row.2",
           "keep_min": 10308,
-          "keep_max": 10308
+          "keep_max": 10308,
+          "id": "focus-182"
         },
         {
           "type": "rect",
@@ -4811,7 +5041,8 @@
           "on_tap": "mark.spira.1.3.09",
           "hide_bind": "spira.row.3",
           "keep_min": 10309,
-          "keep_max": 10309
+          "keep_max": 10309,
+          "id": "focus-183"
         },
         {
           "type": "rect",
@@ -4825,7 +5056,8 @@
           "on_tap": "mark.spira.1.3.10",
           "hide_bind": "spira.row.4",
           "keep_min": 10310,
-          "keep_max": 10310
+          "keep_max": 10310,
+          "id": "focus-184"
         },
         {
           "type": "rect",
@@ -4839,7 +5071,8 @@
           "on_tap": "mark.spira.1.3.11",
           "hide_bind": "spira.row.5",
           "keep_min": 10311,
-          "keep_max": 10311
+          "keep_max": 10311,
+          "id": "focus-185"
         },
         {
           "type": "rect",
@@ -4853,7 +5086,8 @@
           "on_tap": "mark.spira.1.3.12",
           "hide_bind": "spira.row.0",
           "keep_min": 10312,
-          "keep_max": 10312
+          "keep_max": 10312,
+          "id": "focus-186"
         },
         {
           "type": "rect",
@@ -4867,7 +5101,8 @@
           "on_tap": "mark.spira.1.3.13",
           "hide_bind": "spira.row.1",
           "keep_min": 10313,
-          "keep_max": 10313
+          "keep_max": 10313,
+          "id": "focus-187"
         },
         {
           "type": "rect",
@@ -4881,7 +5116,8 @@
           "on_tap": "mark.spira.1.3.14",
           "hide_bind": "spira.row.2",
           "keep_min": 10314,
-          "keep_max": 10314
+          "keep_max": 10314,
+          "id": "focus-188"
         },
         {
           "type": "rect",
@@ -4895,7 +5131,8 @@
           "on_tap": "mark.spira.1.3.15",
           "hide_bind": "spira.row.3",
           "keep_min": 10315,
-          "keep_max": 10315
+          "keep_max": 10315,
+          "id": "focus-189"
         },
         {
           "type": "rect",
@@ -4909,7 +5146,8 @@
           "on_tap": "mark.spira.1.4.00",
           "hide_bind": "spira.row.0",
           "keep_min": 10400,
-          "keep_max": 10400
+          "keep_max": 10400,
+          "id": "focus-190"
         },
         {
           "type": "rect",
@@ -4923,7 +5161,8 @@
           "on_tap": "mark.spira.1.4.01",
           "hide_bind": "spira.row.1",
           "keep_min": 10401,
-          "keep_max": 10401
+          "keep_max": 10401,
+          "id": "focus-191"
         },
         {
           "type": "rect",
@@ -4937,7 +5176,8 @@
           "on_tap": "mark.spira.1.4.02",
           "hide_bind": "spira.row.2",
           "keep_min": 10402,
-          "keep_max": 10402
+          "keep_max": 10402,
+          "id": "focus-192"
         },
         {
           "type": "rect",
@@ -4951,7 +5191,8 @@
           "on_tap": "mark.spira.1.4.03",
           "hide_bind": "spira.row.3",
           "keep_min": 10403,
-          "keep_max": 10403
+          "keep_max": 10403,
+          "id": "focus-193"
         },
         {
           "type": "rect",
@@ -4965,7 +5206,8 @@
           "on_tap": "mark.spira.1.4.04",
           "hide_bind": "spira.row.4",
           "keep_min": 10404,
-          "keep_max": 10404
+          "keep_max": 10404,
+          "id": "focus-194"
         },
         {
           "type": "rect",
@@ -4979,7 +5221,8 @@
           "on_tap": "mark.spira.1.4.05",
           "hide_bind": "spira.row.5",
           "keep_min": 10405,
-          "keep_max": 10405
+          "keep_max": 10405,
+          "id": "focus-195"
         },
         {
           "type": "rect",
@@ -4993,7 +5236,8 @@
           "on_tap": "mark.spira.1.4.06",
           "hide_bind": "spira.row.0",
           "keep_min": 10406,
-          "keep_max": 10406
+          "keep_max": 10406,
+          "id": "focus-196"
         },
         {
           "type": "rect",
@@ -5007,7 +5251,8 @@
           "on_tap": "mark.spira.1.4.07",
           "hide_bind": "spira.row.1",
           "keep_min": 10407,
-          "keep_max": 10407
+          "keep_max": 10407,
+          "id": "focus-197"
         },
         {
           "type": "rect",
@@ -5021,7 +5266,8 @@
           "on_tap": "mark.spira.1.4.08",
           "hide_bind": "spira.row.2",
           "keep_min": 10408,
-          "keep_max": 10408
+          "keep_max": 10408,
+          "id": "focus-198"
         },
         {
           "type": "rect",
@@ -5035,7 +5281,8 @@
           "on_tap": "mark.spira.1.4.09",
           "hide_bind": "spira.row.3",
           "keep_min": 10409,
-          "keep_max": 10409
+          "keep_max": 10409,
+          "id": "focus-199"
         },
         {
           "type": "rect",
@@ -5049,7 +5296,8 @@
           "on_tap": "mark.spira.1.5.00",
           "hide_bind": "spira.row.0",
           "keep_min": 10500,
-          "keep_max": 10500
+          "keep_max": 10500,
+          "id": "focus-200"
         },
         {
           "type": "rect",
@@ -5063,7 +5311,8 @@
           "on_tap": "mark.spira.1.5.01",
           "hide_bind": "spira.row.1",
           "keep_min": 10501,
-          "keep_max": 10501
+          "keep_max": 10501,
+          "id": "focus-201"
         },
         {
           "type": "rect",
@@ -5077,7 +5326,8 @@
           "on_tap": "mark.spira.1.5.02",
           "hide_bind": "spira.row.2",
           "keep_min": 10502,
-          "keep_max": 10502
+          "keep_max": 10502,
+          "id": "focus-202"
         },
         {
           "type": "rect",
@@ -5091,7 +5341,8 @@
           "on_tap": "mark.spira.1.5.03",
           "hide_bind": "spira.row.3",
           "keep_min": 10503,
-          "keep_max": 10503
+          "keep_max": 10503,
+          "id": "focus-203"
         },
         {
           "type": "rect",
@@ -5105,7 +5356,8 @@
           "on_tap": "mark.spira.1.5.04",
           "hide_bind": "spira.row.4",
           "keep_min": 10504,
-          "keep_max": 10504
+          "keep_max": 10504,
+          "id": "focus-204"
         },
         {
           "type": "rect",
@@ -5119,7 +5371,8 @@
           "on_tap": "mark.spira.1.5.05",
           "hide_bind": "spira.row.5",
           "keep_min": 10505,
-          "keep_max": 10505
+          "keep_max": 10505,
+          "id": "focus-205"
         },
         {
           "type": "rect",
@@ -5133,7 +5386,8 @@
           "on_tap": "mark.spira.1.5.06",
           "hide_bind": "spira.row.0",
           "keep_min": 10506,
-          "keep_max": 10506
+          "keep_max": 10506,
+          "id": "focus-206"
         },
         {
           "type": "rect",
@@ -5147,7 +5401,8 @@
           "on_tap": "mark.spira.1.5.07",
           "hide_bind": "spira.row.1",
           "keep_min": 10507,
-          "keep_max": 10507
+          "keep_max": 10507,
+          "id": "focus-207"
         },
         {
           "type": "rect",
@@ -5161,7 +5416,8 @@
           "on_tap": "mark.spira.1.5.08",
           "hide_bind": "spira.row.2",
           "keep_min": 10508,
-          "keep_max": 10508
+          "keep_max": 10508,
+          "id": "focus-208"
         },
         {
           "type": "rect",
@@ -5175,7 +5431,8 @@
           "on_tap": "mark.spira.1.5.09",
           "hide_bind": "spira.row.3",
           "keep_min": 10509,
-          "keep_max": 10509
+          "keep_max": 10509,
+          "id": "focus-209"
         },
         {
           "type": "rect",
@@ -5189,7 +5446,8 @@
           "on_tap": "mark.spira.1.5.10",
           "hide_bind": "spira.row.4",
           "keep_min": 10510,
-          "keep_max": 10510
+          "keep_max": 10510,
+          "id": "focus-210"
         },
         {
           "type": "rect",
@@ -5203,7 +5461,8 @@
           "on_tap": "mark.spira.1.5.11",
           "hide_bind": "spira.row.5",
           "keep_min": 10511,
-          "keep_max": 10511
+          "keep_max": 10511,
+          "id": "focus-211"
         },
         {
           "type": "rect",
@@ -5217,7 +5476,8 @@
           "on_tap": "mark.spira.1.5.12",
           "hide_bind": "spira.row.0",
           "keep_min": 10512,
-          "keep_max": 10512
+          "keep_max": 10512,
+          "id": "focus-212"
         },
         {
           "type": "rect",
@@ -5231,7 +5491,8 @@
           "on_tap": "mark.spira.1.6.00",
           "hide_bind": "spira.row.0",
           "keep_min": 10600,
-          "keep_max": 10600
+          "keep_max": 10600,
+          "id": "focus-213"
         },
         {
           "type": "rect",
@@ -5245,7 +5506,8 @@
           "on_tap": "mark.spira.1.6.01",
           "hide_bind": "spira.row.1",
           "keep_min": 10601,
-          "keep_max": 10601
+          "keep_max": 10601,
+          "id": "focus-214"
         },
         {
           "type": "rect",
@@ -5259,7 +5521,8 @@
           "on_tap": "mark.spira.1.6.02",
           "hide_bind": "spira.row.2",
           "keep_min": 10602,
-          "keep_max": 10602
+          "keep_max": 10602,
+          "id": "focus-215"
         },
         {
           "type": "rect",
@@ -5273,7 +5536,8 @@
           "on_tap": "mark.spira.1.6.03",
           "hide_bind": "spira.row.3",
           "keep_min": 10603,
-          "keep_max": 10603
+          "keep_max": 10603,
+          "id": "focus-216"
         },
         {
           "type": "rect",
@@ -5287,7 +5551,8 @@
           "on_tap": "mark.spira.1.6.04",
           "hide_bind": "spira.row.4",
           "keep_min": 10604,
-          "keep_max": 10604
+          "keep_max": 10604,
+          "id": "focus-217"
         },
         {
           "type": "rect",
@@ -5301,7 +5566,8 @@
           "on_tap": "mark.spira.1.6.05",
           "hide_bind": "spira.row.5",
           "keep_min": 10605,
-          "keep_max": 10605
+          "keep_max": 10605,
+          "id": "focus-218"
         },
         {
           "type": "rect",
@@ -5315,7 +5581,8 @@
           "on_tap": "mark.spira.1.6.06",
           "hide_bind": "spira.row.0",
           "keep_min": 10606,
-          "keep_max": 10606
+          "keep_max": 10606,
+          "id": "focus-219"
         },
         {
           "type": "rect",
@@ -5329,7 +5596,8 @@
           "on_tap": "mark.spira.1.6.07",
           "hide_bind": "spira.row.1",
           "keep_min": 10607,
-          "keep_max": 10607
+          "keep_max": 10607,
+          "id": "focus-220"
         },
         {
           "type": "rect",
@@ -5343,7 +5611,8 @@
           "on_tap": "mark.spira.1.6.08",
           "hide_bind": "spira.row.2",
           "keep_min": 10608,
-          "keep_max": 10608
+          "keep_max": 10608,
+          "id": "focus-221"
         },
         {
           "type": "rect",
@@ -5357,7 +5626,8 @@
           "on_tap": "mark.spira.1.6.09",
           "hide_bind": "spira.row.3",
           "keep_min": 10609,
-          "keep_max": 10609
+          "keep_max": 10609,
+          "id": "focus-222"
         },
         {
           "type": "rect",
@@ -5371,7 +5641,8 @@
           "on_tap": "mark.spira.1.7.00",
           "hide_bind": "spira.row.0",
           "keep_min": 10700,
-          "keep_max": 10700
+          "keep_max": 10700,
+          "id": "focus-223"
         },
         {
           "type": "rect",
@@ -5385,7 +5656,8 @@
           "on_tap": "mark.spira.1.7.01",
           "hide_bind": "spira.row.1",
           "keep_min": 10701,
-          "keep_max": 10701
+          "keep_max": 10701,
+          "id": "focus-224"
         },
         {
           "type": "rect",
@@ -5399,7 +5671,8 @@
           "on_tap": "mark.spira.1.7.02",
           "hide_bind": "spira.row.2",
           "keep_min": 10702,
-          "keep_max": 10702
+          "keep_max": 10702,
+          "id": "focus-225"
         },
         {
           "type": "rect",
@@ -5413,7 +5686,8 @@
           "on_tap": "mark.spira.1.7.03",
           "hide_bind": "spira.row.3",
           "keep_min": 10703,
-          "keep_max": 10703
+          "keep_max": 10703,
+          "id": "focus-226"
         },
         {
           "type": "rect",
@@ -5427,7 +5701,8 @@
           "on_tap": "mark.spira.1.7.04",
           "hide_bind": "spira.row.4",
           "keep_min": 10704,
-          "keep_max": 10704
+          "keep_max": 10704,
+          "id": "focus-227"
         },
         {
           "type": "rect",
@@ -5441,7 +5716,8 @@
           "on_tap": "mark.spira.1.7.05",
           "hide_bind": "spira.row.5",
           "keep_min": 10705,
-          "keep_max": 10705
+          "keep_max": 10705,
+          "id": "focus-228"
         },
         {
           "type": "rect",
@@ -5455,7 +5731,8 @@
           "on_tap": "mark.spira.1.7.06",
           "hide_bind": "spira.row.0",
           "keep_min": 10706,
-          "keep_max": 10706
+          "keep_max": 10706,
+          "id": "focus-229"
         },
         {
           "type": "rect",
@@ -5469,7 +5746,8 @@
           "on_tap": "mark.spira.1.7.07",
           "hide_bind": "spira.row.1",
           "keep_min": 10707,
-          "keep_max": 10707
+          "keep_max": 10707,
+          "id": "focus-230"
         },
         {
           "type": "rect",
@@ -5483,7 +5761,8 @@
           "on_tap": "mark.spira.1.7.08",
           "hide_bind": "spira.row.2",
           "keep_min": 10708,
-          "keep_max": 10708
+          "keep_max": 10708,
+          "id": "focus-231"
         },
         {
           "type": "rect",
@@ -5497,7 +5776,8 @@
           "on_tap": "mark.spira.1.7.09",
           "hide_bind": "spira.row.3",
           "keep_min": 10709,
-          "keep_max": 10709
+          "keep_max": 10709,
+          "id": "focus-232"
         },
         {
           "type": "rect",
@@ -5511,7 +5791,8 @@
           "on_tap": "mark.spira.1.7.10",
           "hide_bind": "spira.row.4",
           "keep_min": 10710,
-          "keep_max": 10710
+          "keep_max": 10710,
+          "id": "focus-233"
         },
         {
           "type": "rect",
@@ -5525,7 +5806,8 @@
           "on_tap": "mark.spira.1.7.11",
           "hide_bind": "spira.row.5",
           "keep_min": 10711,
-          "keep_max": 10711
+          "keep_max": 10711,
+          "id": "focus-234"
         },
         {
           "type": "rect",
@@ -5539,7 +5821,8 @@
           "on_tap": "mark.spira.2.0.00",
           "hide_bind": "spira.row.0",
           "keep_min": 20000,
-          "keep_max": 20000
+          "keep_max": 20000,
+          "id": "focus-235"
         },
         {
           "type": "rect",
@@ -5553,7 +5836,8 @@
           "on_tap": "mark.spira.2.0.01",
           "hide_bind": "spira.row.1",
           "keep_min": 20001,
-          "keep_max": 20001
+          "keep_max": 20001,
+          "id": "focus-236"
         },
         {
           "type": "rect",
@@ -5567,7 +5851,8 @@
           "on_tap": "mark.spira.2.0.02",
           "hide_bind": "spira.row.2",
           "keep_min": 20002,
-          "keep_max": 20002
+          "keep_max": 20002,
+          "id": "focus-237"
         },
         {
           "type": "rect",
@@ -5581,7 +5866,8 @@
           "on_tap": "mark.spira.2.0.03",
           "hide_bind": "spira.row.3",
           "keep_min": 20003,
-          "keep_max": 20003
+          "keep_max": 20003,
+          "id": "focus-238"
         },
         {
           "type": "rect",
@@ -5595,7 +5881,8 @@
           "on_tap": "mark.spira.2.0.04",
           "hide_bind": "spira.row.4",
           "keep_min": 20004,
-          "keep_max": 20004
+          "keep_max": 20004,
+          "id": "focus-239"
         },
         {
           "type": "rect",
@@ -5609,7 +5896,8 @@
           "on_tap": "mark.spira.2.0.05",
           "hide_bind": "spira.row.5",
           "keep_min": 20005,
-          "keep_max": 20005
+          "keep_max": 20005,
+          "id": "focus-240"
         },
         {
           "type": "rect",
@@ -5623,7 +5911,8 @@
           "on_tap": "mark.spira.2.0.06",
           "hide_bind": "spira.row.0",
           "keep_min": 20006,
-          "keep_max": 20006
+          "keep_max": 20006,
+          "id": "focus-241"
         },
         {
           "type": "rect",
@@ -5637,7 +5926,8 @@
           "on_tap": "mark.spira.2.0.07",
           "hide_bind": "spira.row.1",
           "keep_min": 20007,
-          "keep_max": 20007
+          "keep_max": 20007,
+          "id": "focus-242"
         },
         {
           "type": "rect",
@@ -5651,7 +5941,8 @@
           "on_tap": "mark.spira.2.0.08",
           "hide_bind": "spira.row.2",
           "keep_min": 20008,
-          "keep_max": 20008
+          "keep_max": 20008,
+          "id": "focus-243"
         },
         {
           "type": "rect",
@@ -5665,7 +5956,8 @@
           "on_tap": "mark.spira.2.0.09",
           "hide_bind": "spira.row.3",
           "keep_min": 20009,
-          "keep_max": 20009
+          "keep_max": 20009,
+          "id": "focus-244"
         },
         {
           "type": "rect",
@@ -5679,7 +5971,8 @@
           "on_tap": "mark.spira.2.0.10",
           "hide_bind": "spira.row.4",
           "keep_min": 20010,
-          "keep_max": 20010
+          "keep_max": 20010,
+          "id": "focus-245"
         },
         {
           "type": "rect",
@@ -5693,7 +5986,8 @@
           "on_tap": "mark.spira.2.0.11",
           "hide_bind": "spira.row.5",
           "keep_min": 20011,
-          "keep_max": 20011
+          "keep_max": 20011,
+          "id": "focus-246"
         },
         {
           "type": "rect",
@@ -5707,7 +6001,8 @@
           "on_tap": "mark.spira.2.0.12",
           "hide_bind": "spira.row.0",
           "keep_min": 20012,
-          "keep_max": 20012
+          "keep_max": 20012,
+          "id": "focus-247"
         },
         {
           "type": "rect",
@@ -5721,7 +6016,8 @@
           "on_tap": "mark.spira.2.0.13",
           "hide_bind": "spira.row.1",
           "keep_min": 20013,
-          "keep_max": 20013
+          "keep_max": 20013,
+          "id": "focus-248"
         },
         {
           "type": "rect",
@@ -5735,7 +6031,8 @@
           "on_tap": "mark.spira.2.0.14",
           "hide_bind": "spira.row.2",
           "keep_min": 20014,
-          "keep_max": 20014
+          "keep_max": 20014,
+          "id": "focus-249"
         },
         {
           "type": "rect",
@@ -5749,7 +6046,8 @@
           "on_tap": "mark.spira.2.0.15",
           "hide_bind": "spira.row.3",
           "keep_min": 20015,
-          "keep_max": 20015
+          "keep_max": 20015,
+          "id": "focus-250"
         },
         {
           "type": "rect",
@@ -5763,7 +6061,8 @@
           "on_tap": "mark.spira.2.0.16",
           "hide_bind": "spira.row.4",
           "keep_min": 20016,
-          "keep_max": 20016
+          "keep_max": 20016,
+          "id": "focus-251"
         },
         {
           "type": "rect",
@@ -5777,7 +6076,8 @@
           "on_tap": "mark.spira.2.0.17",
           "hide_bind": "spira.row.5",
           "keep_min": 20017,
-          "keep_max": 20017
+          "keep_max": 20017,
+          "id": "focus-252"
         },
         {
           "type": "rect",
@@ -5791,7 +6091,8 @@
           "on_tap": "mark.spira.2.0.18",
           "hide_bind": "spira.row.0",
           "keep_min": 20018,
-          "keep_max": 20018
+          "keep_max": 20018,
+          "id": "focus-253"
         },
         {
           "type": "rect",
@@ -5805,7 +6106,8 @@
           "on_tap": "mark.spira.2.0.19",
           "hide_bind": "spira.row.1",
           "keep_min": 20019,
-          "keep_max": 20019
+          "keep_max": 20019,
+          "id": "focus-254"
         },
         {
           "type": "rect",
@@ -5819,7 +6121,8 @@
           "on_tap": "mark.spira.2.0.20",
           "hide_bind": "spira.row.2",
           "keep_min": 20020,
-          "keep_max": 20020
+          "keep_max": 20020,
+          "id": "focus-255"
         },
         {
           "type": "rect",
@@ -5833,7 +6136,8 @@
           "on_tap": "mark.spira.2.0.21",
           "hide_bind": "spira.row.3",
           "keep_min": 20021,
-          "keep_max": 20021
+          "keep_max": 20021,
+          "id": "focus-256"
         },
         {
           "type": "rect",
@@ -5847,7 +6151,8 @@
           "on_tap": "mark.spira.2.0.22",
           "hide_bind": "spira.row.4",
           "keep_min": 20022,
-          "keep_max": 20022
+          "keep_max": 20022,
+          "id": "focus-257"
         },
         {
           "type": "rect",
@@ -5861,7 +6166,8 @@
           "on_tap": "mark.spira.2.0.23",
           "hide_bind": "spira.row.5",
           "keep_min": 20023,
-          "keep_max": 20023
+          "keep_max": 20023,
+          "id": "focus-258"
         },
         {
           "type": "rect",
@@ -5875,7 +6181,8 @@
           "on_tap": "mark.spira.2.0.24",
           "hide_bind": "spira.row.0",
           "keep_min": 20024,
-          "keep_max": 20024
+          "keep_max": 20024,
+          "id": "focus-259"
         },
         {
           "type": "rect",
@@ -5889,7 +6196,8 @@
           "on_tap": "mark.spira.2.1.00",
           "hide_bind": "spira.row.0",
           "keep_min": 20100,
-          "keep_max": 20100
+          "keep_max": 20100,
+          "id": "focus-260"
         },
         {
           "type": "rect",
@@ -5903,7 +6211,8 @@
           "on_tap": "mark.spira.2.1.01",
           "hide_bind": "spira.row.1",
           "keep_min": 20101,
-          "keep_max": 20101
+          "keep_max": 20101,
+          "id": "focus-261"
         },
         {
           "type": "rect",
@@ -5917,7 +6226,8 @@
           "on_tap": "mark.spira.2.1.02",
           "hide_bind": "spira.row.2",
           "keep_min": 20102,
-          "keep_max": 20102
+          "keep_max": 20102,
+          "id": "focus-262"
         },
         {
           "type": "rect",
@@ -5931,7 +6241,8 @@
           "on_tap": "mark.spira.2.1.03",
           "hide_bind": "spira.row.3",
           "keep_min": 20103,
-          "keep_max": 20103
+          "keep_max": 20103,
+          "id": "focus-263"
         },
         {
           "type": "rect",
@@ -5945,7 +6256,8 @@
           "on_tap": "mark.spira.2.1.04",
           "hide_bind": "spira.row.4",
           "keep_min": 20104,
-          "keep_max": 20104
+          "keep_max": 20104,
+          "id": "focus-264"
         },
         {
           "type": "rect",
@@ -5959,7 +6271,8 @@
           "on_tap": "mark.spira.2.1.05",
           "hide_bind": "spira.row.5",
           "keep_min": 20105,
-          "keep_max": 20105
+          "keep_max": 20105,
+          "id": "focus-265"
         },
         {
           "type": "rect",
@@ -5973,7 +6286,8 @@
           "on_tap": "mark.spira.2.1.06",
           "hide_bind": "spira.row.0",
           "keep_min": 20106,
-          "keep_max": 20106
+          "keep_max": 20106,
+          "id": "focus-266"
         },
         {
           "type": "rect",
@@ -5987,7 +6301,8 @@
           "on_tap": "mark.spira.2.1.07",
           "hide_bind": "spira.row.1",
           "keep_min": 20107,
-          "keep_max": 20107
+          "keep_max": 20107,
+          "id": "focus-267"
         },
         {
           "type": "rect",
@@ -6001,7 +6316,8 @@
           "on_tap": "mark.spira.2.1.08",
           "hide_bind": "spira.row.2",
           "keep_min": 20108,
-          "keep_max": 20108
+          "keep_max": 20108,
+          "id": "focus-268"
         },
         {
           "type": "rect",
@@ -6015,7 +6331,8 @@
           "on_tap": "mark.spira.2.1.09",
           "hide_bind": "spira.row.3",
           "keep_min": 20109,
-          "keep_max": 20109
+          "keep_max": 20109,
+          "id": "focus-269"
         },
         {
           "type": "rect",
@@ -6029,7 +6346,8 @@
           "on_tap": "mark.spira.2.1.10",
           "hide_bind": "spira.row.4",
           "keep_min": 20110,
-          "keep_max": 20110
+          "keep_max": 20110,
+          "id": "focus-270"
         },
         {
           "type": "rect",
@@ -6043,7 +6361,8 @@
           "on_tap": "mark.spira.2.1.11",
           "hide_bind": "spira.row.5",
           "keep_min": 20111,
-          "keep_max": 20111
+          "keep_max": 20111,
+          "id": "focus-271"
         },
         {
           "type": "rect",
@@ -6057,7 +6376,8 @@
           "on_tap": "mark.spira.2.1.12",
           "hide_bind": "spira.row.0",
           "keep_min": 20112,
-          "keep_max": 20112
+          "keep_max": 20112,
+          "id": "focus-272"
         },
         {
           "type": "rect",
@@ -6071,7 +6391,8 @@
           "on_tap": "mark.spira.2.1.13",
           "hide_bind": "spira.row.1",
           "keep_min": 20113,
-          "keep_max": 20113
+          "keep_max": 20113,
+          "id": "focus-273"
         },
         {
           "type": "rect",
@@ -6085,7 +6406,8 @@
           "on_tap": "mark.spira.2.1.14",
           "hide_bind": "spira.row.2",
           "keep_min": 20114,
-          "keep_max": 20114
+          "keep_max": 20114,
+          "id": "focus-274"
         },
         {
           "type": "rect",
@@ -6099,7 +6421,8 @@
           "on_tap": "mark.spira.2.1.15",
           "hide_bind": "spira.row.3",
           "keep_min": 20115,
-          "keep_max": 20115
+          "keep_max": 20115,
+          "id": "focus-275"
         },
         {
           "type": "rect",
@@ -6113,7 +6436,8 @@
           "on_tap": "mark.spira.2.1.16",
           "hide_bind": "spira.row.4",
           "keep_min": 20116,
-          "keep_max": 20116
+          "keep_max": 20116,
+          "id": "focus-276"
         },
         {
           "type": "rect",
@@ -6127,7 +6451,8 @@
           "on_tap": "mark.spira.2.1.17",
           "hide_bind": "spira.row.5",
           "keep_min": 20117,
-          "keep_max": 20117
+          "keep_max": 20117,
+          "id": "focus-277"
         },
         {
           "type": "rect",
@@ -6141,7 +6466,8 @@
           "on_tap": "mark.spira.2.1.18",
           "hide_bind": "spira.row.0",
           "keep_min": 20118,
-          "keep_max": 20118
+          "keep_max": 20118,
+          "id": "focus-278"
         },
         {
           "type": "rect",
@@ -6155,7 +6481,8 @@
           "on_tap": "mark.spira.2.2.00",
           "hide_bind": "spira.row.0",
           "keep_min": 20200,
-          "keep_max": 20200
+          "keep_max": 20200,
+          "id": "focus-279"
         },
         {
           "type": "rect",
@@ -6169,7 +6496,8 @@
           "on_tap": "mark.spira.2.2.01",
           "hide_bind": "spira.row.1",
           "keep_min": 20201,
-          "keep_max": 20201
+          "keep_max": 20201,
+          "id": "focus-280"
         },
         {
           "type": "rect",
@@ -6183,7 +6511,8 @@
           "on_tap": "mark.spira.2.2.02",
           "hide_bind": "spira.row.2",
           "keep_min": 20202,
-          "keep_max": 20202
+          "keep_max": 20202,
+          "id": "focus-281"
         },
         {
           "type": "rect",
@@ -6197,7 +6526,8 @@
           "on_tap": "mark.spira.2.2.03",
           "hide_bind": "spira.row.3",
           "keep_min": 20203,
-          "keep_max": 20203
+          "keep_max": 20203,
+          "id": "focus-282"
         },
         {
           "type": "rect",
@@ -6211,7 +6541,8 @@
           "on_tap": "mark.spira.2.2.04",
           "hide_bind": "spira.row.4",
           "keep_min": 20204,
-          "keep_max": 20204
+          "keep_max": 20204,
+          "id": "focus-283"
         },
         {
           "type": "rect",
@@ -6225,7 +6556,8 @@
           "on_tap": "mark.spira.2.2.05",
           "hide_bind": "spira.row.5",
           "keep_min": 20205,
-          "keep_max": 20205
+          "keep_max": 20205,
+          "id": "focus-284"
         },
         {
           "type": "rect",
@@ -6239,7 +6571,8 @@
           "on_tap": "mark.spira.2.2.06",
           "hide_bind": "spira.row.0",
           "keep_min": 20206,
-          "keep_max": 20206
+          "keep_max": 20206,
+          "id": "focus-285"
         },
         {
           "type": "rect",
@@ -6253,7 +6586,8 @@
           "on_tap": "mark.spira.2.2.07",
           "hide_bind": "spira.row.1",
           "keep_min": 20207,
-          "keep_max": 20207
+          "keep_max": 20207,
+          "id": "focus-286"
         },
         {
           "type": "rect",
@@ -6267,7 +6601,8 @@
           "on_tap": "mark.spira.2.2.08",
           "hide_bind": "spira.row.2",
           "keep_min": 20208,
-          "keep_max": 20208
+          "keep_max": 20208,
+          "id": "focus-287"
         },
         {
           "type": "rect",
@@ -6281,7 +6616,8 @@
           "on_tap": "mark.spira.2.2.09",
           "hide_bind": "spira.row.3",
           "keep_min": 20209,
-          "keep_max": 20209
+          "keep_max": 20209,
+          "id": "focus-288"
         },
         {
           "type": "rect",
@@ -6295,7 +6631,8 @@
           "on_tap": "mark.spira.2.2.10",
           "hide_bind": "spira.row.4",
           "keep_min": 20210,
-          "keep_max": 20210
+          "keep_max": 20210,
+          "id": "focus-289"
         },
         {
           "type": "rect",
@@ -6309,7 +6646,8 @@
           "on_tap": "mark.spira.2.3.00",
           "hide_bind": "spira.row.0",
           "keep_min": 20300,
-          "keep_max": 20300
+          "keep_max": 20300,
+          "id": "focus-290"
         },
         {
           "type": "rect",
@@ -6323,7 +6661,8 @@
           "on_tap": "mark.spira.2.3.01",
           "hide_bind": "spira.row.1",
           "keep_min": 20301,
-          "keep_max": 20301
+          "keep_max": 20301,
+          "id": "focus-291"
         },
         {
           "type": "rect",
@@ -6337,7 +6676,8 @@
           "on_tap": "mark.spira.2.3.02",
           "hide_bind": "spira.row.2",
           "keep_min": 20302,
-          "keep_max": 20302
+          "keep_max": 20302,
+          "id": "focus-292"
         },
         {
           "type": "rect",
@@ -6351,7 +6691,8 @@
           "on_tap": "mark.spira.2.3.03",
           "hide_bind": "spira.row.3",
           "keep_min": 20303,
-          "keep_max": 20303
+          "keep_max": 20303,
+          "id": "focus-293"
         },
         {
           "type": "rect",
@@ -6365,7 +6706,8 @@
           "on_tap": "mark.spira.2.3.04",
           "hide_bind": "spira.row.4",
           "keep_min": 20304,
-          "keep_max": 20304
+          "keep_max": 20304,
+          "id": "focus-294"
         },
         {
           "type": "rect",
@@ -6379,7 +6721,8 @@
           "on_tap": "mark.spira.2.3.05",
           "hide_bind": "spira.row.5",
           "keep_min": 20305,
-          "keep_max": 20305
+          "keep_max": 20305,
+          "id": "focus-295"
         },
         {
           "type": "rect",
@@ -6393,7 +6736,8 @@
           "on_tap": "mark.spira.2.3.06",
           "hide_bind": "spira.row.0",
           "keep_min": 20306,
-          "keep_max": 20306
+          "keep_max": 20306,
+          "id": "focus-296"
         },
         {
           "type": "rect",
@@ -6407,7 +6751,8 @@
           "on_tap": "mark.spira.2.3.07",
           "hide_bind": "spira.row.1",
           "keep_min": 20307,
-          "keep_max": 20307
+          "keep_max": 20307,
+          "id": "focus-297"
         },
         {
           "type": "rect",
@@ -6421,7 +6766,8 @@
           "on_tap": "mark.spira.2.3.08",
           "hide_bind": "spira.row.2",
           "keep_min": 20308,
-          "keep_max": 20308
+          "keep_max": 20308,
+          "id": "focus-298"
         },
         {
           "type": "rect",
@@ -6435,7 +6781,8 @@
           "on_tap": "mark.spira.2.3.09",
           "hide_bind": "spira.row.3",
           "keep_min": 20309,
-          "keep_max": 20309
+          "keep_max": 20309,
+          "id": "focus-299"
         },
         {
           "type": "rect",
@@ -6449,7 +6796,8 @@
           "on_tap": "mark.spira.2.4.00",
           "hide_bind": "spira.row.0",
           "keep_min": 20400,
-          "keep_max": 20400
+          "keep_max": 20400,
+          "id": "focus-300"
         },
         {
           "type": "rect",
@@ -6463,7 +6811,8 @@
           "on_tap": "mark.spira.2.4.01",
           "hide_bind": "spira.row.1",
           "keep_min": 20401,
-          "keep_max": 20401
+          "keep_max": 20401,
+          "id": "focus-301"
         },
         {
           "type": "rect",
@@ -6477,7 +6826,8 @@
           "on_tap": "mark.spira.2.4.02",
           "hide_bind": "spira.row.2",
           "keep_min": 20402,
-          "keep_max": 20402
+          "keep_max": 20402,
+          "id": "focus-302"
         },
         {
           "type": "rect",
@@ -6491,7 +6841,8 @@
           "on_tap": "mark.spira.2.4.03",
           "hide_bind": "spira.row.3",
           "keep_min": 20403,
-          "keep_max": 20403
+          "keep_max": 20403,
+          "id": "focus-303"
         },
         {
           "type": "rect",
@@ -6505,7 +6856,8 @@
           "on_tap": "mark.spira.2.4.04",
           "hide_bind": "spira.row.4",
           "keep_min": 20404,
-          "keep_max": 20404
+          "keep_max": 20404,
+          "id": "focus-304"
         },
         {
           "type": "rect",
@@ -6519,7 +6871,8 @@
           "on_tap": "mark.spira.2.4.05",
           "hide_bind": "spira.row.5",
           "keep_min": 20405,
-          "keep_max": 20405
+          "keep_max": 20405,
+          "id": "focus-305"
         },
         {
           "type": "rect",
@@ -6533,7 +6886,8 @@
           "on_tap": "mark.spira.2.4.06",
           "hide_bind": "spira.row.0",
           "keep_min": 20406,
-          "keep_max": 20406
+          "keep_max": 20406,
+          "id": "focus-306"
         },
         {
           "type": "rect",
@@ -6547,7 +6901,8 @@
           "on_tap": "mark.spira.2.4.07",
           "hide_bind": "spira.row.1",
           "keep_min": 20407,
-          "keep_max": 20407
+          "keep_max": 20407,
+          "id": "focus-307"
         },
         {
           "type": "rect",
@@ -6561,7 +6916,8 @@
           "on_tap": "mark.spira.2.4.08",
           "hide_bind": "spira.row.2",
           "keep_min": 20408,
-          "keep_max": 20408
+          "keep_max": 20408,
+          "id": "focus-308"
         },
         {
           "type": "rect",
@@ -6575,7 +6931,8 @@
           "on_tap": "mark.spira.2.4.09",
           "hide_bind": "spira.row.3",
           "keep_min": 20409,
-          "keep_max": 20409
+          "keep_max": 20409,
+          "id": "focus-309"
         },
         {
           "type": "rect",
@@ -6589,7 +6946,8 @@
           "on_tap": "mark.spira.2.4.10",
           "hide_bind": "spira.row.4",
           "keep_min": 20410,
-          "keep_max": 20410
+          "keep_max": 20410,
+          "id": "focus-310"
         },
         {
           "type": "rect",
@@ -6603,7 +6961,8 @@
           "on_tap": "mark.spira.2.4.11",
           "hide_bind": "spira.row.5",
           "keep_min": 20411,
-          "keep_max": 20411
+          "keep_max": 20411,
+          "id": "focus-311"
         },
         {
           "type": "rect",
@@ -6617,7 +6976,8 @@
           "on_tap": "mark.spira.2.4.12",
           "hide_bind": "spira.row.0",
           "keep_min": 20412,
-          "keep_max": 20412
+          "keep_max": 20412,
+          "id": "focus-312"
         },
         {
           "type": "rect",
@@ -6631,7 +6991,8 @@
           "on_tap": "mark.spira.2.4.13",
           "hide_bind": "spira.row.1",
           "keep_min": 20413,
-          "keep_max": 20413
+          "keep_max": 20413,
+          "id": "focus-313"
         },
         {
           "type": "rect",
@@ -6645,7 +7006,8 @@
           "on_tap": "mark.spira.2.4.14",
           "hide_bind": "spira.row.2",
           "keep_min": 20414,
-          "keep_max": 20414
+          "keep_max": 20414,
+          "id": "focus-314"
         },
         {
           "type": "rect",
@@ -6659,7 +7021,8 @@
           "on_tap": "mark.spira.2.5.00",
           "hide_bind": "spira.row.0",
           "keep_min": 20500,
-          "keep_max": 20500
+          "keep_max": 20500,
+          "id": "focus-315"
         },
         {
           "type": "rect",
@@ -6673,7 +7036,8 @@
           "on_tap": "mark.spira.2.5.01",
           "hide_bind": "spira.row.1",
           "keep_min": 20501,
-          "keep_max": 20501
+          "keep_max": 20501,
+          "id": "focus-316"
         },
         {
           "type": "rect",
@@ -6687,7 +7051,8 @@
           "on_tap": "mark.spira.2.5.02",
           "hide_bind": "spira.row.2",
           "keep_min": 20502,
-          "keep_max": 20502
+          "keep_max": 20502,
+          "id": "focus-317"
         },
         {
           "type": "rect",
@@ -6701,7 +7066,8 @@
           "on_tap": "mark.spira.2.5.03",
           "hide_bind": "spira.row.3",
           "keep_min": 20503,
-          "keep_max": 20503
+          "keep_max": 20503,
+          "id": "focus-318"
         },
         {
           "type": "rect",
@@ -6715,7 +7081,8 @@
           "on_tap": "mark.spira.2.5.04",
           "hide_bind": "spira.row.4",
           "keep_min": 20504,
-          "keep_max": 20504
+          "keep_max": 20504,
+          "id": "focus-319"
         },
         {
           "type": "rect",
@@ -6729,7 +7096,8 @@
           "on_tap": "mark.spira.2.5.05",
           "hide_bind": "spira.row.5",
           "keep_min": 20505,
-          "keep_max": 20505
+          "keep_max": 20505,
+          "id": "focus-320"
         },
         {
           "type": "rect",
@@ -6743,7 +7111,8 @@
           "on_tap": "mark.spira.2.5.06",
           "hide_bind": "spira.row.0",
           "keep_min": 20506,
-          "keep_max": 20506
+          "keep_max": 20506,
+          "id": "focus-321"
         },
         {
           "type": "rect",
@@ -6757,7 +7126,8 @@
           "on_tap": "mark.spira.2.5.07",
           "hide_bind": "spira.row.1",
           "keep_min": 20507,
-          "keep_max": 20507
+          "keep_max": 20507,
+          "id": "focus-322"
         },
         {
           "type": "rect",
@@ -6771,7 +7141,8 @@
           "on_tap": "mark.spira.2.6.00",
           "hide_bind": "spira.row.0",
           "keep_min": 20600,
-          "keep_max": 20600
+          "keep_max": 20600,
+          "id": "focus-323"
         },
         {
           "type": "rect",
@@ -6785,7 +7156,8 @@
           "on_tap": "mark.spira.2.6.01",
           "hide_bind": "spira.row.1",
           "keep_min": 20601,
-          "keep_max": 20601
+          "keep_max": 20601,
+          "id": "focus-324"
         },
         {
           "type": "rect",
@@ -6799,7 +7171,8 @@
           "on_tap": "mark.spira.2.6.02",
           "hide_bind": "spira.row.2",
           "keep_min": 20602,
-          "keep_max": 20602
+          "keep_max": 20602,
+          "id": "focus-325"
         },
         {
           "type": "rect",
@@ -6813,7 +7186,8 @@
           "on_tap": "mark.spira.2.6.03",
           "hide_bind": "spira.row.3",
           "keep_min": 20603,
-          "keep_max": 20603
+          "keep_max": 20603,
+          "id": "focus-326"
         },
         {
           "type": "rect",
@@ -6827,7 +7201,8 @@
           "on_tap": "mark.spira.2.6.04",
           "hide_bind": "spira.row.4",
           "keep_min": 20604,
-          "keep_max": 20604
+          "keep_max": 20604,
+          "id": "focus-327"
         },
         {
           "type": "rect",
@@ -6841,7 +7216,8 @@
           "on_tap": "mark.spira.2.6.05",
           "hide_bind": "spira.row.5",
           "keep_min": 20605,
-          "keep_max": 20605
+          "keep_max": 20605,
+          "id": "focus-328"
         },
         {
           "type": "rect",
@@ -6855,7 +7231,8 @@
           "on_tap": "mark.spira.2.6.06",
           "hide_bind": "spira.row.0",
           "keep_min": 20606,
-          "keep_max": 20606
+          "keep_max": 20606,
+          "id": "focus-329"
         },
         {
           "type": "rect",
@@ -6869,7 +7246,8 @@
           "on_tap": "mark.spira.2.6.07",
           "hide_bind": "spira.row.1",
           "keep_min": 20607,
-          "keep_max": 20607
+          "keep_max": 20607,
+          "id": "focus-330"
         },
         {
           "type": "rect",
@@ -6883,7 +7261,8 @@
           "on_tap": "mark.spira.2.6.08",
           "hide_bind": "spira.row.2",
           "keep_min": 20608,
-          "keep_max": 20608
+          "keep_max": 20608,
+          "id": "focus-331"
         },
         {
           "type": "rect",
@@ -6897,7 +7276,8 @@
           "on_tap": "mark.spira.2.6.09",
           "hide_bind": "spira.row.3",
           "keep_min": 20609,
-          "keep_max": 20609
+          "keep_max": 20609,
+          "id": "focus-332"
         },
         {
           "type": "rect",
@@ -6911,7 +7291,8 @@
           "on_tap": "mark.spira.2.6.10",
           "hide_bind": "spira.row.4",
           "keep_min": 20610,
-          "keep_max": 20610
+          "keep_max": 20610,
+          "id": "focus-333"
         },
         {
           "type": "rect",
@@ -6925,7 +7306,8 @@
           "on_tap": "mark.spira.2.6.11",
           "hide_bind": "spira.row.5",
           "keep_min": 20611,
-          "keep_max": 20611
+          "keep_max": 20611,
+          "id": "focus-334"
         },
         {
           "type": "rect",
@@ -6939,7 +7321,8 @@
           "on_tap": "mark.spira.2.6.12",
           "hide_bind": "spira.row.0",
           "keep_min": 20612,
-          "keep_max": 20612
+          "keep_max": 20612,
+          "id": "focus-335"
         },
         {
           "type": "rect",
@@ -6953,7 +7336,8 @@
           "on_tap": "mark.spira.2.6.13",
           "hide_bind": "spira.row.1",
           "keep_min": 20613,
-          "keep_max": 20613
+          "keep_max": 20613,
+          "id": "focus-336"
         },
         {
           "type": "rect",
@@ -6967,7 +7351,8 @@
           "on_tap": "mark.spira.2.6.14",
           "hide_bind": "spira.row.2",
           "keep_min": 20614,
-          "keep_max": 20614
+          "keep_max": 20614,
+          "id": "focus-337"
         },
         {
           "type": "rect",
@@ -6981,7 +7366,8 @@
           "on_tap": "mark.spira.2.6.15",
           "hide_bind": "spira.row.3",
           "keep_min": 20615,
-          "keep_max": 20615
+          "keep_max": 20615,
+          "id": "focus-338"
         },
         {
           "type": "rect",
@@ -6995,7 +7381,8 @@
           "on_tap": "mark.spira.2.7.00",
           "hide_bind": "spira.row.0",
           "keep_min": 20700,
-          "keep_max": 20700
+          "keep_max": 20700,
+          "id": "focus-339"
         },
         {
           "type": "rect",
@@ -7009,7 +7396,8 @@
           "on_tap": "mark.spira.2.7.01",
           "hide_bind": "spira.row.1",
           "keep_min": 20701,
-          "keep_max": 20701
+          "keep_max": 20701,
+          "id": "focus-340"
         },
         {
           "type": "rect",
@@ -7023,7 +7411,8 @@
           "on_tap": "mark.spira.2.7.02",
           "hide_bind": "spira.row.2",
           "keep_min": 20702,
-          "keep_max": 20702
+          "keep_max": 20702,
+          "id": "focus-341"
         },
         {
           "type": "rect",
@@ -7037,7 +7426,8 @@
           "on_tap": "mark.spira.2.7.03",
           "hide_bind": "spira.row.3",
           "keep_min": 20703,
-          "keep_max": 20703
+          "keep_max": 20703,
+          "id": "focus-342"
         },
         {
           "type": "rect",
@@ -7051,7 +7441,8 @@
           "on_tap": "mark.spira.2.7.04",
           "hide_bind": "spira.row.4",
           "keep_min": 20704,
-          "keep_max": 20704
+          "keep_max": 20704,
+          "id": "focus-343"
         },
         {
           "type": "rect",
@@ -7065,7 +7456,8 @@
           "on_tap": "mark.spira.2.7.05",
           "hide_bind": "spira.row.5",
           "keep_min": 20705,
-          "keep_max": 20705
+          "keep_max": 20705,
+          "id": "focus-344"
         },
         {
           "type": "rect",
@@ -7079,7 +7471,8 @@
           "on_tap": "mark.spira.2.7.06",
           "hide_bind": "spira.row.0",
           "keep_min": 20706,
-          "keep_max": 20706
+          "keep_max": 20706,
+          "id": "focus-345"
         },
         {
           "type": "rect",
@@ -7091,7 +7484,8 @@
           ],
           "color": "#00000000",
           "on_tap": "loadout.0",
-          "need_bind": "spira.loadout"
+          "need_bind": "spira.loadout",
+          "id": "focus-346"
         },
         {
           "type": "rect",
@@ -7103,7 +7497,8 @@
           ],
           "color": "#00000000",
           "on_tap": "loadout.1",
-          "need_bind": "spira.loadout"
+          "need_bind": "spira.loadout",
+          "id": "focus-347"
         },
         {
           "type": "rect",
@@ -7115,7 +7510,8 @@
           ],
           "color": "#00000000",
           "on_tap": "loadout.2",
-          "need_bind": "spira.loadout"
+          "need_bind": "spira.loadout",
+          "id": "focus-348"
         },
         {
           "type": "rect",
@@ -7129,7 +7525,8 @@
           "on_tap": "gear_row.0",
           "hide_bind": "spira.gearrows",
           "keep_min": 1,
-          "keep_max": 6
+          "keep_max": 6,
+          "id": "focus-349"
         },
         {
           "type": "rect",
@@ -7143,7 +7540,8 @@
           "on_tap": "gear_row.1",
           "hide_bind": "spira.gearrows",
           "keep_min": 2,
-          "keep_max": 6
+          "keep_max": 6,
+          "id": "focus-350"
         },
         {
           "type": "rect",
@@ -7157,7 +7555,8 @@
           "on_tap": "gear_row.2",
           "hide_bind": "spira.gearrows",
           "keep_min": 3,
-          "keep_max": 6
+          "keep_max": 6,
+          "id": "focus-351"
         },
         {
           "type": "rect",
@@ -7171,7 +7570,8 @@
           "on_tap": "gear_row.3",
           "hide_bind": "spira.gearrows",
           "keep_min": 4,
-          "keep_max": 6
+          "keep_max": 6,
+          "id": "focus-352"
         },
         {
           "type": "rect",
@@ -7185,7 +7585,8 @@
           "on_tap": "gear_row.4",
           "hide_bind": "spira.gearrows",
           "keep_min": 5,
-          "keep_max": 6
+          "keep_max": 6,
+          "id": "focus-353"
         },
         {
           "type": "rect",
@@ -7199,7 +7600,8 @@
           "on_tap": "gear_row.5",
           "hide_bind": "spira.gearrows",
           "keep_min": 6,
-          "keep_max": 6
+          "keep_max": 6,
+          "id": "focus-354"
         },
         {
           "type": "rect",
@@ -7211,7 +7613,8 @@
           ],
           "color": "#00000000",
           "on_tap": "fight.0",
-          "need_bind": "spira.fight"
+          "need_bind": "spira.fight",
+          "id": "focus-355"
         },
         {
           "type": "rect",
@@ -7223,7 +7626,8 @@
           ],
           "color": "#00000000",
           "on_tap": "fight.1",
-          "need_bind": "spira.fight"
+          "need_bind": "spira.fight",
+          "id": "focus-356"
         },
         {
           "type": "rect",
@@ -7235,7 +7639,8 @@
           ],
           "color": "#00000000",
           "on_tap": "recall.1",
-          "need_bind": "spira.older"
+          "need_bind": "spira.older",
+          "id": "focus-357"
         },
         {
           "type": "rect",
@@ -7247,7 +7652,8 @@
           ],
           "color": "#00000000",
           "on_tap": "recall.minus1",
-          "need_bind": "spira.newer"
+          "need_bind": "spira.newer",
+          "id": "focus-358"
         },
         {
           "type": "rect",
@@ -7260,7 +7666,8 @@
           "color": "#00000000",
           "on_tap": "outfit",
           "need_bind": "spira.outfit",
-          "payload": "$tap"
+          "payload": "$tap",
+          "id": "focus-359"
         },
         {
           "type": "image",
@@ -7306,7 +7713,8 @@
           ],
           "color": "#00000000",
           "on_tap": "chart.0",
-          "need_bind": "spira.map"
+          "need_bind": "spira.map",
+          "id": "focus-361"
         },
         {
           "type": "rect",
@@ -7318,7 +7726,8 @@
           ],
           "color": "#00000000",
           "on_tap": "chart.1",
-          "need_bind": "spira.local"
+          "need_bind": "spira.local",
+          "id": "focus-362"
         },
         {
           "type": "rect",
@@ -7330,7 +7739,8 @@
           ],
           "color": "#00000000",
           "on_tap": "chart.8",
-          "need_bind": "spira.floor"
+          "need_bind": "spira.floor",
+          "id": "focus-363"
         },
         {
           "type": "rect",
@@ -7342,7 +7752,8 @@
           ],
           "color": "#00000000",
           "on_tap": "chart.2",
-          "need_bind": "spira.here"
+          "need_bind": "spira.here",
+          "id": "focus-364"
         },
         {
           "type": "rect",
@@ -7354,7 +7765,8 @@
           ],
           "color": "#00000000",
           "on_tap": "chart.3",
-          "need_bind": "spira.memory"
+          "need_bind": "spira.memory",
+          "id": "focus-365"
         },
         {
           "type": "rect",
@@ -7366,7 +7778,8 @@
           ],
           "color": "#00000000",
           "on_tap": "chart.9",
-          "need_bind": "spira.service"
+          "need_bind": "spira.service",
+          "id": "focus-366"
         },
         {
           "type": "rect",
@@ -7378,7 +7791,8 @@
           ],
           "color": "#00000000",
           "on_tap": "chart.1",
-          "need_bind": "spira.open"
+          "need_bind": "spira.open",
+          "id": "focus-367"
         },
         {
           "type": "rect",
@@ -7390,7 +7804,8 @@
           ],
           "color": "#00000000",
           "on_tap": "chart.4",
-          "need_bind": "spira.step"
+          "need_bind": "spira.step",
+          "id": "focus-368"
         },
         {
           "type": "rect",
@@ -7402,7 +7817,8 @@
           ],
           "color": "#00000000",
           "on_tap": "chart.5",
-          "need_bind": "spira.step"
+          "need_bind": "spira.step",
+          "id": "focus-369"
         },
         {
           "type": "rect",
@@ -7414,7 +7830,8 @@
           ],
           "color": "#00000000",
           "on_tap": "chart.6",
-          "need_bind": "spira.confirm"
+          "need_bind": "spira.confirm",
+          "id": "focus-370"
         },
         {
           "type": "rect",
@@ -7426,7 +7843,8 @@
           ],
           "color": "#00000000",
           "on_tap": "chart.7",
-          "need_bind": "spira.confirm"
+          "need_bind": "spira.confirm",
+          "id": "focus-371"
         },
         {
           "type": "rect",
@@ -7438,7 +7856,8 @@
           ],
           "color": "#00000000",
           "need_bind": "spira.local",
-          "on_tap": "zoom.minus"
+          "on_tap": "zoom.minus",
+          "id": "focus-372"
         },
         {
           "type": "rect",
@@ -7450,7 +7869,8 @@
           ],
           "color": "#00000000",
           "need_bind": "spira.local",
-          "on_tap": "zoom.fit"
+          "on_tap": "zoom.fit",
+          "id": "focus-373"
         },
         {
           "type": "rect",
@@ -7462,8 +7882,386 @@
           ],
           "color": "#00000000",
           "need_bind": "spira.local",
-          "on_tap": "zoom.plus"
+          "on_tap": "zoom.plus",
+          "id": "focus-374"
         }
+      ],
+      "nav_order": [
+        "launch-x",
+        "launch-x2",
+        "focus-18",
+        "focus-19",
+        "focus-20",
+        "focus-21",
+        "focus-22",
+        "focus-23",
+        "focus-38",
+        "focus-41",
+        "focus-85",
+        "focus-14",
+        "focus-34",
+        "focus-8",
+        "focus-24",
+        "focus-53",
+        "focus-58",
+        "focus-63",
+        "focus-66",
+        "focus-346",
+        "focus-361",
+        "focus-362",
+        "focus-82",
+        "focus-9",
+        "focus-64",
+        "focus-67",
+        "focus-347",
+        "focus-363",
+        "focus-88",
+        "focus-364",
+        "focus-10",
+        "focus-348",
+        "focus-86",
+        "focus-365",
+        "focus-65",
+        "focus-68",
+        "focus-11",
+        "focus-87",
+        "focus-52",
+        "focus-372",
+        "focus-83",
+        "focus-40",
+        "focus-373",
+        "focus-84",
+        "focus-54",
+        "focus-59",
+        "focus-374",
+        "focus-43",
+        "focus-2",
+        "focus-3",
+        "focus-5",
+        "focus-355",
+        "focus-359",
+        "focus-356",
+        "focus-357",
+        "focus-358",
+        "focus-15",
+        "focus-28",
+        "focus-25",
+        "focus-69",
+        "focus-76",
+        "focus-44",
+        "spira-chart",
+        "focus-96",
+        "focus-102",
+        "focus-108",
+        "focus-114",
+        "focus-120",
+        "focus-124",
+        "focus-130",
+        "focus-136",
+        "focus-142",
+        "focus-148",
+        "focus-150",
+        "focus-156",
+        "focus-162",
+        "focus-168",
+        "focus-174",
+        "focus-180",
+        "focus-186",
+        "focus-190",
+        "focus-196",
+        "focus-200",
+        "focus-206",
+        "focus-212",
+        "focus-213",
+        "focus-219",
+        "focus-223",
+        "focus-229",
+        "focus-235",
+        "focus-241",
+        "focus-247",
+        "focus-253",
+        "focus-259",
+        "focus-260",
+        "focus-266",
+        "focus-272",
+        "focus-278",
+        "focus-279",
+        "focus-285",
+        "focus-290",
+        "focus-296",
+        "focus-300",
+        "focus-306",
+        "focus-312",
+        "focus-315",
+        "focus-321",
+        "focus-323",
+        "focus-329",
+        "focus-335",
+        "focus-339",
+        "focus-345",
+        "focus-349",
+        "focus-90",
+        "focus-70",
+        "focus-77",
+        "focus-45",
+        "focus-97",
+        "focus-103",
+        "focus-109",
+        "focus-115",
+        "focus-121",
+        "focus-125",
+        "focus-131",
+        "focus-137",
+        "focus-143",
+        "focus-149",
+        "focus-151",
+        "focus-157",
+        "focus-163",
+        "focus-169",
+        "focus-175",
+        "focus-181",
+        "focus-187",
+        "focus-191",
+        "focus-197",
+        "focus-201",
+        "focus-207",
+        "focus-214",
+        "focus-220",
+        "focus-224",
+        "focus-230",
+        "focus-236",
+        "focus-242",
+        "focus-248",
+        "focus-254",
+        "focus-261",
+        "focus-267",
+        "focus-273",
+        "focus-280",
+        "focus-286",
+        "focus-291",
+        "focus-297",
+        "focus-301",
+        "focus-307",
+        "focus-313",
+        "focus-316",
+        "focus-322",
+        "focus-324",
+        "focus-330",
+        "focus-336",
+        "focus-340",
+        "focus-350",
+        "focus-91",
+        "focus-29",
+        "focus-16",
+        "focus-71",
+        "focus-78",
+        "focus-46",
+        "focus-98",
+        "focus-104",
+        "focus-110",
+        "focus-116",
+        "focus-122",
+        "focus-126",
+        "focus-132",
+        "focus-138",
+        "focus-144",
+        "focus-152",
+        "focus-158",
+        "focus-164",
+        "focus-170",
+        "focus-176",
+        "focus-182",
+        "focus-188",
+        "focus-192",
+        "focus-198",
+        "focus-202",
+        "focus-208",
+        "focus-215",
+        "focus-221",
+        "focus-225",
+        "focus-231",
+        "focus-237",
+        "focus-243",
+        "focus-249",
+        "focus-255",
+        "focus-262",
+        "focus-268",
+        "focus-274",
+        "focus-281",
+        "focus-287",
+        "focus-292",
+        "focus-298",
+        "focus-302",
+        "focus-308",
+        "focus-314",
+        "focus-317",
+        "focus-325",
+        "focus-331",
+        "focus-337",
+        "focus-341",
+        "focus-351",
+        "focus-92",
+        "focus-26",
+        "focus-6",
+        "focus-72",
+        "focus-79",
+        "focus-47",
+        "focus-99",
+        "focus-105",
+        "focus-111",
+        "focus-117",
+        "focus-123",
+        "focus-127",
+        "focus-133",
+        "focus-139",
+        "focus-145",
+        "focus-153",
+        "focus-159",
+        "focus-165",
+        "focus-171",
+        "focus-177",
+        "focus-183",
+        "focus-189",
+        "focus-193",
+        "focus-199",
+        "focus-203",
+        "focus-209",
+        "focus-216",
+        "focus-222",
+        "focus-226",
+        "focus-232",
+        "focus-238",
+        "focus-244",
+        "focus-250",
+        "focus-256",
+        "focus-263",
+        "focus-269",
+        "focus-275",
+        "focus-282",
+        "focus-288",
+        "focus-293",
+        "focus-299",
+        "focus-303",
+        "focus-309",
+        "focus-318",
+        "focus-326",
+        "focus-332",
+        "focus-338",
+        "focus-342",
+        "focus-352",
+        "focus-93",
+        "focus-30",
+        "focus-4",
+        "focus-17",
+        "focus-73",
+        "focus-80",
+        "focus-48",
+        "focus-370",
+        "focus-371",
+        "focus-100",
+        "focus-106",
+        "focus-112",
+        "focus-118",
+        "focus-128",
+        "focus-134",
+        "focus-140",
+        "focus-146",
+        "focus-154",
+        "focus-160",
+        "focus-166",
+        "focus-172",
+        "focus-178",
+        "focus-184",
+        "focus-194",
+        "focus-204",
+        "focus-210",
+        "focus-217",
+        "focus-227",
+        "focus-233",
+        "focus-239",
+        "focus-245",
+        "focus-251",
+        "focus-257",
+        "focus-264",
+        "focus-270",
+        "focus-276",
+        "focus-283",
+        "focus-289",
+        "focus-294",
+        "focus-304",
+        "focus-310",
+        "focus-319",
+        "focus-327",
+        "focus-333",
+        "focus-343",
+        "focus-353",
+        "focus-94",
+        "focus-27",
+        "focus-7",
+        "focus-31",
+        "focus-74",
+        "focus-81",
+        "focus-49",
+        "focus-39",
+        "focus-42",
+        "focus-101",
+        "focus-107",
+        "focus-113",
+        "focus-119",
+        "focus-129",
+        "focus-135",
+        "focus-141",
+        "focus-147",
+        "focus-155",
+        "focus-161",
+        "focus-167",
+        "focus-173",
+        "focus-179",
+        "focus-185",
+        "focus-195",
+        "focus-205",
+        "focus-211",
+        "focus-218",
+        "focus-228",
+        "focus-234",
+        "focus-240",
+        "focus-246",
+        "focus-252",
+        "focus-258",
+        "focus-265",
+        "focus-271",
+        "focus-277",
+        "focus-284",
+        "focus-295",
+        "focus-305",
+        "focus-311",
+        "focus-320",
+        "focus-328",
+        "focus-334",
+        "focus-344",
+        "focus-354",
+        "focus-95",
+        "focus-75",
+        "focus-50",
+        "focus-89",
+        "focus-32",
+        "focus-33",
+        "focus-368",
+        "focus-367",
+        "focus-366",
+        "focus-369",
+        "focus-12",
+        "focus-13",
+        "focus-35",
+        "focus-36",
+        "focus-37",
+        "focus-55",
+        "focus-60",
+        "focus-56",
+        "focus-61",
+        "focus-57",
+        "focus-62",
+        "focus-51"
       ]
     }
   ]

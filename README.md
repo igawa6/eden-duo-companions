@@ -82,7 +82,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 62 | [DRAGON QUEST XI S: Echoes of an Elusive Age - Definitive Edition](#dragon-quest-xi-s-echoes-of-an-elusive-age-definitive-edition) | `01006C300E9F0000` | 1.0.3 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-xi-s-1.1.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a><br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
 | 63 | [Donkey Kong Country: Tropical Freeze](#donkey-kong-country-tropical-freeze) | `0100C1F0051B6000` | 1.0.2 (v131072) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/donkey-kong-country-tropical-freeze-1.0.0) | ⭐<br><a href="https://github.com/Sauce4117"><img src="https://img.shields.io/badge/Sauce4117-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Sauce4117"></a> |
 | 64 | [Persona 4 Golden](#persona-4-golden) | `010062B01525C000` | 1.0.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/persona-4-golden-1.0.0) | ⭐<br><a href="https://github.com/revvv991"><img src="https://img.shields.io/badge/revvv991-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="revvv991"></a> |
-| 65 | [FINAL FANTASY X/X-2 HD Remaster](#final-fantasy-x-x-2-hd-remaster) | `0100BC300CB48000` | 1.0.0 (English) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-x-x-2-hd-remaster-1.2.1) | ⭐<br><a href="https://github.com/Borealising"><img src="https://img.shields.io/badge/Borealising-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Borealising"></a> |
+| 65 | [FINAL FANTASY X/X-2 HD Remaster](#final-fantasy-x-x-2-hd-remaster) | `0100BC300CB48000` | 1.0.0 (English) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/final-fantasy-x-x-2-hd-remaster-1.3.0) | ⭐<br><a href="https://github.com/Borealising"><img src="https://img.shields.io/badge/Borealising-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Borealising"></a> |
 | 66 | [OCTOPATH TRAVELER](#octopath-traveler) | `010057D006492000` | 1.0.5 (v327680) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/octopath-traveler-1.0.0) | ⭐<br><a href="https://github.com/GeigeeTech"><img src="https://img.shields.io/badge/GeigeeTech-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="GeigeeTech"></a> |
 | 67 | [Hades](#hades) | `0100535012974000` | Base, v589824 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-1.0.1) | ⭐<br><a href="https://github.com/nathacks"><img src="https://img.shields.io/badge/nathacks-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="nathacks"></a> |
 | 68 | [Rhythm Heaven Groove](#rhythm-heaven-groove) | `0100D9F01D474000` | Base (no update) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/rhythm-heaven-groove-1.0.0) | ⭐<br><a href="https://github.com/yizerah"><img src="https://img.shields.io/badge/yizerah-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="yizerah"></a> |
@@ -2014,13 +2014,15 @@ Contributed by [revvv991](https://github.com/revvv991). Code: GPL-3.0-or-later. 
 <details>
 <summary>Details</summary>
 
-`0100BC300CB48000` · English collection 1.0.0 (`1CE9F39DDB8A1A93`) · Spira 1.2.1 · runtime 25 · Android `arm64-v8a`
+`0100BC300CB48000` · English collection 1.0.0 (`1CE9F39DDB8A1A93`) · Spira 1.3.0 · runtime 25 · Android `arm64-v8a`
 
 | Launch | X Growth | X-2 Battle |
 |:---:|:---:|:---:|
-| <img src="screenshots/final-fantasy-x/launch.png" width="220" alt="Spira launch menu"> | <img src="screenshots/final-fantasy-x/x-growth.png" width="220" alt="Sphere Levels, AP and field stats in X"> | <img src="screenshots/final-fantasy-x/x2-formation.png" width="220" alt="HP changes beside the X-2 party in battle"> |
+| <img src="https://github.com/user-attachments/assets/3fd8f67d-f602-477f-be00-bb2043b792ed" width="220" alt="X and X-2 playing side by side in Spira on an AYN Thor"> | <img src="screenshots/final-fantasy-x/x-growth.png" width="220" alt="Sphere Levels, AP and field stats in X"> | <img src="screenshots/final-fantasy-x/x2-formation.png" width="220" alt="HP changes beside the X-2 party in battle"> |
 
-**Spira** opens the matching Home when the collection loads X or X-2. At the launcher you can browse either guide.
+**Spira** plays silent scenes from X and X-2 side by side on the collection menu. Tap either panel to browse a guide. Start a game above and its panel expands into Home. Use **Transitions** on Home to turn off motion.
+
+Press **− + ZR** together to control the lower screen. Release both, move with the D-pad or left stick and press **A** to select. Press **B** to return control to the game.
 
 - **Home and Party** show HP, MP and recent battle changes. Tap an ally for status and gear. In X, check AP, Sphere Levels and Overdrive modes. X-2 keeps the field layout in battle.
 - **Map** shows visited regions, routes between known stops and supported local rooms. Zoom in or tap a marker.
