@@ -52,8 +52,10 @@ enum {
     SAVE_PINNED_QUEST   = 0x4231A0u, /* i32, -1 if none */
 
     FIELD_CLOCK_FRAMES  = 0x00AD78u,
+    FIELD_CAM_PTR       = 0x00AE38u, /* -> FieldCamera (+0xB0/C0 pos, +0x118/384 flags) */
     FIELD_SYM_MGR_PTR   = 0x00AE40u, /* -> [+0x3F8] -> [+0xB0] X, [+0xB8] Y */
     FIELD_IN_STAGE_PTR  = 0x00AEC8u,
+    FIELD_PLAYER_POS    = 0x001190u, /* FieldMgr cached player vec4 (x, 0, z, 1) */
 
     STAGE_TIMER_FRAMES  = 0x0008B0u, /* Special sub-event countdown timer (UcUI_StTimer) */
     STAGE_ELAPSED_REAL  = 0x000908u, /* Real-time battle frames elapsed (+1/frame) */
@@ -73,14 +75,9 @@ enum {
     MAX_BAT_BASE        = 24,
     MAX_BAT_STRUCT      = 24,
     MAX_BAT_COL         = 24,
-    MAX_MAP_RAPPORT     = 16,
-    MAX_MAP_PQ          = 4,
-    MAX_MAP_Q           = 24,
-    MAX_MAP_DEL         = 32,
-    MAX_MAP_TOWN        = 48,
-    MAX_MAP_FORT        = 32,
-    MAX_MAP_TASK        = 32,
-    MAX_MAP_COL         = 32,
+    MAX_OW_PINS         = 112,
+    MAX_OW_POOL         = 320,
+    MAX_FT_FAC          = 256,
     MAX_TOWN_DEFS       = 485,
     MAX_CONVS           = 380,
     MAX_QUESTS          = 188,
@@ -179,6 +176,7 @@ typedef struct StageEnemy {
     uint32_t max_hp;
     float x;
     float y;
+    uint8_t is_boss;
 } StageEnemy;
 
 typedef struct StageEnemyProfile {
@@ -201,6 +199,9 @@ typedef struct StageEnemyProfile {
 typedef struct TownDef {
     uint8_t fac_type;
     uint8_t max_del;
+    uint16_t icon_id; /* +0x14 (181 = Harbor) */
+    float x;          /* +0x1C (exact fast-travel landing X) */
+    float y;          /* +0x20 (exact fast-travel landing Z) */
 } TownDef;
 
 typedef struct StageDef {
@@ -211,7 +212,44 @@ typedef struct StageDef {
 typedef struct MapPin {
     float x;
     float y;
+    uint8_t subkind; /* Battle struct icon subkind (0=tower/gimmick, 1=catapult, 2=camp, 3=barricade) */
 } MapPin;
+
+enum {
+    OWPIN_NONE         = 0,
+    OWPIN_FACILITY     = 1,
+    OWPIN_QUEST        = 2,
+    OWPIN_PINNED_QUEST = 3,
+    OWPIN_RAPPORT      = 4,
+    OWPIN_TASK         = 5,
+    OWPIN_COLLECT      = 6,
+};
+
+typedef struct OwPin {
+    float wx;
+    float wy;
+    uint8_t kind;        /* OWPIN_* */
+    uint8_t priority;    /* Lower = higher priority in unified 112-pin pool */
+    uint8_t fac_type;
+    uint8_t can_ft;      /* 1 if directly fast-travelable */
+    uint8_t unlocked;    /* 1 if liberated / b2 set */
+    uint8_t needs_del;   /* 1 if liberated & cur_del < max_del */
+    uint8_t cur_del;
+    uint8_t max_del;
+    uint8_t filter_mask; /* bits 0..5 matching map_filter tabs */
+    uint8_t dim;         /* 1 for unliberated/locked facility */
+    int16_t tid;         /* TownDef tid (for facilities) or nearest unlocked tid */
+    int16_t qid;         /* QuestDef qid (for quests) */
+    char icon[24];       /* module:uo/icon/<icon> */
+    char title[56];      /* Real localized English name */
+    char subtitle[72];   /* Status/type line for Selected Pin Card */
+} OwPin;
+
+typedef struct FtPoint {
+    int16_t tid;
+    float x;
+    float y;
+} FtPoint;
 
 typedef struct UoState {
     /* Cached static tables read from guest main & RomFS MsgSheet .fms once */
@@ -231,6 +269,8 @@ typedef struct UoState {
     char class_names[80][36];             /* from MsgSheet/UcClassList.fms[class_id] */
     char quest_titles[MAX_QUESTS][64];    /* from MsgSheet/UcQuestList.fms[qid] */
     char region_names[6][24];             /* from MsgSheet/UcSysMsg.fms[1215..1219, 1227] */
+    char fac_type_names[32][32];          /* from MsgSheet/UcFacilityList.fms[0..28] */
+    char town_names[MAX_TOWN_DEFS][48];   /* from MsgSheet/UcFacilityList.fms[29..513] */
 
     /* Live telemetry */
     int in_game;
@@ -310,9 +350,15 @@ typedef struct UoState {
     int rapport_page;
     int quest_filter;   /* 0=Active, 1=Completed, 2=By Region, 3=Missables */
     int quest_page;
-    int q_row_qid[QUEST_ROWS]; /* quest_id currently shown on each row (for tap-to-pin) */
+    int q_row_qid[QUEST_ROWS];    /* quest_id currently shown on each row (for tap-to-pin) */
+    int q_row_ft_tid[QUEST_ROWS]; /* nearest unlocked fast-travel tid for each quest row */
+    int rap_row_ft_tid[RAPPORT_ROWS]; /* nearest unlocked fast-travel tid for each rapport row */
     int pending_pin_write;
     int32_t pending_pin_qid;
+    int pending_ft_write;
+    int16_t pending_ft_tid;
+    char ft_toast[72];
+    int ft_toast_ticks;
     int map_filter;     /* 0=All, 1=Deliveries, 2=Towns, 3=Quests, 4=Tasks, 5=Rapport */
     int map_zoom;       /* 0=Full, 1=Wide, 2=Med (default), 3=Close, 4=Near */
     int map_zoom_gen;   /* Monotonic generation counter hashed by map widget group to force redraw on +/- */
@@ -320,21 +366,25 @@ typedef struct UoState {
     int battle_page;
     int battle_view;    /* 0=Live Map & Units, 1=Deploy Matchup Advisor */
 
-    /* Live Overworld map pins (sampled at 4 Hz from sym_mgr + SAVE_BUF) */
-    MapPin pin_pq[MAX_MAP_PQ];
-    int pin_pq_cnt;
-    MapPin pin_q[MAX_MAP_Q];
-    int pin_q_cnt;
-    MapPin pin_del[MAX_MAP_DEL];
-    int pin_del_cnt;
-    MapPin pin_town[MAX_MAP_TOWN];
-    int pin_town_cnt;
-    MapPin pin_fort[MAX_MAP_FORT];
-    int pin_fort_cnt;
-    MapPin pin_task[MAX_MAP_TASK];
-    int pin_task_cnt;
-    MapPin pin_col[MAX_MAP_COL];
-    int pin_col_cnt;
+    /* Unified clickable Overworld pins + unlocked fast-travel points */
+    OwPin ow_pool[MAX_OW_POOL];
+    int ow_pool_cnt;
+    OwPin vis_pins[MAX_OW_PINS];
+    int vis_pin_cnt;
+    FtPoint ft_pts[MAX_FT_FAC];
+    int ft_cnt;
+    uint8_t quest_has_pos[MAX_QUESTS];
+    float quest_wx[MAX_QUESTS];
+    float quest_wy[MAX_QUESTS];
+    /* Selected map pin state (for interactive detail card + fast travel) */
+    int sel_pin_active;
+    OwPin sel_pin;
+    int ow_cnt_del;
+    int ow_cnt_town;
+    int ow_cnt_fort;
+    int ow_cnt_quest;
+    int ow_cnt_task;
+    int ow_cnt_col;
 
     /* Settings flags read from host snapshot */
     int hide_spoilers;
@@ -603,6 +653,13 @@ static void load_fms_strings(UoState *st, const EdenDsmodHostApi *h) {
         uo_fmsb_extract(buf, fsz, 1227, 1, &st->region_names[5][0], sizeof(st->region_names[0]));
         free(buf);
     }
+    buf = uo_cpk_read_from_toc(h, chosen, toc, toc_off, toc_sz, "MsgSheet", "UcFacilityList.fms", &fsz);
+    if (buf) {
+        /* UcFacilityList.fms[0..28] = category names, [29 + tid] = localized facility name */
+        uo_fmsb_extract(buf, fsz, 0, 29, &st->fac_type_names[0][0], sizeof(st->fac_type_names[0]));
+        uo_fmsb_extract(buf, fsz, 29, MAX_TOWN_DEFS, &st->town_names[0][0], sizeof(st->town_names[0]));
+        free(buf);
+    }
     free(toc);
     if (got_any) st->fms_loaded = 1;
 }
@@ -694,10 +751,18 @@ static void load_static_tables(UoState *st, const EdenDsmodHostApi *h, int64_t r
     /* 5. Town/Facility Def table (.data @ 0x27DF1E8, stride 0x90, 485 entries) */
     uint64_t tdef_base = data_addr(h, OFF_TOWN_DEF_TABLE, reloc);
     for (int tid = 1; tid < MAX_TOWN_DEFS; ++tid) {
-        uint32_t ft = ru32(h, tdef_base + (uint64_t)tid * 0x90u + 0x10u);
-        uint32_t md = ru32(h, tdef_base + (uint64_t)tid * 0x90u + 0x54u);
+        uint64_t td = tdef_base + (uint64_t)tid * 0x90u;
+        uint32_t ft = ru32(h, td + 0x10u);
+        uint32_t ic = ru32(h, td + 0x14u);
+        uint32_t md = ru32(h, td + 0x54u);
+        int okx = 0, oky = 0;
+        float tx = rf32(h, td + 0x1Cu, &okx);
+        float ty = rf32(h, td + 0x20u, &oky);
         st->town_defs[tid].fac_type = (uint8_t)(ft < 64u ? ft : 0u);
+        st->town_defs[tid].icon_id = (uint16_t)(ic < 65535u ? ic : 0u);
         st->town_defs[tid].max_del = (uint8_t)(md < 16u ? md : 0u);
+        st->town_defs[tid].x = (okx && isfinite(tx)) ? tx : 0.0f;
+        st->town_defs[tid].y = (oky && isfinite(ty)) ? ty : 0.0f;
     }
 
     /* 6. Stage Definition table (.data @ 0x28C19F8, stride 0x50, 164 entries -> stage time limits) */
@@ -760,7 +825,7 @@ static int bit512(const uint64_t bits[8], uint32_t id) {
     return (id < 512u) ? (int)((bits[id >> 6] >> (id & 63u)) & 1ULL) : 0;
 }
 
-static void add_mappin_r(MapPin *arr, int *cnt, int cap, float wx, float wy, float min_sep) {
+static void add_mappin_sub(MapPin *arr, int *cnt, int cap, float wx, float wy, float min_sep, uint8_t subkind) {
     if (*cnt >= cap || !isfinite(wx) || !isfinite(wy)) return;
     if (fabsf(wx) < 1.0f && fabsf(wy) < 1.0f) return;
     if (min_sep > 0.0f) {
@@ -770,11 +835,93 @@ static void add_mappin_r(MapPin *arr, int *cnt, int cap, float wx, float wy, flo
     }
     arr[*cnt].x = wx;
     arr[*cnt].y = wy;
+    arr[*cnt].subkind = subkind;
     (*cnt)++;
 }
 
-static void add_mappin(MapPin *arr, int *cnt, int cap, float wx, float wy) {
-    add_mappin_r(arr, cnt, cap, wx, wy, 120.0f);
+static void add_mappin_r(MapPin *arr, int *cnt, int cap, float wx, float wy, float min_sep) {
+    add_mappin_sub(arr, cnt, cap, wx, wy, min_sep, 0u);
+}
+
+static const char *uo_town_name(const UoState *st, int tid, char *buf, size_t cap) {
+    if (st && tid > 0 && tid < MAX_TOWN_DEFS && st->town_names[tid][0] && strcmp(st->town_names[tid], "—") != 0) {
+        snprintf(buf, cap, "%s", st->town_names[tid]);
+        return buf;
+    }
+    snprintf(buf, cap, "Location #%d", tid);
+    return buf;
+}
+
+static const char *uo_fac_type_name(const UoState *st, uint8_t ft, uint16_t icon_id) {
+    if (ft == 3u && icon_id == 181u) return "Harbor";
+    if (st && ft < 29u && st->fac_type_names[ft][0] && strcmp(st->fac_type_names[ft], "—") != 0) {
+        return st->fac_type_names[ft];
+    }
+    switch (ft) {
+    case 1u:  return "Coliseum";
+    case 2u:  return "Cathedral";
+    case 3u:  return "Town";
+    case 4u:  return "Fort";
+    case 6u:  return "Walled City";
+    case 7u:  return "Ruins";
+    case 8u:  return "Quarry";
+    case 9u:  return "Gate";
+    case 10u: return "Checkpoint";
+    case 18u: return "Bridge";
+    case 19u: return "Dig Site";
+    case 21u: return "Sanctuary";
+    case 22u: return "Carving";
+    case 23u: return "Hero's Monument";
+    case 24u: return "Blacksmith";
+    case 25u: return "Black Market";
+    case 26u: return "Stone Circle";
+    case 27u: return "Cemetery";
+    case 28u: return "Anemoi Monument";
+    default:  return "Landmark";
+    }
+}
+
+static int is_ft_fac_type(uint8_t ft) {
+    /* Fast-travelable Overworld settlements & hubs (matches UcUI_FlWorldMap):
+     * 1=Coliseum, 2=Cathedral, 3=Town/Harbor, 4=Fort, 6=Walled City, 19=Quarry/Dig Site */
+    return (ft == 1u || ft == 2u || ft == 3u || ft == 4u || ft == 6u || ft == 19u);
+}
+
+static int find_nearest_ft_tid(const UoState *st, float wx, float wy, float *out_dist) {
+    if (!st || st->ft_cnt <= 0) return 0;
+    int best_tid = 0;
+    float best_d2 = 1e30f;
+    for (int i = 0; i < st->ft_cnt; ++i) {
+        float dx = st->ft_pts[i].x - wx;
+        float dy = st->ft_pts[i].y - wy;
+        float d2 = dx * dx + dy * dy;
+        if (d2 < best_d2) {
+            best_d2 = d2;
+            best_tid = (int)st->ft_pts[i].tid;
+        }
+    }
+    if (out_dist) *out_dist = (best_tid > 0) ? sqrtf(best_d2) : 0.0f;
+    return best_tid;
+}
+
+static OwPin *push_ow_pin(UoState *st, float wx, float wy, uint8_t kind, float min_sep) {
+    if (st->ow_pool_cnt >= MAX_OW_POOL || !isfinite(wx) || !isfinite(wy)) return 0;
+    if (fabsf(wx) < 1.0f && fabsf(wy) < 1.0f) return 0;
+    if (min_sep > 0.0f) {
+        for (int i = 0; i < st->ow_pool_cnt; ++i) {
+            if (st->ow_pool[i].kind == kind &&
+                fabsf(st->ow_pool[i].wx - wx) < min_sep &&
+                fabsf(st->ow_pool[i].wy - wy) < min_sep) {
+                return 0;
+            }
+        }
+    }
+    OwPin *p = &st->ow_pool[st->ow_pool_cnt++];
+    memset(p, 0, sizeof(*p));
+    p->wx = wx;
+    p->wy = wy;
+    p->kind = kind;
+    return p;
 }
 
 static uint32_t resolve_stage_limit_mins(const UoState *st, const EdenDsmodHostApi *h, uint64_t smgr) {
@@ -857,24 +1004,26 @@ static void format_stage_clock(const UoState *st, char *buf, size_t n) {
 }
 
 static void sample_overworld_pins(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf, uint64_t fmgr) {
-    st->pin_pq_cnt = 0;
-    st->pin_q_cnt = 0;
-    st->pin_del_cnt = 0;
-    st->pin_town_cnt = 0;
-    st->pin_fort_cnt = 0;
-    st->pin_task_cnt = 0;
-    st->pin_col_cnt = 0;
+    st->ow_pool_cnt = 0;
+    st->ft_cnt = 0;
+    st->ow_cnt_del = 0;
+    st->ow_cnt_town = 0;
+    st->ow_cnt_fort = 0;
+    st->ow_cnt_quest = 0;
+    st->ow_cnt_task = 0;
+    st->ow_cnt_col = 0;
+    memset(st->quest_has_pos, 0, sizeof(st->quest_has_pos));
     if (!fmgr || st->in_stage) return;
 
     uint64_t sym_mgr = ru64(h, fmgr + FIELD_SYM_MGR_PTR);
     if (!sym_mgr) return;
 
-    /* 1. Towns, Cities, Harbors, Forts, Cemeteries, Quarries, Stone Slabs/Circles, Shrines, Black Markets */
-    uint64_t b0[8] = {0}, b1[8] = {0}, b2[8] = {0};
+    /* 1. ALL Overworld Facilities (Towns, Harbors, Walled Cities, Coliseum, Cathedrals, Forts,
+     *    Ruins, Quarries/Dig Sites, Gates, Checkpoints, Bridges, Sanctuaries, Carvings,
+     *    Hero's Monuments, Blacksmith, Black Market, Stone Circles, Cemeteries, Anemoi) */
+    uint64_t b0[8] = {0}, b2[8] = {0};
     rmem(h, fmgr + 0xC0u + 0x1008u, b0, sizeof(b0));
-    rmem(h, fmgr + 0xC0u + 0x1048u, b1, sizeof(b1));
     rmem(h, fmgr + 0xC0u + 0x1088u, b2, sizeof(b2));
-    (void)b1;
 
     uint64_t t0 = ru64(h, sym_mgr + 0x288u), t1 = ru64(h, sym_mgr + 0x290u);
     int nt = (t1 >= t0 && (t1 - t0) < 0x40000ULL) ? (int)((t1 - t0) / 0x20u) : 0;
@@ -891,41 +1040,166 @@ static void sample_overworld_pins(UoState *st, const EdenDsmodHostApi *h, uint64
         if (!okx || !oky) continue;
 
         uint8_t ft = st->town_defs[tid].fac_type;
+        uint16_t ic_id = st->town_defs[tid].icon_id;
         uint8_t max_del = st->town_defs[tid].max_del;
         int d2 = bit512(b2, tid);
+        uint32_t cur_del = (max_del > 0 && d2) ? ru32(h, sym + 0x162Cu) : 0u;
+        int needs_del = (max_del > 0 && d2 && cur_del < (uint32_t)max_del) ? 1 : 0;
+        int can_ft = (d2 && is_ft_fac_type(ft) &&
+                      (fabsf(st->town_defs[tid].x) > 1.0f || fabsf(st->town_defs[tid].y) > 1.0f)) ? 1 : 0;
 
-        if (max_del > 0 && d2) {
-            uint32_t cur_del = ru32(h, sym + 0x162Cu);
-            if (cur_del < (uint32_t)max_del) {
-                add_mappin(st->pin_del, &st->pin_del_cnt, MAX_MAP_DEL, sx, sy);
-            } else {
-                add_mappin(st->pin_town, &st->pin_town_cnt, MAX_MAP_TOWN, sx, sy);
-            }
-        } else if (max_del > 0) {
-            /* Revealed unliberated town/city */
-            add_mappin(st->pin_town, &st->pin_town_cnt, MAX_MAP_TOWN, sx, sy);
-        } else if (ft == 4u || ft == 2u) {
-            /* Forts & Citadels */
-            add_mappin(st->pin_fort, &st->pin_fort_cnt, MAX_MAP_FORT, sx, sy);
-        } else if (ft >= 19u) {
-            /* Quarry(19), Shrine(21), Stone Slab(22), Statue(23), Smith(24), Black Market(25), Stone Circle(26), Cemetery(27), Anemoi(28) */
-            add_mappin(st->pin_task, &st->pin_task_cnt, MAX_MAP_TASK, sx, sy);
+        if (can_ft && st->ft_cnt < MAX_FT_FAC) {
+            st->ft_pts[st->ft_cnt].tid = (int16_t)tid;
+            st->ft_pts[st->ft_cnt].x = st->town_defs[tid].x;
+            st->ft_pts[st->ft_cnt].y = st->town_defs[tid].y;
+            st->ft_cnt++;
+        }
+
+        const char *ic = 0;
+        uint8_t fmask = 0;
+        uint8_t prio = 5;
+        if (ft == 1u) {
+            ic = "coliseum";
+            fmask = (uint8_t)(0x01u | 0x04u | (needs_del ? 0x02u : 0u));
+            prio = needs_del ? 3u : 4u;
+            if (needs_del) st->ow_cnt_del++; else st->ow_cnt_town++;
+        } else if (ft == 2u) {
+            ic = "cathedral";
+            fmask = 0x01u | 0x04u;
+            prio = 5u;
+            st->ow_cnt_fort++;
+        } else if (ft == 3u) {
+            int is_harbor = (ic_id == 181u);
+            ic = is_harbor ? (needs_del ? "harbor_del" : "harbor")
+                           : (needs_del ? "town_del" : "town");
+            fmask = (uint8_t)(0x01u | 0x04u | (needs_del ? 0x02u : 0u));
+            prio = needs_del ? 3u : 4u;
+            if (needs_del) st->ow_cnt_del++; else st->ow_cnt_town++;
+        } else if (ft == 4u) {
+            ic = "fort";
+            fmask = 0x01u | 0x04u;
+            prio = 5u;
+            st->ow_cnt_fort++;
+        } else if (ft == 6u) {
+            ic = needs_del ? "city_del" : "city";
+            fmask = (uint8_t)(0x01u | 0x04u | (needs_del ? 0x02u : 0u));
+            prio = needs_del ? 3u : 4u;
+            if (needs_del) st->ow_cnt_del++; else st->ow_cnt_town++;
+        } else if (ft == 7u) {
+            ic = "ruins";
+            fmask = 0x01u | 0x10u;
+            prio = 7u;
+            st->ow_cnt_task++;
+        } else if (ft == 8u || ft == 19u) {
+            ic = "quarry";
+            fmask = 0x01u | 0x10u;
+            prio = 6u;
+            st->ow_cnt_task++;
+        } else if (ft == 9u) {
+            ic = "gate";
+            fmask = 0x04u | 0x10u;
+            prio = 7u;
+            st->ow_cnt_fort++;
+        } else if (ft == 10u) {
+            ic = "checkpoint";
+            fmask = 0x04u | 0x10u;
+            prio = 7u;
+            st->ow_cnt_fort++;
+        } else if (ft == 18u) {
+            ic = "bridge";
+            fmask = 0x10u;
+            prio = 8u;
+            st->ow_cnt_task++;
+        } else if (ft == 21u) {
+            ic = "sanctuary";
+            fmask = 0x01u | 0x10u;
+            prio = 6u;
+            st->ow_cnt_task++;
+        } else if (ft == 22u) {
+            ic = "carving";
+            fmask = 0x01u | 0x10u;
+            prio = 6u;
+            st->ow_cnt_task++;
+        } else if (ft == 23u || ft == 28u) {
+            ic = "monument";
+            fmask = 0x01u | 0x10u;
+            prio = 6u;
+            st->ow_cnt_task++;
+        } else if (ft == 24u) {
+            ic = "smith";
+            fmask = 0x01u | 0x10u;
+            prio = 6u;
+            st->ow_cnt_task++;
+        } else if (ft == 25u) {
+            ic = "blackmkt";
+            fmask = 0x01u | 0x10u;
+            prio = 6u;
+            st->ow_cnt_task++;
+        } else if (ft == 26u) {
+            ic = "stonecircle";
+            fmask = 0x01u | 0x10u;
+            prio = 6u;
+            st->ow_cnt_task++;
+        } else if (ft == 27u) {
+            ic = "cemetery";
+            fmask = 0x01u | 0x10u;
+            prio = 6u;
+            st->ow_cnt_task++;
+        } else {
+            continue;
+        }
+
+        OwPin *p = push_ow_pin(st, sx, sy, OWPIN_FACILITY, 60.0f);
+        if (!p) continue;
+        p->priority = prio;
+        p->fac_type = ft;
+        p->can_ft = (uint8_t)can_ft;
+        p->unlocked = (uint8_t)d2;
+        p->needs_del = (uint8_t)needs_del;
+        p->cur_del = (uint8_t)(cur_del < 16u ? cur_del : 15u);
+        p->max_del = max_del;
+        p->filter_mask = fmask;
+        p->dim = (uint8_t)((!d2 && is_ft_fac_type(ft)) ? 1u : 0u);
+        p->tid = (int16_t)tid;
+        snprintf(p->icon, sizeof(p->icon), "%s", ic);
+        uo_town_name(st, (int)tid, p->title, sizeof(p->title));
+        const char *cat = uo_fac_type_name(st, ft, ic_id);
+        if (needs_del) {
+            snprintf(p->subtitle, sizeof(p->subtitle), "%s · Delivery %u/%u · Fast Travel Ready",
+                     cat, (unsigned)cur_del, (unsigned)max_del);
+        } else if (max_del > 0 && d2) {
+            snprintf(p->subtitle, sizeof(p->subtitle), "%s · Restored · Fast Travel Ready", cat);
+        } else if (can_ft) {
+            snprintf(p->subtitle, sizeof(p->subtitle), "%s · Unlocked · Fast Travel Ready", cat);
+        } else if (is_ft_fac_type(ft)) {
+            snprintf(p->subtitle, sizeof(p->subtitle), "%s · Unliberated (Liberate to Fast Travel)", cat);
+        } else {
+            snprintf(p->subtitle, sizeof(p->subtitle), "%s · Overworld Landmark", cat);
         }
     }
 
     /* 2. Repairable Bridges (+0x348) & Active Map Task Events (+0x2A0, vis!=0) */
     static const uint32_t TVEC_OFFS[2] = {0x348u, 0x2A0u};
-    for (int v = 0; v < 2 && st->pin_task_cnt < MAX_MAP_TASK; ++v) {
+    for (int v = 0; v < 2; ++v) {
         uint64_t br0 = ru64(h, sym_mgr + TVEC_OFFS[v]), br1 = ru64(h, sym_mgr + TVEC_OFFS[v] + 8u);
         int nbr = (br1 >= br0 && (br1 - br0) < 0x20000ULL) ? (int)((br1 - br0) / 0x20u) : 0;
-        for (int i = 0; i < nbr && st->pin_task_cnt < MAX_MAP_TASK; ++i) {
+        for (int i = 0; i < nbr; ++i) {
             uint64_t sym = ru64(h, br0 + (uint64_t)i * 0x20u + 8u);
             if (!sym) continue;
             uint8_t vis = 0;
             if (!rmem(h, sym + 0x148Bu, &vis, 1) || !vis) continue;
             int okx = 0, oky = 0;
             float sx = rf32(h, sym + 0xB0u, &okx), sy = rf32(h, sym + 0xB8u, &oky);
-            if (okx && oky) add_mappin(st->pin_task, &st->pin_task_cnt, MAX_MAP_TASK, sx, sy);
+            if (!okx || !oky) continue;
+            OwPin *p = push_ow_pin(st, sx, sy, OWPIN_TASK, 140.0f);
+            if (!p) continue;
+            p->priority = 7u;
+            p->filter_mask = (uint8_t)(v == 0 ? 0x10u : (0x01u | 0x10u));
+            snprintf(p->icon, sizeof(p->icon), "%s", v == 0 ? "bridge" : "quest_npc");
+            snprintf(p->title, sizeof(p->title), "%s", v == 0 ? "Repairable Bridge" : "Overworld Task / Event");
+            snprintf(p->subtitle, sizeof(p->subtitle), "%s",
+                     v == 0 ? "Bridge · Bring materials to repair" : "Field Task · Approach on Overworld");
+            st->ow_cnt_task++;
         }
     }
 
@@ -943,10 +1217,26 @@ static void sample_overworld_pins(UoState *st, const EdenDsmodHostApi *h, uint64
             float sx = rf32(h, sym + 0xB0u, &okx), sy = rf32(h, sym + 0xB8u, &oky);
             if (!okx || !oky) continue;
             int32_t qid = (int32_t)ru32(h, sym + 0x14E8u);
-            if (qid > 0 && qid == st->pinned_quest_id)
-                add_mappin(st->pin_pq, &st->pin_pq_cnt, MAX_MAP_PQ, sx, sy);
-            else
-                add_mappin(st->pin_q, &st->pin_q_cnt, MAX_MAP_Q, sx, sy);
+            if (qid > 0 && qid < MAX_QUESTS) {
+                st->quest_has_pos[qid] = 1u;
+                st->quest_wx[qid] = sx;
+                st->quest_wy[qid] = sy;
+            }
+            int is_pin = (qid > 0 && qid == st->pinned_quest_id);
+            OwPin *p = push_ow_pin(st, sx, sy, is_pin ? OWPIN_PINNED_QUEST : OWPIN_QUEST, 110.0f);
+            if (!p) continue;
+            p->priority = is_pin ? 0u : 1u;
+            p->filter_mask = 0x01u | 0x08u;
+            p->qid = (int16_t)(qid > 0 && qid < MAX_QUESTS ? qid : 0);
+            snprintf(p->icon, sizeof(p->icon), "%s",
+                     is_pin ? "pinned_quest" : (v == 0 ? "quest" : "quest_npc"));
+            if (p->qid > 0) uo_quest_title(st, p->qid, p->title, sizeof(p->title));
+            else snprintf(p->title, sizeof(p->title), "%s", v == 0 ? "Stage Battle" : "Overworld Quest");
+            snprintf(p->subtitle, sizeof(p->subtitle), "%s",
+                     is_pin ? "Pinned Active Quest · Tap Warp or Unpin"
+                            : (v == 0 ? "Active Battle Quest · Tap to Pin or Warp Nearby"
+                                      : "Active Overworld Quest · Tap to Pin or Warp Nearby"));
+            st->ow_cnt_quest++;
         }
     }
 
@@ -960,18 +1250,31 @@ static void sample_overworld_pins(UoState *st, const EdenDsmodHostApi *h, uint64
         float qx = rf32(h, save_buf + SAVE_QMARK_POS + (uint64_t)i * 8u, &okx);
         float qy = rf32(h, save_buf + SAVE_QMARK_POS + (uint64_t)i * 8u + 4u, &oky);
         if (!okx || !oky) continue;
-        if (qid == st->pinned_quest_id)
-            add_mappin(st->pin_pq, &st->pin_pq_cnt, MAX_MAP_PQ, qx, qy);
-        else
-            add_mappin(st->pin_q, &st->pin_q_cnt, MAX_MAP_Q, qx, qy);
+        if (!st->quest_has_pos[qid]) {
+            st->quest_has_pos[qid] = 1u;
+            st->quest_wx[qid] = qx;
+            st->quest_wy[qid] = qy;
+        }
+        int is_pin = (qid == st->pinned_quest_id);
+        OwPin *p = push_ow_pin(st, qx, qy, is_pin ? OWPIN_PINNED_QUEST : OWPIN_QUEST, 110.0f);
+        if (!p) continue;
+        p->priority = is_pin ? 0u : 1u;
+        p->filter_mask = 0x01u | 0x08u;
+        p->qid = (int16_t)qid;
+        snprintf(p->icon, sizeof(p->icon), "%s", is_pin ? "pinned_quest" : "quest");
+        uo_quest_title(st, qid, p->title, sizeof(p->title));
+        snprintf(p->subtitle, sizeof(p->subtitle), "%s · %s",
+                 is_pin ? "Pinned Quest" : "Active Quest",
+                 uo_region_name(st, st->quests[qid].region < 6 ? st->quests[qid].region : 5));
+        st->ow_cnt_quest++;
     }
 
-    /* 5. Visible Collectibles, Treasure Spots & Gatherables (+0x300 special digs, +0x2B8 pickups, +0x210 gatherables) */
+    /* 5. Visible Collectibles, Treasure Spots & Gatherables (+0x300 digs, +0x2B8 pickups, +0x210 mats) */
     static const uint32_t CVEC_OFFS[3] = {0x300u, 0x2B8u, 0x210u};
-    for (int v = 0; v < 3 && st->pin_col_cnt < MAX_MAP_COL; ++v) {
+    for (int v = 0; v < 3; ++v) {
         uint64_t c0 = ru64(h, sym_mgr + CVEC_OFFS[v]), c1 = ru64(h, sym_mgr + CVEC_OFFS[v] + 8u);
         int nc = (c1 >= c0 && (c1 - c0) < 0x20000ULL) ? (int)((c1 - c0) / 0x20u) : 0;
-        for (int i = 0; i < nc && st->pin_col_cnt < MAX_MAP_COL; ++i) {
+        for (int i = 0; i < nc; ++i) {
             uint64_t sym = ru64(h, c0 + (uint64_t)i * 0x20u + 8u);
             if (!sym) continue;
             uint8_t vis = 0;
@@ -979,14 +1282,73 @@ static void sample_overworld_pins(UoState *st, const EdenDsmodHostApi *h, uint64
             int okx = 0, oky = 0;
             float sx = rf32(h, sym + 0xB0u, &okx), sy = rf32(h, sym + 0xB8u, &oky);
             if (!okx || !oky) continue;
-            /* Keep collectibles scoped to discovered nearby area around player (radius 6500) unless it's a treasure dig (+0x300) */
             if (v > 0 && st->has_pos) {
                 float dx = sx - st->pos_x, dy = sy - st->pos_y;
                 if (dx * dx + dy * dy > 6500.0f * 6500.0f) continue;
             }
-            add_mappin(st->pin_col, &st->pin_col_cnt, MAX_MAP_COL, sx, sy);
+            OwPin *p = push_ow_pin(st, sx, sy, OWPIN_COLLECT, 120.0f);
+            if (!p) continue;
+            p->priority = (uint8_t)(v == 0 ? 6u : 9u);
+            p->filter_mask = 0x10u; /* Shown in Tasks & Loot tab */
+            snprintf(p->icon, sizeof(p->icon), "collect");
+            snprintf(p->title, sizeof(p->title), "%s",
+                     v == 0 ? "Treasure Dig Spot" : (v == 1 ? "Overworld Collectible" : "Gatherable Resource"));
+            snprintf(p->subtitle, sizeof(p->subtitle), "Tasks & Loot · Pick up on Overworld");
+            st->ow_cnt_col++;
         }
     }
+}
+
+/* Execute verified pure-memory Fast Travel (exact 0x205ff0 FieldMgr::WarpToPosition writes).
+ * Strictly gated to Overworld free-roam and legally discovered+liberated facilities. */
+static int perform_fast_travel(UoState *st, const EdenDsmodHostApi *h, uint64_t fmgr, int tid) {
+    if (!st || !h || !h->write_memory || !fmgr || st->in_stage) return 0;
+    if (tid <= 0 || tid >= MAX_TOWN_DEFS) return 0;
+    uint8_t ft = st->town_defs[tid].fac_type;
+    if (!is_ft_fac_type(ft)) return 0;
+    float tx = st->town_defs[tid].x;
+    float tz = st->town_defs[tid].y;
+    if (!isfinite(tx) || !isfinite(tz) || (fabsf(tx) < 1.0f && fabsf(tz) < 1.0f)) return 0;
+
+    /* Live check: facility must be discovered (b0) AND liberated/unlocked (b2) */
+    uint64_t b0[8] = {0}, b2[8] = {0};
+    if (!rmem(h, fmgr + 0xC0u + 0x1008u, b0, sizeof(b0))) return 0;
+    if (!rmem(h, fmgr + 0xC0u + 0x1088u, b2, sizeof(b2))) return 0;
+    if (!bit512(b0, (uint32_t)tid) || !bit512(b2, (uint32_t)tid)) return 0;
+
+    uint64_t cam = ru64(h, fmgr + FIELD_CAM_PTR);
+    uint64_t sym_mgr = ru64(h, fmgr + FIELD_SYM_MGR_PTR);
+    uint64_t player = sym_mgr ? ru64(h, sym_mgr + 0x3F8u) : 0;
+    if (!cam || !player) return 0;
+
+    /* Safety: refuse warp during loading transitions when player hasn't spawned yet */
+    int okx = 0, okz = 0;
+    float curx = rf32(h, player + 0xB0u, &okx);
+    float curz = rf32(h, player + 0xB8u, &okz);
+    if (!okx || !okz || (fabsf(curx) < 1.0f && fabsf(curz) < 1.0f)) return 0;
+
+    float vec4[4] = {tx, 0.0f, tz, 1.0f};
+    uint32_t zero32 = 0u;
+    uint64_t zero64 = 0ULL;
+    if (!h->write_memory(h->userdata, fmgr + FIELD_PLAYER_POS, vec4, sizeof(vec4))) return 0;
+    h->write_memory(h->userdata, player + 0xB0u, vec4, sizeof(vec4));
+    h->write_memory(h->userdata, cam + 0x118u, &zero32, sizeof(zero32));
+    h->write_memory(h->userdata, cam + 0x384u, &zero64, sizeof(zero64));
+    h->write_memory(h->userdata, cam + 0xB0u, &tx, sizeof(tx));
+    h->write_memory(h->userdata, cam + 0xC0u, &tx, sizeof(tx));
+    h->write_memory(h->userdata, cam + 0xB8u, &tz, sizeof(tz));
+    h->write_memory(h->userdata, cam + 0xC8u, &tz, sizeof(tz));
+
+    st->pos_x = tx;
+    st->pos_y = tz;
+    st->has_pos = 1;
+    st->current_region = infer_region_from_pos(tx, tz);
+    st->sel_pin_active = 0;
+    char nm[48];
+    uo_town_name(st, tid, nm, sizeof(nm));
+    snprintf(st->ft_toast, sizeof(st->ft_toast), "Warped to %s!", nm);
+    st->ft_toast_ticks = 210;
+    return 1;
 }
 
 /* ---------- live state sampling ---------- */
@@ -1871,19 +2233,22 @@ static void world_to_minimap(const UoState *st, float wx, float wy, float *out_x
     *out_y = 1080.0f - py;
 }
 
-static void pub_pin_group(const UoState *st, const EdenDsmodHostApi *h,
-                          const char *prefix, const MapPin *arr, int cnt, int max_slots, int show) {
+static void pub_bat_pin_group(const UoState *st, const EdenDsmodHostApi *h,
+                              const char *prefix, const MapPin *arr, int cnt, int max_slots, int show,
+                              float bx0, float by0, float bw, float bh) {
     int n = show ? cnt : 0;
     if (n > max_slots) n = max_slots;
     for (int i = 0; i < n; ++i) {
         float mx = 0.0f, my = 0.0f;
         world_to_minimap(st, arr[i].x, arr[i].y, &mx, &my);
+        float nx = (mx - bx0) / bw * 1000.0f;
+        float ny = (my - by0) / bh * 600.0f;
         char kx[32], ky[32], ks[32];
         snprintf(kx, sizeof(kx), "map.%s%d.x", prefix, i);
         snprintf(ky, sizeof(ky), "map.%s%d.y", prefix, i);
         snprintf(ks, sizeof(ks), "map.%s%d.show", prefix, i);
-        pub_f(h, kx, (double)mx);
-        pub_f(h, ky, (double)my);
+        pub_f(h, kx, (double)nx);
+        pub_f(h, ky, (double)ny);
         pub_i(h, ks, 1);
     }
     for (int i = n; i < max_slots; ++i) {
@@ -1893,23 +2258,25 @@ static void pub_pin_group(const UoState *st, const EdenDsmodHostApi *h,
     }
 }
 
+static int ow_pin_same(const OwPin *a, const OwPin *b) {
+    if (!a || !b || a->kind != b->kind) return 0;
+    if (a->kind == OWPIN_FACILITY) return a->tid > 0 && a->tid == b->tid;
+    if (a->kind == OWPIN_QUEST || a->kind == OWPIN_PINNED_QUEST) {
+        if (a->qid > 0 && b->qid > 0) return a->qid == b->qid;
+    }
+    return (fabsf(a->wx - b->wx) < 80.0f && fabsf(a->wy - b->wy) < 80.0f);
+}
+
 static void publish_map_page(UoState *st, const EdenDsmodHostApi *h) {
     pub_i(h, "not_in_stage", st->in_stage ? 0 : 1);
-    pub_s(h, "map.pin_rapport", "file:pin_rapport.png");
-    pub_s(h, "map.pin_ally", "file:pin_ally.png");
-    pub_s(h, "map.pin_enemy", "file:pin_enemy.png");
-    pub_s(h, "map.pin_pq", "file:pin_pinned_quest.png");
-    pub_s(h, "map.pin_q", "file:pin_quest.png");
-    pub_s(h, "map.pin_del", "file:pin_delivery.png");
-    pub_s(h, "map.pin_town", "file:pin_town.png");
-    pub_s(h, "map.pin_fort", "file:pin_fort.png");
-    pub_s(h, "map.pin_task", "file:pin_task.png");
-    pub_s(h, "map.pin_col", "file:pin_collect.png");
-    pub_s(h, "map.pin_bhqa", "file:pin_bat_hq_ally.png");
-    pub_s(h, "map.pin_bhqe", "file:pin_bat_hq_enemy.png");
-    pub_s(h, "map.pin_bba", "file:pin_bat_base_ally.png");
-    pub_s(h, "map.pin_bbe", "file:pin_bat_base_enemy.png");
-    pub_s(h, "map.pin_bst", "file:pin_bat_struct.png");
+    /* Real in-game icons decoded live from RomFS (Unicorn.CPK) */
+    pub_s(h, "map.pin_ally",  "module:uo/icon/bat_ally");
+    pub_s(h, "map.pin_enemy", "module:uo/icon/bat_enemy");
+    pub_s(h, "map.pin_col",   "module:uo/icon/collect");
+    pub_s(h, "map.pin_bhqa",  "module:uo/icon/bat_hq_ally");
+    pub_s(h, "map.pin_bhqe",  "module:uo/icon/bat_hq_enemy");
+    pub_s(h, "map.pin_bba",   "module:uo/icon/bat_base_ally");
+    pub_s(h, "map.pin_bbe",   "module:uo/icon/bat_base_enemy");
 
     for (int f = 0; f < 6; ++f) {
         char kf[16];
@@ -1943,57 +2310,128 @@ static void publish_map_page(UoState *st, const EdenDsmodHostApi *h) {
         pub_f(h, "map.ow_y1", (double)(cy + hh));
     }
 
-    /* Layer visibility by map_filter: 0=All, 1=Deliveries, 2=Towns, 3=Quests, 4=Tasks/Collect, 5=Rapport */
+    /* Build unified clickable Overworld pin list (up to MAX_OW_PINS = 112) sorted by priority */
     int f = st->map_filter;
-    int show_pq   = (f == 0 || f == 3);
-    int show_q    = (f == 0 || f == 3);
-    int show_del  = (f == 0 || f == 1 || f == 2);
-    int show_town = (f == 0 || f == 2);
-    int show_fort = (f == 0 || f == 2);
-    int show_task = (f == 0 || f == 4);
-    int show_col  = (f == 4);
-    int show_rap  = (f == 0 || f == 5);
-
-    pub_pin_group(st, h, "pq",   st->pin_pq,   st->pin_pq_cnt,   MAX_MAP_PQ,   show_pq);
-    pub_pin_group(st, h, "q",    st->pin_q,    st->pin_q_cnt,    MAX_MAP_Q,    show_q);
-    pub_pin_group(st, h, "del",  st->pin_del,  st->pin_del_cnt,  MAX_MAP_DEL,  show_del);
-    pub_pin_group(st, h, "town", st->pin_town, st->pin_town_cnt, MAX_MAP_TOWN, show_town);
-    pub_pin_group(st, h, "fort", st->pin_fort, st->pin_fort_cnt, MAX_MAP_FORT, show_fort);
-    pub_pin_group(st, h, "task", st->pin_task, st->pin_task_cnt, MAX_MAP_TASK, show_task);
-    pub_pin_group(st, h, "col",  st->pin_col,  st->pin_col_cnt,  MAX_MAP_COL,  show_col);
-
-    /* Ready Rapport conversation pins on Overworld map */
+    uint8_t fbit = (uint8_t)(1u << (f >= 0 && f < 6 ? f : 0));
+    OwPin cand[MAX_OW_POOL + 24];
+    int ccnt = 0;
     int rpins = 0;
-    if (show_rap) {
-        for (int i = 0; i < st->bond_count && rpins < MAX_MAP_RAPPORT; ++i) {
-            const BondPair *bp = &st->bonds[i];
-            if (bp->ready_conv == 0 || !bp->has_conv_pos) continue;
-            float mx = 0.0f, my = 0.0f;
-            world_to_minimap(st, bp->conv_x, bp->conv_y, &mx, &my);
-            char kx[28], ky[28], ks[28];
-            snprintf(kx, sizeof(kx), "map.rap%d.x", rpins);
-            snprintf(ky, sizeof(ky), "map.rap%d.y", rpins);
-            snprintf(ks, sizeof(ks), "map.rap%d.show", rpins);
-            pub_f(h, kx, (double)mx);
-            pub_f(h, ky, (double)my);
-            pub_i(h, ks, 1);
-            rpins++;
+
+    if (!st->in_stage) {
+        for (int i = 0; i < st->ow_pool_cnt && ccnt < MAX_OW_POOL; ++i) {
+            if (st->ow_pool[i].filter_mask & fbit) {
+                cand[ccnt++] = st->ow_pool[i];
+            }
+        }
+        /* Include Ready Rapport conversations (for All & Rapport filters) */
+        if (f == 0 || f == 5) {
+            for (int i = 0; i < st->bond_count && rpins < 24 && ccnt < MAX_OW_POOL + 24; ++i) {
+                const BondPair *bp = &st->bonds[i];
+                if (bp->ready_conv == 0 || !bp->has_conv_pos) continue;
+                OwPin *rp = &cand[ccnt++];
+                memset(rp, 0, sizeof(*rp));
+                rp->wx = bp->conv_x;
+                rp->wy = bp->conv_y;
+                rp->kind = OWPIN_RAPPORT;
+                rp->priority = 2u;
+                rp->filter_mask = 0x01u | 0x20u;
+                snprintf(rp->icon, sizeof(rp->icon), "rapport");
+                snprintf(rp->title, sizeof(rp->title), "%s & %s",
+                         st->chars[bp->idx_a].name, st->chars[bp->idx_b].name);
+                snprintf(rp->subtitle, sizeof(rp->subtitle), "Rapport Conv %u Ready · Tap Warp Nearby",
+                         (unsigned)bp->ready_conv);
+                rpins++;
+            }
         }
     }
-    for (int i = rpins; i < MAX_MAP_RAPPORT; ++i) {
-        char ks[28];
-        snprintf(ks, sizeof(ks), "map.rap%d.show", i);
-        pub_i(h, ks, 0);
+
+    /* Insertion sort by priority (ascending) so highest-value pins are always kept & drawn on top */
+    for (int i = 1; i < ccnt; ++i) {
+        OwPin key = cand[i];
+        int j = i - 1;
+        while (j >= 0 && cand[j].priority > key.priority) {
+            cand[j + 1] = cand[j];
+            j--;
+        }
+        cand[j + 1] = key;
     }
 
-    /* Live Battle Map objects (Command Posts, Garrisons, Structures, Collectibles, Allies & Enemies) */
-    pub_pin_group(st, h, "bhqa", st->bat_hq_a,   st->bat_hq_a_cnt,   MAX_BAT_HQ,     st->in_stage);
-    pub_pin_group(st, h, "bhqe", st->bat_hq_e,   st->bat_hq_e_cnt,   MAX_BAT_HQ,     st->in_stage);
-    pub_pin_group(st, h, "bba",  st->bat_base_a, st->bat_base_a_cnt, MAX_BAT_BASE,   st->in_stage);
-    pub_pin_group(st, h, "bbe",  st->bat_base_e, st->bat_base_e_cnt, MAX_BAT_BASE,   st->in_stage);
-    pub_pin_group(st, h, "bst",  st->bat_struct, st->bat_struct_cnt, MAX_BAT_STRUCT, st->in_stage);
-    pub_pin_group(st, h, "bcol", st->bat_col,    st->bat_col_cnt,    MAX_BAT_COL,    st->in_stage);
+    int vis_n = ccnt < MAX_OW_PINS ? ccnt : MAX_OW_PINS;
+    st->vis_pin_cnt = vis_n;
+    /* Draw lower-priority pins first so high-priority pins (quests, deliveries, rapport) paint on top */
+    for (int i = 0; i < vis_n; ++i) {
+        st->vis_pins[i] = cand[vis_n - 1 - i];
+    }
 
+    int sel_slot = -1;
+    for (int i = 0; i < vis_n; ++i) {
+        const OwPin *p = &st->vis_pins[i];
+        float mx = 0.0f, my = 0.0f;
+        world_to_minimap(st, p->wx, p->wy, &mx, &my);
+        int is_sel = (st->sel_pin_active && ow_pin_same(p, &st->sel_pin));
+        if (is_sel) {
+            sel_slot = i;
+            st->sel_pin = *p; /* keep live status fresh */
+        }
+        char kx[28], ky[28], ks[28], ki[28], kd[28], kf[28];
+        snprintf(kx, sizeof(kx), "map.p%d.x", i);
+        snprintf(ky, sizeof(ky), "map.p%d.y", i);
+        snprintf(ks, sizeof(ks), "map.p%d.show", i);
+        snprintf(ki, sizeof(ki), "map.p%d.ic", i);
+        snprintf(kd, sizeof(kd), "map.p%d.dim", i);
+        snprintf(kf, sizeof(kf), "map.p%d.fr", i);
+        pub_f(h, kx, (double)mx);
+        pub_f(h, ky, (double)my);
+        pub_i(h, ks, 1);
+        pub_sf(h, ki, "module:uo/icon/%s", p->icon);
+        pub_i(h, kd, p->dim ? 1 : 0);
+        pub_i(h, kf, is_sel ? (int64_t)0xFFFFD85Au : 0);
+    }
+    for (int i = vis_n; i < MAX_OW_PINS; ++i) {
+        char ks[28];
+        snprintf(ks, sizeof(ks), "map.p%d.show", i);
+        pub_i(h, ks, 0);
+    }
+    (void)sel_slot;
+
+    /* Selected Pin Detail Card (bottom overlay on Overworld Map) */
+    if (!st->in_stage && st->sel_pin_active) {
+        const OwPin *sp = &st->sel_pin;
+        int ft_tid = 0;
+        int direct_ft = 0;
+        if (sp->kind == OWPIN_FACILITY && sp->can_ft && sp->tid > 0) {
+            ft_tid = sp->tid;
+            direct_ft = 1;
+        } else if (sp->kind != OWPIN_FACILITY || !is_ft_fac_type(sp->fac_type)) {
+            ft_tid = find_nearest_ft_tid(st, sp->wx, sp->wy, 0);
+        }
+        pub_i(h, "map.sel_show", 1);
+        pub_sf(h, "map.sel_ic", "module:uo/icon/%s", sp->icon[0] ? sp->icon : "town");
+        pub_s(h, "map.sel_title", sp->title);
+        if (ft_tid > 0 && !direct_ft) {
+            char near_nm[48];
+            uo_town_name(st, ft_tid, near_nm, sizeof(near_nm));
+            pub_sf(h, "map.sel_sub", "%s · Nearest FT: %s", sp->subtitle, near_nm);
+        } else if (st->has_pos) {
+            float dx = sp->wx - st->pos_x, dy = sp->wy - st->pos_y;
+            int dm = (int)(hypotf(dx, dy) / 10.0f);
+            pub_sf(h, "map.sel_sub", "%s (%s %dm)", sp->subtitle, compass_dir(dx, dy), dm);
+        } else {
+            pub_s(h, "map.sel_sub", sp->subtitle);
+        }
+        pub_i(h, "map.sel_can_ft", ft_tid > 0 ? 1 : 0);
+        pub_s(h, "map.sel_ft_lbl", direct_ft ? "Fast Travel" : "Warp Near");
+        int can_pin = ((sp->kind == OWPIN_QUEST || sp->kind == OWPIN_PINNED_QUEST) &&
+                       sp->qid > 0 && sp->qid < MAX_QUESTS && st->quest_status[sp->qid] == 2u);
+        pub_i(h, "map.sel_can_pin", can_pin ? 1 : 0);
+        pub_s(h, "map.sel_pin_lbl", (can_pin && sp->qid == st->pinned_quest_id) ? "Unpin" : "Pin Quest");
+    } else {
+        pub_i(h, "map.sel_show", 0);
+        pub_i(h, "map.sel_can_ft", 0);
+        pub_i(h, "map.sel_can_pin", 0);
+    }
+
+    /* Live Stage Battle Map: HD dynamically cropped 5:3 battle terrain [0..1000, 0..600] */
     float minx = 1e9f, maxx = -1e9f, miny = 1e9f, maxy = -1e9f;
     int any_pt = 0;
 
@@ -2011,6 +2449,102 @@ static void publish_map_page(UoState *st, const EdenDsmodHostApi *h) {
                 any_pt = 1;
             }
         }
+        for (int i = 0; i < st->stage_unit_count && i < MAX_STAGE_UNITS; ++i) {
+            if (!st->stage_units[i].has_pos) continue;
+            float mx = 0.0f, my = 0.0f;
+            world_to_minimap(st, st->stage_units[i].x, st->stage_units[i].y, &mx, &my);
+            if (mx < minx) minx = mx;
+            if (mx > maxx) maxx = mx;
+            if (my < miny) miny = my;
+            if (my > maxy) maxy = my;
+            any_pt = 1;
+        }
+        for (int i = 0; i < st->stage_enemy_count && i < MAX_STAGE_ENEMIES; ++i) {
+            float mx = 0.0f, my = 0.0f;
+            world_to_minimap(st, st->stage_enemies[i].x, st->stage_enemies[i].y, &mx, &my);
+            if (mx < minx) minx = mx;
+            if (mx > maxx) maxx = mx;
+            if (my < miny) miny = my;
+            if (my > maxy) maxy = my;
+            any_pt = 1;
+        }
+    }
+
+    /* Compute 5:3 aspect-matched, 8px-quantized battle crop rect in Minimap_BG coords */
+    float bx0 = 860.0f, by0 = 480.0f, bx1 = 1060.0f, by1 = 600.0f;
+    if (any_pt) {
+        float cx = 0.5f * (minx + maxx), cy = 0.5f * (miny + maxy);
+        float hw = 0.5f * (maxx - minx) * 1.24f;
+        float hh = 0.5f * (maxy - miny) * 1.24f;
+        if (hw < 42.0f) hw = 42.0f;
+        if (hh < 25.2f) hh = 25.2f;
+        /* Match exact 1000:600 (5:3) aspect ratio so zero distortion occurs */
+        if (hw / hh < (1000.0f / 600.0f)) hw = hh * (1000.0f / 600.0f);
+        else hh = hw * (600.0f / 1000.0f);
+        if (hw > 960.0f) { hw = 960.0f; hh = 540.0f; }
+        if (hh > 540.0f) { hh = 540.0f; hw = 900.0f; }
+        if (cx - hw < 0.0f) cx = hw;
+        if (cx + hw > 1920.0f) cx = 1920.0f - hw;
+        if (cy - hh < 0.0f) cy = hh;
+        if (cy + hh > 1080.0f) cy = 1080.0f - hh;
+        /* Quantize bounds to 8px steps so the HD battle crop image key stays cache-stable */
+        int qx0 = ((int)floorf((cx - hw) / 8.0f)) * 8;
+        int qy0 = ((int)floorf((cy - hh) / 8.0f)) * 8;
+        int qx1 = ((int)ceilf((cx + hw) / 8.0f)) * 8;
+        int qy1 = ((int)ceilf((cy + hh) / 8.0f)) * 8;
+        if (qx0 < 0) qx0 = 0;
+        if (qy0 < 0) qy0 = 0;
+        if (qx1 > 1920) qx1 = 1920;
+        if (qy1 > 1080) qy1 = 1080;
+        if (qx1 <= qx0 + 16) qx1 = qx0 + 80;
+        if (qy1 <= qy0 + 16) qy1 = qy0 + 48;
+        bx0 = (float)qx0; by0 = (float)qy0; bx1 = (float)qx1; by1 = (float)qy1;
+    } else if (st->has_pos) {
+        float mx = 960.0f, my = 540.0f;
+        world_to_minimap(st, st->pos_x, st->pos_y, &mx, &my);
+        int qx0 = ((int)floorf((mx - 100.0f) / 8.0f)) * 8;
+        int qy0 = ((int)floorf((my - 60.0f) / 8.0f)) * 8;
+        if (qx0 < 0) qx0 = 0;
+        if (qy0 < 0) qy0 = 0;
+        if (qx0 > 1720) qx0 = 1720;
+        if (qy0 > 960) qy0 = 960;
+        bx0 = (float)qx0; by0 = (float)qy0; bx1 = bx0 + 200.0f; by1 = by0 + 120.0f;
+    }
+    float bw = bx1 - bx0;
+    float bh = by1 - by0;
+    pub_sf(h, "map.bat_img", "module:uo/bat_bg/%d_%d_%d_%d",
+           (int)bx0, (int)by0, (int)bx1, (int)by1);
+
+    pub_bat_pin_group(st, h, "bhqa", st->bat_hq_a,   st->bat_hq_a_cnt,   MAX_BAT_HQ,   st->in_stage, bx0, by0, bw, bh);
+    pub_bat_pin_group(st, h, "bhqe", st->bat_hq_e,   st->bat_hq_e_cnt,   MAX_BAT_HQ,   st->in_stage, bx0, by0, bw, bh);
+    pub_bat_pin_group(st, h, "bba",  st->bat_base_a, st->bat_base_a_cnt, MAX_BAT_BASE, st->in_stage, bx0, by0, bw, bh);
+    pub_bat_pin_group(st, h, "bbe",  st->bat_base_e, st->bat_base_e_cnt, MAX_BAT_BASE, st->in_stage, bx0, by0, bw, bh);
+    pub_bat_pin_group(st, h, "bcol", st->bat_col,    st->bat_col_cnt,    MAX_BAT_COL,  st->in_stage, bx0, by0, bw, bh);
+
+    /* Battle structures with distinct real icons (Watchtower, Catapult, Camp, Barricade) */
+    int bst_n = st->in_stage ? st->bat_struct_cnt : 0;
+    if (bst_n > MAX_BAT_STRUCT) bst_n = MAX_BAT_STRUCT;
+    for (int i = 0; i < bst_n; ++i) {
+        float mx = 0.0f, my = 0.0f;
+        world_to_minimap(st, st->bat_struct[i].x, st->bat_struct[i].y, &mx, &my);
+        char kx[28], ky[28], ks[28], ki[28];
+        snprintf(kx, sizeof(kx), "map.bst%d.x", i);
+        snprintf(ky, sizeof(ky), "map.bst%d.y", i);
+        snprintf(ks, sizeof(ks), "map.bst%d.show", i);
+        snprintf(ki, sizeof(ki), "map.bst%d.ic", i);
+        pub_f(h, kx, (double)((mx - bx0) / bw * 1000.0f));
+        pub_f(h, ky, (double)((my - by0) / bh * 600.0f));
+        pub_i(h, ks, 1);
+        const char *bic = "bat_watchtower";
+        if (st->bat_struct[i].subkind == 1u) bic = "bat_catapult";
+        else if (st->bat_struct[i].subkind == 2u) bic = "bat_camp";
+        else if (st->bat_struct[i].subkind == 3u) bic = "checkpoint";
+        pub_sf(h, ki, "module:uo/icon/%s", bic);
+    }
+    for (int i = bst_n; i < MAX_BAT_STRUCT; ++i) {
+        char ks[28];
+        snprintf(ks, sizeof(ks), "map.bst%d.show", i);
+        pub_i(h, ks, 0);
     }
 
     int au_shown = 0;
@@ -2025,16 +2559,11 @@ static void publish_map_page(UoState *st, const EdenDsmodHostApi *h) {
         snprintf(ks, sizeof(ks), "map.au%d.show", au_shown);
         snprintf(kh, sizeof(kh), "map.au%d.hp", au_shown);
         snprintf(km, sizeof(km), "map.au%d.hp_max", au_shown);
-        pub_f(h, kx, (double)mx);
-        pub_f(h, ky, (double)my);
+        pub_f(h, kx, (double)((mx - bx0) / bw * 1000.0f));
+        pub_f(h, ky, (double)((my - by0) / bh * 600.0f));
         pub_i(h, ks, 1);
         pub_i(h, kh, (int64_t)u->hp);
         pub_i(h, km, (int64_t)(u->max_hp ? u->max_hp : 100u));
-        if (mx < minx) minx = mx;
-        if (mx > maxx) maxx = mx;
-        if (my < miny) miny = my;
-        if (my > maxy) maxy = my;
-        any_pt = 1;
         au_shown++;
     }
     for (int i = au_shown; i < MAX_STAGE_UNITS; ++i) {
@@ -2048,22 +2577,19 @@ static void publish_map_page(UoState *st, const EdenDsmodHostApi *h) {
         const StageEnemy *e = &st->stage_enemies[i];
         float mx = 0.0f, my = 0.0f;
         world_to_minimap(st, e->x, e->y, &mx, &my);
-        char kx[28], ky[28], ks[28], kh[28], km[28];
+        char kx[28], ky[28], ks[28], kh[28], km[28], ki[28];
         snprintf(kx, sizeof(kx), "map.eu%d.x", eu_shown);
         snprintf(ky, sizeof(ky), "map.eu%d.y", eu_shown);
         snprintf(ks, sizeof(ks), "map.eu%d.show", eu_shown);
         snprintf(kh, sizeof(kh), "map.eu%d.hp", eu_shown);
         snprintf(km, sizeof(km), "map.eu%d.hp_max", eu_shown);
-        pub_f(h, kx, (double)mx);
-        pub_f(h, ky, (double)my);
+        snprintf(ki, sizeof(ki), "map.eu%d.ic", eu_shown);
+        pub_f(h, kx, (double)((mx - bx0) / bw * 1000.0f));
+        pub_f(h, ky, (double)((my - by0) / bh * 600.0f));
         pub_i(h, ks, 1);
         pub_i(h, kh, (int64_t)e->hp);
         pub_i(h, km, (int64_t)(e->max_hp ? e->max_hp : 100u));
-        if (mx < minx) minx = mx;
-        if (mx > maxx) maxx = mx;
-        if (my < miny) miny = my;
-        if (my > maxy) maxy = my;
-        any_pt = 1;
+        pub_s(h, ki, e->is_boss ? "module:uo/icon/bat_boss" : "module:uo/icon/bat_enemy");
         eu_shown++;
     }
     for (int i = eu_shown; i < MAX_STAGE_ENEMIES; ++i) {
@@ -2072,29 +2598,11 @@ static void publish_map_page(UoState *st, const EdenDsmodHostApi *h) {
         pub_i(h, ks, 0);
     }
 
-    if (any_pt) {
-        float cx = 0.5f * (minx + maxx), cy = 0.5f * (miny + maxy);
-        float hw = 0.5f * (maxx - minx) * 1.18f, hh = 0.5f * (maxy - miny) * 1.18f;
-        if (hw < 28.0f) hw = 28.0f;
-        if (hh < 20.0f) hh = 20.0f;
-        pub_f(h, "map.bx0", (double)(cx - hw));
-        pub_f(h, "map.by0", (double)(cy - hh));
-        pub_f(h, "map.bx1", (double)(cx + hw));
-        pub_f(h, "map.by1", (double)(cy + hh));
-    } else {
-        float mx = 960.0f, my = 540.0f;
-        if (st->has_pos) world_to_minimap(st, st->pos_x, st->pos_y, &mx, &my);
-        pub_f(h, "map.bx0", (double)(mx - 90.0f));
-        pub_f(h, "map.by0", (double)(my - 65.0f));
-        pub_f(h, "map.bx1", (double)(mx + 90.0f));
-        pub_f(h, "map.by1", (double)(my + 65.0f));
-    }
-
     if (st->in_stage) {
         int bases = st->bat_hq_a_cnt + st->bat_hq_e_cnt + st->bat_base_a_cnt + st->bat_base_e_cnt;
         pub_sf(h, "map.title", "Live Stage Battle  ·  %d Ally vs %d Enemy  ·  %d Bases  ·  %d Loot",
                au_shown, eu_shown, bases, st->bat_col_cnt);
-        pub_sf(h, "map.sub", "Crown = HQ · Castle = Garrison · Amber = Tower/Wall (%d) · Sparkle = Loot (%d)",
+        pub_sf(h, "map.sub", "Medal/Target = HQ · Shield/Fort = Base · Bow/Catapult = Siege (%d) · Chest = Loot (%d)",
                st->bat_struct_cnt, st->bat_col_cnt);
     } else {
         static const char *const FNAME[6] = {"All", "Deliveries", "Towns & Forts", "Quests", "Tasks & Loot", "Rapport"};
@@ -2104,23 +2612,24 @@ static void publish_map_page(UoState *st, const EdenDsmodHostApi *h) {
         if (zl > 4) zl = 4;
         pub_sf(h, "map.title", "%s  ·  %s  ·  Zoom: %s  ·  %d Quests",
                uo_region_name(st, st->current_region), FNAME[st->map_filter % 6],
-               ZNAME[zl], st->pin_q_cnt + st->pin_pq_cnt);
-        if (st->map_filter == 1) {
-            pub_sf(h, "map.sub", "Amber Box = Town/City Needs Delivery (%d shown)  ·  Drag / Pinch", st->pin_del_cnt);
+               ZNAME[zl], st->ow_cnt_quest);
+        if (st->ft_toast_ticks > 0 && st->ft_toast[0]) {
+            pub_s(h, "map.sub", st->ft_toast);
+        } else if (st->map_filter == 1) {
+            pub_sf(h, "map.sub", "Tap any amber-badged Town/Harbor/City (%d) to inspect & Fast Travel", st->ow_cnt_del);
         } else if (st->map_filter == 2) {
-            pub_sf(h, "map.sub", "Amber = Needs Delivery (%d)  ·  Blue = Town (%d)  ·  Grey = Fort (%d)",
-                   st->pin_del_cnt, st->pin_town_cnt, st->pin_fort_cnt);
+            pub_sf(h, "map.sub", "Tap any Town/Harbor/City/Fort (%d) to inspect or Fast Travel",
+                   st->ow_cnt_del + st->ow_cnt_town + st->ow_cnt_fort);
         } else if (st->map_filter == 3) {
-            pub_sf(h, "map.sub", "Gold Star = Pinned Quest (%d)  ·  Violet ! = Active Quest (%d)",
-                   st->pin_pq_cnt, st->pin_q_cnt);
+            pub_sf(h, "map.sub", "Tap any Quest (%d) to Pin in-game or Warp to nearest town", st->ow_cnt_quest);
         } else if (st->map_filter == 4) {
-            pub_sf(h, "map.sub", "Cyan = Cemetery/Tasks/Shrines/Bridges (%d)  ·  Sparkle = Treasure/Loot (%d)",
-                   st->pin_task_cnt, st->pin_col_cnt);
+            pub_sf(h, "map.sub", "Quarries · Shrines · Cemeteries · Ruins · Bridges (%d) · Chests (%d)",
+                   st->ow_cnt_task, st->ow_cnt_col);
         } else if (st->map_filter == 5) {
-            pub_sf(h, "map.sub", "Green Heart = Ready Rapport (%d)  ·  Gold Beacon = You", rpins);
+            pub_sf(h, "map.sub", "Tap any Heart (%d Ready Rapport) to Warp to nearest unlocked town", rpins);
         } else {
-            pub_sf(h, "map.sub", "Amber = Delivery (%d) · Blue/Grey = Town/Fort (%d) · Cyan = Tasks (%d) · Heart = Rapport (%d)",
-                   st->pin_del_cnt, st->pin_town_cnt + st->pin_fort_cnt, st->pin_task_cnt, rpins);
+            pub_sf(h, "map.sub", "Tap any icon to inspect & Fast Travel · %d Deliveries · %d Landmarks · %d Rapport",
+                   st->ow_cnt_del, st->ow_cnt_task, rpins);
         }
     }
 }
@@ -2334,19 +2843,22 @@ static void publish_rapport_page(UoState *st, const EdenDsmodHostApi *h) {
     pub_sf(h, "rap.page_txt", "Page %d/%d  ·  %d Pairs", st->rapport_page + 1, pages, n);
 
     for (int r = 0; r < RAPPORT_ROWS; ++r) {
-        char kl[32], kr[32], kia[32], kha[32], kib[32], khb[32];
+        st->rap_row_ft_tid[r] = 0;
+        char kl[32], kr[32], kia[32], kha[32], kib[32], khb[32], kft[32];
         snprintf(kl, sizeof(kl), "rap.r%d.l", r);
         snprintf(kr, sizeof(kr), "rap.r%d.r", r);
         snprintf(kia, sizeof(kia), "rap.r%d.img_a", r);
         snprintf(kha, sizeof(kha), "rap.r%d.has_a", r);
         snprintf(kib, sizeof(kib), "rap.r%d.img_b", r);
         snprintf(khb, sizeof(khb), "rap.r%d.has_b", r);
+        snprintf(kft, sizeof(kft), "rap.r%d.can_ft", r);
         int idx = st->rapport_page * RAPPORT_ROWS + r;
         if (idx >= n) {
             pub_portrait(st, h, kia, kha, 0, 0);
             pub_portrait(st, h, kib, khb, 0, 0);
             pub_s(h, kl, (r == 0 && n == 0) ? "None yet - fight together or share tavern meals." : "");
             pub_s(h, kr, "");
+            pub_i(h, kft, 0);
             continue;
         }
         const BondPair *b = &st->bonds[list[idx]];
@@ -2356,14 +2868,21 @@ static void publish_rapport_page(UoState *st, const EdenDsmodHostApi *h) {
         const char *nb = st->chars[b->idx_b].name;
         pub_sf(h, kl, "%s + %s  ·  Lv %u (%u pts)", na, nb, (unsigned)b->lv, (unsigned)b->pts);
 
+        int ft_tid = 0;
+        if (b->ready_conv > 0 && b->has_conv_pos && !st->in_stage) {
+            ft_tid = find_nearest_ft_tid(st, b->conv_x, b->conv_y, 0);
+        }
+        st->rap_row_ft_tid[r] = ft_tid;
+        pub_i(h, kft, ft_tid > 0 ? 1 : 0);
+
         if (b->ready_conv > 0) {
             if (b->has_conv_pos && st->has_pos && (!st->hide_spoilers || st->show_rapport_locs)) {
                 float dx = b->conv_x - st->pos_x;
                 float dy = b->conv_y - st->pos_y;
                 int dist = (int)(sqrtf(dx * dx + dy * dy) / 10.0f);
-                pub_sf(h, kr, "Watch Conv %u (%s %dm)", (unsigned)b->ready_conv, compass_dir(dx, dy), dist);
+                pub_sf(h, kr, "Conv %u (%s %dm)", (unsigned)b->ready_conv, compass_dir(dx, dy), dist);
             } else {
-                pub_sf(h, kr, "Watch Conv %u on Map", (unsigned)b->ready_conv);
+                pub_sf(h, kr, "Watch Conv %u", (unsigned)b->ready_conv);
             }
         } else if (b->pts_to_next > 0) {
             const char *how = (b->pts_to_next <= 60) ? "1 Tavern Meal"
@@ -2401,7 +2920,13 @@ static void publish_quests_page(UoState *st, const EdenDsmodHostApi *h) {
     } else {
         pub_s(h, "q.pinned", "Pinned Quest: None  ·  Tap any active quest below to pin in-game");
     }
-    for (int r = 0; r < QUEST_ROWS; ++r) st->q_row_qid[r] = 0;
+    for (int r = 0; r < QUEST_ROWS; ++r) {
+        st->q_row_qid[r] = 0;
+        st->q_row_ft_tid[r] = 0;
+        char kft[24];
+        snprintf(kft, sizeof(kft), "q.r%d.can_ft", r);
+        pub_i(h, kft, 0);
+    }
 
     if (st->quest_filter == 2) {
         pub_s(h, "q.page_txt", "Regional Progress");
@@ -2493,7 +3018,18 @@ static void publish_quests_page(UoState *st, const EdenDsmodHostApi *h) {
             continue;
         }
         int qid = list[idx];
-        if (want == 2) st->q_row_qid[r] = qid;
+        if (want == 2) {
+            st->q_row_qid[r] = qid;
+            if (!st->in_stage && st->quest_has_pos[qid]) {
+                int ft_tid = find_nearest_ft_tid(st, st->quest_wx[qid], st->quest_wy[qid], 0);
+                if (ft_tid > 0) {
+                    st->q_row_ft_tid[r] = ft_tid;
+                    char kft[24];
+                    snprintf(kft, sizeof(kft), "q.r%d.can_ft", r);
+                    pub_i(h, kft, 1);
+                }
+            }
+        }
         const QuestDef *qd = &st->quests[qid];
         char hname[64];
         uo_quest_title(st, qid, hname, sizeof(hname));
@@ -3038,7 +3574,9 @@ static void uo_sample(void *inst, const EdenDsmodHostApi *h) {
                         if (is_hq) add_mappin_r(st->bat_hq_e, &st->bat_hq_e_cnt, MAX_BAT_HQ, ox, oy, 20.0f);
                         else add_mappin_r(st->bat_base_e, &st->bat_base_e_cnt, MAX_BAT_BASE, ox, oy, 25.0f);
                     } else {
-                        add_mappin_r(st->bat_struct, &st->bat_struct_cnt, MAX_BAT_STRUCT, ox, oy, 25.0f);
+                        uint32_t gsub = ru32(h, obj + 0x928u);
+                        uint8_t sk = (gsub == 1u) ? 1u : ((gsub == 3u) ? 2u : 0u);
+                        add_mappin_sub(st->bat_struct, &st->bat_struct_cnt, MAX_BAT_STRUCT, ox, oy, 25.0f, sk);
                     }
                 } else if (kind == 3u) {
                     /* Stage Collectibles / Items / Treasure Chests */
@@ -3050,9 +3588,26 @@ static void uo_sample(void *inst, const EdenDsmodHostApi *h) {
                     /* Barricades / Gimmicks / Obstacles / Traps */
                     uint32_t gsub = ru32(h, obj + 0x928u);
                     if (gsub != 2u) {
-                        add_mappin_r(st->bat_struct, &st->bat_struct_cnt, MAX_BAT_STRUCT, ox, oy, 25.0f);
+                        add_mappin_sub(st->bat_struct, &st->bat_struct_cnt, MAX_BAT_STRUCT, ox, oy, 25.0f, 3u);
                     }
                 }
+            }
+
+            /* Flag only the single closest enemy squad guarding each Enemy Command Post as Stage Boss */
+            for (int i = 0; i < st->stage_enemy_count; ++i) st->stage_enemies[i].is_boss = 0u;
+            for (int hq = 0; hq < st->bat_hq_e_cnt; ++hq) {
+                int best_i = -1;
+                float best_d2 = 360.0f * 360.0f;
+                for (int i = 0; i < st->stage_enemy_count; ++i) {
+                    float dx = st->stage_enemies[i].x - st->bat_hq_e[hq].x;
+                    float dy = st->stage_enemies[i].y - st->bat_hq_e[hq].y;
+                    float d2 = dx * dx + dy * dy;
+                    if (d2 < best_d2) {
+                        best_d2 = d2;
+                        best_i = i;
+                    }
+                }
+                if (best_i >= 0) st->stage_enemies[best_i].is_boss = 1u;
             }
         }
     } else {
@@ -3079,6 +3634,18 @@ static void uo_sample(void *inst, const EdenDsmodHostApi *h) {
         }
         st->pending_pin_write = 0;
     }
+
+    /* Execute any queued Overworld Fast Travel warp (verified 0x205ff0 state write) */
+    if (st->pending_ft_write && h->write_memory) {
+        if (!st->in_stage && fmgr) {
+            if (perform_fast_travel(st, h, fmgr, (int)st->pending_ft_tid)) {
+                force_heavy = 1;
+            }
+        }
+        st->pending_ft_write = 0;
+        st->pending_ft_tid = 0;
+    }
+    if (st->ft_toast_ticks > 0) st->ft_toast_ticks--;
 
     /* Heavy table scan throttled to 4 Hz (every 15 ticks) */
     uint64_t tick = h->get_tick ? h->get_tick(h->userdata) : (st->last_heavy_tick + 15);
@@ -3237,19 +3804,224 @@ static void uo_ext_configure(void *inst, const EdenDsmodHostExtensions *ext) {
     (void)ext;
 }
 
+/* ---------- Thread-safe RomFS Asset Cache (HD Map + 34 Real In-Game Map Icons) ---------- */
+typedef struct UoIconSpec {
+    const char *name;
+    uint8_t sheet_id;
+    uint16_t rx, ry, rw, rh;
+    uint32_t tint_rgb;
+    uint32_t badge_rgb;
+} UoIconSpec;
+
+typedef struct UoSheetSpec {
+    const char *fname;
+    int tex_idx;
+} UoSheetSpec;
+
+enum {
+    UO_SHEET_FIELD_1 = 0,
+    UO_SHEET_FIELD_2 = 1,
+    UO_SHEET_FIELD_5 = 2,
+    UO_SHEET_FIELD_14 = 3,
+    UO_SHEET_IFACE_0 = 4,
+    UO_SHEET_IFACE_5 = 5,
+    UO_SHEET_IFACE_17 = 6,
+    UO_SHEET_BAT_0 = 7,
+    UO_SHEET_BAT_1 = 8,
+    UO_SHEET_COUNT = 9,
+};
+
+static const UoSheetSpec UO_ICON_SHEETS[UO_SHEET_COUNT] = {
+    {"Interface_Field.ftx",     1},  /* 0: Treasure Chest */
+    {"Interface_Field.ftx",     2},  /* 1: Pink Rapport Heart */
+    {"Interface_Field.ftx",     5},  /* 2: Gold Town/City/Fort/Quarry/Smith/BlackMkt/Quests */
+    {"Interface_Field.ftx",    14},  /* 3: Alain's Blue-Gem Compass Dagger */
+    {"Interface.ftx",           0},  /* 4: Coliseum/Harbor Anchor/Crossed Swords/Gold Star */
+    {"Interface.ftx",           5},  /* 5: Battle HQ/Squads/Boss/Shield */
+    {"Interface.ftx",          17},  /* 6: Cathedral/Gate/Sanctuary/Ruins/Cemetery/Bridge/Camp/etc */
+    {"Interface_Battle_00.ftx", 0},  /* 7: Watchtower Crossbow */
+    {"Interface_Battle_00.ftx", 1},  /* 8: Siege Catapult */
+};
+
+static const UoIconSpec UO_ICON_SPECS[] = {
+    /* Overworld Settlements & Hubs */
+    {"town",           UO_SHEET_FIELD_5,  111,  329,  77,  82, 0x000000u, 0x000000u},
+    {"town_del",       UO_SHEET_FIELD_5,  111,  329,  77,  82, 0x000000u, 0xFFAA28u},
+    {"city",           UO_SHEET_FIELD_5,  784,  289,  81,  85, 0x000000u, 0x000000u},
+    {"city_del",       UO_SHEET_FIELD_5,  784,  289,  81,  85, 0x000000u, 0xFFAA28u},
+    {"harbor",         UO_SHEET_IFACE_0, 1609,  979, 106, 126, 0x000000u, 0x000000u},
+    {"harbor_del",     UO_SHEET_IFACE_0, 1609,  979, 106, 126, 0x000000u, 0xFFAA28u},
+    {"fort",           UO_SHEET_FIELD_5,  784,  384,  57,  82, 0x000000u, 0x000000u},
+    {"coliseum",       UO_SHEET_IFACE_0,    4, 1210, 136, 135, 0x000000u, 0x000000u},
+    {"cathedral",      UO_SHEET_IFACE_17, 636,    1,  24,  18, 0xFFE28Au, 0x000000u},
+    /* Overworld Landmarks & Services (all previously missing/merged icons!) */
+    {"ruins",          UO_SHEET_IFACE_17, 588,  360,  28,  27, 0xC8BFA8u, 0x000000u},
+    {"quarry",         UO_SHEET_FIELD_5,  884,  146,  78,  88, 0x000000u, 0x000000u},
+    {"gate",           UO_SHEET_IFACE_17, 515,    4,  29,  32, 0xE6B87Au, 0x000000u},
+    {"checkpoint",     UO_SHEET_IFACE_17, 470,  107,  36,  31, 0xF0A854u, 0x000000u},
+    {"bridge",         UO_SHEET_IFACE_17, 499,  407,  27,  31, 0xE4C684u, 0x000000u},
+    {"sanctuary",      UO_SHEET_IFACE_17, 470,   63,  33,  36, 0x7AE8A8u, 0x000000u},
+    {"carving",        UO_SHEET_IFACE_17, 450,  240,  36,  35, 0x70D8FFu, 0x000000u},
+    {"monument",       UO_SHEET_IFACE_17, 636,    1,  24,  18, 0x8CE8FFu, 0x000000u},
+    {"smith",          UO_SHEET_FIELD_5,  495,  283,  82,  68, 0x000000u, 0x000000u},
+    {"blackmkt",       UO_SHEET_FIELD_5,  392,  283,  92, 101, 0x000000u, 0x000000u},
+    {"stonecircle",    UO_SHEET_IFACE_17, 450,  240,  36,  35, 0xC694FFu, 0x000000u},
+    {"cemetery",       UO_SHEET_IFACE_17, 619,  335,  19,  18, 0xC4CCE8u, 0x000000u},
+    /* Overworld Quests, Rapport, Collectibles & Player */
+    {"quest",          UO_SHEET_IFACE_0,  271, 1148, 121, 124, 0x000000u, 0x000000u},
+    {"quest_npc",      UO_SHEET_FIELD_5,  246,  318,  37,  53, 0x000000u, 0x000000u},
+    {"pinned_quest",   UO_SHEET_IFACE_0,  471, 1348,  59,  52, 0x000000u, 0x000000u},
+    {"rapport",        UO_SHEET_FIELD_2,  105,  129,  36,  31, 0x000000u, 0x000000u},
+    {"collect",        UO_SHEET_FIELD_1,    2,    2,  39,  37, 0x000000u, 0x000000u},
+    {"player",         UO_SHEET_FIELD_14, 169,    4,  88, 141, 0x000000u, 0x000000u},
+    /* Stage Battle Icons */
+    {"bat_hq_ally",    UO_SHEET_IFACE_5,  708,  514,  38,  64, 0x000000u, 0x000000u},
+    {"bat_hq_enemy",   UO_SHEET_IFACE_5,  702,  450,  43,  37, 0x000000u, 0x000000u},
+    {"bat_base_ally",  UO_SHEET_IFACE_5,  342,  576,  39,  40, 0x000000u, 0x000000u},
+    {"bat_base_enemy", UO_SHEET_IFACE_17, 584,  282,  25,  27, 0xFF6666u, 0x000000u},
+    {"bat_watchtower", UO_SHEET_BAT_0,    103,  142,  35,  44, 0x000000u, 0x000000u},
+    {"bat_catapult",   UO_SHEET_BAT_1,      3,    1,  45,  38, 0x000000u, 0x000000u},
+    {"bat_camp",       UO_SHEET_IFACE_17, 499,  332,  29,  38, 0xFFB058u, 0x000000u},
+    {"bat_ally",       UO_SHEET_IFACE_5,   62,  568,  52,  48, 0x000000u, 0x000000u},
+    {"bat_enemy",      UO_SHEET_IFACE_5,    4,  620,  36,  44, 0x000000u, 0x000000u},
+    {"bat_boss",       UO_SHEET_IFACE_5,  744,  576,  42,  34, 0x000000u, 0x000000u},
+};
+
+#define UO_ICON_COUNT ((int)(sizeof(UO_ICON_SPECS) / sizeof(UO_ICON_SPECS[0])))
+#define UO_ICON_SIZE  64u
+
+static volatile int g_asset_lock = 0;
+static uint8_t *g_minimap_rgba = 0;
+static uint32_t g_minimap_w = 0, g_minimap_h = 0;
+static uint8_t *g_icon_rgba[UO_ICON_COUNT];
+static uint8_t g_sheet_done[UO_SHEET_COUNT];
+
+static void uo_asset_lock(void) {
+    while (__sync_lock_test_and_set(&g_asset_lock, 1)) {
+        /* spin briefly */
+    }
+}
+static void uo_asset_unlock(void) {
+    __sync_lock_release(&g_asset_lock);
+}
+
+static int uo_ensure_minimap_cached(const EdenDsmodHostApi *host) {
+    if (g_minimap_rgba && g_minimap_w > 0 && g_minimap_h > 0) return 1;
+    uint32_t w = 0, ht = 0;
+    uint8_t *rgba = 0;
+    if (!uo_load_cpk_ftx_rgba(host, "Unicorn.CPK", "GUI", "Minimap_BG.ftx", &w, &ht, &rgba)) return 0;
+    g_minimap_rgba = rgba;
+    g_minimap_w = w;
+    g_minimap_h = ht;
+    return 1;
+}
+
+static int uo_find_icon_idx(const char *name) {
+    for (int i = 0; i < UO_ICON_COUNT; ++i) {
+        if (strcmp(UO_ICON_SPECS[i].name, name) == 0) return i;
+    }
+    return -1;
+}
+
 static EdenDsmodBool uo_load_image(void *inst, const EdenDsmodHostApi *host, const char *key,
                                    void *receiver, EdenDsmodImageSink sink) {
     (void)inst;
     if (!host || !key || !sink) return 0;
     const char *sub = (strncmp(key, "module:", 7) == 0) ? (key + 7) : key;
-    if (strcmp(sub, "uo/minimap_bg") == 0) {
-        uint32_t w = 0, ht = 0;
-        uint8_t *rgba = 0;
-        if (uo_load_cpk_ftx_rgba(host, "Unicorn.CPK", "GUI", "Minimap_BG.ftx", &w, &ht, &rgba)) {
-            sink(receiver, w, ht, rgba, (size_t)w * ht * 4u);
-            free(rgba);
+
+    if (strcmp(sub, "uo/minimap_bg") == 0 || strcmp(sub, "uo/ow_map_hd") == 0) {
+        int want_hd = (strcmp(sub, "uo/ow_map_hd") == 0);
+        uint32_t sw = 0, sh = 0;
+        uint8_t *copy = 0;
+        uo_asset_lock();
+        if (uo_ensure_minimap_cached(host)) {
+            sw = g_minimap_w;
+            sh = g_minimap_h;
+            if (!want_hd) {
+                copy = (uint8_t *)malloc((size_t)sw * sh * 4u);
+                if (copy) memcpy(copy, g_minimap_rgba, (size_t)sw * sh * 4u);
+            } else {
+                copy = uo_crop_upscale_sharpen_rgba(g_minimap_rgba, sw, sh,
+                                                    0.0f, 0.0f, (float)sw, (float)sh,
+                                                    2560u, 1440u, 0.65f, 0);
+                sw = 2560u;
+                sh = 1440u;
+            }
+        }
+        uo_asset_unlock();
+        if (copy) {
+            sink(receiver, sw, sh, copy, (size_t)sw * sh * 4u);
+            free(copy);
             return 1;
         }
+        return 0;
+    } else if (strncmp(sub, "uo/bat_bg/", 10) == 0) {
+        int bx0 = 0, by0 = 0, bx1 = 0, by1 = 0;
+        if (sscanf(sub + 10, "%d_%d_%d_%d", &bx0, &by0, &bx1, &by1) != 4) return 0;
+        if (bx0 < 0) bx0 = 0;
+        if (by0 < 0) by0 = 0;
+        if (bx1 > 1920) bx1 = 1920;
+        if (by1 > 1080) by1 = 1080;
+        if (bx1 <= bx0 + 8 || by1 <= by0 + 8) return 0;
+
+        /* Map Y is flipped (top edge = 1080, bottom edge = 0) -> top-down image Y */
+        float img_y0 = 1080.0f - (float)by1;
+        float img_y1 = 1080.0f - (float)by0;
+        uint8_t *tile = 0;
+        uo_asset_lock();
+        if (uo_ensure_minimap_cached(host)) {
+            float sx0 = (float)bx0 * ((float)g_minimap_w / 1920.0f);
+            float sx1 = (float)bx1 * ((float)g_minimap_w / 1920.0f);
+            float sy0 = img_y0 * ((float)g_minimap_h / 1080.0f);
+            float sy1 = img_y1 * ((float)g_minimap_h / 1080.0f);
+            tile = uo_crop_upscale_sharpen_rgba(g_minimap_rgba, g_minimap_w, g_minimap_h,
+                                                sx0, sy0, sx1, sy1,
+                                                1000u, 600u, 0.85f, 1);
+        }
+        uo_asset_unlock();
+        if (tile) {
+            sink(receiver, 1000u, 600u, tile, (size_t)1000u * 600u * 4u);
+            free(tile);
+            return 1;
+        }
+        return 0;
+    } else if (strncmp(sub, "uo/icon/", 8) == 0) {
+        int idx = uo_find_icon_idx(sub + 8);
+        if (idx < 0) return 0;
+        uint8_t *out = 0;
+        uo_asset_lock();
+        uint8_t sid = UO_ICON_SPECS[idx].sheet_id;
+        if (!g_sheet_done[sid]) {
+            g_sheet_done[sid] = 1u;
+            uint32_t sw = 0, sh = 0;
+            uint8_t *sheet = 0;
+            if (uo_load_cpk_ftx_tex_rgba(host, "Unicorn.CPK", "GUI",
+                                         UO_ICON_SHEETS[sid].fname, UO_ICON_SHEETS[sid].tex_idx,
+                                         &sw, &sh, &sheet)) {
+                /* Pre-crop every icon belonging to this sheet, then free the big sheet immediately */
+                for (int k = 0; k < UO_ICON_COUNT; ++k) {
+                    if (UO_ICON_SPECS[k].sheet_id != sid || g_icon_rgba[k]) continue;
+                    g_icon_rgba[k] = uo_crop_icon_square_rgba(
+                        sheet, sw, sh,
+                        UO_ICON_SPECS[k].rx, UO_ICON_SPECS[k].ry,
+                        UO_ICON_SPECS[k].rw, UO_ICON_SPECS[k].rh,
+                        UO_ICON_SIZE, UO_ICON_SPECS[k].tint_rgb, UO_ICON_SPECS[k].badge_rgb);
+                }
+                free(sheet);
+            }
+        }
+        if (g_icon_rgba[idx]) {
+            size_t bsz = (size_t)UO_ICON_SIZE * UO_ICON_SIZE * 4u;
+            out = (uint8_t *)malloc(bsz);
+            if (out) memcpy(out, g_icon_rgba[idx], bsz);
+        }
+        uo_asset_unlock();
+        if (out) {
+            sink(receiver, UO_ICON_SIZE, UO_ICON_SIZE, out, (size_t)UO_ICON_SIZE * UO_ICON_SIZE * 4u);
+            free(out);
+            return 1;
+        }
+        return 0;
     } else if (strncmp(sub, "uo/portrait/", 12) == 0) {
         uint32_t w = 0, ht = 0;
         uint8_t *rgba = 0;
@@ -3311,7 +4083,11 @@ static EdenDsmodBool uo_on_action(void *inst, const char *action, int64_t arg) {
         }
         return 0;
     } else if (strcmp(action, "map_filter") == 0) {
-        if (arg >= 0 && arg <= 5) { st->map_filter = (int)arg; return 1; }
+        if (arg >= 0 && arg <= 5) {
+            st->map_filter = (int)arg;
+            st->sel_pin_active = 0;
+            return 1;
+        }
     } else if (strcmp(action, "map_zoom") == 0) {
         int nz = st->map_zoom + (int)arg;
         if (nz < 0) nz = 0;
@@ -3321,6 +4097,64 @@ static EdenDsmodBool uo_on_action(void *inst, const char *action, int64_t arg) {
             st->map_zoom_gen++;
         }
         return 1;
+    } else if (strcmp(action, "map_pin_tap") == 0) {
+        if (arg >= 0 && arg < st->vis_pin_cnt) {
+            const OwPin *tapped = &st->vis_pins[(int)arg];
+            if (st->sel_pin_active && ow_pin_same(tapped, &st->sel_pin)) {
+                st->sel_pin_active = 0;
+            } else {
+                st->sel_pin = *tapped;
+                st->sel_pin_active = 1;
+            }
+            return 1;
+        }
+        return 0;
+    } else if (strcmp(action, "map_bg_tap") == 0 || strcmp(action, "map_sel_close") == 0) {
+        st->sel_pin_active = 0;
+        return 1;
+    } else if (strcmp(action, "map_sel_ft") == 0) {
+        if (!st->sel_pin_active || st->in_stage) return 0;
+        int target_tid = 0;
+        if (st->sel_pin.kind == OWPIN_FACILITY && st->sel_pin.can_ft && st->sel_pin.tid > 0) {
+            target_tid = st->sel_pin.tid;
+        } else if (st->sel_pin.kind != OWPIN_FACILITY || !is_ft_fac_type(st->sel_pin.fac_type)) {
+            target_tid = find_nearest_ft_tid(st, st->sel_pin.wx, st->sel_pin.wy, 0);
+        }
+        if (target_tid > 0) {
+            st->pending_ft_tid = (int16_t)target_tid;
+            st->pending_ft_write = 1;
+            return 1;
+        }
+        return 0;
+    } else if (strcmp(action, "map_sel_pin_q") == 0) {
+        if (!st->sel_pin_active) return 0;
+        if ((st->sel_pin.kind == OWPIN_QUEST || st->sel_pin.kind == OWPIN_PINNED_QUEST) &&
+            st->sel_pin.qid > 0 && st->sel_pin.qid < MAX_QUESTS) {
+            st->pending_pin_qid = (st->sel_pin.qid == st->pinned_quest_id) ? -1 : st->sel_pin.qid;
+            st->pending_pin_write = 1;
+            return 1;
+        }
+        return 0;
+    } else if (strcmp(action, "quest_ft") == 0) {
+        if (!st->in_stage && st->quest_filter == 0 && arg >= 0 && arg < QUEST_ROWS) {
+            int tid = st->q_row_ft_tid[(int)arg];
+            if (tid > 0) {
+                st->pending_ft_tid = (int16_t)tid;
+                st->pending_ft_write = 1;
+                return 1;
+            }
+        }
+        return 0;
+    } else if (strcmp(action, "rapport_ft") == 0) {
+        if (!st->in_stage && arg >= 0 && arg < RAPPORT_ROWS) {
+            int tid = st->rap_row_ft_tid[(int)arg];
+            if (tid > 0) {
+                st->pending_ft_tid = (int16_t)tid;
+                st->pending_ft_write = 1;
+                return 1;
+            }
+        }
+        return 0;
     } else if (strcmp(action, "guide_tab") == 0) {
         if (arg >= 0 && arg <= 3) { st->guide_tab = (int)arg; return 1; }
     } else if (strcmp(action, "battle_page") == 0) {

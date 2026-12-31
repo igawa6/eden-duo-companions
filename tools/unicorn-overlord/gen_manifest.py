@@ -252,8 +252,9 @@ def build_overview_page():
     return {"id": "overview", "background": BG_MAIN, "widgets": w}
 
 
-def map_overworld_widget(wid: str, x: int, y: int, mw: int, mh: int, need_bind: str = "not_in_stage"):
-    return {
+def map_overworld_widget(wid: str, x: int, y: int, mw: int, mh: int,
+                         need_bind: str = "not_in_stage", interactive: bool = False):
+    w = {
         "type": "map",
         "id": wid,
         "rect": [x, y, mw, mh],
@@ -274,11 +275,18 @@ def map_overworld_widget(wid: str, x: int, y: int, mw: int, mh: int, need_bind: 
         "groups": {"_zoom": {"show_bind": "map.zoom_gen"}},
         "marker_x_bind": "map.px",
         "marker_y_bind": "map.py",
-        "marker_src": "file:pin_player.png",
-        "marker_size": [48, 48],
+        "marker_src": "module:uo/icon/player",
+        "marker_size": [44, 44],
         "marker_anchor": [0.5, 0.5],
         "need_bind": need_bind,
     }
+    if interactive:
+        w["on_marker_tap"] = "map_pin_tap"
+        w["marker_tap_groups"] = ["ow_pins"]
+        w["marker_hit_px"] = 44
+        w["on_map_tap"] = "map_bg_tap"
+        w["empty_tap_deselects"] = False
+    return w
 
 
 def map_battle_widget(wid: str, x: int, y: int, mw: int, mh: int, need_bind: str = "in_stage"):
@@ -290,14 +298,10 @@ def map_battle_widget(wid: str, x: int, y: int, mw: int, mh: int, need_bind: str
         "area_label": False,
         "bg": "#FF182226",
         "color": COL_GOLD_D,
+        "image_bind": "map.bat_img",
         "pan_zoom": True,
-        "min_zoom": 0.65,
-        "max_zoom": 18.0,
-        "view_rect_x0_bind": "map.bx0",
-        "view_rect_y0_bind": "map.by0",
-        "view_rect_x1_bind": "map.bx1",
-        "view_rect_y1_bind": "map.by1",
-        "view_rect_pad": 18,
+        "min_zoom": 0.85,
+        "max_zoom": 5.0,
         "need_bind": need_bind,
     }
 
@@ -335,8 +339,23 @@ def build_map_page():
 
         # Map viewport frame (y = 256..978)
         rect(16, 254, 1208, 724, bg=BG_EMPTY, color=COL_GOLD_D, frame=2),
-        map_overworld_widget("map_ow_full", 18, 256, 1204, 720),
+        map_overworld_widget("map_ow_full", 18, 256, 1204, 720, interactive=True),
         map_battle_widget("map_bat_full", 18, 256, 1204, 720),
+
+        # Selected Pin Detail Card (bottom overlay when an Overworld pin is tapped)
+        rect(28, 838, 1184, 128, bg="#F0141B29", color=COL_GOLD, frame=3, need_bind="map.sel_show", hide_bind="in_stage"),
+        rect(42, 858, 88, 88, bg=BG_EMPTY, color=COL_GOLD_D, frame=2, need_bind="map.sel_show", hide_bind="in_stage"),
+        image(48, 864, 76, 76, src_bind="map.sel_ic", need_bind="map.sel_show", hide_bind="in_stage"),
+        label(146, 856, 614, 38, bind_text="map.sel_title", scale=5, color=COL_GOLD, min_scale=3, need_bind="map.sel_show", hide_bind="in_stage"),
+        label(146, 902, 614, 46, bind_text="map.sel_sub", scale=4, color=COL_TEXT, min_scale=3, wrap=True, max_lines=2, fit=False, need_bind="map.sel_show", hide_bind="in_stage"),
+        # Pin Quest button (shown when tapped pin is an Active Quest)
+        btn(772, 860, 152, 84, "", "map_sel_pin_q", bg=BG_BTN, color=COL_AMBER, scale=4, border=2, need_bind="map.sel_can_pin", hide_bind="in_stage"),
+        label(776, 860, 144, 84, bind_text="map.sel_pin_lbl", scale=4, color=COL_AMBER, align="center", min_scale=3, center_h=True, need_bind="map.sel_can_pin", hide_bind="in_stage"),
+        # Fast Travel / Warp Near button (shown when target or nearest unlocked town is valid)
+        btn(934, 860, 196, 84, "", "map_sel_ft", bg="#FF1B3A2A", color=COL_GREEN, scale=4, border=2, need_bind="map.sel_can_ft", hide_bind="in_stage"),
+        label(938, 860, 188, 84, bind_text="map.sel_ft_lbl", scale=4, color=COL_GREEN, align="center", min_scale=3, center_h=True, need_bind="map.sel_can_ft", hide_bind="in_stage"),
+        # Close button
+        btn(1140, 860, 60, 84, "X", "map_sel_close", bg=BG_BTN, color=COL_MUTED, scale=5, border=2, need_bind="map.sel_show", hide_bind="in_stage"),
     ]
     w += tabbar_widgets("map")
     return {"id": "map", "background": BG_MAIN, "widgets": w}
@@ -581,15 +600,16 @@ def build_rapport_page():
         label(916, 196, 288, 52, bind_text="rap.page_txt", scale=4, color=COL_BLUE, align="right", min_scale=3, center_h=True),
     ]
 
-    # 6 Roomy Bond Rows with Dual Character Portraits (y = 258..738)
+    # 6 Roomy Bond Rows with Dual Character Portraits + Warp to Ready Conv (y = 258..738)
     for r in range(6):
         y = 258 + r * 80
         w += [
-            rect(18, y, 1204, 72, bg=BG_SLOT, color=COL_BORDER, frame=1),
+            rect(18, y, 1044, 72, bg=BG_SLOT, color=COL_BORDER, frame=1),
             *portrait_box(26, y + 7, 58, f"rap.r{r}.img_a", f"rap.r{r}.has_a", border=COL_GREEN),
             *portrait_box(90, y + 7, 58, f"rap.r{r}.img_b", f"rap.r{r}.has_b", border=COL_GREEN),
-            label(162, y, 554, 72, bind_text=f"rap.r{r}.l", scale=5, color=COL_TEXT, min_scale=3, center_h=True),
-            label(726, y, 478, 72, bind_text=f"rap.r{r}.r", scale=5, color=COL_GREEN, align="right", min_scale=3, center_h=True),
+            label(162, y, 520, 72, bind_text=f"rap.r{r}.l", scale=5, color=COL_TEXT, min_scale=3, center_h=True),
+            label(692, y, 356, 72, bind_text=f"rap.r{r}.r", scale=4, color=COL_GREEN, align="right", min_scale=3, center_h=True),
+            btn(1072, y, 150, 72, "Warp", f"rap_ft_{r}", bg="#FF1B3A2A", color=COL_GREEN, scale=4, border=2, need_bind=f"rap.r{r}.can_ft"),
         ]
 
     # Rapport Tip Card + Paging (y = 750..978)
@@ -626,13 +646,14 @@ def build_quests_page():
         btn(1074, 196, 148, 82, "Unpin", "q_unpin", bg=BG_BTN, color=COL_AMBER, scale=4, border=2),
     ]
 
-    # 6 Roomy Tap-to-Pin Quest Rows (y = 290..830)
+    # 6 Roomy Tap-to-Pin Quest Rows + Warp Nearby Button (y = 290..830)
     for r in range(6):
         y = 290 + r * 92
         w += [
-            btn(18, y, 1204, 82, "", f"q_pin_{r}", bg=BG_SLOT, color=COL_TEXT, scale=4, border=1),
-            label(36, y, 740, 82, bind_text=f"q.r{r}.l", scale=5, color=COL_TEXT, min_scale=3, center_h=True),
-            label(786, y, 418, 82, bind_text=f"q.r{r}.r", scale=4, color=COL_AMBER, align="right", min_scale=3, center_h=True),
+            btn(18, y, 1044, 82, "", f"q_pin_{r}", bg=BG_SLOT, color=COL_TEXT, scale=4, border=1),
+            label(36, y, 660, 82, bind_text=f"q.r{r}.l", scale=5, color=COL_TEXT, min_scale=3, center_h=True),
+            label(706, y, 342, 82, bind_text=f"q.r{r}.r", scale=4, color=COL_AMBER, align="right", min_scale=3, center_h=True),
+            btn(1072, y, 150, 82, "Warp", f"q_ft_{r}", bg="#FF1B3A2A", color=COL_GREEN, scale=4, border=2, need_bind=f"q.r{r}.can_ft"),
         ]
 
     # Paging Controls (y = 856..976)
@@ -688,6 +709,11 @@ def build_manifest():
         "map_reset_bat":  {"kind": "view_reset", "view": "map_bat_full"},
         "map_zoom_out":   {"kind": "module", "action": "map_zoom", "argument": -1},
         "map_zoom_in":    {"kind": "module", "action": "map_zoom", "argument": 1},
+        "map_pin_tap":    {"kind": "module", "action": "map_pin_tap", "argument": "$payload"},
+        "map_bg_tap":     {"kind": "module", "action": "map_bg_tap", "argument": 0},
+        "map_sel_close":  {"kind": "module", "action": "map_sel_close", "argument": 0},
+        "map_sel_ft":     {"kind": "module", "action": "map_sel_ft", "argument": 0},
+        "map_sel_pin_q":  {"kind": "module", "action": "map_sel_pin_q", "argument": 0},
 
         "battle_prev":    {"kind": "module", "action": "battle_page", "argument": -1},
         "battle_next":    {"kind": "module", "action": "battle_page", "argument": 1},
@@ -734,6 +760,8 @@ def build_manifest():
     for r in range(6):
         actions[f"ally_sel_{r}"] = {"kind": "module", "action": "ally_select", "argument": r}
         actions[f"q_pin_{r}"] = {"kind": "module", "action": "quest_pin", "argument": r}
+        actions[f"q_ft_{r}"] = {"kind": "module", "action": "quest_ft", "argument": r}
+        actions[f"rap_ft_{r}"] = {"kind": "module", "action": "rapport_ft", "argument": r}
 
     return {
         "version": 1,
@@ -747,98 +775,24 @@ def build_manifest():
         "map": {
             "areas": {
                 "overworld": {
-                    "image": "module:uo/minimap_bg",
+                    "image": "module:uo/ow_map_hd",
                     "min": [0, 0],
                     "max": [1920, 1080],
                     "clamp_view": True,
                     "labels": [],
                     "dynamic_markers": [
                         {
-                            "group": "forts",
-                            "count": 32,
-                            "x": "map.fort{i}.x",
-                            "y": "map.fort{i}.y",
-                            "kind": "map.fort{i}.show",
+                            "group": "ow_pins",
+                            "count": 112,
+                            "x": "map.p{i}.x",
+                            "y": "map.p{i}.y",
+                            "kind": "map.p{i}.show",
                             "hide_when_kind": 0,
-                            "icon_src_bind": "map.pin_fort",
-                            "size": 26,
-                            "anchor": [0.5, 0.5],
-                        },
-                        {
-                            "group": "towns",
-                            "count": 48,
-                            "x": "map.town{i}.x",
-                            "y": "map.town{i}.y",
-                            "kind": "map.town{i}.show",
-                            "hide_when_kind": 0,
-                            "icon_src_bind": "map.pin_town",
-                            "size": 28,
-                            "anchor": [0.5, 0.5],
-                        },
-                        {
-                            "group": "collect",
-                            "count": 32,
-                            "x": "map.col{i}.x",
-                            "y": "map.col{i}.y",
-                            "kind": "map.col{i}.show",
-                            "hide_when_kind": 0,
-                            "icon_src_bind": "map.pin_col",
-                            "size": 24,
-                            "anchor": [0.5, 0.5],
-                        },
-                        {
-                            "group": "tasks",
-                            "count": 32,
-                            "x": "map.task{i}.x",
-                            "y": "map.task{i}.y",
-                            "kind": "map.task{i}.show",
-                            "hide_when_kind": 0,
-                            "icon_src_bind": "map.pin_task",
-                            "size": 30,
-                            "anchor": [0.5, 0.5],
-                        },
-                        {
-                            "group": "deliveries",
-                            "count": 32,
-                            "x": "map.del{i}.x",
-                            "y": "map.del{i}.y",
-                            "kind": "map.del{i}.show",
-                            "hide_when_kind": 0,
-                            "icon_src_bind": "map.pin_del",
-                            "size": 34,
-                            "anchor": [0.5, 0.5],
-                        },
-                        {
-                            "group": "rapport",
-                            "count": 16,
-                            "x": "map.rap{i}.x",
-                            "y": "map.rap{i}.y",
-                            "kind": "map.rap{i}.show",
-                            "hide_when_kind": 0,
-                            "icon_src_bind": "map.pin_rapport",
-                            "size": 32,
-                            "anchor": [0.5, 0.5],
-                        },
-                        {
-                            "group": "quests",
-                            "count": 24,
-                            "x": "map.q{i}.x",
-                            "y": "map.q{i}.y",
-                            "kind": "map.q{i}.show",
-                            "hide_when_kind": 0,
-                            "icon_src_bind": "map.pin_q",
+                            "icon_src_bind": "map.p{i}.ic",
+                            "dim_bind": "map.p{i}.dim",
+                            "frame_color_bind": "map.p{i}.fr",
                             "size": 36,
-                            "anchor": [0.5, 0.5],
-                        },
-                        {
-                            "group": "pinned_quest",
-                            "count": 4,
-                            "x": "map.pq{i}.x",
-                            "y": "map.pq{i}.y",
-                            "kind": "map.pq{i}.show",
-                            "hide_when_kind": 0,
-                            "icon_src_bind": "map.pin_pq",
-                            "size": 44,
+                            "selected_size": 48,
                             "anchor": [0.5, 0.5],
                         },
                     ],
@@ -846,7 +800,7 @@ def build_manifest():
                 "battle": {
                     "image": "module:uo/minimap_bg",
                     "min": [0, 0],
-                    "max": [1920, 1080],
+                    "max": [1000, 600],
                     "clamp_view": True,
                     "dynamic_markers": [
                         {
@@ -856,8 +810,8 @@ def build_manifest():
                             "y": "map.bst{i}.y",
                             "kind": "map.bst{i}.show",
                             "hide_when_kind": 0,
-                            "icon_src_bind": "map.pin_bst",
-                            "size": 24,
+                            "icon_src_bind": "map.bst{i}.ic",
+                            "size": 30,
                             "anchor": [0.5, 0.5],
                         },
                         {
@@ -868,7 +822,7 @@ def build_manifest():
                             "kind": "map.bcol{i}.show",
                             "hide_when_kind": 0,
                             "icon_src_bind": "map.pin_col",
-                            "size": 26,
+                            "size": 28,
                             "anchor": [0.5, 0.5],
                         },
                         {
@@ -879,7 +833,7 @@ def build_manifest():
                             "kind": "map.bbe{i}.show",
                             "hide_when_kind": 0,
                             "icon_src_bind": "map.pin_bbe",
-                            "size": 32,
+                            "size": 36,
                             "anchor": [0.5, 0.5],
                         },
                         {
@@ -890,7 +844,7 @@ def build_manifest():
                             "kind": "map.bba{i}.show",
                             "hide_when_kind": 0,
                             "icon_src_bind": "map.pin_bba",
-                            "size": 32,
+                            "size": 36,
                             "anchor": [0.5, 0.5],
                         },
                         {
@@ -901,7 +855,7 @@ def build_manifest():
                             "kind": "map.bhqe{i}.show",
                             "hide_when_kind": 0,
                             "icon_src_bind": "map.pin_bhqe",
-                            "size": 38,
+                            "size": 44,
                             "anchor": [0.5, 0.5],
                         },
                         {
@@ -912,7 +866,7 @@ def build_manifest():
                             "kind": "map.bhqa{i}.show",
                             "hide_when_kind": 0,
                             "icon_src_bind": "map.pin_bhqa",
-                            "size": 38,
+                            "size": 44,
                             "anchor": [0.5, 0.5],
                         },
                         {
@@ -922,8 +876,8 @@ def build_manifest():
                             "y": "map.eu{i}.y",
                             "kind": "map.eu{i}.show",
                             "hide_when_kind": 0,
-                            "icon_src_bind": "map.pin_enemy",
-                            "size": 24,
+                            "icon_src_bind": "map.eu{i}.ic",
+                            "size": 30,
                             "anchor": [0.5, 0.5],
                             "bar_bind": "map.eu{i}.hp",
                             "bar_max_bind": "map.eu{i}.hp_max",
@@ -939,7 +893,7 @@ def build_manifest():
                             "kind": "map.au{i}.show",
                             "hide_when_kind": 0,
                             "icon_src_bind": "map.pin_ally",
-                            "size": 28,
+                            "size": 32,
                             "anchor": [0.5, 0.5],
                             "bar_bind": "map.au{i}.hp",
                             "bar_max_bind": "map.au{i}.hp_max",

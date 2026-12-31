@@ -13,7 +13,7 @@
  "map": {
   "areas": {
    "overworld": {
-    "image": "module:uo/minimap_bg",
+    "image": "module:uo/ow_map_hd",
     "min": [
      0,
      0
@@ -26,112 +26,17 @@
     "labels": [],
     "dynamic_markers": [
      {
-      "group": "forts",
-      "count": 32,
-      "x": "map.fort{i}.x",
-      "y": "map.fort{i}.y",
-      "kind": "map.fort{i}.show",
+      "group": "ow_pins",
+      "count": 112,
+      "x": "map.p{i}.x",
+      "y": "map.p{i}.y",
+      "kind": "map.p{i}.show",
       "hide_when_kind": 0,
-      "icon_src_bind": "map.pin_fort",
-      "size": 26,
-      "anchor": [
-       0.5,
-       0.5
-      ]
-     },
-     {
-      "group": "towns",
-      "count": 48,
-      "x": "map.town{i}.x",
-      "y": "map.town{i}.y",
-      "kind": "map.town{i}.show",
-      "hide_when_kind": 0,
-      "icon_src_bind": "map.pin_town",
-      "size": 28,
-      "anchor": [
-       0.5,
-       0.5
-      ]
-     },
-     {
-      "group": "collect",
-      "count": 32,
-      "x": "map.col{i}.x",
-      "y": "map.col{i}.y",
-      "kind": "map.col{i}.show",
-      "hide_when_kind": 0,
-      "icon_src_bind": "map.pin_col",
-      "size": 24,
-      "anchor": [
-       0.5,
-       0.5
-      ]
-     },
-     {
-      "group": "tasks",
-      "count": 32,
-      "x": "map.task{i}.x",
-      "y": "map.task{i}.y",
-      "kind": "map.task{i}.show",
-      "hide_when_kind": 0,
-      "icon_src_bind": "map.pin_task",
-      "size": 30,
-      "anchor": [
-       0.5,
-       0.5
-      ]
-     },
-     {
-      "group": "deliveries",
-      "count": 32,
-      "x": "map.del{i}.x",
-      "y": "map.del{i}.y",
-      "kind": "map.del{i}.show",
-      "hide_when_kind": 0,
-      "icon_src_bind": "map.pin_del",
-      "size": 34,
-      "anchor": [
-       0.5,
-       0.5
-      ]
-     },
-     {
-      "group": "rapport",
-      "count": 16,
-      "x": "map.rap{i}.x",
-      "y": "map.rap{i}.y",
-      "kind": "map.rap{i}.show",
-      "hide_when_kind": 0,
-      "icon_src_bind": "map.pin_rapport",
-      "size": 32,
-      "anchor": [
-       0.5,
-       0.5
-      ]
-     },
-     {
-      "group": "quests",
-      "count": 24,
-      "x": "map.q{i}.x",
-      "y": "map.q{i}.y",
-      "kind": "map.q{i}.show",
-      "hide_when_kind": 0,
-      "icon_src_bind": "map.pin_q",
+      "icon_src_bind": "map.p{i}.ic",
+      "dim_bind": "map.p{i}.dim",
+      "frame_color_bind": "map.p{i}.fr",
       "size": 36,
-      "anchor": [
-       0.5,
-       0.5
-      ]
-     },
-     {
-      "group": "pinned_quest",
-      "count": 4,
-      "x": "map.pq{i}.x",
-      "y": "map.pq{i}.y",
-      "kind": "map.pq{i}.show",
-      "hide_when_kind": 0,
-      "icon_src_bind": "map.pin_pq",
-      "size": 44,
+      "selected_size": 48,
       "anchor": [
        0.5,
        0.5
@@ -146,8 +51,8 @@
      0
     ],
     "max": [
-     1920,
-     1080
+     1000,
+     600
     ],
     "clamp_view": true,
     "dynamic_markers": [
@@ -158,8 +63,8 @@
       "y": "map.bst{i}.y",
       "kind": "map.bst{i}.show",
       "hide_when_kind": 0,
-      "icon_src_bind": "map.pin_bst",
-      "size": 24,
+      "icon_src_bind": "map.bst{i}.ic",
+      "size": 30,
       "anchor": [
        0.5,
        0.5
@@ -173,7 +78,7 @@
       "kind": "map.bcol{i}.show",
       "hide_when_kind": 0,
       "icon_src_bind": "map.pin_col",
-      "size": 26,
+      "size": 28,
       "anchor": [
        0.5,
        0.5
@@ -187,7 +92,7 @@
       "kind": "map.bbe{i}.show",
       "hide_when_kind": 0,
       "icon_src_bind": "map.pin_bbe",
-      "size": 32,
+      "size": 36,
       "anchor": [
        0.5,
        0.5
@@ -201,7 +106,7 @@
       "kind": "map.bba{i}.show",
       "hide_when_kind": 0,
       "icon_src_bind": "map.pin_bba",
-      "size": 32,
+      "size": 36,
       "anchor": [
        0.5,
        0.5
@@ -215,7 +120,7 @@
       "kind": "map.bhqe{i}.show",
       "hide_when_kind": 0,
       "icon_src_bind": "map.pin_bhqe",
-      "size": 38,
+      "size": 44,
       "anchor": [
        0.5,
        0.5
@@ -229,7 +134,7 @@
       "kind": "map.bhqa{i}.show",
       "hide_when_kind": 0,
       "icon_src_bind": "map.pin_bhqa",
-      "size": 38,
+      "size": 44,
       "anchor": [
        0.5,
        0.5
@@ -242,8 +147,8 @@
       "y": "map.eu{i}.y",
       "kind": "map.eu{i}.show",
       "hide_when_kind": 0,
-      "icon_src_bind": "map.pin_enemy",
-      "size": 24,
+      "icon_src_bind": "map.eu{i}.ic",
+      "size": 30,
       "anchor": [
        0.5,
        0.5
@@ -262,7 +167,7 @@
       "kind": "map.au{i}.show",
       "hide_when_kind": 0,
       "icon_src_bind": "map.pin_ally",
-      "size": 28,
+      "size": 32,
       "anchor": [
        0.5,
        0.5
@@ -430,6 +335,31 @@
    "kind": "module",
    "action": "map_zoom",
    "argument": 1
+  },
+  "map_pin_tap": {
+   "kind": "module",
+   "action": "map_pin_tap",
+   "argument": "$payload"
+  },
+  "map_bg_tap": {
+   "kind": "module",
+   "action": "map_bg_tap",
+   "argument": 0
+  },
+  "map_sel_close": {
+   "kind": "module",
+   "action": "map_sel_close",
+   "argument": 0
+  },
+  "map_sel_ft": {
+   "kind": "module",
+   "action": "map_sel_ft",
+   "argument": 0
+  },
+  "map_sel_pin_q": {
+   "kind": "module",
+   "action": "map_sel_pin_q",
+   "argument": 0
   },
   "battle_prev": {
    "kind": "module",
@@ -656,6 +586,16 @@
    "action": "quest_pin",
    "argument": 0
   },
+  "q_ft_0": {
+   "kind": "module",
+   "action": "quest_ft",
+   "argument": 0
+  },
+  "rap_ft_0": {
+   "kind": "module",
+   "action": "rapport_ft",
+   "argument": 0
+  },
   "ally_sel_1": {
    "kind": "module",
    "action": "ally_select",
@@ -664,6 +604,16 @@
   "q_pin_1": {
    "kind": "module",
    "action": "quest_pin",
+   "argument": 1
+  },
+  "q_ft_1": {
+   "kind": "module",
+   "action": "quest_ft",
+   "argument": 1
+  },
+  "rap_ft_1": {
+   "kind": "module",
+   "action": "rapport_ft",
    "argument": 1
   },
   "ally_sel_2": {
@@ -676,6 +626,16 @@
    "action": "quest_pin",
    "argument": 2
   },
+  "q_ft_2": {
+   "kind": "module",
+   "action": "quest_ft",
+   "argument": 2
+  },
+  "rap_ft_2": {
+   "kind": "module",
+   "action": "rapport_ft",
+   "argument": 2
+  },
   "ally_sel_3": {
    "kind": "module",
    "action": "ally_select",
@@ -684,6 +644,16 @@
   "q_pin_3": {
    "kind": "module",
    "action": "quest_pin",
+   "argument": 3
+  },
+  "q_ft_3": {
+   "kind": "module",
+   "action": "quest_ft",
+   "argument": 3
+  },
+  "rap_ft_3": {
+   "kind": "module",
+   "action": "rapport_ft",
    "argument": 3
   },
   "ally_sel_4": {
@@ -696,6 +666,16 @@
    "action": "quest_pin",
    "argument": 4
   },
+  "q_ft_4": {
+   "kind": "module",
+   "action": "quest_ft",
+   "argument": 4
+  },
+  "rap_ft_4": {
+   "kind": "module",
+   "action": "rapport_ft",
+   "argument": 4
+  },
   "ally_sel_5": {
    "kind": "module",
    "action": "ally_select",
@@ -704,6 +684,16 @@
   "q_pin_5": {
    "kind": "module",
    "action": "quest_pin",
+   "argument": 5
+  },
+  "q_ft_5": {
+   "kind": "module",
+   "action": "quest_ft",
+   "argument": 5
+  },
+  "rap_ft_5": {
+   "kind": "module",
+   "action": "rapport_ft",
    "argument": 5
   }
  },
@@ -2329,16 +2319,23 @@
      },
      "marker_x_bind": "map.px",
      "marker_y_bind": "map.py",
-     "marker_src": "file:pin_player.png",
+     "marker_src": "module:uo/icon/player",
      "marker_size": [
-      48,
-      48
+      44,
+      44
      ],
      "marker_anchor": [
       0.5,
       0.5
      ],
-     "need_bind": "not_in_stage"
+     "need_bind": "not_in_stage",
+     "on_marker_tap": "map_pin_tap",
+     "marker_tap_groups": [
+      "ow_pins"
+     ],
+     "marker_hit_px": 44,
+     "on_map_tap": "map_bg_tap",
+     "empty_tap_deselects": false
     },
     {
      "type": "map",
@@ -2353,15 +2350,181 @@
      "area_label": false,
      "bg": "#FF182226",
      "color": "#FF8A6F36",
+     "image_bind": "map.bat_img",
      "pan_zoom": true,
-     "min_zoom": 0.65,
-     "max_zoom": 18.0,
-     "view_rect_x0_bind": "map.bx0",
-     "view_rect_y0_bind": "map.by0",
-     "view_rect_x1_bind": "map.bx1",
-     "view_rect_y1_bind": "map.by1",
-     "view_rect_pad": 18,
+     "min_zoom": 0.85,
+     "max_zoom": 5.0,
      "need_bind": "in_stage"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      28,
+      838,
+      1184,
+      128
+     ],
+     "bg": "#F0141B29",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "map.sel_show",
+     "hide_bind": "in_stage"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      42,
+      858,
+      88,
+      88
+     ],
+     "bg": "#FF101728",
+     "color": "#FF8A6F36",
+     "frame": 2,
+     "need_bind": "map.sel_show",
+     "hide_bind": "in_stage"
+    },
+    {
+     "type": "image",
+     "rect": [
+      48,
+      864,
+      76,
+      76
+     ],
+     "src_bind": "map.sel_ic",
+     "need_bind": "map.sel_show",
+     "hide_bind": "in_stage"
+    },
+    {
+     "type": "label",
+     "rect": [
+      146,
+      856,
+      614,
+      38
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "map.sel_title",
+     "wrap_width": 614,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "map.sel_show",
+     "hide_bind": "in_stage"
+    },
+    {
+     "type": "label",
+     "rect": [
+      146,
+      902,
+      614,
+      46
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "map.sel_sub",
+     "wrap_width": 614,
+     "max_lines": 2,
+     "need_bind": "map.sel_show",
+     "hide_bind": "in_stage"
+    },
+    {
+     "type": "button",
+     "rect": [
+      772,
+      860,
+      152,
+      84
+     ],
+     "text": "",
+     "on_tap": "map_sel_pin_q",
+     "bg": "#FF1D2C4D",
+     "color": "#FFFFBD52",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "map.sel_can_pin",
+     "hide_bind": "in_stage"
+    },
+    {
+     "type": "label",
+     "rect": [
+      848,
+      860,
+      144,
+      84
+     ],
+     "text_scale": 4,
+     "color": "#FFFFBD52",
+     "align": "center",
+     "bind_text": "map.sel_pin_lbl",
+     "wrap_width": 144,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 84,
+     "need_bind": "map.sel_can_pin",
+     "hide_bind": "in_stage"
+    },
+    {
+     "type": "button",
+     "rect": [
+      934,
+      860,
+      196,
+      84
+     ],
+     "text": "",
+     "on_tap": "map_sel_ft",
+     "bg": "#FF1B3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "map.sel_can_ft",
+     "hide_bind": "in_stage"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1032,
+      860,
+      188,
+      84
+     ],
+     "text_scale": 4,
+     "color": "#FF5CE094",
+     "align": "center",
+     "bind_text": "map.sel_ft_lbl",
+     "wrap_width": 188,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 84,
+     "need_bind": "map.sel_can_ft",
+     "hide_bind": "in_stage"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1140,
+      860,
+      60,
+      84
+     ],
+     "text": "X",
+     "on_tap": "map_sel_close",
+     "bg": "#FF1D2C4D",
+     "color": "#FFA5B7D4",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center",
+     "need_bind": "map.sel_show",
+     "hide_bind": "in_stage"
     },
     {
      "type": "rect",
@@ -3143,10 +3306,10 @@
      },
      "marker_x_bind": "map.px",
      "marker_y_bind": "map.py",
-     "marker_src": "file:pin_player.png",
+     "marker_src": "module:uo/icon/player",
      "marker_size": [
-      48,
-      48
+      44,
+      44
      ],
      "marker_anchor": [
       0.5,
@@ -3167,14 +3330,10 @@
      "area_label": false,
      "bg": "#FF182226",
      "color": "#FF8A6F36",
+     "image_bind": "map.bat_img",
      "pan_zoom": true,
-     "min_zoom": 0.65,
-     "max_zoom": 18.0,
-     "view_rect_x0_bind": "map.bx0",
-     "view_rect_y0_bind": "map.by0",
-     "view_rect_x1_bind": "map.bx1",
-     "view_rect_y1_bind": "map.by1",
-     "view_rect_pad": 18,
+     "min_zoom": 0.85,
+     "max_zoom": 5.0,
      "need_bind": "bat.show_bat_mini"
     },
     {
@@ -8366,7 +8525,7 @@
      "rect": [
       18,
       258,
-      1204,
+      1044,
       72
      ],
      "bg": "#FF18243E",
@@ -8426,14 +8585,14 @@
      "rect": [
       162,
       258,
-      554,
+      520,
       72
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "rap.r0.l",
-     "wrap_width": 554,
+     "wrap_width": 520,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -8442,27 +8601,44 @@
     {
      "type": "label",
      "rect": [
-      1204,
+      1048,
       258,
-      478,
+      356,
       72
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FF5CE094",
      "align": "right",
      "bind_text": "rap.r0.r",
-     "wrap_width": 478,
+     "wrap_width": 356,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
      "text_center_h": 72
     },
     {
+     "type": "button",
+     "rect": [
+      1072,
+      258,
+      150,
+      72
+     ],
+     "text": "Warp",
+     "on_tap": "rap_ft_0",
+     "bg": "#FF1B3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "rap.r0.can_ft"
+    },
+    {
      "type": "rect",
      "rect": [
       18,
       338,
-      1204,
+      1044,
       72
      ],
      "bg": "#FF18243E",
@@ -8522,14 +8698,14 @@
      "rect": [
       162,
       338,
-      554,
+      520,
       72
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "rap.r1.l",
-     "wrap_width": 554,
+     "wrap_width": 520,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -8538,27 +8714,44 @@
     {
      "type": "label",
      "rect": [
-      1204,
+      1048,
       338,
-      478,
+      356,
       72
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FF5CE094",
      "align": "right",
      "bind_text": "rap.r1.r",
-     "wrap_width": 478,
+     "wrap_width": 356,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
      "text_center_h": 72
     },
     {
+     "type": "button",
+     "rect": [
+      1072,
+      338,
+      150,
+      72
+     ],
+     "text": "Warp",
+     "on_tap": "rap_ft_1",
+     "bg": "#FF1B3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "rap.r1.can_ft"
+    },
+    {
      "type": "rect",
      "rect": [
       18,
       418,
-      1204,
+      1044,
       72
      ],
      "bg": "#FF18243E",
@@ -8618,14 +8811,14 @@
      "rect": [
       162,
       418,
-      554,
+      520,
       72
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "rap.r2.l",
-     "wrap_width": 554,
+     "wrap_width": 520,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -8634,27 +8827,44 @@
     {
      "type": "label",
      "rect": [
-      1204,
+      1048,
       418,
-      478,
+      356,
       72
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FF5CE094",
      "align": "right",
      "bind_text": "rap.r2.r",
-     "wrap_width": 478,
+     "wrap_width": 356,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
      "text_center_h": 72
     },
     {
+     "type": "button",
+     "rect": [
+      1072,
+      418,
+      150,
+      72
+     ],
+     "text": "Warp",
+     "on_tap": "rap_ft_2",
+     "bg": "#FF1B3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "rap.r2.can_ft"
+    },
+    {
      "type": "rect",
      "rect": [
       18,
       498,
-      1204,
+      1044,
       72
      ],
      "bg": "#FF18243E",
@@ -8714,14 +8924,14 @@
      "rect": [
       162,
       498,
-      554,
+      520,
       72
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "rap.r3.l",
-     "wrap_width": 554,
+     "wrap_width": 520,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -8730,27 +8940,44 @@
     {
      "type": "label",
      "rect": [
-      1204,
+      1048,
       498,
-      478,
+      356,
       72
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FF5CE094",
      "align": "right",
      "bind_text": "rap.r3.r",
-     "wrap_width": 478,
+     "wrap_width": 356,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
      "text_center_h": 72
     },
     {
+     "type": "button",
+     "rect": [
+      1072,
+      498,
+      150,
+      72
+     ],
+     "text": "Warp",
+     "on_tap": "rap_ft_3",
+     "bg": "#FF1B3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "rap.r3.can_ft"
+    },
+    {
      "type": "rect",
      "rect": [
       18,
       578,
-      1204,
+      1044,
       72
      ],
      "bg": "#FF18243E",
@@ -8810,14 +9037,14 @@
      "rect": [
       162,
       578,
-      554,
+      520,
       72
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "rap.r4.l",
-     "wrap_width": 554,
+     "wrap_width": 520,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -8826,27 +9053,44 @@
     {
      "type": "label",
      "rect": [
-      1204,
+      1048,
       578,
-      478,
+      356,
       72
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FF5CE094",
      "align": "right",
      "bind_text": "rap.r4.r",
-     "wrap_width": 478,
+     "wrap_width": 356,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
      "text_center_h": 72
     },
     {
+     "type": "button",
+     "rect": [
+      1072,
+      578,
+      150,
+      72
+     ],
+     "text": "Warp",
+     "on_tap": "rap_ft_4",
+     "bg": "#FF1B3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "rap.r4.can_ft"
+    },
+    {
      "type": "rect",
      "rect": [
       18,
       658,
-      1204,
+      1044,
       72
      ],
      "bg": "#FF18243E",
@@ -8906,14 +9150,14 @@
      "rect": [
       162,
       658,
-      554,
+      520,
       72
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "rap.r5.l",
-     "wrap_width": 554,
+     "wrap_width": 520,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -8922,20 +9166,37 @@
     {
      "type": "label",
      "rect": [
-      1204,
+      1048,
       658,
-      478,
+      356,
       72
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FF5CE094",
      "align": "right",
      "bind_text": "rap.r5.r",
-     "wrap_width": 478,
+     "wrap_width": 356,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
      "text_center_h": 72
+    },
+    {
+     "type": "button",
+     "rect": [
+      1072,
+      658,
+      150,
+      72
+     ],
+     "text": "Warp",
+     "on_tap": "rap_ft_5",
+     "bg": "#FF1B3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "rap.r5.can_ft"
     },
     {
      "type": "rect",
@@ -9648,7 +9909,7 @@
      "rect": [
       18,
       290,
-      1204,
+      1044,
       82
      ],
      "text": "",
@@ -9664,14 +9925,14 @@
      "rect": [
       36,
       290,
-      740,
+      660,
       82
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "q.r0.l",
-     "wrap_width": 740,
+     "wrap_width": 660,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -9680,16 +9941,16 @@
     {
      "type": "label",
      "rect": [
-      1204,
+      1048,
       290,
-      418,
+      342,
       82
      ],
      "text_scale": 4,
      "color": "#FFFFBD52",
      "align": "right",
      "bind_text": "q.r0.r",
-     "wrap_width": 418,
+     "wrap_width": 342,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -9698,9 +9959,26 @@
     {
      "type": "button",
      "rect": [
+      1072,
+      290,
+      150,
+      82
+     ],
+     "text": "Warp",
+     "on_tap": "q_ft_0",
+     "bg": "#FF1B3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "q.r0.can_ft"
+    },
+    {
+     "type": "button",
+     "rect": [
       18,
       382,
-      1204,
+      1044,
       82
      ],
      "text": "",
@@ -9716,14 +9994,14 @@
      "rect": [
       36,
       382,
-      740,
+      660,
       82
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "q.r1.l",
-     "wrap_width": 740,
+     "wrap_width": 660,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -9732,16 +10010,16 @@
     {
      "type": "label",
      "rect": [
-      1204,
+      1048,
       382,
-      418,
+      342,
       82
      ],
      "text_scale": 4,
      "color": "#FFFFBD52",
      "align": "right",
      "bind_text": "q.r1.r",
-     "wrap_width": 418,
+     "wrap_width": 342,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -9750,9 +10028,26 @@
     {
      "type": "button",
      "rect": [
+      1072,
+      382,
+      150,
+      82
+     ],
+     "text": "Warp",
+     "on_tap": "q_ft_1",
+     "bg": "#FF1B3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "q.r1.can_ft"
+    },
+    {
+     "type": "button",
+     "rect": [
       18,
       474,
-      1204,
+      1044,
       82
      ],
      "text": "",
@@ -9768,14 +10063,14 @@
      "rect": [
       36,
       474,
-      740,
+      660,
       82
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "q.r2.l",
-     "wrap_width": 740,
+     "wrap_width": 660,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -9784,16 +10079,16 @@
     {
      "type": "label",
      "rect": [
-      1204,
+      1048,
       474,
-      418,
+      342,
       82
      ],
      "text_scale": 4,
      "color": "#FFFFBD52",
      "align": "right",
      "bind_text": "q.r2.r",
-     "wrap_width": 418,
+     "wrap_width": 342,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -9802,9 +10097,26 @@
     {
      "type": "button",
      "rect": [
+      1072,
+      474,
+      150,
+      82
+     ],
+     "text": "Warp",
+     "on_tap": "q_ft_2",
+     "bg": "#FF1B3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "q.r2.can_ft"
+    },
+    {
+     "type": "button",
+     "rect": [
       18,
       566,
-      1204,
+      1044,
       82
      ],
      "text": "",
@@ -9820,14 +10132,14 @@
      "rect": [
       36,
       566,
-      740,
+      660,
       82
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "q.r3.l",
-     "wrap_width": 740,
+     "wrap_width": 660,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -9836,16 +10148,16 @@
     {
      "type": "label",
      "rect": [
-      1204,
+      1048,
       566,
-      418,
+      342,
       82
      ],
      "text_scale": 4,
      "color": "#FFFFBD52",
      "align": "right",
      "bind_text": "q.r3.r",
-     "wrap_width": 418,
+     "wrap_width": 342,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -9854,9 +10166,26 @@
     {
      "type": "button",
      "rect": [
+      1072,
+      566,
+      150,
+      82
+     ],
+     "text": "Warp",
+     "on_tap": "q_ft_3",
+     "bg": "#FF1B3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "q.r3.can_ft"
+    },
+    {
+     "type": "button",
+     "rect": [
       18,
       658,
-      1204,
+      1044,
       82
      ],
      "text": "",
@@ -9872,14 +10201,14 @@
      "rect": [
       36,
       658,
-      740,
+      660,
       82
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "q.r4.l",
-     "wrap_width": 740,
+     "wrap_width": 660,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -9888,16 +10217,16 @@
     {
      "type": "label",
      "rect": [
-      1204,
+      1048,
       658,
-      418,
+      342,
       82
      ],
      "text_scale": 4,
      "color": "#FFFFBD52",
      "align": "right",
      "bind_text": "q.r4.r",
-     "wrap_width": 418,
+     "wrap_width": 342,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -9906,9 +10235,26 @@
     {
      "type": "button",
      "rect": [
+      1072,
+      658,
+      150,
+      82
+     ],
+     "text": "Warp",
+     "on_tap": "q_ft_4",
+     "bg": "#FF1B3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "q.r4.can_ft"
+    },
+    {
+     "type": "button",
+     "rect": [
       18,
       750,
-      1204,
+      1044,
       82
      ],
      "text": "",
@@ -9924,14 +10270,14 @@
      "rect": [
       36,
       750,
-      740,
+      660,
       82
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "q.r5.l",
-     "wrap_width": 740,
+     "wrap_width": 660,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
@@ -9940,20 +10286,37 @@
     {
      "type": "label",
      "rect": [
-      1204,
+      1048,
       750,
-      418,
+      342,
       82
      ],
      "text_scale": 4,
      "color": "#FFFFBD52",
      "align": "right",
      "bind_text": "q.r5.r",
-     "wrap_width": 418,
+     "wrap_width": 342,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
      "text_center_h": 82
+    },
+    {
+     "type": "button",
+     "rect": [
+      1072,
+      750,
+      150,
+      82
+     ],
+     "text": "Warp",
+     "on_tap": "q_ft_5",
+     "bg": "#FF1B3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "q.r5.can_ft"
     },
     {
      "type": "button",

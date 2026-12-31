@@ -267,11 +267,12 @@ static uint32_t uo_tegra_offset(uint32_t x_bytes, uint32_t y, uint32_t width_byt
     return gob_idx * 512u + in_gob;
 }
 
-/* Load a Vanillaware FTX (BC7 Tegra block-linear) from a CRI CPK in romfs into RGBA8. */
-static inline int uo_load_cpk_ftx_rgba(const EdenDsmodHostApi *h, const char *cpk_name,
-                                const char *want_dir, const char *want_file,
-                                uint32_t *out_w, uint32_t *out_h, uint8_t **out_rgba) {
-    if (!h || !h->read_romfs) return 0;
+/* Load a specific sub-texture (tex_idx = 0, 1, ...) from a Vanillaware FTX
+ * (BC7 Tegra block-linear) inside a CRI CPK in romfs into RGBA8. */
+static inline int uo_load_cpk_ftx_tex_rgba(const EdenDsmodHostApi *h, const char *cpk_name,
+                                    const char *want_dir, const char *want_file, int tex_idx,
+                                    uint32_t *out_w, uint32_t *out_h, uint8_t **out_rgba) {
+    if (!h || !h->read_romfs || tex_idx < 0) return 0;
 
     uint8_t chdr[0x800];
     if (h->read_romfs(h->userdata, cpk_name, 0, chdr, sizeof(chdr)) < 0x100) return 0;
@@ -292,7 +293,7 @@ static inline int uo_load_cpk_ftx_rgba(const EdenDsmodHostApi *h, const char *cp
     uint64_t rel_off = 0, fsz = 0;
     int found = uo_cpk_find_in_toc(toc + 0x10, (size_t)(toc_sz - 0x10), want_dir, want_file, &rel_off, &fsz);
     free(toc);
-    if (!found || fsz == 0 || fsz > (16u << 20)) return 0;
+    if (!found || fsz == 0 || fsz > (24u << 20)) return 0;
 
     uint8_t *raw = (uint8_t *)malloc((size_t)fsz);
     if (!raw) return 0;
@@ -309,23 +310,37 @@ static inline int uo_load_cpk_ftx_rgba(const EdenDsmodHostApi *h, const char *cp
         if (!dec) return 0;
     }
 
-    /* Locate first ".tex" header inside FTEX container (typically at 0xC0) */
+    /* Locate the tex_idx-th ".tex" header inside FTEX container */
     size_t tex_off = 0;
-    for (size_t p = 0; p + 0x100 <= dec_sz && p <= 0x1000; p += 16) {
-        if (memcmp(dec + p, ".tex", 4) == 0) { tex_off = p; break; }
+    int found_tex = 0;
+    int cur_idx = 0;
+    for (size_t p = 0; p + 0x40 <= dec_sz; p += 16) {
+        if (memcmp(dec + p, ".tex", 4) != 0) continue;
+        uint32_t fmt = uo_le32(dec + p + 0x04);
+        uint32_t tw = uo_le32(dec + p + 0x0C);
+        uint32_t th = uo_le32(dec + p + 0x10);
+        uint32_t drel = uo_le32(dec + p + 0x1C);
+        uint32_t dsz = uo_le32(dec + p + 0x20);
+        if (fmt != 0x4Du || tw == 0 || th == 0 || tw > 4096 || th > 4096 || p + drel + dsz > dec_sz) {
+            continue;
+        }
+        if (cur_idx == tex_idx) {
+            tex_off = p;
+            found_tex = 1;
+            break;
+        }
+        cur_idx++;
+        /* Advance past pixel payload to avoid matching ".tex" bytes inside BC7 blocks */
+        size_t skip = p + drel + dsz;
+        skip = (skip + 15u) & ~(size_t)15u;
+        if (skip > p + 16) p = skip - 16;
     }
-    if (!tex_off) { free(dec); return 0; }
+    if (!found_tex) { free(dec); return 0; }
 
-    uint32_t fmt = uo_le32(dec + tex_off + 0x04);
     uint32_t w = uo_le32(dec + tex_off + 0x0C);
     uint32_t ht = uo_le32(dec + tex_off + 0x10);
     uint32_t data_rel = uo_le32(dec + tex_off + 0x1C);
     uint32_t data_sz = uo_le32(dec + tex_off + 0x20);
-    if (fmt != 0x4Du || w == 0 || ht == 0 || w > 4096 || ht > 4096 ||
-        tex_off + data_rel + data_sz > dec_sz) {
-        free(dec);
-        return 0;
-    }
 
     const uint8_t *pix = dec + tex_off + data_rel;
     uint32_t bw = (w + 3u) / 4u;
@@ -366,6 +381,13 @@ static inline int uo_load_cpk_ftx_rgba(const EdenDsmodHostApi *h, const char *cp
     *out_h = ht;
     *out_rgba = rgba;
     return 1;
+}
+
+/* Load a Vanillaware FTX (BC7 Tegra block-linear, tex[0]) from a CRI CPK in romfs into RGBA8. */
+static inline int uo_load_cpk_ftx_rgba(const EdenDsmodHostApi *h, const char *cpk_name,
+                                const char *want_dir, const char *want_file,
+                                uint32_t *out_w, uint32_t *out_h, uint8_t **out_rgba) {
+    return uo_load_cpk_ftx_tex_rgba(h, cpk_name, want_dir, want_file, 0, out_w, out_h, out_rgba);
 }
 
 /* Load a Vanillaware CharaImg bust portrait (1024x1024 BC7 tex[0]) cropped to
@@ -596,6 +618,258 @@ static inline int uo_fmsb_extract(const uint8_t *buf, size_t sz, int first_idx, 
         if (i >= end_idx) break;
     }
     return copied;
+}
+
+/* ---------- Runtime HD Map Enhancement & In-Game Map Icon Cropping ---------- */
+static inline uint8_t uo_clamp_u8(int v) {
+    return (uint8_t)(v < 0 ? 0 : (v > 255 ? 255 : v));
+}
+
+static inline float uo_cubic_w(float x) {
+    /* Catmull-Rom spline weight (a = -0.5) */
+    float ax = x < 0.0f ? -x : x;
+    if (ax <= 1.0f) return (1.5f * ax - 2.5f) * ax * ax + 1.0f;
+    if (ax < 2.0f)  return ((-0.5f * ax + 2.5f) * ax - 4.0f) * ax + 2.0f;
+    return 0.0f;
+}
+
+/* Crop [sx0..sx1, sy0..sy1] from src (sw x sh RGBA8), upscale to (dw x dh) via
+ * Catmull-Rom bicubic interpolation, and apply an adaptive unsharp mask so
+ * zoomed Overworld and Stage Battle terrain looks crisp instead of blurry. */
+static inline uint8_t *uo_crop_upscale_sharpen_rgba(const uint8_t *src, uint32_t sw, uint32_t sh,
+                                             float sx0, float sy0, float sx1, float sy1,
+                                             uint32_t dw, uint32_t dh, float sharp_amt,
+                                             int add_tactical_grid) {
+    if (!src || sw == 0 || sh == 0 || dw == 0 || dh == 0 || sx1 <= sx0 || sy1 <= sy0) return 0;
+    size_t npx = (size_t)dw * dh;
+    uint8_t *bic = (uint8_t *)malloc(npx * 4u);
+    if (!bic) return 0;
+
+    float scale_x = (sx1 - sx0) / (float)dw;
+    float scale_y = (sy1 - sy0) / (float)dh;
+
+    for (uint32_t y = 0; y < dh; ++y) {
+        float fy = sy0 + ((float)y + 0.5f) * scale_y - 0.5f;
+        int iy = (int)(fy >= 0.0f ? fy : fy - 1.0f);
+        float dy = fy - (float)iy;
+        float wy[4] = {uo_cubic_w(dy + 1.0f), uo_cubic_w(dy), uo_cubic_w(dy - 1.0f), uo_cubic_w(dy - 2.0f)};
+        int ys[4];
+        for (int k = 0; k < 4; ++k) {
+            int yy = iy + k - 1;
+            if (yy < 0) yy = 0;
+            if (yy >= (int)sh) yy = (int)sh - 1;
+            ys[k] = yy;
+        }
+        uint8_t *drow = bic + (size_t)y * dw * 4u;
+        for (uint32_t x = 0; x < dw; ++x) {
+            float fx = sx0 + ((float)x + 0.5f) * scale_x - 0.5f;
+            int ix = (int)(fx >= 0.0f ? fx : fx - 1.0f);
+            float dx = fx - (float)ix;
+            float wx[4] = {uo_cubic_w(dx + 1.0f), uo_cubic_w(dx), uo_cubic_w(dx - 1.0f), uo_cubic_w(dx - 2.0f)};
+            int xs[4];
+            for (int k = 0; k < 4; ++k) {
+                int xx = ix + k - 1;
+                if (xx < 0) xx = 0;
+                if (xx >= (int)sw) xx = (int)sw - 1;
+                xs[k] = xx;
+            }
+            float acc[3] = {0.0f, 0.0f, 0.0f};
+            for (int ky = 0; ky < 4; ++ky) {
+                const uint8_t *srow = src + (size_t)ys[ky] * sw * 4u;
+                float r0 = 0.0f, g0 = 0.0f, b0 = 0.0f;
+                for (int kx = 0; kx < 4; ++kx) {
+                    const uint8_t *p = srow + (size_t)xs[kx] * 4u;
+                    float w = wx[kx];
+                    r0 += (float)p[0] * w;
+                    g0 += (float)p[1] * w;
+                    b0 += (float)p[2] * w;
+                }
+                acc[0] += r0 * wy[ky];
+                acc[1] += g0 * wy[ky];
+                acc[2] += b0 * wy[ky];
+            }
+            drow[x * 4u + 0u] = uo_clamp_u8((int)(acc[0] + 0.5f));
+            drow[x * 4u + 1u] = uo_clamp_u8((int)(acc[1] + 0.5f));
+            drow[x * 4u + 2u] = uo_clamp_u8((int)(acc[2] + 0.5f));
+            drow[x * 4u + 3u] = 255u;
+        }
+    }
+
+    if (sharp_amt <= 0.01f) return bic;
+
+    /* Fast 3x3 unsharp mask + optional subtle tactical grid for Stage Battle crops */
+    uint8_t *out = (uint8_t *)malloc(npx * 4u);
+    if (!out) return bic;
+    int amt256 = (int)(sharp_amt * 256.0f);
+    for (uint32_t y = 0; y < dh; ++y) {
+        uint32_t ym = (y > 0) ? (y - 1u) : 0u;
+        uint32_t yp = (y + 1u < dh) ? (y + 1u) : (dh - 1u);
+        const uint8_t *rm = bic + (size_t)ym * dw * 4u;
+        const uint8_t *rc = bic + (size_t)y  * dw * 4u;
+        const uint8_t *rp = bic + (size_t)yp * dw * 4u;
+        uint8_t *dst = out + (size_t)y * dw * 4u;
+        int grid_y = (add_tactical_grid && y > 0 && (y % 100u) == 0u);
+        for (uint32_t x = 0; x < dw; ++x) {
+            uint32_t xm = (x > 0) ? (x - 1u) : 0u;
+            uint32_t xp = (x + 1u < dw) ? (x + 1u) : (dw - 1u);
+            int grid = grid_y || (add_tactical_grid && x > 0 && (x % 100u) == 0u);
+            for (int c = 0; c < 3; ++c) {
+                int center = rc[x * 4u + (uint32_t)c];
+                int blur = (rm[xm * 4u + (uint32_t)c] + 2 * rm[x * 4u + (uint32_t)c] + rm[xp * 4u + (uint32_t)c] +
+                            2 * rc[xm * 4u + (uint32_t)c] + 4 * center + 2 * rc[xp * 4u + (uint32_t)c] +
+                            rp[xm * 4u + (uint32_t)c] + 2 * rp[x * 4u + (uint32_t)c] + rp[xp * 4u + (uint32_t)c] + 8) >> 4;
+                int diff = center - blur;
+                int v = center + ((diff * amt256) >> 8);
+                if (grid) v = (v * 7 + (c == 0 ? 210 : (c == 1 ? 185 : 130))) >> 3;
+                dst[x * 4u + (uint32_t)c] = uo_clamp_u8(v);
+            }
+            dst[x * 4u + 3u] = 255u;
+        }
+    }
+    free(bic);
+    return out;
+}
+
+/* Crop a single real Vanillaware map icon from an atlas sheet into a centered
+ * square (out_s x out_s) RGBA8 icon with crisp dark rim shadow, optional tint
+ * (for Interface.ftx[17] white-with-outline symbols), and optional amber delivery pip. */
+static inline uint8_t *uo_crop_icon_square_rgba(const uint8_t *sheet, uint32_t sw, uint32_t sh,
+                                         uint32_t rx, uint32_t ry, uint32_t rw, uint32_t rh,
+                                         uint32_t out_s, uint32_t tint_rgb, uint32_t badge_rgb) {
+    if (!sheet || sw == 0 || sh == 0 || rw == 0 || rh == 0 || out_s < 16) return 0;
+    if (rx + rw > sw || ry + rh > sh) return 0;
+
+    uint8_t *dst = (uint8_t *)calloc((size_t)out_s * out_s, 4u);
+    if (!dst) return 0;
+
+    /* Leave 3px margin on all sides for subtle readability shadow & delivery badge */
+    float pad = 3.0f;
+    float avail = (float)out_s - 2.0f * pad;
+    float max_dim = (float)(rw > rh ? rw : rh);
+    float sc = avail / max_dim;
+    float dw = (float)rw * sc;
+    float dh = (float)rh * sc;
+    float ox = ((float)out_s - dw) * 0.5f;
+    float oy = ((float)out_s - dh) * 0.5f;
+
+    uint32_t tr = (tint_rgb >> 16) & 0xFFu;
+    uint32_t tg = (tint_rgb >> 8)  & 0xFFu;
+    uint32_t tb = tint_rgb & 0xFFu;
+    int do_tint = (tint_rgb != 0u);
+
+    for (uint32_t y = 0; y < out_s; ++y) {
+        float sy = ((float)y + 0.5f - oy) / sc - 0.5f;
+        if (sy < -0.5f || sy > (float)rh - 0.5f) continue;
+        int y0 = (int)(sy >= 0.0f ? sy : 0.0f);
+        int y1 = y0 + 1;
+        if (y1 >= (int)rh) y1 = (int)rh - 1;
+        float fy = sy - (float)y0;
+        if (fy < 0.0f) fy = 0.0f;
+        if (fy > 1.0f) fy = 1.0f;
+
+        for (uint32_t x = 0; x < out_s; ++x) {
+            float sx = ((float)x + 0.5f - ox) / sc - 0.5f;
+            if (sx < -0.5f || sx > (float)rw - 0.5f) continue;
+            int x0 = (int)(sx >= 0.0f ? sx : 0.0f);
+            int x1 = x0 + 1;
+            if (x1 >= (int)rw) x1 = (int)rw - 1;
+            float fx = sx - (float)x0;
+            if (fx < 0.0f) fx = 0.0f;
+            if (fx > 1.0f) fx = 1.0f;
+
+            const uint8_t *p00 = sheet + ((size_t)(ry + (uint32_t)y0) * sw + (rx + (uint32_t)x0)) * 4u;
+            const uint8_t *p10 = sheet + ((size_t)(ry + (uint32_t)y0) * sw + (rx + (uint32_t)x1)) * 4u;
+            const uint8_t *p01 = sheet + ((size_t)(ry + (uint32_t)y1) * sw + (rx + (uint32_t)x0)) * 4u;
+            const uint8_t *p11 = sheet + ((size_t)(ry + (uint32_t)y1) * sw + (rx + (uint32_t)x1)) * 4u;
+
+            float w00 = (1.0f - fx) * (1.0f - fy);
+            float w10 = fx * (1.0f - fy);
+            float w01 = (1.0f - fx) * fy;
+            float w11 = fx * fy;
+
+            /* Alpha-weighted bilinear interpolation prevents dark fringe bleed */
+            float a = w00 * p00[3] + w10 * p10[3] + w01 * p01[3] + w11 * p11[3];
+            if (a < 2.0f) continue;
+            float wa00 = w00 * p00[3], wa10 = w10 * p10[3], wa01 = w01 * p01[3], wa11 = w11 * p11[3];
+            float inv_a = 1.0f / a;
+            uint32_t r = (uint32_t)((wa00 * p00[0] + wa10 * p10[0] + wa01 * p01[0] + wa11 * p11[0]) * inv_a + 0.5f);
+            uint32_t g = (uint32_t)((wa00 * p00[1] + wa10 * p10[1] + wa01 * p01[1] + wa11 * p11[1]) * inv_a + 0.5f);
+            uint32_t b = (uint32_t)((wa00 * p00[2] + wa10 * p10[2] + wa01 * p01[2] + wa11 * p11[2]) * inv_a + 0.5f);
+            if (do_tint) {
+                r = (r * tr + 127u) / 255u;
+                g = (g * tg + 127u) / 255u;
+                b = (b * tb + 127u) / 255u;
+            }
+            uint8_t *dp = dst + ((size_t)y * out_s + x) * 4u;
+            dp[0] = (uint8_t)(r > 255u ? 255u : r);
+            dp[1] = (uint8_t)(g > 255u ? 255u : g);
+            dp[2] = (uint8_t)(b > 255u ? 255u : b);
+            dp[3] = uo_clamp_u8((int)(a + 0.5f));
+        }
+    }
+
+    /* Subtle dark outer halo so icons pop clearly over bright roads & snow */
+    uint8_t *halo = (uint8_t *)calloc((size_t)out_s * out_s, 4u);
+    if (halo) {
+        for (uint32_t y = 0; y < out_s; ++y) {
+            for (uint32_t x = 0; x < out_s; ++x) {
+                uint8_t max_a = 0;
+                for (int dy = -2; dy <= 2; ++dy) {
+                    int yy = (int)y + dy;
+                    if (yy < 0 || yy >= (int)out_s) continue;
+                    for (int dx = -2; dx <= 2; ++dx) {
+                        if (dx * dx + dy * dy > 5) continue;
+                        int xx = (int)x + dx;
+                        if (xx < 0 || xx >= (int)out_s) continue;
+                        uint8_t na = dst[((size_t)yy * out_s + (size_t)xx) * 4u + 3u];
+                        if (na > max_a) max_a = na;
+                    }
+                }
+                const uint8_t *fg = dst + ((size_t)y * out_s + x) * 4u;
+                uint8_t *hp = halo + ((size_t)y * out_s + x) * 4u;
+                uint32_t bg_a = ((uint32_t)max_a * 175u) / 255u;
+                uint32_t fg_a = fg[3];
+                if (fg_a == 255u) {
+                    memcpy(hp, fg, 4);
+                } else if (fg_a > 0u || bg_a > 0u) {
+                    uint32_t out_a = fg_a + (bg_a * (255u - fg_a) + 127u) / 255u;
+                    if (out_a > 0u) {
+                        hp[0] = (uint8_t)(((uint32_t)fg[0] * fg_a + 12u * bg_a * (255u - fg_a) / 255u) / out_a);
+                        hp[1] = (uint8_t)(((uint32_t)fg[1] * fg_a + 16u * bg_a * (255u - fg_a) / 255u) / out_a);
+                        hp[2] = (uint8_t)(((uint32_t)fg[2] * fg_a + 24u * bg_a * (255u - fg_a) / 255u) / out_a);
+                        hp[3] = (uint8_t)(out_a > 255u ? 255u : out_a);
+                    }
+                }
+            }
+        }
+        free(dst);
+        dst = halo;
+    }
+
+    /* Optional bright badge dot in top-right corner (e.g. Delivery Needed indicator) */
+    if (badge_rgb != 0u) {
+        uint8_t br = (uint8_t)((badge_rgb >> 16) & 0xFFu);
+        uint8_t bg = (uint8_t)((badge_rgb >> 8)  & 0xFFu);
+        uint8_t bb = (uint8_t)(badge_rgb & 0xFFu);
+        float cx = (float)out_s - 12.0f;
+        float cy = 12.0f;
+        float rad = 9.0f;
+        for (uint32_t y = 0; y < out_s; ++y) {
+            for (uint32_t x = 0; x < out_s; ++x) {
+                float d2 = ((float)x - cx) * ((float)x - cx) + ((float)y - cy) * ((float)y - cy);
+                if (d2 <= (rad + 2.5f) * (rad + 2.5f)) {
+                    uint8_t *p = dst + ((size_t)y * out_s + x) * 4u;
+                    if (d2 <= rad * rad) {
+                        p[0] = br; p[1] = bg; p[2] = bb; p[3] = 255u;
+                    } else {
+                        p[0] = 24u; p[1] = 16u; p[2] = 8u; p[3] = 255u;
+                    }
+                }
+            }
+        }
+    }
+
+    return dst;
 }
 
 #endif /* UO_CPK_H */
