@@ -468,50 +468,90 @@ def build_squads_page():
         w.append(rect(x, 126, 115, 58, bg=BG_BTN_ACT, color=COL_GOLD, frame=3, need_bind=f"sq.sel{s}"))
         w.append(label(x + 4, 126, 107, 58, bind_text=f"sq.tab{s}", scale=5, color=COL_TEXT, align="center", center_h=True, min_scale=3))
 
-    # Squad Header + Counters Toggle (y = 194..280)
+    # Squad Header + Optimize Grid / Optimize Squad / Counters Toggle (y = 194..274)
     w += [
-        rect(18, 194, 916, 86, bg=BG_CARD, color=COL_GOLD_D, frame=2),
-        label(36, 204, 880, 34, bind_text="sq.title", scale=6, color=COL_GOLD, min_scale=4),
-        label(36, 244, 880, 28, bind_text="sq.meta", scale=4, color=COL_TEXT, min_scale=3),
-        btn(948, 194, 274, 86, "Counters", "sq_view_toggle", bg=BG_BTN_ACT, color=COL_AMBER, scale=5, border=2),
+        rect(18, 194, 716, 80, bg=BG_CARD, color=COL_GOLD_D, frame=2),
+        label(34, 202, 684, 34, bind_text="sq.title", scale=5, color=COL_GOLD, min_scale=3),
+        label(34, 240, 684, 28, bind_text="sq.meta", scale=4, color=COL_TEXT, min_scale=3),
+        btn(744, 194, 150, 80, "Opt Grid",  "sq_opt_grid", bg="#FF1A3A2A", color=COL_GREEN, scale=4, border=2, need_bind="sq.can_edit"),
+        btn(904, 194, 158, 80, "Opt Squad", "sq_opt_full", bg="#FF1A304A", color=COL_BLUE,  scale=4, border=2, need_bind="sq.can_edit"),
+        btn(1072, 194, 150, 80, "Counters", "sq_view_toggle", bg=BG_BTN_ACT, color=COL_AMBER, scale=4, border=2),
     ]
 
-    # View 0: 3x2 Formation Grid with Character Portraits (y = 290..692)
-    w.append(label(22, 290, 900, 26, "Front Row  ·  Takes melee & shields the back", scale=4, color=COL_BLUE, hide_bind="sq.view", hide_eq=1))
+    # View 0: Interactive 3x2 Formation Grid with Character Portraits (y = 282..638)
+    w.append(label(22, 282, 1190, 24, "Front Row  ·  Tap any slot to select, swap, set leader, or add from bench", scale=4, color=COL_BLUE, need_bind="sq.v0"))
     for k in range(3):
         x = 18 + k * 406
-        y = 324
+        y = 312
         w += [
-            rect(x, y, 392, 152, bg=BG_SLOT, color=COL_BORDER, frame=2, hide_bind="sq.view", hide_eq=1),
-            *portrait_box(x + 10, y + 20, 108, f"sq.slot{k}.img", f"sq.slot{k}.show_img", border=COL_GOLD_D),
-            label(x + 128, y + 14, 178, 34, bind_text=f"sq.slot{k}.name", scale=5, color=COL_GOLD, hide_bind="sq.view", hide_eq=1, min_scale=3),
-            label(x + 308, y + 16, 72, 28, bind_text=f"sq.slot{k}.role", scale=4, color=COL_GREEN, align="right", hide_bind="sq.view", hide_eq=1, min_scale=3),
-            label(x + 128, y + 58, 252, 32, bind_text=f"sq.slot{k}.cls", scale=5, color=COL_TEXT, hide_bind="sq.view", hide_eq=1, min_scale=3),
-            label(x + 128, y + 104, 252, 28, bind_text=f"sq.slot{k}.stat", scale=4, color=COL_MUTED, hide_bind="sq.view", hide_eq=1, min_scale=3),
+            btn(x, y, 392, 144, "", f"sq_slot_{k}", bg=BG_SLOT, color=COL_TEXT, scale=4, border=2, need_bind="sq.v0"),
+            rect(x, y, 392, 144, bg=COL_NONE, color=COL_GOLD, frame=4, need_bind=f"sq.slot{k}.sel"),
+            *portrait_box(x + 10, y + 22, 98, f"sq.slot{k}.img", f"sq.slot{k}.show_img", border=COL_GOLD_D),
+            label(x + 118, y + 12, 188, 32, bind_text=f"sq.slot{k}.name", scale=5, color=COL_GOLD, need_bind="sq.v0", min_scale=3),
+            label(x + 308, y + 14, 72, 26, bind_text=f"sq.slot{k}.role", scale=4, color=COL_GREEN, align="right", need_bind="sq.v0", min_scale=3),
+            label(x + 118, y + 54, 262, 30, bind_text=f"sq.slot{k}.cls", scale=5, color=COL_TEXT, need_bind="sq.v0", min_scale=3),
+            label(x + 118, y + 98, 262, 28, bind_text=f"sq.slot{k}.stat", scale=4, color=COL_MUTED, need_bind="sq.v0", min_scale=3),
         ]
 
-    w.append(label(22, 488, 900, 26, "Back Row  ·  Support, Magic & Ranged", scale=4, color=COL_GOLD, hide_bind="sq.view", hide_eq=1))
+    w.append(label(22, 464, 1190, 24, "Back Row  ·  Support, Magic & Ranged", scale=4, color=COL_GOLD, need_bind="sq.v0"))
     for k in range(3, 6):
         x = 18 + (k - 3) * 406
-        y = 522
+        y = 494
         w += [
-            rect(x, y, 392, 152, bg=BG_SLOT, color=COL_BORDER, frame=2, hide_bind="sq.view", hide_eq=1),
-            *portrait_box(x + 10, y + 20, 108, f"sq.slot{k}.img", f"sq.slot{k}.show_img", border=COL_GOLD_D),
-            label(x + 128, y + 14, 178, 34, bind_text=f"sq.slot{k}.name", scale=5, color=COL_GOLD, hide_bind="sq.view", hide_eq=1, min_scale=3),
-            label(x + 308, y + 16, 72, 28, bind_text=f"sq.slot{k}.role", scale=4, color=COL_BLUE, align="right", hide_bind="sq.view", hide_eq=1, min_scale=3),
-            label(x + 128, y + 58, 252, 32, bind_text=f"sq.slot{k}.cls", scale=5, color=COL_TEXT, hide_bind="sq.view", hide_eq=1, min_scale=3),
-            label(x + 128, y + 104, 252, 28, bind_text=f"sq.slot{k}.stat", scale=4, color=COL_MUTED, hide_bind="sq.view", hide_eq=1, min_scale=3),
+            btn(x, y, 392, 144, "", f"sq_slot_{k}", bg=BG_SLOT, color=COL_TEXT, scale=4, border=2, need_bind="sq.v0"),
+            rect(x, y, 392, 144, bg=COL_NONE, color=COL_GOLD, frame=4, need_bind=f"sq.slot{k}.sel"),
+            *portrait_box(x + 10, y + 22, 98, f"sq.slot{k}.img", f"sq.slot{k}.show_img", border=COL_GOLD_D),
+            label(x + 118, y + 12, 188, 32, bind_text=f"sq.slot{k}.name", scale=5, color=COL_GOLD, need_bind="sq.v0", min_scale=3),
+            label(x + 308, y + 14, 72, 26, bind_text=f"sq.slot{k}.role", scale=4, color=COL_BLUE, align="right", need_bind="sq.v0", min_scale=3),
+            label(x + 118, y + 54, 262, 30, bind_text=f"sq.slot{k}.cls", scale=5, color=COL_TEXT, need_bind="sq.v0", min_scale=3),
+            label(x + 118, y + 98, 262, 28, bind_text=f"sq.slot{k}.stat", scale=4, color=COL_MUTED, need_bind="sq.v0", min_scale=3),
         ]
 
-    # Live Battle Arrangement & Synergy Advisor (y = 690..978)
+    # Interactive Slot Action Bar (y = 648..722)
     w += [
-        rect(18, 690, 1204, 288, bg=BG_CARD, color=COL_GOLD_D, frame=2, hide_bind="sq.view", hide_eq=1),
-        label(36, 704, 1168, 34, "Live Battle Arrangement Advisor", scale=5, color=COL_GREEN, hide_bind="sq.view", hide_eq=1, fit=False),
-        label(36, 750, 1168, 44, bind_text="sq.adv0", scale=5, color=COL_TEXT, hide_bind="sq.view", hide_eq=1, min_scale=3),
-        label(36, 804, 1168, 44, bind_text="sq.adv1", scale=5, color=COL_TEXT, hide_bind="sq.view", hide_eq=1, min_scale=3),
-        label(36, 858, 1168, 44, bind_text="sq.adv2", scale=5, color=COL_TEXT, hide_bind="sq.view", hide_eq=1, min_scale=3),
-        label(36, 912, 1168, 44, bind_text="sq.adv3", scale=5, color=COL_AMBER, hide_bind="sq.view", hide_eq=1, min_scale=3),
+        rect(18, 648, 452, 74, bg=BG_CARD2, color=COL_BORDER, frame=2, need_bind="sq.v0"),
+        label(32, 648, 424, 74, bind_text="sq.slot_info", scale=4, color=COL_GOLD, min_scale=3, center_h=True, need_bind="sq.v0"),
+        # Occupied slot actions
+        btn(480, 648, 178, 74, "", "sq_swap_toggle", bg=BG_BTN, color=COL_TEXT, scale=4, border=2, need_bind="sq.slot_occ"),
+        rect(480, 648, 178, 74, bg="#FF3A3214", color=COL_GOLD, frame=3, need_bind="sq.swap_mode"),
+        label(484, 648, 170, 74, bind_text="sq.swap_lbl", scale=4, color=COL_GOLD, align="center", center_h=True, min_scale=3, need_bind="sq.slot_occ"),
+        btn(668, 648, 172, 74, "Leader",   "sq_make_leader", bg=BG_BTN, color=COL_AMBER, scale=4, border=2, need_bind="sq.slot_occ"),
+        btn(850, 648, 182, 74, "Opt Gear", "sq_opt_gear",    bg="#FF1A3A2A", color=COL_GREEN, scale=4, border=2, need_bind="sq.slot_occ"),
+        btn(1042, 648, 180, 74, "To Bench","sq_remove",      bg="#FF3A1A1A", color=COL_RED,   scale=4, border=2, need_bind="sq.slot_can_rem"),
+        # Empty open slot actions
+        btn(480, 648, 360, 74, "+ Add From Bench", "sq_bench_open", bg="#FF1A3A2A", color=COL_GREEN, scale=5, border=2, need_bind="sq.slot_can_add"),
+        btn(850, 648, 372, 74, "Auto-Fill & Arrange", "sq_opt_full", bg="#FF1A304A", color=COL_BLUE, scale=5, border=2, need_bind="sq.slot_can_add"),
     ]
+
+    # Live Battle Arrangement & Synergy Advisor (y = 732..978, shown when not picking bench)
+    w += [
+        rect(18, 732, 1204, 246, bg=BG_CARD, color=COL_GOLD_D, frame=2, need_bind="sq.show_adv"),
+        label(36, 742, 1168, 30, "Live Battle Arrangement Advisor", scale=5, color=COL_GREEN, need_bind="sq.show_adv", fit=False),
+        label(36, 780, 1168, 42, bind_text="sq.adv0", scale=4, color=COL_TEXT,  need_bind="sq.show_adv", min_scale=3),
+        label(36, 826, 1168, 42, bind_text="sq.adv1", scale=4, color=COL_TEXT,  need_bind="sq.show_adv", min_scale=3),
+        label(36, 872, 1168, 42, bind_text="sq.adv2", scale=4, color=COL_TEXT,  need_bind="sq.show_adv", min_scale=3),
+        label(36, 918, 1168, 42, bind_text="sq.adv3", scale=4, color=COL_AMBER, need_bind="sq.show_adv", min_scale=3),
+    ]
+
+    # Inline Bench Picker Overlay (y = 732..978, 2x2 tappable hero cards)
+    w += [
+        rect(18, 732, 1204, 246, bg=BG_CARD, color=COL_GREEN, frame=2, need_bind="sq.show_bench"),
+        label(32, 740, 810, 38, bind_text="sq.bench_hdr", scale=4, color=COL_GREEN, min_scale=3, center_h=True, need_bind="sq.show_bench"),
+        btn(852, 738, 114, 42, "< Prev", "sq_bench_prev", bg=BG_BTN, color=COL_TEXT, scale=4, border=2, need_bind="sq.show_bench"),
+        btn(976, 738, 114, 42, "Next >", "sq_bench_next", bg=BG_BTN, color=COL_TEXT, scale=4, border=2, need_bind="sq.show_bench"),
+        btn(1100, 738, 110, 42, "Close", "sq_bench_open", bg="#FF3A1A1A", color=COL_RED, scale=4, border=2, need_bind="sq.show_bench"),
+    ]
+    for r in range(4):
+        col = r % 2
+        row = r // 2
+        bx = 30 + col * 594
+        by = 788 + row * 94
+        w += [
+            btn(bx, by, 582, 86, "", f"sq_bpick_{r}", bg=BG_SLOT, color=COL_TEXT, scale=4, border=2, need_bind="sq.show_bench"),
+            *portrait_box(bx + 8, by + 11, 64, f"sq.b{r}.img", f"sq.b{r}.has_img", border=COL_GREEN),
+            label(bx + 82, by + 10, 488, 32, bind_text=f"sq.b{r}.l", scale=4, color=COL_GOLD, min_scale=3, need_bind="sq.show_bench"),
+            label(bx + 82, by + 46, 488, 28, bind_text=f"sq.b{r}.r", scale=4, color=COL_TEXT, min_scale=3, need_bind="sq.show_bench"),
+        ]
 
     # View 1: Class Counter Matrix overlay (when sq.view == 1)
     counters = [
@@ -524,13 +564,13 @@ def build_squads_page():
         ("Healers & Support","Clears debuffs & sustains squads · Always protect in Back Row"),
     ]
     w += [
-        rect(18, 294, 1204, 684, bg=BG_CARD, color=COL_AMBER, frame=2, need_bind="sq.view"),
-        label(38, 310, 1164, 38, "Class Counter Matrix  (Tap Counters to return)", scale=6, color=COL_AMBER, need_bind="sq.view"),
+        rect(18, 286, 1204, 692, bg=BG_CARD, color=COL_AMBER, frame=2, need_bind="sq.view"),
+        label(38, 302, 1164, 38, "Class Counter Matrix  (Tap Counters to return)", scale=6, color=COL_AMBER, need_bind="sq.view"),
     ]
     for i, (cls_t, desc) in enumerate(counters):
-        y = 368 + i * 84
+        y = 360 + i * 86
         w += [
-            rect(34, y, 1172, 74, bg=BG_CARD2, color=COL_BORDER, frame=1, need_bind="sq.view"),
+            rect(34, y, 1172, 76, bg=BG_CARD2, color=COL_BORDER, frame=1, need_bind="sq.view"),
             label(50, y + 10, 1140, 28, cls_t, scale=5, color=COL_GOLD, need_bind="sq.view", fit=False),
             label(50, y + 42, 1140, 26, desc, scale=4, color=COL_TEXT, need_bind="sq.view", min_scale=3),
         ]
@@ -541,6 +581,20 @@ def build_squads_page():
 
 def build_allies_page():
     w = header_widgets()
+
+    # Top 4-Mode Workbench Switcher (y = 126..182): Roster | Gear | Tactics | Inventory
+    modes = [
+        ("Roster",    "ally_m0", 0, COL_GOLD),
+        ("Gear",      "ally_m1", 1, COL_GREEN),
+        ("Tactics",   "ally_m2", 2, COL_BLUE),
+        ("Inventory", "ally_m3", 3, COL_AMBER),
+    ]
+    for i, (title, act, mval, col) in enumerate(modes):
+        x = 18 + i * 304
+        w.append(btn(x, 126, 292, 56, title, act, bg=BG_BTN, color=COL_TEXT, scale=5, border=2))
+        w.append(rect(x, 126, 292, 56, bg=COL_NONE, color=col, frame=3, need_bind=f"ally.m{mval}"))
+
+    # ==================== MODE 0: ROSTER ====================
     filters = [
         ("Recruited",   "ally_f0", 0),
         ("Bench",       "ally_f1", 1),
@@ -549,35 +603,152 @@ def build_allies_page():
     ]
     for i, (title, act, fval) in enumerate(filters):
         x = 18 + i * 304
-        w.append(btn(x, 126, 292, 60, title, act, bg=BG_BTN, color=COL_TEXT, scale=5, border=2))
-        w.append(rect(x, 126, 292, 60, bg=COL_NONE, color=COL_GOLD, frame=3, need_bind=f"ally.f{fval}"))
+        w.append(btn(x, 192, 292, 50, title, act, bg=BG_BTN, color=COL_TEXT, scale=4, border=2, need_bind="ally.m0"))
+        w.append(rect(x, 192, 292, 50, bg=COL_NONE, color=COL_GOLD, frame=3, need_bind=f"ally.f{fval}"))
 
     w += [
-        rect(18, 196, 1204, 52, bg=BG_CARD, color=COL_BORDER, frame=2),
-        label(36, 196, 840, 52, bind_text="ally.summary", scale=4, color=COL_GOLD, min_scale=3, center_h=True),
-        label(890, 196, 314, 52, bind_text="ally.page_txt", scale=4, color=COL_BLUE, align="right", min_scale=3, center_h=True),
+        rect(18, 250, 1204, 44, bg=BG_CARD, color=COL_BORDER, frame=2, need_bind="ally.m0"),
+        label(36, 250, 840, 44, bind_text="ally.summary", scale=4, color=COL_GOLD, min_scale=3, center_h=True, need_bind="ally.m0"),
+        label(890, 250, 314, 44, bind_text="ally.page_txt", scale=4, color=COL_BLUE, align="right", min_scale=3, center_h=True, need_bind="ally.m0"),
     ]
 
-    # 6 Roomy Tap-to-Select Rows with Mini Portraits (y = 258..738)
     for r in range(6):
-        y = 258 + r * 80
+        y = 302 + r * 74
         w += [
-            btn(18, y, 1204, 72, "", f"ally_sel_{r}", bg=BG_SLOT, color=COL_TEXT, scale=4, border=1),
-            *portrait_box(26, y + 7, 58, f"ally.r{r}.img", f"ally.r{r}.has_img", border=COL_BORDER),
-            label(96, y, 704, 72, bind_text=f"ally.r{r}.l", scale=5, color=COL_TEXT, min_scale=3, center_h=True),
-            label(810, y, 394, 72, bind_text=f"ally.r{r}.r", scale=4, color=COL_GOLD, align="right", min_scale=3, center_h=True),
+            btn(18, y, 1204, 68, "", f"ally_sel_{r}", bg=BG_SLOT, color=COL_TEXT, scale=4, border=1, need_bind="ally.m0"),
+            *portrait_box(26, y + 7, 54, f"ally.r{r}.img", f"ally.r{r}.has_img", border=COL_BORDER),
+            label(92, y, 708, 68, bind_text=f"ally.r{r}.l", scale=5, color=COL_TEXT, min_scale=3, center_h=True, need_bind="ally.m0"),
+            label(810, y, 394, 68, bind_text=f"ally.r{r}.r", scale=4, color=COL_GOLD, align="right", min_scale=3, center_h=True, need_bind="ally.m0"),
         ]
 
-    # Selected Ally Detail Card with Large Framed Bust Portrait + Paging (y = 750..978)
     w += [
-        rect(18, 750, 926, 228, bg=BG_CARD, color=COL_GOLD_D, frame=2),
-        *portrait_box(34, 770, 188, "ally.detail_img", "ally.detail_has_img", border=COL_GOLD),
-        label(238, 766, 690, 36, bind_text="ally.detail_title", scale=5, color=COL_GOLD, min_scale=3),
-        label(238, 814, 690, 148, bind_text="ally.detail_body", scale=5, color=COL_TEXT, wrap=True, max_lines=3, fit=False),
-
-        btn(960, 750, 262, 108, "< Prev Page", "ally_prev", bg=BG_BTN, color=COL_TEXT, scale=5, border=2),
-        btn(960, 870, 262, 108, "Next Page >", "ally_next", bg=BG_BTN, color=COL_TEXT, scale=5, border=2),
+        rect(18, 752, 926, 226, bg=BG_CARD, color=COL_GOLD_D, frame=2, need_bind="ally.m0"),
+        *portrait_box(34, 772, 186, "ally.detail_img", "ally.detail_has_img", border=COL_GOLD),
+        label(238, 768, 690, 36, bind_text="ally.detail_title", scale=5, color=COL_GOLD, min_scale=3, need_bind="ally.m0"),
+        label(238, 814, 690, 148, bind_text="ally.detail_body", scale=5, color=COL_TEXT, wrap=True, max_lines=3, fit=False, need_bind="ally.m0"),
+        btn(960, 752, 262, 108, "< Prev Page", "ally_prev", bg=BG_BTN, color=COL_TEXT, scale=5, border=2, need_bind="ally.m0"),
+        btn(960, 870, 262, 108, "Next Page >", "ally_next", bg=BG_BTN, color=COL_TEXT, scale=5, border=2, need_bind="ally.m0"),
     ]
+
+    # ==================== MODE 1: LIVE GEAR WORKBENCH ====================
+    w += [
+        btn(18, 192, 72, 102, "<", "hero_prev", bg=BG_BTN, color=COL_GOLD, scale=6, border=2, need_bind="ally.m1"),
+        rect(96, 192, 820, 102, bg=BG_CARD, color=COL_GOLD_D, frame=2, need_bind="ally.m1"),
+        *portrait_box(106, 201, 84, "gear.img", "gear.has_img", border=COL_GOLD),
+        label(202, 202, 700, 38, bind_text="gear.hero", scale=5, color=COL_GOLD, min_scale=3, need_bind="ally.m1"),
+        label(202, 246, 700, 36, bind_text="gear.sub", scale=4, color=COL_TEXT, min_scale=3, need_bind="ally.m1"),
+        btn(922, 192, 72, 102, ">", "hero_next", bg=BG_BTN, color=COL_GOLD, scale=6, border=2, need_bind="ally.m1"),
+        btn(1004, 192, 218, 102, "Opt Gear", "gear_opt_hero", bg="#FF1A3A2A", color=COL_GREEN, scale=5, border=2, need_bind="ally.m1"),
+    ]
+
+    # 2x2 Equipment Slots (y = 304..544)
+    for s in range(4):
+        col = s % 2
+        row = s // 2
+        sx = 18 + col * 608
+        sy = 304 + row * 126
+        w += [
+            btn(sx, sy, 596, 114, "", f"gear_slot_{s}", bg=BG_SLOT, color=COL_TEXT, scale=4, border=2, need_bind="ally.m1"),
+            rect(sx, sy, 596, 114, bg=COL_NONE, color=COL_GOLD, frame=4, need_bind=f"gear.s{s}.sel"),
+            label(sx + 16, sy + 10, 564, 26, bind_text=f"gear.s{s}.lbl", scale=4, color=COL_BLUE, min_scale=3, need_bind="ally.m1"),
+            label(sx + 16, sy + 40, 564, 34, bind_text=f"gear.s{s}.name", scale=5, color=COL_GOLD, min_scale=3, need_bind="ally.m1"),
+            label(sx + 16, sy + 78, 564, 26, bind_text=f"gear.s{s}.stat", scale=4, color=COL_TEXT, min_scale=3, need_bind="ally.m1"),
+        ]
+
+    # Compatible Bag Header + Unequip + Paging (y = 556..610)
+    w += [
+        rect(18, 556, 770, 54, bg=BG_CARD, color=COL_BORDER, frame=2, need_bind="ally.m1"),
+        label(32, 556, 742, 54, bind_text="gear.bag_hdr", scale=4, color=COL_GREEN, min_scale=3, center_h=True, need_bind="ally.m1"),
+        btn(798, 556, 186, 54, "Unequip", "gear_unequip", bg="#FF3A1A1A", color=COL_RED, scale=4, border=2, need_bind="gear.can_unequip"),
+        btn(994, 556, 108, 54, "<", "gear_bag_prev", bg=BG_BTN, color=COL_TEXT, scale=5, border=2, need_bind="ally.m1"),
+        btn(1112, 556, 110, 54, ">", "gear_bag_next", bg=BG_BTN, color=COL_TEXT, scale=5, border=2, need_bind="ally.m1"),
+    ]
+
+    # 4 Compatible Bag Item Rows (y = 620..978)
+    for r in range(4):
+        y = 620 + r * 90
+        w += [
+            btn(18, y, 1204, 82, "", f"gear_eq_{r}", bg=BG_SLOT, color=COL_TEXT, scale=4, border=1, need_bind="ally.m1"),
+            label(36, y, 520, 82, bind_text=f"gear.b{r}.l", scale=5, color=COL_GOLD, min_scale=3, center_h=True, need_bind="ally.m1"),
+            label(566, y, 636, 82, bind_text=f"gear.b{r}.r", scale=4, color=COL_TEXT, align="right", min_scale=3, center_h=True, need_bind="ally.m1"),
+        ]
+
+    # ==================== MODE 2: LIVE SKILLS & TACTICS WORKBENCH ====================
+    w += [
+        btn(18, 192, 72, 102, "<", "hero_prev", bg=BG_BTN, color=COL_GOLD, scale=6, border=2, need_bind="ally.m2"),
+        rect(96, 192, 820, 102, bg=BG_CARD, color=COL_BLUE, frame=2, need_bind="ally.m2"),
+        *portrait_box(106, 201, 84, "tac.img", "tac.has_img", border=COL_BLUE),
+        label(202, 202, 700, 38, bind_text="tac.hero", scale=5, color=COL_GOLD, min_scale=3, need_bind="ally.m2"),
+        label(202, 246, 700, 36, bind_text="tac.sub", scale=4, color=COL_TEXT, min_scale=3, need_bind="ally.m2"),
+        btn(922, 192, 72, 102, ">", "hero_next", bg=BG_BTN, color=COL_GOLD, scale=6, border=2, need_bind="ally.m2"),
+        btn(1004, 192, 218, 102, "Opt Tactics", "tac_opt_hero", bg="#FF1A3A2A", color=COL_GREEN, scale=5, border=2, need_bind="ally.m2"),
+
+        # Learned Skills Summary Strip + Page 1/2 toggle (y = 304..354)
+        rect(18, 304, 990, 50, bg=BG_CARD2, color=COL_BORDER, frame=2, need_bind="ally.m2"),
+        label(32, 304, 962, 50, bind_text="tac.skills", scale=4, color=COL_BLUE, min_scale=3, center_h=True, need_bind="ally.m2"),
+        btn(1018, 304, 204, 50, "", "tac_page_toggle", bg=BG_BTN, color=COL_TEXT, scale=4, border=2, need_bind="ally.m2"),
+        label(1022, 304, 196, 50, bind_text="tac.pg_lbl", scale=4, color=COL_GOLD, align="center", center_h=True, min_scale=3, need_bind="ally.m2"),
+    ]
+
+    # 4 Visible Tactic Rows per page (y = 364..868)
+    for r in range(4):
+        y = 364 + r * 126
+        w += [
+            btn(18, y, 1204, 116, "", f"tac_sel_{r}", bg=BG_SLOT, color=COL_TEXT, scale=4, border=2, need_bind="ally.m2"),
+            rect(18, y, 1204, 116, bg=COL_NONE, color=COL_GOLD, frame=4, need_bind=f"tac.r{r}.sel"),
+            label(36, y + 14, 960, 40, bind_text=f"tac.r{r}.l", scale=5, color=COL_GOLD, min_scale=3, need_bind="ally.m2"),
+            label(1010, y + 14, 192, 40, bind_text=f"tac.r{r}.st", scale=5, color=COL_GREEN, align="right", min_scale=3, need_bind="ally.m2"),
+            label(36, y + 62, 1164, 40, bind_text=f"tac.r{r}.c", scale=4, color=COL_TEXT, min_scale=3, need_bind="ally.m2"),
+        ]
+
+    # Tactic Row Editor Action Bar (y = 880..978)
+    w += [
+        btn(18,   880, 120, 98, "Up",     "tac_up",     bg=BG_BTN, color=COL_TEXT,  scale=5, border=2, need_bind="ally.m2"),
+        btn(148,  880, 134, 98, "Down",   "tac_down",   bg=BG_BTN, color=COL_TEXT,  scale=5, border=2, need_bind="ally.m2"),
+        btn(292,  880, 148, 98, "On/Off", "tac_toggle", bg=BG_BTN, color=COL_AMBER, scale=5, border=2, need_bind="ally.m2"),
+        btn(450,  880, 192, 98, "Skill",  "tac_skill",  bg="#FF1A304A", color=COL_BLUE,  scale=5, border=2, need_bind="ally.m2"),
+        btn(652,  880, 212, 98, "Cond 1", "tac_c1",     bg="#FF1A3A2A", color=COL_GREEN, scale=5, border=2, need_bind="ally.m2"),
+        btn(874,  880, 212, 98, "Cond 2", "tac_c2",     bg="#FF1A3A2A", color=COL_GREEN, scale=5, border=2, need_bind="ally.m2"),
+        btn(1096, 880, 126, 98, "Clear",  "tac_clear",  bg="#FF3A1A1A", color=COL_RED,   scale=4, border=2, need_bind="ally.m2"),
+    ]
+
+    # ==================== MODE 3: FULL INVENTORY & BAG MANAGER ====================
+    inv_cats = [
+        ("Weapons", "inv_c0", 0),
+        ("Shields", "inv_c1", 1),
+        ("Accs",    "inv_c2", 2),
+        ("Items",   "inv_c3", 3),
+    ]
+    for i, (title, act, cval) in enumerate(inv_cats):
+        x = 18 + i * 238
+        w.append(btn(x, 192, 228, 54, title, act, bg=BG_BTN, color=COL_TEXT, scale=4, border=2, need_bind="ally.m3"))
+        w.append(rect(x, 192, 228, 54, bg=COL_NONE, color=COL_AMBER, frame=3, need_bind=f"inv.c{cval}"))
+
+    w += [
+        btn(974, 192, 248, 54, "Opt All Gear", "inv_opt_all", bg="#FF1A3A2A", color=COL_GREEN, scale=4, border=2, need_bind="ally.m3"),
+        rect(18, 256, 1204, 48, bg=BG_CARD, color=COL_BORDER, frame=2, need_bind="ally.m3"),
+        label(36, 256, 930, 48, bind_text="inv.summary", scale=4, color=COL_GOLD, min_scale=3, center_h=True, need_bind="ally.m3"),
+        label(980, 256, 224, 48, bind_text="inv.page_txt", scale=4, color=COL_BLUE, align="right", min_scale=3, center_h=True, need_bind="ally.m3"),
+    ]
+
+    for r in range(6):
+        y = 314 + r * 92
+        w += [
+            btn(18, y, 1204, 84, "", f"inv_sel_{r}", bg=BG_SLOT, color=COL_TEXT, scale=4, border=1, need_bind="ally.m3"),
+            rect(18, y, 1204, 84, bg=COL_NONE, color=COL_AMBER, frame=3, need_bind=f"inv.r{r}.sel"),
+            label(36, y, 580, 84, bind_text=f"inv.r{r}.l", scale=5, color=COL_TEXT, min_scale=3, center_h=True, need_bind="ally.m3"),
+            label(626, y, 578, 84, bind_text=f"inv.r{r}.r", scale=4, color=COL_GOLD, align="right", min_scale=3, center_h=True, need_bind="ally.m3"),
+        ]
+
+    w += [
+        rect(18, 870, 638, 108, bg=BG_CARD, color=COL_GOLD_D, frame=2, need_bind="ally.m3"),
+        label(34, 870, 606, 108, bind_text="inv.detail", scale=4, color=COL_TEXT, wrap=True, max_lines=2, center_h=True, need_bind="ally.m3"),
+        btn(666, 870, 264, 108, "", "inv_equip_sel", bg="#FF1A3A2A", color=COL_GREEN, scale=5, border=2, need_bind="inv.can_equip"),
+        label(672, 870, 252, 108, bind_text="inv.eq_lbl", scale=5, color=COL_GREEN, align="center", center_h=True, min_scale=3, need_bind="inv.can_equip"),
+        btn(940, 870, 136, 108, "< Prev", "inv_prev", bg=BG_BTN, color=COL_TEXT, scale=4, border=2, need_bind="ally.m3"),
+        btn(1086, 870, 136, 108, "Next >", "inv_next", bg=BG_BTN, color=COL_TEXT, scale=4, border=2, need_bind="ally.m3"),
+    ]
+
     w += tabbar_widgets("allies")
     return {"id": "allies", "background": BG_MAIN, "widgets": w}
 
@@ -721,6 +892,46 @@ def build_manifest():
         "bat_view_1":     {"kind": "module", "action": "battle_view", "argument": 1},
 
         "sq_view_toggle": {"kind": "module", "action": "squad_view_toggle", "argument": 1},
+        "sq_swap_toggle": {"kind": "module", "action": "sq_swap_toggle", "argument": 1},
+        "sq_make_leader": {"kind": "module", "action": "sq_make_leader", "argument": 1},
+        "sq_remove":      {"kind": "module", "action": "sq_remove",      "argument": 1},
+        "sq_bench_open":  {"kind": "module", "action": "sq_bench_open",  "argument": 1},
+        "sq_bench_prev":  {"kind": "module", "action": "sq_bench_page",  "argument": -1},
+        "sq_bench_next":  {"kind": "module", "action": "sq_bench_page",  "argument": 1},
+        "sq_opt_grid":    {"kind": "module", "action": "sq_opt_grid",    "argument": 1},
+        "sq_opt_full":    {"kind": "module", "action": "sq_opt_full",    "argument": 1},
+        "sq_opt_gear":    {"kind": "module", "action": "sq_opt_gear",    "argument": 1},
+
+        "ally_m0":   {"kind": "module", "action": "ally_mode", "argument": 0},
+        "ally_m1":   {"kind": "module", "action": "ally_mode", "argument": 1},
+        "ally_m2":   {"kind": "module", "action": "ally_mode", "argument": 2},
+        "ally_m3":   {"kind": "module", "action": "ally_mode", "argument": 3},
+        "hero_prev": {"kind": "module", "action": "hero_step", "argument": -1},
+        "hero_next": {"kind": "module", "action": "hero_step", "argument": 1},
+
+        "gear_opt_hero": {"kind": "module", "action": "gear_opt_hero", "argument": 1},
+        "gear_unequip":  {"kind": "module", "action": "gear_unequip",  "argument": 1},
+        "gear_bag_prev": {"kind": "module", "action": "gear_bag_page", "argument": -1},
+        "gear_bag_next": {"kind": "module", "action": "gear_bag_page", "argument": 1},
+
+        "tac_opt_hero":    {"kind": "module", "action": "tac_opt_hero",    "argument": 1},
+        "tac_page_toggle": {"kind": "module", "action": "tac_page_toggle", "argument": 1},
+        "tac_up":          {"kind": "module", "action": "tac_move",        "argument": -1},
+        "tac_down":        {"kind": "module", "action": "tac_move",        "argument": 1},
+        "tac_toggle":      {"kind": "module", "action": "tac_toggle",      "argument": 1},
+        "tac_skill":       {"kind": "module", "action": "tac_skill",       "argument": 1},
+        "tac_c1":          {"kind": "module", "action": "tac_cond",        "argument": 0},
+        "tac_c2":          {"kind": "module", "action": "tac_cond",        "argument": 1},
+        "tac_clear":       {"kind": "module", "action": "tac_clear",       "argument": 1},
+
+        "inv_c0":        {"kind": "module", "action": "inv_cat",       "argument": 0},
+        "inv_c1":        {"kind": "module", "action": "inv_cat",       "argument": 1},
+        "inv_c2":        {"kind": "module", "action": "inv_cat",       "argument": 2},
+        "inv_c3":        {"kind": "module", "action": "inv_cat",       "argument": 3},
+        "inv_opt_all":   {"kind": "module", "action": "inv_opt_all",   "argument": 1},
+        "inv_equip_sel": {"kind": "module", "action": "inv_equip_sel", "argument": 1},
+        "inv_prev":      {"kind": "module", "action": "inv_page",      "argument": -1},
+        "inv_next":      {"kind": "module", "action": "inv_page",      "argument": 1},
 
         "ally_f0":   {"kind": "module", "action": "ally_filter", "argument": 0},
         "ally_f1":   {"kind": "module", "action": "ally_filter", "argument": 1},
@@ -757,8 +968,16 @@ def build_manifest():
     }
     for s in range(10):
         actions[f"sq_sel_{s}"] = {"kind": "module", "action": "squad_select", "argument": s}
+    for k in range(6):
+        actions[f"sq_slot_{k}"] = {"kind": "module", "action": "sq_slot_tap", "argument": k}
+    for r in range(4):
+        actions[f"sq_bpick_{r}"] = {"kind": "module", "action": "sq_bench_pick", "argument": r}
+        actions[f"gear_slot_{r}"] = {"kind": "module", "action": "gear_slot", "argument": r}
+        actions[f"gear_eq_{r}"] = {"kind": "module", "action": "gear_equip_row", "argument": r}
+        actions[f"tac_sel_{r}"] = {"kind": "module", "action": "tac_row_sel", "argument": r}
     for r in range(6):
         actions[f"ally_sel_{r}"] = {"kind": "module", "action": "ally_select", "argument": r}
+        actions[f"inv_sel_{r}"] = {"kind": "module", "action": "inv_sel", "argument": r}
         actions[f"q_pin_{r}"] = {"kind": "module", "action": "quest_pin", "argument": r}
         actions[f"q_ft_{r}"] = {"kind": "module", "action": "quest_ft", "argument": r}
         actions[f"rap_ft_{r}"] = {"kind": "module", "action": "rapport_ft", "argument": r}

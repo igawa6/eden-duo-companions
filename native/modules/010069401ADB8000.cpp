@@ -23,20 +23,23 @@
 
 /* Verified v1.05 (C841FFE2717FF03A) main-relative offsets */
 enum {
-    OFF_CLASS_TABLE     = 0x00D2DFC8u, /* .rodata, stride 0x58, 75 entries */
-    OFF_CHARA_IMG_TABLE = 0x0276DD98u, /* .data, stride 0x48, indexed by name_id -> "CharaImgXXX" */
-    OFF_TOWN_DEF_TABLE  = 0x027DF1E8u, /* .data, stride 0x90, 485 entries (+0x10=ft, +0x54=max_del) */
-    OFF_RAPPORT_CONVS   = 0x027F7CD8u, /* .data, stride 0x28, 376 entries */
-    OFF_QUEST_TABLE     = 0x028039A0u, /* .data, stride 0x40, 187 entries */
-    OFF_STAGE_DEF_TABLE = 0x028C19F8u, /* .data, stride 0x50, 164 entries (+0x00=code, +0x30=d/h/m) */
-    OFF_SAVE_MGR_PTR    = 0x028FE100u, /* .bss -> [+0xF8] = SAVE_BUF */
-    OFF_FIELD_MGR_PTR   = 0x02904348u, /* .bss -> Overworld Field Manager */
-    OFF_WORLD_MAP_PTR   = 0x02904360u, /* .bss -> WorldMapMgr (+0x2C10C = w, h, ..., sx, sy) */
-    OFF_STAGE_MGR_PTR   = 0x02904948u, /* .bss -> Active Stage Battle Manager */
-    OFF_FL_MINIMAP_PTR  = 0x03914D28u, /* .bss -> UcUI_FlMiniMap* singleton */
-    OFF_FL_QUESTINFO_PTR = 0x03914D30u, /* .bss -> UcUI_FlQuestInfo* singleton (ZR objective HUD) */
-    OFF_PARAM_MGR_PTR   = 0x03AF67F0u, /* .bss -> ParamMgr -> [+0x8] float table (3788/3789, 4276=QI Y) */
-    PARAM_FL_QI_Y       = 0x10B4u,     /* Param index 4276: UcUI_FlQuestInfo screen Y (-305.0 default) */
+    OFF_CLASS_TABLE       = 0x00D2DFC8u, /* .rodata, stride 0x58, 75 entries */
+    OFF_CLASS_SKILL_TABLE = 0x00D36D94u, /* .rodata, stride 0x8C, 74 entries */
+    OFF_ITEM_TABLE        = 0x02716168u, /* .data, stride 0xB8, 983 entries */
+    OFF_CHARA_IMG_TABLE   = 0x0276DD98u, /* .data, stride 0x48, indexed by name_id -> "CharaImgXXX" */
+    OFF_SKILL_TABLE       = 0x02787F28u, /* .data, stride 0x130, 471 entries */
+    OFF_TOWN_DEF_TABLE    = 0x027DF1E8u, /* .data, stride 0x90, 485 entries (+0x10=ft, +0x54=max_del) */
+    OFF_RAPPORT_CONVS     = 0x027F7CD8u, /* .data, stride 0x28, 376 entries */
+    OFF_QUEST_TABLE       = 0x028039A0u, /* .data, stride 0x40, 187 entries */
+    OFF_STAGE_DEF_TABLE   = 0x028C19F8u, /* .data, stride 0x50, 164 entries (+0x00=code, +0x30=d/h/m) */
+    OFF_SAVE_MGR_PTR      = 0x028FE100u, /* .bss -> [+0xF8] = SAVE_BUF */
+    OFF_FIELD_MGR_PTR     = 0x02904348u, /* .bss -> Overworld Field Manager */
+    OFF_WORLD_MAP_PTR     = 0x02904360u, /* .bss -> WorldMapMgr (+0x2C10C = w, h, ..., sx, sy) */
+    OFF_STAGE_MGR_PTR     = 0x02904948u, /* .bss -> Active Stage Battle Manager */
+    OFF_FL_MINIMAP_PTR    = 0x03914D28u, /* .bss -> UcUI_FlMiniMap* singleton */
+    OFF_FL_QUESTINFO_PTR  = 0x03914D30u, /* .bss -> UcUI_FlQuestInfo* singleton (ZR objective HUD) */
+    OFF_PARAM_MGR_PTR     = 0x03AF67F0u, /* .bss -> ParamMgr -> [+0x8] float table (3788/3789, 4276=QI Y) */
+    PARAM_FL_QI_Y         = 0x10B4u,     /* Param index 4276: UcUI_FlQuestInfo screen Y (-305.0 default) */
 
     SAVE_GOLD           = 0x000020u,
     SAVE_FAME           = 0x000024u,
@@ -83,7 +86,15 @@ enum {
     MAX_QUESTS          = 188,
     MAX_CHARA_IMGS      = 256,
     MAX_BOND_PAIRS      = 512,
+    MAX_ITEM_DEFS       = 984,
+    MAX_SKILL_DEFS      = 472,
+    MAX_FACTOR_NAMES    = 204,
+    MAX_BAG_ITEMS       = 1024,
     ALLY_ROWS           = 6,
+    GEAR_BAG_ROWS       = 4,
+    INV_ROWS            = 6,
+    TAC_PAGE_ROWS       = 4,
+    BENCH_PICK_ROWS     = 4,
     RAPPORT_ROWS        = 6,
     QUEST_ROWS          = 6,
     BATTLE_ROWS         = 4,
@@ -93,7 +104,94 @@ typedef struct ClassMeta {
     uint8_t stam;
     uint8_t f50; /* bit0=promo, 2=inf, 3=cav, 4=fly, 5=arm, 6=scout, 7=arch */
     uint8_t f51; /* bit0=caster, 4=healer, 5=magic, 6=can_promo */
+    uint8_t slot_wep;   /* ClassDef +0x38 */
+    uint8_t slot_shd;   /* ClassDef +0x39 */
+    uint8_t slot_acc;   /* ClassDef +0x3A */
+    uint8_t wep_cat;    /* ClassDef +0x3C: 18=Sword, 19=Axe, 20=Lance, 21=Bow, 22=Staff */
+    uint8_t shd_cat;    /* ClassDef +0x40: 0=None, 23=Shield, 24=Greatshield */
+    float mobility;     /* ClassDef +0x2C */
+    uint16_t leader_eff;
+    uint16_t act_lv[4];
+    uint16_t act_sid[4];
+    uint16_t pas_lv[4];
+    uint16_t pas_sid[4];
 } ClassMeta;
+
+typedef struct ItemDef {
+    uint8_t cat;          /* 1..25 (18..22=Wep, 23..24=Shd, 25=Acc) */
+    uint16_t p18_a;       /* Wep: PhysAtk; Shd/Acc: PhysDef */
+    uint16_t p18_b;       /* Wep: MagAtk; Shd: GuardRate%; Acc: MagDef */
+    uint16_t granted_sk;  /* +0x28: skill_id granted when equipped */
+    int8_t add_ap;        /* 0x53 */
+    int8_t add_pp;        /* 0x54 */
+    int8_t add_hp;        /* 0x55 - (0xcc/0xcf) */
+    int8_t add_all;       /* 0x52 */
+    int8_t add_patk;      /* 0x57 */
+    int8_t add_pdef;      /* 0x58 */
+    int8_t add_matk;      /* 0x59 */
+    int8_t add_mdef;      /* 0x5A */
+    int8_t add_acc;       /* 0x69 */
+    int8_t add_eva;       /* 0x6A */
+    int8_t add_crit;      /* 0x6D (%) */
+    int8_t add_grd;       /* 0x6E (%) */
+    int8_t add_geff;      /* 0x70 (%) */
+    int8_t add_init;      /* 0x72 - 0xdc */
+    uint8_t patk_pct;     /* 0x82 (%) */
+    uint8_t matk_pct;     /* 0x83 (%) */
+    uint8_t has_imm;      /* 0x40..0x49 count */
+    uint8_t exp_pct;      /* 0x0F (%) */
+} ItemDef;
+
+typedef struct SkillDef {
+    uint8_t ap;        /* +0x0A */
+    uint8_t pp;        /* +0x0C */
+    uint8_t kind;      /* +0x10: 1=Atk, 2=Debuff, 3=Heal, 4=Buff/Passive */
+    uint8_t tgt_side;  /* +0x24: 1=Enemy, 4=Self/Ally, 5/6=Ally, 7=Self/React */
+    uint8_t tgt_scope; /* +0x28: 1=Single, 2=Dual, 5=All, 6=Row, 7=Column */
+    uint8_t hits;      /* +0x20 */
+    uint16_t phys_pot; /* +0x18 */
+    uint16_t mag_pot;  /* +0x1C */
+    uint8_t eff_tag;   /* 1=AntiCav, 2=AntiFly, 3=AntiArm, 4=Cover, 5=Guard, 6=Evade, 7=Heal, 8=MagBarrier, 9=Truestrike */
+} SkillDef;
+
+typedef struct TacticRow {
+    int16_t cond1;       /* +0x00: UcFactorList.fms index */
+    int16_t cond2;       /* +0x02: UcFactorList.fms index */
+    uint32_t skill_slot; /* +0x04: 0=empty, 3..6=ClassAct, 7..10=ClassPas, >10=Equip skill_id */
+    uint16_t unk_08;     /* +0x08: 0xFFFF */
+    uint16_t pad_0a;     /* +0x0A: 0 */
+    uint32_t flags_0c;   /* +0x0C: bit0=disabled, bit1=placeholder */
+} TacticRow;
+
+typedef struct LiveBagItem {
+    uint16_t save_slot;  /* index in SAVE_ITEMS (0..3799) */
+    uint16_t iid;
+    uint32_t uid;
+    uint16_t count;      /* >0 stackable, 0 unique equipment */
+    uint8_t equip_slot;  /* 0..3 or 0xFF */
+    int32_t owner_cid;   /* UcChara.cid or -1 if unequipped */
+} LiveBagItem;
+
+enum {
+    UO_OP_NONE            = 0,
+    UO_OP_EQUIP           = 1, /* a=char_idx, b=slot(0..3), c=bag_idx */
+    UO_OP_UNEQUIP         = 2, /* a=char_idx, b=slot(0..3) */
+    UO_OP_OPT_HERO_GEAR   = 3, /* a=char_idx */
+    UO_OP_OPT_SQUAD_GEAR  = 4, /* a=sq_idx */
+    UO_OP_OPT_ALL_GEAR    = 5,
+    UO_OP_TAC_MOVE        = 6, /* a=char_idx, b=row(0..7), c=-1/+1 */
+    UO_OP_TAC_TOGGLE      = 7, /* a=char_idx, b=row(0..7) */
+    UO_OP_TAC_CYCLE_SKILL = 8, /* a=char_idx, b=row(0..7) */
+    UO_OP_TAC_CYCLE_COND  = 9, /* a=char_idx, b=row(0..7), c=0(c1)/1(c2) */
+    UO_OP_TAC_CLEAR       = 10,/* a=char_idx, b=row(0..7) */
+    UO_OP_OPT_HERO_TAC    = 11,/* a=char_idx */
+    UO_OP_SQ_SWAP         = 12,/* a=sq_idx, b=slot_a, c=slot_b */
+    UO_OP_SQ_LEADER       = 13,/* a=sq_idx, b=slot */
+    UO_OP_SQ_REMOVE       = 14,/* a=sq_idx, b=slot */
+    UO_OP_SQ_ADD_BENCH    = 15,/* a=sq_idx, b=slot, c=char_idx */
+    UO_OP_OPT_SQ_ARRANGE  = 16,/* a=sq_idx */
+    UO_OP_OPT_SQ_FULL     = 17,/* a=sq_idx */
+};
 
 typedef struct RapportConvDef {
     uint16_t name_a;
@@ -111,6 +209,7 @@ typedef struct QuestDef {
 } QuestDef;
 
 typedef struct LiveChar {
+    uint16_t save_idx;   /* raw index in SAVE_CHARAS (0..499) for live writes */
     uint32_t cid;
     uint32_t form_id;
     uint16_t name_id;
@@ -130,6 +229,9 @@ typedef struct LiveChar {
     uint8_t f50;
     uint8_t f51;
     uint16_t rapport_hearts;
+    uint32_t equip_uid[4]; /* UcChara +0x4C..+0x5B */
+    TacticRow tactics[8];  /* UcChara +0x5C..+0xDB (8 active tactic rows) */
+    uint32_t tactics_flag; /* UcChara +0x15C */
     char name[48];
 } LiveChar;
 
@@ -257,6 +359,9 @@ typedef struct UoState {
     int fms_loaded;
     int fms_tries;
     ClassMeta classes[80];
+    ItemDef items[MAX_ITEM_DEFS];
+    SkillDef skills[MAX_SKILL_DEFS];
+    int item_defs_loaded;
     RapportConvDef convs[MAX_CONVS];
     int conv_count;
     QuestDef quests[MAX_QUESTS];
@@ -271,6 +376,9 @@ typedef struct UoState {
     char region_names[6][24];             /* from MsgSheet/UcSysMsg.fms[1215..1219, 1227] */
     char fac_type_names[32][32];          /* from MsgSheet/UcFacilityList.fms[0..28] */
     char town_names[MAX_TOWN_DEFS][48];   /* from MsgSheet/UcFacilityList.fms[29..513] */
+    char item_names[MAX_ITEM_DEFS][36];   /* from MsgSheet/UcItemList.fms (exact 0x30b50 map) */
+    char skill_names[MAX_SKILL_DEFS][32]; /* from MsgSheet/UcSkillList.fms[sid + 486] */
+    char factor_names[MAX_FACTOR_NAMES][36]; /* from MsgSheet/UcFactorList.fms[fid] (markup stripped) */
 
     /* Live telemetry */
     int in_game;
@@ -320,9 +428,11 @@ typedef struct UoState {
     MapPin bat_col[MAX_BAT_COL];
     int bat_col_cnt;
 
-    /* Roster, squads, bonds, quests */
+    /* Roster, bag, squads, bonds, quests */
     LiveChar chars[MAX_CHARS];
     int char_count;
+    LiveBagItem bag[MAX_BAG_ITEMS];
+    int bag_count;
     int unique_recruited_count;
     uint8_t hero_recruited[UO_HERO_COUNT];
     uint8_t region_visited[6];
@@ -342,10 +452,32 @@ typedef struct UoState {
 
     /* UI selection state */
     int sel_squad;
-    int squad_view;     /* 0=Formation & Advisor, 1=Class Counter Matrix */
-    int ally_filter;    /* 0=Recruited, 1=Bench, 2=Promotable, 3=Unrecruited */
+    int squad_view;      /* 0=Formation & Advisor, 1=Class Counter Matrix */
+    int sq_sel_slot;     /* 0..5 selected grid slot on Squads page */
+    int sq_swap_mode;    /* 1 while awaiting second slot tap to swap/move */
+    int sq_bench_mode;   /* 1 while Bench Picker is open for an empty slot */
+    int sq_bench_page;
+    int sq_bench_row_ci[BENCH_PICK_ROWS]; /* char_idx mapped to each bench picker row */
+    int ally_mode;       /* 0=Roster, 1=Gear, 2=Skills & Tactics, 3=Inventory */
+    int ally_filter;     /* 0=Recruited, 1=Bench, 2=Promotable, 3=Unrecruited */
     int ally_page;
     int ally_sel_row;
+    int edit_char_idx;   /* active hero index in Gear / Tactics workbench (0..char_count-1) */
+    int gear_sel_slot;   /* 0..3 selected equipment slot */
+    int gear_bag_page;
+    int gear_row_bag[GEAR_BAG_ROWS]; /* bag index for each visible compatible item row */
+    int tac_page;        /* 0=(rows 0..3), 1=(rows 4..7) */
+    int tac_sel_row;     /* 0..7 selected tactic row */
+    int inv_cat;         /* 0=Weapons, 1=Shields, 2=Accessories, 3=Consumables */
+    int inv_page;
+    int inv_sel_row;
+    int inv_row_bag[INV_ROWS];
+    int pending_op;
+    int pending_a;
+    int pending_b;
+    int pending_c;
+    char edit_toast[96];
+    int edit_toast_ticks;
     int rapport_filter; /* 0=Ready Convs, 1=Near Next Lv, 2=All Bonds */
     int rapport_page;
     int quest_filter;   /* 0=Active, 1=Completed, 2=By Region, 3=Missables */
@@ -608,7 +740,142 @@ static void uo_quest_title(const UoState *st, int qid, char *out, size_t cap) {
     snprintf(out, cap, "Quest %d", qid);
 }
 
-/* Load character, class, quest, and region names live from RomFS MsgSheet .fms */
+/* Strip Vanillaware inline color/icon markup (#c(14), #/c, #(54), %%) into crisp display text */
+static void uo_clean_fms_markup(char *s) {
+    if (!s) return;
+    char *r = s, *w = s;
+    while (*r) {
+        if (r[0] == '#' && r[1] == '/') {
+            r += 2;
+            while (*r && ((*r >= 'a' && *r <= 'z') || (*r >= 'A' && *r <= 'Z'))) r++;
+            continue;
+        }
+        if (r[0] == '#' && (r[1] == '(' || (r[1] == 'c' && r[2] == '('))) {
+            while (*r && *r != ')') r++;
+            if (*r == ')') r++;
+            continue;
+        }
+        if (r[0] == '%' && r[1] == '%') {
+            *w++ = '%';
+            r += 2;
+            continue;
+        }
+        if (*r == ' ' && (w == s || w[-1] == ' ')) {
+            r++;
+            continue;
+        }
+        *w++ = *r++;
+    }
+    while (w > s && w[-1] == ' ') --w;
+    *w = '\0';
+}
+
+static const char *uo_item_name(const UoState *st, uint16_t iid, char *fb, size_t cap) {
+    if (st && iid > 0 && iid < MAX_ITEM_DEFS && st->item_names[iid][0]) {
+        return st->item_names[iid];
+    }
+    snprintf(fb, cap, "Item #%u", (unsigned)iid);
+    return fb;
+}
+
+static const char *uo_skill_name(const UoState *st, uint16_t sid, char *fb, size_t cap) {
+    if (st && sid > 0 && sid < MAX_SKILL_DEFS && st->skill_names[sid][0]) {
+        return st->skill_names[sid];
+    }
+    snprintf(fb, cap, "Skill #%u", (unsigned)sid);
+    return fb;
+}
+
+static const char *uo_factor_name(const UoState *st, int16_t fid, char *fb, size_t cap) {
+    if (fid <= 0) return "None";
+    if (st && fid < MAX_FACTOR_NAMES && st->factor_names[fid][0]) {
+        return st->factor_names[fid];
+    }
+    snprintf(fb, cap, "Cond #%d", (int)fid);
+    return fb;
+}
+
+static const char *uo_cat_label(uint8_t cat) {
+    switch (cat) {
+    case 18u: return "Sword";
+    case 19u: return "Axe";
+    case 20u: return "Lance";
+    case 21u: return "Bow";
+    case 22u: return "Staff";
+    case 23u: return "Shield";
+    case 24u: return "Greatshield";
+    case 25u: return "Accessory";
+    default:  return "Item";
+    }
+}
+
+static const char *uo_cat_plural(uint8_t cat) {
+    switch (cat) {
+    case 18u: return "Swords";
+    case 19u: return "Axes";
+    case 20u: return "Lances";
+    case 21u: return "Bows";
+    case 22u: return "Staves";
+    case 23u: return "Shields";
+    case 24u: return "Greatshields";
+    case 25u: return "Accessories";
+    default:  return "Items";
+    }
+}
+
+static uint8_t uo_class_slot_cat(const ClassMeta *cm, int slot) {
+    if (!cm || slot < 0 || slot >= 4) return 0u;
+    int w = (int)cm->slot_wep;
+    int s = (int)cm->slot_shd;
+    int a = (int)cm->slot_acc;
+    if (slot < w) return cm->wep_cat;
+    if (slot < w + s) return cm->shd_cat;
+    if (slot < w + s + a) return 25u;
+    return 0u;
+}
+
+static void uo_format_item_stats(const UoState *st, uint16_t iid, char *out, size_t cap) {
+    if (!st || iid == 0 || iid >= MAX_ITEM_DEFS) { out[0] = '\0'; return; }
+    const ItemDef *d = &st->items[iid];
+    size_t p = 0;
+    out[0] = '\0';
+    if (d->cat >= 18u && d->cat <= 22u) {
+        if (d->p18_a > 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "PATK %u ", (unsigned)d->p18_a);
+        if (d->p18_b > 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "MATK %u ", (unsigned)d->p18_b);
+    } else if (d->cat == 23u || d->cat == 24u) {
+        if (d->p18_a > 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "PDEF %u ", (unsigned)d->p18_a);
+        if (d->p18_b > 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "GRD %u%% ", (unsigned)d->p18_b);
+        if (d->add_geff > 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "EFF %d%% ", (int)d->add_geff);
+    } else if (d->cat == 25u) {
+        if (d->p18_a > 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "PDEF +%u ", (unsigned)d->p18_a);
+        if (d->p18_b > 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "MDEF +%u ", (unsigned)d->p18_b);
+    }
+    if (d->add_ap != 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "%+dAP ", (int)d->add_ap);
+    if (d->add_pp != 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "%+dPP ", (int)d->add_pp);
+    if (d->add_all != 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "ALL%+d ", (int)d->add_all);
+    if (d->add_hp != 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "HP%+d ", (int)d->add_hp);
+    if (d->add_patk != 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "PA%+d ", (int)d->add_patk);
+    if (d->add_matk != 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "MA%+d ", (int)d->add_matk);
+    if (d->add_pdef != 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "PD%+d ", (int)d->add_pdef);
+    if (d->add_mdef != 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "MD%+d ", (int)d->add_mdef);
+    if (d->patk_pct > 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "PA+%u%% ", (unsigned)d->patk_pct);
+    if (d->matk_pct > 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "MA+%u%% ", (unsigned)d->matk_pct);
+    if (d->add_init != 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "INI%+d ", (int)d->add_init);
+    if (d->add_eva != 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "EVA%+d ", (int)d->add_eva);
+    if (d->add_acc != 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "ACC%+d ", (int)d->add_acc);
+    if (d->add_crit != 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "CRT%+d%% ", (int)d->add_crit);
+    if (d->add_grd != 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "GRD%+d%% ", (int)d->add_grd);
+    if (d->exp_pct > 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "EXP+%u%% ", (unsigned)d->exp_pct);
+    if (d->has_imm > 0) p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "IMM ");
+    if (d->granted_sk > 0 && d->granted_sk < MAX_SKILL_DEFS) {
+        char sfb[32];
+        p += (size_t)snprintf(out + p, p < cap ? cap - p : 0, "+%s", uo_skill_name(st, d->granted_sk, sfb, sizeof(sfb)));
+    }
+    if (p > 0 && p < cap && out[p - 1] == ' ') out[p - 1] = '\0';
+    if (out[0] == '\0') snprintf(out, cap, "%s", uo_cat_label(d->cat));
+}
+
+/* Load character, class, quest, region, item, skill, and tactic factor names live from RomFS */
 static void load_fms_strings(UoState *st, const EdenDsmodHostApi *h) {
     if (!st || !h || !h->read_romfs || st->fms_loaded) return;
     if (st->fms_tries >= 10) return;
@@ -643,7 +910,6 @@ static void load_fms_strings(UoState *st, const EdenDsmodHostApi *h) {
     }
     buf = uo_cpk_read_from_toc(h, chosen, toc, toc_off, toc_sz, "MsgSheet", "UcQuestList.fms", &fsz);
     if (buf) {
-        /* UcQuestList.fms[qid] holds the quest title for QuestDef id 0..186 */
         uo_fmsb_extract(buf, fsz, 0, MAX_QUESTS, &st->quest_titles[0][0], sizeof(st->quest_titles[0]));
         free(buf);
     }
@@ -655,9 +921,34 @@ static void load_fms_strings(UoState *st, const EdenDsmodHostApi *h) {
     }
     buf = uo_cpk_read_from_toc(h, chosen, toc, toc_off, toc_sz, "MsgSheet", "UcFacilityList.fms", &fsz);
     if (buf) {
-        /* UcFacilityList.fms[0..28] = category names, [29 + tid] = localized facility name */
         uo_fmsb_extract(buf, fsz, 0, 29, &st->fac_type_names[0][0], sizeof(st->fac_type_names[0]));
         uo_fmsb_extract(buf, fsz, 29, MAX_TOWN_DEFS, &st->town_names[0][0], sizeof(st->town_names[0]));
+        free(buf);
+    }
+    buf = uo_cpk_read_from_toc(h, chosen, toc, toc_off, toc_sz, "MsgSheet", "UcItemList.fms", &fsz);
+    if (buf) {
+        /* Verified exact piecewise mapping from GetItemName @ 0x30b50:
+         * 1..280 -> fms[31..310], 281..640 -> fms[592..951],
+         * 641..782 -> fms[952..1093], 783..982 -> fms[1094..1293]. */
+        uo_fmsb_extract(buf, fsz,   31, 280, &st->item_names[1][0],   sizeof(st->item_names[0]));
+        uo_fmsb_extract(buf, fsz,  592, 360, &st->item_names[281][0], sizeof(st->item_names[0]));
+        uo_fmsb_extract(buf, fsz,  952, 142, &st->item_names[641][0], sizeof(st->item_names[0]));
+        uo_fmsb_extract(buf, fsz, 1094, 200, &st->item_names[783][0], sizeof(st->item_names[0]));
+        free(buf);
+    }
+    buf = uo_cpk_read_from_toc(h, chosen, toc, toc_off, toc_sz, "MsgSheet", "UcSkillList.fms", &fsz);
+    if (buf) {
+        /* Verified from GetSkillName @ 0x1250c4: battle skills 1..470 live at fms[sid + 486] */
+        uo_fmsb_extract(buf, fsz, 487, 470, &st->skill_names[1][0], sizeof(st->skill_names[0]));
+        free(buf);
+    }
+    buf = uo_cpk_read_from_toc(h, chosen, toc, toc_off, toc_sz, "MsgSheet", "UcFactorList.fms", &fsz);
+    if (buf) {
+        /* Verified from GetFactorName @ 0x229d0: factor 0..203 at fms[fid] */
+        uo_fmsb_extract(buf, fsz, 0, MAX_FACTOR_NAMES, &st->factor_names[0][0], sizeof(st->factor_names[0]));
+        for (int i = 0; i < MAX_FACTOR_NAMES; ++i) {
+            uo_clean_fms_markup(st->factor_names[i]);
+        }
         free(buf);
     }
     free(toc);
@@ -669,20 +960,154 @@ static void load_static_tables(UoState *st, const EdenDsmodHostApi *h, int64_t r
     load_fms_strings(st, h);
     if (st->tables_loaded) return;
 
-    /* 1. ClassDef table (.rodata @ 0xD2DFC8, stride 0x58) */
+    /* 1. ClassDef table (.rodata @ 0xD2DFC8, stride 0x58) + ClassSkill (.rodata @ 0xD36D94, stride 0x8C) */
     uint8_t cbuf[0x58];
     int got_any_cls = 0;
     for (int i = 1; i < 76; ++i) {
         if (rmem(h, h->main_base + OFF_CLASS_TABLE + (uint64_t)i * 0x58u, cbuf, sizeof(cbuf))) {
-            uint32_t stam = 0;
+            uint32_t stam = 0, wcat = 0, scat = 0;
+            float mob = 100.0f;
+            memcpy(&mob, cbuf + 0x2C, 4);
             memcpy(&stam, cbuf + 0x30, 4);
+            memcpy(&wcat, cbuf + 0x3C, 4);
+            memcpy(&scat, cbuf + 0x40, 4);
             st->classes[i].stam = (uint8_t)(stam > 9 ? 6 : stam);
             st->classes[i].f50 = cbuf[0x50];
             st->classes[i].f51 = cbuf[0x51];
+            st->classes[i].slot_wep = cbuf[0x38];
+            st->classes[i].slot_shd = cbuf[0x39];
+            st->classes[i].slot_acc = cbuf[0x3A];
+            st->classes[i].wep_cat  = (uint8_t)(wcat < 32u ? wcat : 0u);
+            st->classes[i].shd_cat  = (uint8_t)(scat < 32u ? scat : 0u);
+            st->classes[i].mobility = isfinite(mob) ? mob : 100.0f;
             if (stam > 0) got_any_cls = 1;
         }
     }
     if (!got_any_cls) return;
+
+    uint8_t csbuf[0x8C];
+    for (int row = 0; row < 74; ++row) {
+        if (!rmem(h, h->main_base + OFF_CLASS_SKILL_TABLE + (uint64_t)row * 0x8Cu, csbuf, sizeof(csbuf))) continue;
+        uint32_t cid = 0, leff = 0;
+        memcpy(&cid, csbuf + 0x00, 4);
+        memcpy(&leff, csbuf + 0x04, 4);
+        if (cid == 0 || cid >= 80u) continue;
+        st->classes[cid].leader_eff = (uint16_t)(leff < 65535u ? leff : 0u);
+        for (int k = 0; k < 4; ++k) {
+            uint32_t alv = 0, asid = 0, plv = 0, psid = 0;
+            memcpy(&alv,  csbuf + 0x20 + k * 8, 4);
+            memcpy(&asid, csbuf + 0x24 + k * 8, 4);
+            memcpy(&plv,  csbuf + 0x50 + k * 8, 4);
+            memcpy(&psid, csbuf + 0x54 + k * 8, 4);
+            st->classes[cid].act_lv[k]  = (uint16_t)(alv <= 99u ? alv : 0u);
+            st->classes[cid].act_sid[k] = (uint16_t)(asid < MAX_SKILL_DEFS ? asid : 0u);
+            st->classes[cid].pas_lv[k]  = (uint16_t)(plv <= 99u ? plv : 0u);
+            st->classes[cid].pas_sid[k] = (uint16_t)(psid < MAX_SKILL_DEFS ? psid : 0u);
+        }
+    }
+
+    /* 1b. ItemDef table (.data @ 0x2716168, stride 0xB8, 982 entries) */
+    {
+        uint64_t ibase = data_addr(h, OFF_ITEM_TABLE, reloc);
+        uint8_t ib[0xB8];
+        int got_items = 0;
+        for (int iid = 1; iid < MAX_ITEM_DEFS - 1; ++iid) {
+            if (!rmem(h, ibase + (uint64_t)iid * 0xB8u, ib, sizeof(ib))) break;
+            uint32_t id0 = 0, cat = 0, gsk = 0;
+            uint16_t p18a = 0, p18b = 0;
+            memcpy(&id0, ib + 0x00, 4);
+            if (id0 != (uint32_t)iid) continue;
+            memcpy(&cat,  ib + 0x10, 4);
+            memcpy(&p18a, ib + 0x18, 2);
+            memcpy(&p18b, ib + 0x1A, 2);
+            memcpy(&gsk,  ib + 0x28, 4);
+            ItemDef *d = &st->items[iid];
+            memset(d, 0, sizeof(*d));
+            d->cat = (uint8_t)(cat < 32u ? cat : 0u);
+            d->p18_a = p18a;
+            d->p18_b = p18b;
+            d->granted_sk = (uint16_t)(gsk < MAX_SKILL_DEFS ? gsk : 0u);
+            for (int m = 0; m < 3; ++m) {
+                uint32_t mt = 0;
+                float vf = 0.0f;
+                memcpy(&mt, ib + 0x38 + m * 0x20, 4);
+                memcpy(&vf, ib + 0x3C + m * 0x20, 4);
+                if (mt == 0 || !isfinite(vf)) continue;
+                int vi = (int)(vf + (vf >= 0.0f ? 0.5f : -0.5f));
+                int vp = (int)(vf * 100.0f + 0.5f);
+                switch (mt) {
+                case 0x0Fu: d->exp_pct  = (uint8_t)(vp > 255 ? 255 : (vp < 0 ? 0 : vp)); break;
+                case 0x52u: d->add_all  = (int8_t)(d->add_all + vi); break;
+                case 0x53u: d->add_ap   = (int8_t)(d->add_ap + vi); break;
+                case 0x54u: d->add_pp   = (int8_t)(d->add_pp + vi); break;
+                case 0x55u: d->add_hp   = (int8_t)(d->add_hp + vi); break;
+                case 0x57u: d->add_patk = (int8_t)(d->add_patk + vi); break;
+                case 0x58u: d->add_pdef = (int8_t)(d->add_pdef + vi); break;
+                case 0x59u: d->add_matk = (int8_t)(d->add_matk + vi); break;
+                case 0x5Au: d->add_mdef = (int8_t)(d->add_mdef + vi); break;
+                case 0x69u: d->add_acc  = (int8_t)(d->add_acc + vi); break;
+                case 0x6Au: d->add_eva  = (int8_t)(d->add_eva + vi); break;
+                case 0x6Du: d->add_crit = (int8_t)(d->add_crit + vp); break;
+                case 0x6Eu: d->add_grd  = (int8_t)(d->add_grd + vp); break;
+                case 0x70u: d->add_geff = (int8_t)(d->add_geff + vp); break;
+                case 0x72u: d->add_init = (int8_t)(d->add_init + vi); break;
+                case 0x82u: d->patk_pct = (uint8_t)(vp > 255 ? 255 : (vp < 0 ? 0 : vp)); break;
+                case 0x83u: d->matk_pct = (uint8_t)(vp > 255 ? 255 : (vp < 0 ? 0 : vp)); break;
+                case 0xCCu:
+                case 0xCFu: d->add_hp   = (int8_t)(d->add_hp - vi); break;
+                case 0xDCu: d->add_init = (int8_t)(d->add_init - vi); break;
+                default:
+                    if (mt >= 0x40u && mt <= 0x49u) d->has_imm++;
+                    break;
+                }
+            }
+            got_items++;
+        }
+        if (got_items > 100) st->item_defs_loaded = 1;
+    }
+
+    /* 1c. SkillDef table (.data @ 0x2787F28, stride 0x130, 470 entries) */
+    {
+        uint64_t sbase = data_addr(h, OFF_SKILL_TABLE, reloc);
+        uint8_t sb[0x60];
+        for (int sid = 1; sid <= 470; ++sid) {
+            if (!rmem(h, sbase + (uint64_t)sid * 0x130u, sb, sizeof(sb))) break;
+            uint32_t id0 = 0, pp = 0, kind = 0, tside = 0, tscope = 0, u30 = 0, u38 = 0;
+            uint16_t ap = 0, hits = 0;
+            float ppot = 0.0f, mpot = 0.0f;
+            memcpy(&id0,    sb + 0x00, 4);
+            if (id0 != (uint32_t)sid) continue;
+            memcpy(&ap,     sb + 0x0A, 2);
+            memcpy(&pp,     sb + 0x0C, 4);
+            memcpy(&kind,   sb + 0x10, 4);
+            memcpy(&ppot,   sb + 0x18, 4);
+            memcpy(&mpot,   sb + 0x1C, 4);
+            memcpy(&hits,   sb + 0x20, 2);
+            memcpy(&tside,  sb + 0x24, 4);
+            memcpy(&tscope, sb + 0x28, 4);
+            memcpy(&u30,    sb + 0x30, 4);
+            memcpy(&u38,    sb + 0x38, 4);
+            SkillDef *sd = &st->skills[sid];
+            memset(sd, 0, sizeof(*sd));
+            sd->ap = (uint8_t)(ap <= 4u ? ap : 0u);
+            sd->pp = (uint8_t)(pp <= 4u ? pp : 0u);
+            sd->kind = (uint8_t)(kind <= 8u ? kind : 0u);
+            sd->tgt_side = (uint8_t)(tside <= 15u ? tside : 0u);
+            sd->tgt_scope = (uint8_t)(tscope <= 15u ? tscope : 0u);
+            sd->hits = (uint8_t)(hits <= 9u ? hits : 1u);
+            sd->phys_pot = (uint16_t)((isfinite(ppot) && ppot > 0.0f && ppot < 5000.0f) ? (uint16_t)(ppot + 0.5f) : 0u);
+            sd->mag_pot  = (uint16_t)((isfinite(mpot) && mpot > 0.0f && mpot < 5000.0f) ? (uint16_t)(mpot + 0.5f) : 0u);
+            if (kind == 3u) sd->eff_tag = 7u; /* Heal */
+            else if (u38 == 0x99u) sd->eff_tag = 4u; /* Cover */
+            else if (u38 == 0x6Fu) sd->eff_tag = 5u; /* Guard */
+            else if (u38 == 0xA3u) sd->eff_tag = 6u; /* Evade */
+            else if (u38 == 0x8Cu || u38 == 0xA1u) sd->eff_tag = 8u; /* Magick Barrier */
+            else if (u38 == 0x9Fu) sd->eff_tag = 9u; /* Truestrike / Eagle Eye */
+            else if (u30 == 0x21u) sd->eff_tag = 1u; /* Anti-Cavalry */
+            else if (u30 == 0x22u) sd->eff_tag = 2u; /* Anti-Flying */
+            else if (u30 == 0x23u || u38 == 0xE5u || (kind == 1u && sd->mag_pot > 0u && sd->phys_pot == 0u)) sd->eff_tag = 3u; /* Anti-Armor / Magic */
+        }
+    }
 
     /* 2. Rapport Conv table (.data @ 0x27F7CD8, stride 0x28, 376 entries) */
     uint64_t conv_base = data_addr(h, OFF_RAPPORT_CONVS, reloc);
@@ -1353,29 +1778,43 @@ static int perform_fast_travel(UoState *st, const EdenDsmodHostApi *h, uint64_t 
 
 /* ---------- live state sampling ---------- */
 static void sample_heavy(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf) {
-    /* 1. Inventory scan (Honors=3, Coliseum=4, Divine Shards=5, totals) */
+    /* 1. Inventory scan (Honors=3, Coliseum=4, Divine Shards=5, full live bag) */
     st->honors = 0;
     st->coliseum_coins = 0;
     st->divine_shards = 0;
     st->item_types = 0;
     st->equip_count = 0;
+    st->bag_count = 0;
     uint8_t iblk[20 * 64];
     for (int base = 0; base < 3800; base += 64) {
         int n = (3800 - base < 64) ? (3800 - base) : 64;
         if (!rmem(h, save_buf + SAVE_ITEMS + (uint64_t)base * 20u, iblk, (size_t)n * 20u)) break;
         int done = 0;
         for (int k = 0; k < n; ++k) {
-            uint32_t iid = 0, idx = 0;
+            uint32_t iid = 0, uid = 0;
             uint16_t cnt = 0;
+            int32_t owner = -1;
             memcpy(&iid, iblk + k * 20 + 0, 4);
-            memcpy(&idx, iblk + k * 20 + 4, 4);
+            memcpy(&uid, iblk + k * 20 + 4, 4);
             memcpy(&cnt, iblk + k * 20 + 8, 2);
-            if (idx == 0) { done = 1; break; }
+            uint8_t eq_slot = iblk[k * 20 + 11];
+            memcpy(&owner, iblk + k * 20 + 12, 4);
+            if (uid == 0) { done = 1; break; }
             if (iid == 3) st->honors = cnt;
             else if (iid == 4) st->coliseum_coins = cnt;
             else if (iid == 5) st->divine_shards = cnt;
             if (cnt > 0) st->item_types++;
             else st->equip_count++;
+
+            if (st->bag_count < MAX_BAG_ITEMS && iid > 0 && iid < MAX_ITEM_DEFS) {
+                LiveBagItem *bi = &st->bag[st->bag_count++];
+                bi->save_slot = (uint16_t)(base + k);
+                bi->iid = (uint16_t)iid;
+                bi->uid = uid;
+                bi->count = cnt;
+                bi->equip_slot = eq_slot;
+                bi->owner_cid = owner;
+            }
         }
         if (done) break;
     }
@@ -1406,6 +1845,7 @@ static void sample_heavy(UoState *st, const EdenDsmodHostApi *h, uint64_t save_b
 
         LiveChar *c = &st->chars[st->char_count++];
         memset(c, 0, sizeof(*c));
+        c->save_idx = (uint16_t)i;
         c->cid = cid;
         c->form_id = form;
         c->grid_pos = cbuf[32];
@@ -1421,12 +1861,38 @@ static void sample_heavy(UoState *st, const EdenDsmodHostApi *h, uint64_t save_b
         c->dew_sum = (uint8_t)(dew > 255 ? 255 : dew);
 
         uint8_t eqc = 0;
+        int ap_bonus = 0, pp_bonus = 0;
         for (int e = 0; e < 4; ++e) {
             uint32_t eqv = 0;
             memcpy(&eqv, cbuf + 76 + e * 4, 4);
-            if (eqv != 0) eqc++;
+            c->equip_uid[e] = eqv;
+            if (eqv != 0) {
+                eqc++;
+                for (int bi = 0; bi < st->bag_count; ++bi) {
+                    if (st->bag[bi].uid == eqv) {
+                        uint16_t iid = st->bag[bi].iid;
+                        if (iid < MAX_ITEM_DEFS) {
+                            ap_bonus += st->items[iid].add_ap;
+                            pp_bonus += st->items[iid].add_pp;
+                        }
+                        break;
+                    }
+                }
+            }
         }
         c->eq_count = eqc;
+
+        /* 8 visible tactic rows at UcChara + 0x5C (stride 16) + flag at +0x15C */
+        for (int t = 0; t < 8; ++t) {
+            const uint8_t *tp = cbuf + 0x5C + t * 16;
+            memcpy(&c->tactics[t].cond1,      tp + 0x00, 2);
+            memcpy(&c->tactics[t].cond2,      tp + 0x02, 2);
+            memcpy(&c->tactics[t].skill_slot, tp + 0x04, 4);
+            memcpy(&c->tactics[t].unk_08,     tp + 0x08, 2);
+            memcpy(&c->tactics[t].pad_0a,     tp + 0x0A, 2);
+            memcpy(&c->tactics[t].flags_0c,   tp + 0x0C, 4);
+        }
+        memcpy(&c->tactics_flag, cbuf + 0x15C, 4);
 
         if (c->cls < 80) {
             ClassMeta cm = st->classes[c->cls];
@@ -1438,8 +1904,14 @@ static void sample_heavy(UoState *st, const EdenDsmodHostApi *h, uint64_t save_b
         } else {
             c->stam = 6;
         }
-        c->ap = c->promoted ? 2 : 1;
-        c->pp = c->promoted ? 2 : 1;
+        int tot_ap = (c->promoted ? 2 : 1) + ap_bonus;
+        int tot_pp = (c->promoted ? 2 : 1) + pp_bonus;
+        if (tot_ap < 1) tot_ap = 1;
+        if (tot_ap > 4) tot_ap = 4;
+        if (tot_pp < 1) tot_pp = 1;
+        if (tot_pp > 4) tot_pp = 4;
+        c->ap = (uint8_t)tot_ap;
+        c->pp = (uint8_t)tot_pp;
         if (c->can_promote) st->promotable_count++;
 
         const UoHeroInfo *hi = uo_find_hero(nid);
@@ -1617,12 +2089,1106 @@ static void sample_heavy(UoState *st, const EdenDsmodHostApi *h, uint64_t save_b
     st->pinned_quest_id = ri32(h, save_buf + SAVE_PINNED_QUEST);
 }
 
+/* ---------- Live Save-Safe Editors & Optimizers (Pure Memory Writes, NCE-Compatible) ---------- */
+static void set_edit_toast(UoState *st, const char *fmt, ...) {
+    if (!st || !fmt) return;
+    va_list ap;
+    va_start(ap, fmt);
+    vsnprintf(st->edit_toast, sizeof(st->edit_toast), fmt, ap);
+    va_end(ap);
+    st->edit_toast_ticks = 240;
+}
+
+static int find_bag_by_uid(const UoState *st, uint32_t uid) {
+    if (!st || uid == 0) return -1;
+    for (int i = 0; i < st->bag_count; ++i) {
+        if (st->bag[i].uid == uid) return i;
+    }
+    return -1;
+}
+
+static int find_char_by_cid(const UoState *st, uint32_t cid) {
+    if (!st || cid == 0xFFFFFFFFu) return -1;
+    for (int i = 0; i < st->char_count; ++i) {
+        if (st->chars[i].cid == cid) return i;
+    }
+    return -1;
+}
+
+/* Resolve TacticRow.skill_slot to real SkillDef ID (exact 0x22770 TacticRow::ResolveSkill logic) */
+static uint16_t resolve_tactic_skill_id(const UoState *st, const LiveChar *c, uint32_t skill_slot) {
+    if (!st || !c || skill_slot == 0) return 0u;
+    if (skill_slot >= 3u && skill_slot <= 6u) {
+        if (c->cls < 80u) return st->classes[c->cls].act_sid[skill_slot - 3u];
+        return 0u;
+    }
+    if (skill_slot >= 7u && skill_slot <= 10u) {
+        if (c->cls < 80u) return st->classes[c->cls].pas_sid[skill_slot - 7u];
+        return 0u;
+    }
+    if (skill_slot > 10u && skill_slot < MAX_SKILL_DEFS) {
+        return (uint16_t)skill_slot;
+    }
+    return 0u;
+}
+
+/* Gather all unlocked class skills (slots 3..10) + equipped item skills (direct skill_id > 10). */
+static int collect_hero_skills(const UoState *st, const LiveChar *c,
+                               uint32_t *out_slots, uint16_t *out_sids, int max_n) {
+    if (!st || !c || c->cls >= 80u) return 0;
+    const ClassMeta *cm = &st->classes[c->cls];
+    int n = 0;
+    for (int k = 0; k < 4 && n < max_n; ++k) {
+        if (cm->act_sid[k] > 0 && (cm->act_lv[k] == 0 || c->lv >= cm->act_lv[k])) {
+            out_slots[n] = (uint32_t)(3 + k);
+            out_sids[n] = cm->act_sid[k];
+            n++;
+        }
+    }
+    for (int k = 0; k < 4 && n < max_n; ++k) {
+        if (cm->pas_sid[k] > 0 && (cm->pas_lv[k] == 0 || c->lv >= cm->pas_lv[k])) {
+            out_slots[n] = (uint32_t)(7 + k);
+            out_sids[n] = cm->pas_sid[k];
+            n++;
+        }
+    }
+    for (int e = 0; e < 4 && n < max_n; ++e) {
+        int bi = find_bag_by_uid(st, c->equip_uid[e]);
+        if (bi < 0) continue;
+        uint16_t gsk = st->items[st->bag[bi].iid].granted_sk;
+        if (gsk <= 10u || gsk >= MAX_SKILL_DEFS) continue;
+        int dup = 0;
+        for (int j = 0; j < n; ++j) {
+            if (out_sids[j] == gsk) { dup = 1; break; }
+        }
+        if (!dup) {
+            out_slots[n] = (uint32_t)gsk;
+            out_sids[n] = gsk;
+            n++;
+        }
+    }
+    return n;
+}
+
+static int hero_has_custom_tactics(const LiveChar *c) {
+    if (!c) return 0;
+    for (int i = 0; i < 8; ++i) {
+        if (c->tactics[i].skill_slot != 0u) return 1;
+    }
+    return 0;
+}
+
+static void clear_tactic_row(TacticRow *r) {
+    r->cond1 = 0;
+    r->cond2 = 0;
+    r->skill_slot = 0u;
+    r->unk_08 = 0xFFFFu;
+    r->pad_0a = 0u;
+    r->flags_0c = 0u;
+}
+
+static int write_chara_tactics(const EdenDsmodHostApi *h, uint64_t save_buf, LiveChar *c) {
+    if (!h || !h->write_memory || !save_buf || !c) return 0;
+    uint64_t caddr = save_buf + SAVE_CHARAS + (uint64_t)c->save_idx * 464u;
+    int any = 0;
+    /* Host write_memory caps single calls at 64 bytes; write each 16-byte row cleanly */
+    for (int i = 0; i < 8; ++i) {
+        uint8_t row[16];
+        if (c->tactics[i].skill_slot != 0u) any = 1;
+        memcpy(row + 0x00, &c->tactics[i].cond1, 2);
+        memcpy(row + 0x02, &c->tactics[i].cond2, 2);
+        memcpy(row + 0x04, &c->tactics[i].skill_slot, 4);
+        memcpy(row + 0x08, &c->tactics[i].unk_08, 2);
+        memcpy(row + 0x0A, &c->tactics[i].pad_0a, 2);
+        memcpy(row + 0x0C, &c->tactics[i].flags_0c, 4);
+        if (!h->write_memory(h->userdata, caddr + 0x5Cu + (uint64_t)i * 16u, row, sizeof(row))) return 0;
+    }
+    /* Exact 0x35cc7c..0x35cc94 rule: clear +0x15C bit 0 when custom tactics exist, set if empty */
+    if (any) c->tactics_flag &= ~1u;
+    else     c->tactics_flag |= 1u;
+    h->write_memory(h->userdata, caddr + 0x15Cu, &c->tactics_flag, sizeof(c->tactics_flag));
+    return 1;
+}
+
+static void seed_tactics_if_empty(const UoState *st, LiveChar *c) {
+    if (!st || !c || hero_has_custom_tactics(c)) return;
+    uint32_t slots[12];
+    uint16_t sids[12];
+    int n = collect_hero_skills(st, c, slots, sids, 8);
+    for (int i = 0; i < 8; ++i) clear_tactic_row(&c->tactics[i]);
+    for (int i = 0; i < n && i < 8; ++i) {
+        c->tactics[i].skill_slot = slots[i];
+        c->tactics[i].unk_08 = 0xFFFFu;
+    }
+}
+
+/* Pure-memory Unequip (exact 0x2cbc20 UcChara::UnequipSlot writes + equip-skill cleanup) */
+static int do_unequip_slot(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf,
+                           int ci, int slot) {
+    if (!st || !h || !h->write_memory || ci < 0 || ci >= st->char_count || slot < 0 || slot >= 4) return 0;
+    LiveChar *c = &st->chars[ci];
+    uint32_t uid = c->equip_uid[slot];
+    if (uid == 0u) return 0;
+
+    uint16_t removed_sk = 0u;
+    int bi = find_bag_by_uid(st, uid);
+    if (bi >= 0) {
+        removed_sk = st->items[st->bag[bi].iid].granted_sk;
+    }
+
+    uint64_t caddr = save_buf + SAVE_CHARAS + (uint64_t)c->save_idx * 464u;
+    uint32_t zero32 = 0u;
+    if (!h->write_memory(h->userdata, caddr + 0x4Cu + (uint64_t)slot * 4u, &zero32, 4)) return 0;
+    c->equip_uid[slot] = 0u;
+
+    if (bi >= 0) {
+        uint64_t iaddr = save_buf + SAVE_ITEMS + (uint64_t)st->bag[bi].save_slot * 20u;
+        uint8_t sb = (uint8_t)slot;
+        int32_t neg1 = -1;
+        h->write_memory(h->userdata, iaddr + 0x0Bu, &sb, 1);
+        h->write_memory(h->userdata, iaddr + 0x0Cu, &neg1, 4);
+        st->bag[bi].equip_slot = sb;
+        st->bag[bi].owner_cid = -1;
+    }
+
+    /* Clean up tactic row referencing a removed equipment skill if no other slot grants it */
+    if (removed_sk > 10u && hero_has_custom_tactics(c)) {
+        int still_has = 0;
+        for (int e = 0; e < 4; ++e) {
+            int obi = find_bag_by_uid(st, c->equip_uid[e]);
+            if (obi >= 0 && st->items[st->bag[obi].iid].granted_sk == removed_sk) {
+                still_has = 1;
+                break;
+            }
+        }
+        if (!still_has) {
+            int changed = 0;
+            for (int r = 0; r < 8; ++r) {
+                if (c->tactics[r].skill_slot == (uint32_t)removed_sk) {
+                    for (int k = r; k < 7; ++k) c->tactics[k] = c->tactics[k + 1];
+                    clear_tactic_row(&c->tactics[7]);
+                    changed = 1;
+                    r--;
+                }
+            }
+            if (changed) write_chara_tactics(h, save_buf, c);
+        }
+    }
+    return 1;
+}
+
+/* Pure-memory Equip (exact 0x2cbc20 + 0x2cbb10 UcChara::Equip writes) */
+static int do_equip_item(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf,
+                         int ci, int slot, int bi) {
+    if (!st || !h || !h->write_memory || ci < 0 || ci >= st->char_count) return 0;
+    if (slot < 0 || slot >= 4 || bi < 0 || bi >= st->bag_count) return 0;
+    LiveChar *c = &st->chars[ci];
+    if (c->cls >= 80u) return 0;
+    LiveBagItem *b = &st->bag[bi];
+    if (b->count > 0u || b->owner_cid != -1 || b->uid == 0u) return 0;
+
+    uint8_t want_cat = uo_class_slot_cat(&st->classes[c->cls], slot);
+    if (want_cat == 0u || st->items[b->iid].cat != want_cat) return 0;
+
+    if (c->equip_uid[slot] != 0u) {
+        if (c->equip_uid[slot] == b->uid) return 1;
+        do_unequip_slot(st, h, save_buf, ci, slot);
+    }
+
+    uint64_t caddr = save_buf + SAVE_CHARAS + (uint64_t)c->save_idx * 464u;
+    uint64_t iaddr = save_buf + SAVE_ITEMS + (uint64_t)b->save_slot * 20u;
+    uint32_t uid = b->uid;
+    uint8_t sb = (uint8_t)slot;
+    int32_t owner = (int32_t)c->cid;
+
+    if (!h->write_memory(h->userdata, caddr + 0x4Cu + (uint64_t)slot * 4u, &uid, 4)) return 0;
+    h->write_memory(h->userdata, iaddr + 0x0Bu, &sb, 1);
+    h->write_memory(h->userdata, iaddr + 0x0Cu, &owner, 4);
+    c->equip_uid[slot] = uid;
+    b->equip_slot = sb;
+    b->owner_cid = owner;
+
+    /* If hero uses custom tactics and item grants a skill, append to first empty row */
+    uint16_t gsk = st->items[b->iid].granted_sk;
+    if (gsk > 10u && gsk < MAX_SKILL_DEFS && hero_has_custom_tactics(c)) {
+        int exists = 0, empty_r = -1;
+        for (int r = 0; r < 8; ++r) {
+            if (c->tactics[r].skill_slot == (uint32_t)gsk) exists = 1;
+            else if (c->tactics[r].skill_slot == 0u && empty_r < 0) empty_r = r;
+        }
+        if (!exists && empty_r >= 0) {
+            clear_tactic_row(&c->tactics[empty_r]);
+            c->tactics[empty_r].skill_slot = (uint32_t)gsk;
+            write_chara_tactics(h, save_buf, c);
+        }
+    }
+    return 1;
+}
+
+/* Role-aware Equipment Scorer for Optimize Gear */
+static float score_item_for_hero(const UoState *st, const LiveChar *c, uint16_t iid) {
+    if (!st || !c || iid == 0u || iid >= MAX_ITEM_DEFS) return -1e9f;
+    const ItemDef *d = &st->items[iid];
+
+    int is_healer = ((c->f51 & 0x10u) != 0);
+    int is_caster = ((c->f51 & 0x01u) != 0 && !is_healer);
+    int is_scout  = ((c->f50 & 0x40u) != 0);
+    int is_tank   = ((c->f50 & 0x20u) != 0 || c->cls == 1 || c->cls == 2 ||
+                     c->cls == 3 || c->cls == 4 || c->cls == 13 || c->cls == 14 ||
+                     c->cls == 15 || c->cls == 16 || c->cls == 61);
+
+    float patk = (float)d->add_patk + (float)d->add_all + (float)d->patk_pct * 0.45f;
+    float matk = (float)d->add_matk + (float)d->add_all + (float)d->matk_pct * 0.45f;
+    float pdef = (float)d->add_pdef + (float)d->add_all;
+    float mdef = (float)d->add_mdef + (float)d->add_all;
+    float grd  = (float)d->add_grd;
+    if (d->cat >= 18u && d->cat <= 22u) {
+        patk += (float)d->p18_a;
+        matk += (float)d->p18_b;
+    } else if (d->cat == 23u || d->cat == 24u) {
+        pdef += (float)d->p18_a;
+        grd  += (float)d->p18_b;
+    } else if (d->cat == 25u) {
+        pdef += (float)d->p18_a;
+        mdef += (float)d->p18_b;
+    }
+
+    float sc = 0.0f;
+    /* AP and PP are the highest-leverage stats in Unicorn Overlord */
+    sc += (float)d->add_ap * (is_healer ? 95.0f : 135.0f);
+    sc += (float)d->add_pp * (is_healer ? 145.0f : 115.0f);
+    sc += (float)d->add_all * 10.0f;
+    sc += (float)d->has_imm * 10.0f;
+    if (d->granted_sk > 10u) sc += 16.0f;
+    sc += (float)d->exp_pct * 0.15f;
+
+    if (is_healer) {
+        sc += matk * 5.0f + mdef * 3.0f + (float)d->add_init * 2.5f +
+              (float)d->add_hp * 1.8f + pdef * 1.5f;
+    } else if (is_caster) {
+        sc += matk * 6.5f + (float)d->add_init * 3.2f + (float)d->add_crit * 1.6f +
+              (float)d->add_acc * 1.4f + mdef * 1.8f + (float)d->add_hp * 0.9f;
+    } else if (is_scout) {
+        sc += (float)d->add_eva * 4.8f + (float)d->add_init * 4.2f + patk * 3.5f +
+              (float)d->add_crit * 1.8f + (float)d->add_acc * 1.2f + (float)d->add_hp * 0.8f;
+    } else if (is_tank) {
+        sc += pdef * 5.5f + grd * 1.3f + (float)d->add_geff * 0.7f +
+              (float)d->add_hp * 2.4f + mdef * 3.0f + patk * 3.2f +
+              (float)d->add_init * 1.0f;
+    } else {
+        /* Physical DPS / Cavalry / Flier / Archer */
+        sc += patk * 6.0f + (float)d->add_init * 2.6f + (float)d->add_crit * 1.8f +
+              (float)d->add_acc * 1.3f + pdef * 1.6f + (float)d->add_hp * 1.2f +
+              grd * 0.4f + matk * 1.0f;
+    }
+    return sc;
+}
+
+static int op_optimize_hero_gear(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf, int ci) {
+    if (!st || ci < 0 || ci >= st->char_count) return 0;
+    LiveChar *c = &st->chars[ci];
+    if (c->cls >= 80u) return 0;
+    const ClassMeta *cm = &st->classes[c->cls];
+    int changed = 0;
+
+    for (int slot = 0; slot < 4; ++slot) {
+        uint8_t want_cat = uo_class_slot_cat(cm, slot);
+        if (want_cat == 0u) continue;
+
+        int cur_bi = find_bag_by_uid(st, c->equip_uid[slot]);
+        float best_sc = (cur_bi >= 0) ? score_item_for_hero(st, c, st->bag[cur_bi].iid) : -1e8f;
+        int best_bi = cur_bi;
+
+        for (int bi = 0; bi < st->bag_count; ++bi) {
+            const LiveBagItem *b = &st->bag[bi];
+            if (b->count > 0u || b->owner_cid != -1 || b->uid == 0u) continue;
+            if (st->items[b->iid].cat != want_cat) continue;
+            float sc = score_item_for_hero(st, c, b->iid);
+            /* Slight preference to avoid duplicate identical accessory IDs on same hero */
+            if (want_cat == 25u) {
+                for (int os = 0; os < slot; ++os) {
+                    int obi = find_bag_by_uid(st, c->equip_uid[os]);
+                    if (obi >= 0 && st->bag[obi].iid == b->iid) { sc -= 2.0f; break; }
+                }
+            }
+            if (sc > best_sc + 0.25f) {
+                best_sc = sc;
+                best_bi = bi;
+            }
+        }
+        if (best_bi >= 0 && best_bi != cur_bi) {
+            if (do_equip_item(st, h, save_buf, ci, slot, best_bi)) changed++;
+        }
+    }
+    return changed;
+}
+
+static int op_optimize_squad_gear(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf, int sq_idx) {
+    if (!st || sq_idx < 0 || sq_idx >= MAX_SQUADS) return 0;
+    const LiveSquad *sq = &st->squads[sq_idx];
+    int total = 0;
+    for (int k = 0; k < 6; ++k) {
+        int ci = sq->slot_char_idx[k];
+        if (ci >= 0 && ci < st->char_count) {
+            total += op_optimize_hero_gear(st, h, save_buf, ci);
+        }
+    }
+    return total;
+}
+
+/* Curated context-aware Tactic Condition pools (verified UcFactorList.fms IDs) */
+static const int16_t TAC_CONDS_ATK[] = {
+    0,   /* None */
+    13,  /* Lowest HP */
+    15,  /* Lowest % HP */
+    12,  /* Highest HP */
+    1,   /* Prioritize Front Row */
+    2,   /* Prioritize Back Row */
+    3,   /* Front Row */
+    4,   /* Back Row */
+    5,   /* Full Column */
+    6,   /* Row with Most Combatants */
+    8,   /* Row with 2+ Combatants */
+    55,  /* Prioritize Cavalry */
+    56,  /* Prioritize Flying */
+    57,  /* Prioritize Armored */
+    58,  /* Prioritize Scout */
+    60,  /* Prioritize Caster */
+    65,  /* Cavalry */
+    66,  /* Flying */
+    67,  /* Armored */
+    68,  /* Scout */
+    70,  /* Caster */
+    32,  /* Prioritize Buffed */
+    34,  /* Buffed */
+    138, /* Own AP >= 2 */
+    153, /* First Action */
+};
+
+static const int16_t TAC_CONDS_SUP[] = {
+    0,   /* None */
+    18,  /* Target HP < 75% */
+    17,  /* Target HP < 50% */
+    16,  /* Target HP < 25% */
+    23,  /* Target HP < 100% */
+    15,  /* Lowest % HP */
+    26,  /* Average HP < 75% */
+    25,  /* Average HP < 50% */
+    35,  /* Debuffed */
+    36,  /* Afflicted */
+    1,   /* Prioritize Front Row */
+    2,   /* Prioritize Back Row */
+    3,   /* Front Row */
+    4,   /* Back Row */
+    74,  /* Physically Attacked */
+    75,  /* Magically Attacked */
+    84,  /* Attacked by Archer */
+    146, /* Own PP >= 2 */
+    181, /* Highest Phys ATK */
+    182, /* Highest Mag ATK */
+    149, /* User */
+};
+
+static int op_optimize_hero_tactics(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf, int ci) {
+    if (!st || ci < 0 || ci >= st->char_count) return 0;
+    LiveChar *c = &st->chars[ci];
+    uint32_t slots[12];
+    uint16_t sids[12];
+    int n = collect_hero_skills(st, c, slots, sids, 12);
+    if (n <= 0) return 0;
+
+    typedef struct TacPlan {
+        int prio;
+        uint32_t slot;
+        int16_t c1;
+        int16_t c2;
+    } TacPlan;
+    TacPlan plans[16];
+    int pc = 0;
+
+    int is_archer = ((c->f50 & 0x80u) != 0);
+    int is_cav    = ((c->f50 & 0x08u) != 0);
+    int is_fly    = ((c->f50 & 0x10u) != 0);
+    uint32_t fallback_act_slot = 0u;
+    int fallback_act_is_heal = 0;
+    int fallback_best_score = -1;
+
+    for (int i = 0; i < n && pc < 14; ++i) {
+        uint16_t sid = sids[i];
+        const SkillDef *sd = (sid < MAX_SKILL_DEFS) ? &st->skills[sid] : 0;
+        if (!sd) continue;
+
+        int is_active = (sd->ap > 0u || (slots[i] >= 3u && slots[i] <= 6u));
+        int16_t c1 = 0, c2 = 0;
+        int prio = 50;
+
+        if (is_active) {
+            if (sd->eff_tag == 7u || sd->kind == 3u) {
+                /* Heal skill */
+                if (sd->tgt_scope == 5u || sd->tgt_scope == 6u) {
+                    c1 = 26; /* Average HP < 75% */
+                    c2 = 15; /* Lowest % HP */
+                    prio = 95;
+                } else {
+                    c1 = 18; /* Target HP < 75% */
+                    c2 = 15; /* Lowest % HP */
+                    prio = 90;
+                }
+                if (sd->ap <= 1u && fallback_best_score < 5) {
+                    fallback_best_score = 5;
+                    fallback_act_slot = slots[i];
+                    fallback_act_is_heal = 1;
+                }
+            } else if (sd->eff_tag == 1u) {
+                /* Anti-Cavalry (e.g. Cavalry Slayer) */
+                c1 = 65; /* Cavalry */
+                c2 = 13; /* Lowest HP */
+                prio = 92;
+            } else if (sd->eff_tag == 2u) {
+                /* Anti-Flying (e.g. Javelin) */
+                c1 = 66; /* Flying */
+                c2 = 13; /* Lowest HP */
+                prio = 92;
+            } else if (sd->eff_tag == 3u) {
+                /* Anti-Armor / Magic Attack */
+                c1 = 57; /* Prioritize Armored */
+                c2 = 13; /* Lowest HP */
+                prio = (sd->ap >= 2u) ? 84 : 78;
+                if (sd->ap <= 1u && fallback_best_score < 20) {
+                    fallback_best_score = 20;
+                    fallback_act_slot = slots[i];
+                    fallback_act_is_heal = 0;
+                }
+            } else if (sd->tgt_scope == 6u) {
+                /* Row attack */
+                c1 = 8; /* Row with 2+ Combatants */
+                c2 = 6; /* Row with Most Combatants */
+                prio = 88;
+            } else if (sd->tgt_scope == 7u) {
+                /* Column attack (Wild Rush, Long Thrust) */
+                c1 = 5; /* Full Column */
+                c2 = 0;
+                prio = 87;
+            } else if (sd->tgt_scope == 5u) {
+                /* Full board AoE */
+                c1 = 89; /* 2 or More Enemies */
+                c2 = 0;
+                prio = 89;
+            } else if (sd->kind == 1u) {
+                /* Standard single-target attack */
+                if (is_archer)      { c1 = 56; c2 = 13; } /* Prioritize Flying + Lowest HP */
+                else if (is_fly)    { c1 = 55; c2 = 13; } /* Prioritize Cavalry + Lowest HP */
+                else if (is_cav)    { c1 = 54; c2 = 13; } /* Prioritize Infantry + Lowest HP */
+                else                { c1 = 13; c2 = 0;  } /* Lowest HP focus-fire */
+                prio = (sd->ap >= 2u) ? 80 : 70;
+                int fsc = (sd->ap <= 1u ? 30 : 10) + (int)sd->phys_pot / 10;
+                if (fsc > fallback_best_score) {
+                    fallback_best_score = fsc;
+                    fallback_act_slot = slots[i];
+                    fallback_act_is_heal = 0;
+                }
+            } else {
+                /* Utility / debuff / buff active */
+                c1 = (sd->tgt_side == 1u) ? 32 : 1;
+                c2 = 0;
+                prio = 75;
+            }
+        } else {
+            /* Passive skills (sorted below Active rows for clean readability, game evaluates separately!) */
+            if (sd->eff_tag == 6u) {
+                /* Evade */
+                c1 = 0; c2 = 0; prio = 48;
+            } else if (sd->eff_tag == 8u) {
+                /* Magick Barrier */
+                c1 = 75; /* Magically Attacked */
+                c2 = 0;  prio = 47;
+            } else if (sd->eff_tag == 4u) {
+                /* Cover (Heavy Cover, Arrow Cover, Luminous Cover) */
+                c1 = 2; /* Prioritize Back Row */
+                c2 = 0; prio = 45;
+            } else if (sd->eff_tag == 5u) {
+                /* Guard (Noble Guard, Quick Guard, Holy Guard) */
+                c1 = 74; /* Physically Attacked */
+                c2 = 0;  prio = 42;
+            } else if (sd->eff_tag == 7u || sd->kind == 3u) {
+                /* Passive Heal (Quick Heal, First Aid) */
+                c1 = 18; /* Target HP < 75% */
+                c2 = 15; /* Lowest % HP */
+                prio = 46;
+            } else if (sd->eff_tag == 9u) {
+                /* Eagle Eye / Truestrike */
+                c1 = 58; /* Prioritize Scout */
+                c2 = 0;  prio = 44;
+            } else if (sd->kind == 1u) {
+                /* Pursuit / Counter attack */
+                c1 = 13; /* Lowest HP */
+                c2 = 0;  prio = 36;
+            } else if (sd->tgt_side == 4u || sd->tgt_side == 5u || sd->tgt_side == 6u) {
+                /* Ally offensive/defensive passive buff (Keen Call, Magick Conferral, Rapid Order) */
+                c1 = (sd->tgt_scope == 5u || sd->tgt_scope == 6u) ? 0 : 181; /* Highest Phys ATK */
+                c2 = 0;  prio = 38;
+            } else {
+                c1 = 0; c2 = 0; prio = 34;
+            }
+        }
+
+        plans[pc].prio = prio;
+        plans[pc].slot = slots[i];
+        plans[pc].c1 = c1;
+        plans[pc].c2 = c2;
+        pc++;
+    }
+
+    /* Sort plans descending by priority */
+    for (int i = 1; i < pc; ++i) {
+        TacPlan key = plans[i];
+        int j = i - 1;
+        while (j >= 0 && plans[j].prio < key.prio) {
+            plans[j + 1] = plans[j];
+            j--;
+        }
+        plans[j + 1] = key;
+    }
+
+    /* Add an unconditional fallback row for conditional-only active skills if room remains */
+    if (fallback_act_slot != 0u && pc < 8) {
+        int has_uncond = 0;
+        for (int i = 0; i < pc; ++i) {
+            if (plans[i].slot == fallback_act_slot && (plans[i].c1 == 0 || plans[i].c1 == 13 ||
+                plans[i].c1 == 54 || plans[i].c1 == 55 || plans[i].c1 == 56 || plans[i].c1 == 57)) {
+                has_uncond = 1;
+                break;
+            }
+        }
+        if (!has_uncond) {
+            /* Insert fallback right after active skills (prio 60) */
+            int ins = pc;
+            for (int i = 0; i < pc; ++i) {
+                if (plans[i].prio < 60) { ins = i; break; }
+            }
+            for (int j = pc; j > ins; --j) plans[j] = plans[j - 1];
+            plans[ins].prio = 60;
+            plans[ins].slot = fallback_act_slot;
+            plans[ins].c1 = fallback_act_is_heal ? 23 : 13;
+            plans[ins].c2 = fallback_act_is_heal ? 15 : 0;
+            pc++;
+        }
+    }
+
+    if (pc > 8) pc = 8;
+    for (int r = 0; r < 8; ++r) clear_tactic_row(&c->tactics[r]);
+    for (int r = 0; r < pc; ++r) {
+        c->tactics[r].cond1 = plans[r].c1;
+        c->tactics[r].cond2 = plans[r].c2;
+        c->tactics[r].skill_slot = plans[r].slot;
+        c->tactics[r].unk_08 = 0xFFFFu;
+        c->tactics[r].flags_0c = 0u;
+    }
+    return write_chara_tactics(h, save_buf, c) ? pc : 0;
+}
+
+/* Squad Organization Helpers & Optimizers (exact 0x2d8838 / 0x2d8978 / 0x2d8e24 writes) */
+static int squad_is_editable(const LiveSquad *sq) {
+    return (sq && sq->valid && sq->squad_id != 0xFFFFFFFFu && sq->max_slots >= 2u);
+}
+
+static int write_squad_slot(const EdenDsmodHostApi *h, uint64_t save_buf, int sq_idx, int slot, int32_t cid) {
+    uint64_t saddr = save_buf + SAVE_SQUADS + (uint64_t)sq_idx * 1720u + 0x04u + (uint64_t)slot * 4u;
+    return h->write_memory(h->userdata, saddr, &cid, 4) != 0;
+}
+
+static int write_chara_placement(const EdenDsmodHostApi *h, uint64_t save_buf, LiveChar *c,
+                                 uint32_t form_id, uint8_t grid_pos) {
+    uint64_t caddr = save_buf + SAVE_CHARAS + (uint64_t)c->save_idx * 464u;
+    if (!h->write_memory(h->userdata, caddr + 0x04u, &form_id, 4)) return 0;
+    if (!h->write_memory(h->userdata, caddr + 0x20u, &grid_pos, 1)) return 0;
+    c->form_id = form_id;
+    c->grid_pos = grid_pos;
+    return 1;
+}
+
+static int write_chara_leader_bit(const EdenDsmodHostApi *h, uint64_t save_buf, LiveChar *c, int is_ldr) {
+    uint64_t caddr = save_buf + SAVE_CHARAS + (uint64_t)c->save_idx * 464u + 0x1CCu;
+    uint32_t st32 = ru32(h, caddr);
+    if (is_ldr) st32 |= 1u;
+    else        st32 &= ~1u;
+    if (!h->write_memory(h->userdata, caddr, &st32, 4)) return 0;
+    c->status = (uint8_t)(st32 & 0xFFu);
+    return 1;
+}
+
+static int op_squad_set_leader(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf, int sq_idx, int slot) {
+    if (!st || !h || !h->write_memory || sq_idx < 0 || sq_idx >= MAX_SQUADS || slot < 0 || slot >= 6) return 0;
+    LiveSquad *sq = &st->squads[sq_idx];
+    if (!squad_is_editable(sq)) return 0;
+    int new_ci = sq->slot_char_idx[slot];
+    if (new_ci < 0 || new_ci >= st->char_count) return 0;
+    for (int k = 0; k < 6; ++k) {
+        int ci = sq->slot_char_idx[k];
+        if (ci >= 0 && ci < st->char_count) {
+            write_chara_leader_bit(h, save_buf, &st->chars[ci], (ci == new_ci) ? 1 : 0);
+        }
+    }
+    sq->leader_char_idx = (int16_t)new_ci;
+    return 1;
+}
+
+static int op_squad_swap_slots(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf,
+                               int sq_idx, int sa, int sb) {
+    if (!st || !h || !h->write_memory || sq_idx < 0 || sq_idx >= MAX_SQUADS) return 0;
+    if (sa < 0 || sa >= 6 || sb < 0 || sb >= 6 || sa == sb) return 0;
+    LiveSquad *sq = &st->squads[sq_idx];
+    if (!squad_is_editable(sq)) return 0;
+    int ca = sq->slot_char_idx[sa];
+    int cb = sq->slot_char_idx[sb];
+    if (ca < 0 && cb < 0) return 0;
+
+    int32_t cid_a = (ca >= 0) ? (int32_t)st->chars[ca].cid : -1;
+    int32_t cid_b = (cb >= 0) ? (int32_t)st->chars[cb].cid : -1;
+    write_squad_slot(h, save_buf, sq_idx, sa, cid_b);
+    write_squad_slot(h, save_buf, sq_idx, sb, cid_a);
+    if (ca >= 0) write_chara_placement(h, save_buf, &st->chars[ca], sq->squad_id, (uint8_t)sb);
+    if (cb >= 0) write_chara_placement(h, save_buf, &st->chars[cb], sq->squad_id, (uint8_t)sa);
+    sq->slot_char_idx[sa] = (int16_t)cb;
+    sq->slot_char_idx[sb] = (int16_t)ca;
+    return 1;
+}
+
+static int op_squad_remove_slot(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf, int sq_idx, int slot) {
+    if (!st || !h || !h->write_memory || sq_idx < 0 || sq_idx >= MAX_SQUADS || slot < 0 || slot >= 6) return 0;
+    LiveSquad *sq = &st->squads[sq_idx];
+    if (!squad_is_editable(sq) || sq->member_count <= 1u) return 0;
+    int ci = sq->slot_char_idx[slot];
+    if (ci < 0 || ci >= st->char_count) return 0;
+
+    int was_leader = (ci == sq->leader_char_idx);
+    write_squad_slot(h, save_buf, sq_idx, slot, -1);
+    write_chara_placement(h, save_buf, &st->chars[ci], 0xFFFFFFFFu, 0xFFu);
+    write_chara_leader_bit(h, save_buf, &st->chars[ci], 0);
+    st->chars[ci].squad_idx = 0xFFu;
+    sq->slot_char_idx[slot] = -1;
+    sq->member_count--;
+
+    if (was_leader) {
+        for (int k = 0; k < 6; ++k) {
+            if (sq->slot_char_idx[k] >= 0) {
+                op_squad_set_leader(st, h, save_buf, sq_idx, k);
+                break;
+            }
+        }
+    }
+    return 1;
+}
+
+static int op_squad_add_bench(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf,
+                              int sq_idx, int slot, int ci) {
+    if (!st || !h || !h->write_memory || sq_idx < 0 || sq_idx >= MAX_SQUADS || slot < 0 || slot >= 6) return 0;
+    if (ci < 0 || ci >= st->char_count) return 0;
+    LiveSquad *sq = &st->squads[sq_idx];
+    LiveChar *c = &st->chars[ci];
+    if (!squad_is_editable(sq) || sq->slot_char_idx[slot] >= 0) return 0;
+    if (sq->member_count >= sq->max_slots) return 0;
+    if (c->squad_idx < MAX_SQUADS) return 0; /* must be benched */
+
+    write_squad_slot(h, save_buf, sq_idx, slot, (int32_t)c->cid);
+    write_chara_placement(h, save_buf, c, sq->squad_id, (uint8_t)slot);
+    write_chara_leader_bit(h, save_buf, c, (sq->member_count == 0u) ? 1 : 0);
+    c->squad_idx = (uint8_t)sq_idx;
+    sq->slot_char_idx[slot] = (int16_t)ci;
+    sq->member_count++;
+    if (sq->leader_char_idx < 0) sq->leader_char_idx = (int16_t)ci;
+    return 1;
+}
+
+static int frontline_durability_score(const LiveChar *c) {
+    if (!c) return -100;
+    int sc = 0;
+    if (c->f50 & 0x20u) sc += 105; /* Armored / Hoplite */
+    if (c->cls == 1 || c->cls == 2 || c->cls == 3 || c->cls == 4 || c->cls == 61) sc += 92; /* Lord/Fighter/Paladin */
+    if (c->f50 & 0x40u) sc += 88; /* Scout / Thief evade frontline */
+    if (c->cls == 15 || c->cls == 16) sc += 82; /* Gladiator / Berserker HP sponge */
+    if (c->cls == 25 || c->cls == 26 || c->cls == 27 || c->cls == 28) sc += 44; /* Cavalry Knights */
+    if (c->f50 & 0x10u) sc += 62; /* Flier dodge frontline */
+    if (c->f50 & 0x08u) sc += 28; /* Cavalry trait */
+    if (c->f50 & 0x80u) sc -= 85; /* Archer -> Back */
+    if (c->f51 & 0x10u) sc -= 95; /* Healer -> Back */
+    if (c->f51 & 0x01u) sc -= 80; /* Caster -> Back */
+    if (c->cls == 5 || c->cls == 6) sc -= 30; /* Soldier prefers backline support */
+    sc += (int)c->lv / 3;
+    return sc;
+}
+
+static int leader_utility_score(const UoState *st, const LiveChar *c) {
+    if (!st || !c) return -100;
+    int sc = (int)c->lv;
+    if (c->name_id == 2u) sc += 200; /* Keep Alain as leader of his own unit */
+    if (c->f50 & 0x10u) sc += 55;    /* Flying mobility */
+    if (c->f50 & 0x08u) sc += 50;    /* Cavalry road speed */
+    if (c->cls < 80u) sc += (int)(st->classes[c->cls].mobility * 0.15f);
+    if ((c->f50 & 0x80u) || (c->f51 & 0x10u) || (c->f51 & 0x20u)) sc += 25; /* Ranged/Magic/Heal Assist */
+    return sc;
+}
+
+static int op_optimize_squad_arrange(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf, int sq_idx) {
+    if (!st || !h || !h->write_memory || sq_idx < 0 || sq_idx >= MAX_SQUADS) return 0;
+    LiveSquad *sq = &st->squads[sq_idx];
+    if (!squad_is_editable(sq) || sq->member_count == 0u) return 0;
+
+    int members[6], mc = 0;
+    for (int k = 0; k < 6; ++k) {
+        if (sq->slot_char_idx[k] >= 0 && sq->slot_char_idx[k] < st->char_count) {
+            members[mc++] = sq->slot_char_idx[k];
+        }
+    }
+    if (mc == 0) return 0;
+
+    /* Sort members descending by frontline durability score */
+    for (int i = 1; i < mc; ++i) {
+        int key = members[i];
+        int ksc = frontline_durability_score(&st->chars[key]);
+        int j = i - 1;
+        while (j >= 0 && frontline_durability_score(&st->chars[members[j]]) < ksc) {
+            members[j + 1] = members[j];
+            j--;
+        }
+        members[j + 1] = key;
+    }
+
+    int front_n = (mc <= 2) ? 1 : 2;
+    if (mc >= 5 && frontline_durability_score(&st->chars[members[2]]) >= 60) front_n = 3;
+    if (front_n > mc) front_n = mc;
+    int back_n = mc - front_n;
+
+    int new_slots[6] = {-1, -1, -1, -1, -1, -1};
+    static const int F_POS1[1] = {1};
+    static const int F_POS2[2] = {0, 2};
+    static const int F_POS3[3] = {0, 1, 2};
+    static const int B_POS1[1] = {4};
+    static const int B_POS2[2] = {3, 5};
+    static const int B_POS3[3] = {3, 4, 5};
+
+    const int *fp = (front_n == 1) ? F_POS1 : ((front_n == 2) ? F_POS2 : F_POS3);
+    const int *bp = (back_n == 1)  ? B_POS1 : ((back_n == 2)  ? B_POS2 : B_POS3);
+    for (int i = 0; i < front_n; ++i) new_slots[fp[i]] = members[i];
+    for (int i = 0; i < back_n; ++i)  new_slots[bp[i]] = members[front_n + i];
+
+    int best_ldr_slot = -1, best_ldr_sc = -9999;
+    for (int k = 0; k < 6; ++k) {
+        int ci = new_slots[k];
+        sq->slot_char_idx[k] = (int16_t)ci;
+        write_squad_slot(h, save_buf, sq_idx, k, (ci >= 0) ? (int32_t)st->chars[ci].cid : -1);
+        if (ci >= 0) {
+            write_chara_placement(h, save_buf, &st->chars[ci], sq->squad_id, (uint8_t)k);
+            int lsc = leader_utility_score(st, &st->chars[ci]);
+            if (lsc > best_ldr_sc) { best_ldr_sc = lsc; best_ldr_slot = k; }
+        }
+    }
+    if (best_ldr_slot >= 0) {
+        op_squad_set_leader(st, h, save_buf, sq_idx, best_ldr_slot);
+    }
+    return 1;
+}
+
+static int op_optimize_squad_full(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf, int sq_idx) {
+    if (!st || !h || !h->write_memory || sq_idx < 0 || sq_idx >= MAX_SQUADS) return 0;
+    LiveSquad *sq = &st->squads[sq_idx];
+    if (!squad_is_editable(sq)) return 0;
+
+    int added = 0;
+    while (sq->member_count < sq->max_slots) {
+        /* Inspect what roles the squad currently has */
+        int has_front = 0, has_heal = 0, has_mag = 0, has_arch = 0, lv_sum = 0, mc = 0;
+        for (int k = 0; k < 6; ++k) {
+            int ci = sq->slot_char_idx[k];
+            if (ci < 0 || ci >= st->char_count) continue;
+            const LiveChar *m = &st->chars[ci];
+            mc++; lv_sum += (int)m->lv;
+            if (frontline_durability_score(m) >= 60) has_front++;
+            if ((m->f51 & 0x10u) || m->cls == 5 || m->cls == 6 || m->cls == 27 || m->cls == 28 || m->cls == 61) has_heal = 1;
+            if ((m->f51 & 0x20u) || m->cls == 17 || m->cls == 18 || m->cls == 7 || m->cls == 8) has_mag = 1;
+            if ((m->f50 & 0x80u) || m->cls == 9 || m->cls == 10) has_arch = 1;
+        }
+        int avg_lv = mc > 0 ? (lv_sum / mc) : 8;
+
+        int best_ci = -1, best_sc = -9999;
+        for (int i = 0; i < st->char_count; ++i) {
+            const LiveChar *cand = &st->chars[i];
+            if (cand->squad_idx < MAX_SQUADS) continue; /* only bench allies */
+            int sc = (int)cand->lv * 2;
+            int diff = (int)cand->lv - avg_lv;
+            if (diff < 0) diff = -diff;
+            sc += (diff < 12) ? (24 - diff * 2) : 0;
+
+            int fdur = frontline_durability_score(cand);
+            if (has_front == 0 && fdur >= 60) sc += 75;
+            else if (has_front < 2 && sq->max_slots >= 4 && fdur >= 60) sc += 30;
+            if (!has_heal && ((cand->f51 & 0x10u) || cand->cls == 5 || cand->cls == 6 || cand->cls == 27 || cand->cls == 28)) sc += 60;
+            if (!has_mag && ((cand->f51 & 0x20u) || cand->cls == 17 || cand->cls == 18 || cand->cls == 7 || cand->cls == 8)) sc += 42;
+            if (!has_arch && ((cand->f50 & 0x80u) || cand->cls == 9 || cand->cls == 10)) sc += 35;
+
+            /* Bonus for existing Rapport bonds with current squad members */
+            for (int b = 0; b < st->bond_count; ++b) {
+                int other = -1;
+                if (st->bonds[b].idx_a == i) other = st->bonds[b].idx_b;
+                else if (st->bonds[b].idx_b == i) other = st->bonds[b].idx_a;
+                if (other >= 0 && st->chars[other].squad_idx == (uint8_t)sq_idx) {
+                    sc += 18 + (int)st->bonds[b].lv * 10;
+                }
+            }
+            if (sc > best_sc) { best_sc = sc; best_ci = i; }
+        }
+        if (best_ci < 0) break;
+
+        int free_slot = -1;
+        for (int k = 0; k < 6; ++k) {
+            if (sq->slot_char_idx[k] < 0) { free_slot = k; break; }
+        }
+        if (free_slot < 0) break;
+        if (!op_squad_add_bench(st, h, save_buf, sq_idx, free_slot, best_ci)) break;
+        added++;
+    }
+    op_optimize_squad_arrange(st, h, save_buf, sq_idx);
+    return added;
+}
+
+static int execute_pending_op(UoState *st, const EdenDsmodHostApi *h, uint64_t save_buf) {
+    if (!st || st->pending_op == UO_OP_NONE) return 0;
+    int op = st->pending_op, a = st->pending_a, b = st->pending_b, c = st->pending_c;
+    st->pending_op = UO_OP_NONE;
+    if (!h || !h->write_memory || !save_buf || !st->in_game) return 0;
+    if (st->in_stage) {
+        set_edit_toast(st, "Exit Stage Battle to Overworld to edit gear, tactics, or squads.");
+        return 0;
+    }
+
+    char fb[48];
+    switch (op) {
+    case UO_OP_EQUIP:
+        if (do_equip_item(st, h, save_buf, a, b, c)) {
+            set_edit_toast(st, "Equipped %s on %s!",
+                           uo_item_name(st, st->bag[c].iid, fb, sizeof(fb)), st->chars[a].name);
+            return 1;
+        }
+        set_edit_toast(st, "Cannot equip that item in slot %d.", b + 1);
+        return 0;
+
+    case UO_OP_UNEQUIP:
+        if (do_unequip_slot(st, h, save_buf, a, b)) {
+            set_edit_toast(st, "Unequipped slot %d on %s.", b + 1, st->chars[a].name);
+            return 1;
+        }
+        return 0;
+
+    case UO_OP_OPT_HERO_GEAR: {
+        int chg = op_optimize_hero_gear(st, h, save_buf, a);
+        if (a >= 0 && a < st->char_count) {
+            if (chg > 0) set_edit_toast(st, "Optimized %s's gear (%d slot%s upgraded)!", st->chars[a].name, chg, chg == 1 ? "" : "s");
+            else set_edit_toast(st, "%s already has optimal available gear.", st->chars[a].name);
+        }
+        return chg > 0;
+    }
+
+    case UO_OP_OPT_SQUAD_GEAR: {
+        int chg = op_optimize_squad_gear(st, h, save_buf, a);
+        if (chg > 0) set_edit_toast(st, "Optimized Unit %d gear (%d upgrade%s)!", a + 1, chg, chg == 1 ? "" : "s");
+        else set_edit_toast(st, "Unit %d already has optimal available gear.", a + 1);
+        return chg > 0;
+    }
+
+    case UO_OP_OPT_ALL_GEAR: {
+        int chg = 0;
+        for (int s = 0; s < MAX_SQUADS; ++s) {
+            if (st->squads[s].member_count > 0) chg += op_optimize_squad_gear(st, h, save_buf, s);
+        }
+        if (chg > 0) set_edit_toast(st, "Optimized all active squads' gear (%d upgrades)!", chg);
+        else set_edit_toast(st, "All active squads already have optimal available gear.");
+        return chg > 0;
+    }
+
+    case UO_OP_TAC_MOVE:
+        if (a >= 0 && a < st->char_count && b >= 0 && b < 8) {
+            int nb = b + c;
+            if (nb >= 0 && nb < 8) {
+                LiveChar *ch = &st->chars[a];
+                seed_tactics_if_empty(st, ch);
+                TacticRow tmp = ch->tactics[b];
+                ch->tactics[b] = ch->tactics[nb];
+                ch->tactics[nb] = tmp;
+                if (write_chara_tactics(h, save_buf, ch)) {
+                    st->tac_sel_row = nb;
+                    st->tac_page = (nb >= 4) ? 1 : 0;
+                    set_edit_toast(st, "Moved %s tactic #%d -> #%d.", ch->name, b + 1, nb + 1);
+                    return 1;
+                }
+            }
+        }
+        return 0;
+
+    case UO_OP_TAC_TOGGLE:
+        if (a >= 0 && a < st->char_count && b >= 0 && b < 8) {
+            LiveChar *ch = &st->chars[a];
+            seed_tactics_if_empty(st, ch);
+            if (ch->tactics[b].skill_slot != 0u) {
+                ch->tactics[b].flags_0c ^= 1u;
+                if (write_chara_tactics(h, save_buf, ch)) {
+                    set_edit_toast(st, "Tactic #%d %s.", b + 1, (ch->tactics[b].flags_0c & 1u) ? "DISABLED" : "ENABLED");
+                    return 1;
+                }
+            }
+        }
+        return 0;
+
+    case UO_OP_TAC_CYCLE_SKILL:
+        if (a >= 0 && a < st->char_count && b >= 0 && b < 8) {
+            LiveChar *ch = &st->chars[a];
+            seed_tactics_if_empty(st, ch);
+            uint32_t slots[12];
+            uint16_t sids[12];
+            int n = collect_hero_skills(st, ch, slots, sids, 12);
+            if (n > 0) {
+                int cur = -1;
+                for (int i = 0; i < n; ++i) {
+                    if (slots[i] == ch->tactics[b].skill_slot) { cur = i; break; }
+                }
+                int nxt = (cur + 1) % n;
+                ch->tactics[b].skill_slot = slots[nxt];
+                ch->tactics[b].unk_08 = 0xFFFFu;
+                ch->tactics[b].flags_0c &= ~3u;
+                if (write_chara_tactics(h, save_buf, ch)) {
+                    set_edit_toast(st, "Row #%d skill -> %s", b + 1, uo_skill_name(st, sids[nxt], fb, sizeof(fb)));
+                    return 1;
+                }
+            }
+        }
+        return 0;
+
+    case UO_OP_TAC_CYCLE_COND:
+        if (a >= 0 && a < st->char_count && b >= 0 && b < 8) {
+            LiveChar *ch = &st->chars[a];
+            seed_tactics_if_empty(st, ch);
+            if (ch->tactics[b].skill_slot != 0u) {
+                uint16_t sid = resolve_tactic_skill_id(st, ch, ch->tactics[b].skill_slot);
+                int use_sup = 0;
+                if (sid < MAX_SKILL_DEFS) {
+                    const SkillDef *sd = &st->skills[sid];
+                    if (sd->kind == 3u || sd->kind == 4u || sd->tgt_side >= 4u) use_sup = 1;
+                }
+                const int16_t *pool = use_sup ? TAC_CONDS_SUP : TAC_CONDS_ATK;
+                int plen = use_sup ? (int)(sizeof(TAC_CONDS_SUP) / sizeof(TAC_CONDS_SUP[0]))
+                                   : (int)(sizeof(TAC_CONDS_ATK) / sizeof(TAC_CONDS_ATK[0]));
+                int16_t *fld = (c == 0) ? &ch->tactics[b].cond1 : &ch->tactics[b].cond2;
+                int idx = -1;
+                for (int i = 0; i < plen; ++i) {
+                    if (pool[i] == *fld) { idx = i; break; }
+                }
+                *fld = pool[(idx + 1) % plen];
+                if (write_chara_tactics(h, save_buf, ch)) {
+                    set_edit_toast(st, "Row #%d Cond %d -> %s", b + 1, c + 1, uo_factor_name(st, *fld, fb, sizeof(fb)));
+                    return 1;
+                }
+            }
+        }
+        return 0;
+
+    case UO_OP_TAC_CLEAR:
+        if (a >= 0 && a < st->char_count && b >= 0 && b < 8) {
+            LiveChar *ch = &st->chars[a];
+            seed_tactics_if_empty(st, ch);
+            clear_tactic_row(&ch->tactics[b]);
+            if (write_chara_tactics(h, save_buf, ch)) {
+                set_edit_toast(st, "Cleared %s tactic #%d.", ch->name, b + 1);
+                return 1;
+            }
+        }
+        return 0;
+
+    case UO_OP_OPT_HERO_TAC: {
+        int rows = op_optimize_hero_tactics(st, h, save_buf, a);
+        if (rows > 0 && a >= 0 && a < st->char_count) {
+            set_edit_toast(st, "Optimized %s's tactics (%d smart rows)!", st->chars[a].name, rows);
+            return 1;
+        }
+        return 0;
+    }
+
+    case UO_OP_SQ_SWAP:
+        if (op_squad_swap_slots(st, h, save_buf, a, b, c)) {
+            st->sq_sel_slot = c;
+            st->sq_swap_mode = 0;
+            set_edit_toast(st, "Moved/swapped Unit %d slot %d <-> %d!", a + 1, b + 1, c + 1);
+            return 1;
+        }
+        return 0;
+
+    case UO_OP_SQ_LEADER:
+        if (op_squad_set_leader(st, h, save_buf, a, b)) {
+            int lci = st->squads[a].slot_char_idx[b];
+            set_edit_toast(st, "Unit %d Leader -> %s!", a + 1, (lci >= 0) ? st->chars[lci].name : "Ally");
+            return 1;
+        }
+        return 0;
+
+    case UO_OP_SQ_REMOVE:
+        if (op_squad_remove_slot(st, h, save_buf, a, b)) {
+            set_edit_toast(st, "Moved slot %d ally to Bench.", b + 1);
+            return 1;
+        }
+        set_edit_toast(st, "Cannot remove last remaining member of Unit %d.", a + 1);
+        return 0;
+
+    case UO_OP_SQ_ADD_BENCH:
+        if (op_squad_add_bench(st, h, save_buf, a, b, c)) {
+            st->sq_bench_mode = 0;
+            set_edit_toast(st, "Added %s to Unit %d!", st->chars[c].name, a + 1);
+            return 1;
+        }
+        set_edit_toast(st, "Unit %d is full or unformed.", a + 1);
+        return 0;
+
+    case UO_OP_OPT_SQ_ARRANGE:
+        if (op_optimize_squad_arrange(st, h, save_buf, a)) {
+            set_edit_toast(st, "Optimized Unit %d Front/Back & Leader!", a + 1);
+            return 1;
+        }
+        return 0;
+
+    case UO_OP_OPT_SQ_FULL: {
+        int added = op_optimize_squad_full(st, h, save_buf, a);
+        if (added > 0) set_edit_toast(st, "Auto-built Unit %d (+%d bench, arranged & leader set)!", a + 1, added);
+        else set_edit_toast(st, "Optimized Unit %d arrangement & leader!", a + 1);
+        return 1;
+    }
+
+    default:
+        return 0;
+    }
+}
+
 static void publish_squad_page(UoState *st, const EdenDsmodHostApi *h) {
     if (st->sel_squad < 0 || st->sel_squad >= MAX_SQUADS) st->sel_squad = 0;
+    if (st->sq_sel_slot < 0 || st->sq_sel_slot >= 6) st->sq_sel_slot = 0;
     const LiveSquad *sq = &st->squads[st->sel_squad];
 
     pub_i(h, "sq.sel", st->sel_squad);
     pub_i(h, "sq.view", st->squad_view);
+    int v0 = (st->squad_view == 0);
+    int editable = (!st->in_stage && squad_is_editable(sq)) ? 1 : 0;
+    int sel_ci = sq->slot_char_idx[st->sq_sel_slot];
+    int sel_occ = (sel_ci >= 0 && sel_ci < st->char_count) ? 1 : 0;
+    if (!v0 || !editable || sel_occ || sq->member_count >= sq->max_slots) st->sq_bench_mode = 0;
+    int show_bench = (v0 && st->sq_bench_mode) ? 1 : 0;
+    int show_adv   = (v0 && !show_bench) ? 1 : 0;
+
+    pub_i(h, "sq.v0", v0);
+    pub_i(h, "sq.can_edit", (v0 && editable) ? 1 : 0);
+    pub_i(h, "sq.show_bench", show_bench);
+    pub_i(h, "sq.show_adv", show_adv);
+    pub_i(h, "sq.swap_mode", (v0 && st->sq_swap_mode) ? 1 : 0);
+    pub_i(h, "sq.slot_occ", (v0 && editable && sel_occ) ? 1 : 0);
+    pub_i(h, "sq.slot_can_rem", (v0 && editable && sel_occ && sq->member_count > 1u) ? 1 : 0);
+    pub_i(h, "sq.slot_can_add", (v0 && editable && !sel_occ && sq->member_count < sq->max_slots) ? 1 : 0);
+    pub_s(h, "sq.swap_lbl", st->sq_swap_mode ? "Tap Target!" : "Swap Pos");
+
     for (int s = 0; s < MAX_SQUADS; ++s) {
         char k[32];
         snprintf(k, sizeof(k), "sq.tab%d", s);
@@ -1639,22 +3205,28 @@ static void publish_squad_page(UoState *st, const EdenDsmodHostApi *h) {
 
     if (sq->member_count == 0) {
         pub_sf(h, "sq.title", "Unit %d - Empty (Max %d)", st->sel_squad + 1, sq->max_slots);
-        pub_s(h, "sq.meta", "Assign allies in Unit Formations to analyze synergy.");
+        pub_s(h, "sq.meta", squad_is_editable(sq) ? "Tap a slot -> +Bench to assign allies." : "Form this unit in the in-game Unit Menu first.");
     } else {
         char cfb[36];
         const char *lname = (sq->leader_char_idx >= 0) ? st->chars[sq->leader_char_idx].name : "None";
         const char *lcls = (sq->leader_char_idx >= 0) ? uo_cls_name(st, st->chars[sq->leader_char_idx].cls, cfb, sizeof(cfb)) : "";
         pub_sf(h, "sq.title", "Unit %d  ·  %d/%d Allies  ·  Avg Lv %d",
                st->sel_squad + 1, sq->member_count, sq->max_slots ? sq->max_slots : 5, sq->avg_lv);
-        pub_sf(h, "sq.meta", "Leader: %s (%s)  ·  Squad Rapport Links: %d",
-               lname, lcls, sq->rapport_links);
+        if (st->edit_toast_ticks > 0 && st->edit_toast[0]) {
+            pub_s(h, "sq.meta", st->edit_toast);
+        } else if (st->sq_swap_mode) {
+            pub_sf(h, "sq.meta", "SWAP MODE: Tap any of the 6 grid slots to swap with Slot %d", st->sq_sel_slot + 1);
+        } else {
+            pub_sf(h, "sq.meta", "Leader: %s (%s)  ·  Rapport Links: %d  ·  Tap slot to edit",
+                   lname, lcls, sq->rapport_links);
+        }
     }
 
     int has_front_tank = 0, has_healer = 0, has_anti_armor = 0, has_anti_flier = 0, front_cnt = 0;
     int leader_cav = 0, leader_fly = 0, leader_assist = 0;
 
     for (int k = 0; k < 6; ++k) {
-        char kn[32], kc[32], ks[32], kr[32], kf[32], ki[32], ksh[32];
+        char kn[32], kc[32], ks[32], kr[32], kf[32], ki[32], ksh[32], ksl[32];
         snprintf(kn, sizeof(kn), "sq.slot%d.name", k);
         snprintf(kc, sizeof(kc), "sq.slot%d.cls", k);
         snprintf(ks, sizeof(ks), "sq.slot%d.stat", k);
@@ -1662,11 +3234,13 @@ static void publish_squad_page(UoState *st, const EdenDsmodHostApi *h) {
         snprintf(kf, sizeof(kf), "sq.slot%d.filled", k);
         snprintf(ki, sizeof(ki), "sq.slot%d.img", k);
         snprintf(ksh, sizeof(ksh), "sq.slot%d.show_img", k);
+        snprintf(ksl, sizeof(ksl), "sq.slot%d.sel", k);
+        pub_i(h, ksl, (v0 && k == st->sq_sel_slot) ? 1 : 0);
 
         int ci = sq->slot_char_idx[k];
         if (ci < 0 || ci >= st->char_count) {
             pub_s(h, kn, (k < 3) ? "Empty Front" : "Empty Back");
-            pub_s(h, kc, "");
+            pub_s(h, kc, (editable && sq->member_count < sq->max_slots) ? "Tap +Bench" : "");
             pub_s(h, ks, "");
             pub_s(h, kr, "");
             pub_i(h, kf, 0);
@@ -1677,11 +3251,11 @@ static void publish_squad_page(UoState *st, const EdenDsmodHostApi *h) {
         int is_leader = (ci == sq->leader_char_idx);
         pub_i(h, kf, 1);
         char cfb2[36];
-        pub_portrait(st, h, ki, ksh, c->name_id, !st->squad_view);
+        pub_portrait(st, h, ki, ksh, c->name_id, v0);
         pub_sf(h, kn, "%s%s", is_leader ? "* " : "", c->name);
         pub_sf(h, kc, "%s%s", uo_cls_name(st, c->cls, cfb2, sizeof(cfb2)), c->promoted ? " +" : "");
-        pub_sf(h, ks, "Lv %u  ·  %uAP/%uPP  ·  Stam %u",
-               (unsigned)c->lv, (unsigned)c->ap, (unsigned)c->pp, (unsigned)c->stam);
+        pub_sf(h, ks, "Lv %u  ·  %uAP/%uPP  ·  Gear %u",
+               (unsigned)c->lv, (unsigned)c->ap, (unsigned)c->pp, (unsigned)c->eq_count);
         pub_s(h, kr, uo_class_role(c->cls, c->f50, c->f51));
 
         if (k < 3) {
@@ -1704,6 +3278,55 @@ static void publish_squad_page(UoState *st, const EdenDsmodHostApi *h) {
         }
     }
 
+    /* Slot Action Status summary */
+    if (!editable) {
+        pub_s(h, "sq.slot_info", st->in_stage ? "In Stage Battle: editing locked until Overworld" : "Form unit in-game first to edit");
+    } else if (sel_occ) {
+        char cfb3[36];
+        const LiveChar *sc = &st->chars[sel_ci];
+        pub_sf(h, "sq.slot_info", "Slot %d (%s): %s · %s Lv %u",
+               st->sq_sel_slot + 1, st->sq_sel_slot < 3 ? "Front" : "Back",
+               sc->name, uo_cls_name(st, sc->cls, cfb3, sizeof(cfb3)), (unsigned)sc->lv);
+    } else {
+        pub_sf(h, "sq.slot_info", "Slot %d (%s): Empty  (%d/%d used)",
+               st->sq_sel_slot + 1, st->sq_sel_slot < 3 ? "Front" : "Back",
+               (int)sq->member_count, (int)(sq->max_slots ? sq->max_slots : 5));
+    }
+
+    /* Bench Picker rows (shown when sq.show_bench == 1) */
+    int blist[MAX_CHARS], bn = 0;
+    for (int i = 0; i < st->char_count; ++i) {
+        if (st->chars[i].squad_idx >= MAX_SQUADS) blist[bn++] = i;
+    }
+    int bpages = (bn + BENCH_PICK_ROWS - 1) / BENCH_PICK_ROWS;
+    if (bpages < 1) bpages = 1;
+    if (st->sq_bench_page >= bpages) st->sq_bench_page = bpages - 1;
+    if (st->sq_bench_page < 0) st->sq_bench_page = 0;
+    pub_sf(h, "sq.bench_hdr", "Pick Bench Ally for Unit %d Slot %d  ·  Page %d/%d (%d Bench)",
+           st->sel_squad + 1, st->sq_sel_slot + 1, st->sq_bench_page + 1, bpages, bn);
+    for (int r = 0; r < BENCH_PICK_ROWS; ++r) {
+        st->sq_bench_row_ci[r] = -1;
+        char kl[28], kr[28], ki[28], kh[28];
+        snprintf(kl, sizeof(kl), "sq.b%d.l", r);
+        snprintf(kr, sizeof(kr), "sq.b%d.r", r);
+        snprintf(ki, sizeof(ki), "sq.b%d.img", r);
+        snprintf(kh, sizeof(kh), "sq.b%d.has_img", r);
+        int idx = st->sq_bench_page * BENCH_PICK_ROWS + r;
+        if (show_bench && idx < bn) {
+            int ci = blist[idx];
+            st->sq_bench_row_ci[r] = ci;
+            const LiveChar *bc = &st->chars[ci];
+            char cfb4[36];
+            pub_portrait(st, h, ki, kh, bc->name_id, 1);
+            pub_sf(h, kl, "%s  ·  %s  ·  Lv %u", bc->name, uo_cls_name(st, bc->cls, cfb4, sizeof(cfb4)), (unsigned)bc->lv);
+            pub_sf(h, kr, "%s · %uAP/%uPP", uo_class_role(bc->cls, bc->f50, bc->f51), (unsigned)bc->ap, (unsigned)bc->pp);
+        } else {
+            pub_portrait(st, h, ki, kh, 0, 0);
+            pub_s(h, kl, (r == 0 && bn == 0) ? "No allies on Bench" : "");
+            pub_s(h, kr, "");
+        }
+    }
+
     if (!st->show_tips) {
         pub_s(h, "sq.adv0", "Guide tips hidden - enable in Settings.");
         pub_s(h, "sq.adv1", "");
@@ -1716,7 +3339,7 @@ static void publish_squad_page(UoState *st, const EdenDsmodHostApi *h) {
         pub_s(h, "sq.adv3", "");
     } else {
         if (front_cnt == 0)
-            pub_s(h, "sq.adv0", "Warn: No frontline - move a tank or dodge unit to the front row.");
+            pub_s(h, "sq.adv0", "Warn: No frontline - tap Opt Grid or move a tank forward.");
         else if (!has_front_tank)
             pub_s(h, "sq.adv0", "Warn: Fragile front - try Hoplite, Fighter, Thief, or Lord.");
         else
@@ -1743,7 +3366,7 @@ static void publish_squad_page(UoState *st, const EdenDsmodHostApi *h) {
         else if (leader_assist)
             pub_s(h, "sq.adv3", "Leader: Assist - supports nearby fights with ranged or healing.");
         else
-            pub_s(h, "sq.adv3", "Tip: Swap leader to Cavalry/Flier for speed or Archer for assists.");
+            pub_s(h, "sq.adv3", "Tip: Tap Opt Grid to auto-arrange Front/Back & best Leader.");
     }
 }
 
@@ -2634,15 +4257,358 @@ static void publish_map_page(UoState *st, const EdenDsmodHostApi *h) {
     }
 }
 
+static void publish_gear_workbench(UoState *st, const EdenDsmodHostApi *h, int show) {
+    if (st->edit_char_idx < 0 || st->edit_char_idx >= st->char_count) st->edit_char_idx = 0;
+    if (st->gear_sel_slot < 0 || st->gear_sel_slot >= 4) st->gear_sel_slot = 0;
+    if (!show || st->char_count == 0) {
+        pub_portrait(st, h, "gear.img", "gear.has_img", 0, 0);
+        for (int s = 0; s < 4; ++s) {
+            char ks[24];
+            snprintf(ks, sizeof(ks), "gear.s%d.sel", s);
+            pub_i(h, ks, 0);
+        }
+        pub_i(h, "gear.can_unequip", 0);
+        pub_i(h, "gear.can_edit", 0);
+        return;
+    }
+
+    const LiveChar *c = &st->chars[st->edit_char_idx];
+    const ClassMeta *cm = (c->cls < 80u) ? &st->classes[c->cls] : 0;
+    int can_edit = (!st->in_stage && st->in_game) ? 1 : 0;
+    pub_i(h, "gear.can_edit", can_edit);
+    pub_portrait(st, h, "gear.img", "gear.has_img", c->name_id, 1);
+
+    char cfb[36];
+    pub_sf(h, "gear.hero", "%s  ·  %s  ·  Lv %u  ·  %uAP / %uPP",
+           c->name, uo_cls_name(st, c->cls, cfb, sizeof(cfb)), (unsigned)c->lv, (unsigned)c->ap, (unsigned)c->pp);
+    if (st->edit_toast_ticks > 0 && st->edit_toast[0]) {
+        pub_s(h, "gear.sub", st->edit_toast);
+    } else {
+        pub_sf(h, "gear.sub", "Role: %s  ·  %s  ·  Tap a slot below to equip/unequip",
+               uo_class_role(c->cls, c->f50, c->f51),
+               (c->squad_idx < MAX_SQUADS) ? "In Active Squad" : "On Bench");
+    }
+
+    /* 4 Equipment Slots */
+    for (int s = 0; s < 4; ++s) {
+        char kt[24], kn[24], ks[24], ksel[24];
+        snprintf(kt, sizeof(kt), "gear.s%d.lbl", s);
+        snprintf(kn, sizeof(kn), "gear.s%d.name", s);
+        snprintf(ks, sizeof(ks), "gear.s%d.stat", s);
+        snprintf(ksel, sizeof(ksel), "gear.s%d.sel", s);
+        pub_i(h, ksel, (s == st->gear_sel_slot) ? 1 : 0);
+
+        uint8_t want_cat = uo_class_slot_cat(cm, s);
+        if (want_cat == 0u) {
+            pub_sf(h, kt, "Slot %d · Locked", s + 1);
+            pub_s(h, kn, "Promote to Unlock");
+            pub_s(h, ks, "Requires Promotion");
+            continue;
+        }
+        pub_sf(h, kt, "Slot %d · %s", s + 1, uo_cat_label(want_cat));
+        int bi = find_bag_by_uid(st, c->equip_uid[s]);
+        if (bi >= 0) {
+            char ifb[36], sbuf[64];
+            uo_format_item_stats(st, st->bag[bi].iid, sbuf, sizeof(sbuf));
+            pub_s(h, kn, uo_item_name(st, st->bag[bi].iid, ifb, sizeof(ifb)));
+            pub_s(h, ks, sbuf);
+        } else {
+            pub_s(h, kn, "(Empty)");
+            pub_s(h, ks, "Tap an item below to equip");
+        }
+    }
+
+    /* Compatible Unequipped Bag Items for selected slot, sorted by role score */
+    uint8_t sel_cat = uo_class_slot_cat(cm, st->gear_sel_slot);
+    pub_i(h, "gear.can_unequip", (can_edit && sel_cat != 0u && c->equip_uid[st->gear_sel_slot] != 0u) ? 1 : 0);
+
+    int cand[MAX_BAG_ITEMS], cn = 0;
+    if (sel_cat != 0u) {
+        for (int bi = 0; bi < st->bag_count; ++bi) {
+            const LiveBagItem *b = &st->bag[bi];
+            if (b->count > 0u || b->owner_cid != -1 || b->uid == 0u) continue;
+            if (st->items[b->iid].cat != sel_cat) continue;
+            cand[cn++] = bi;
+        }
+        /* Sort descending by score for this hero so best upgrades appear on page 1 */
+        for (int i = 1; i < cn; ++i) {
+            int key = cand[i];
+            float ksc = score_item_for_hero(st, c, st->bag[key].iid);
+            int j = i - 1;
+            while (j >= 0 && score_item_for_hero(st, c, st->bag[cand[j]].iid) < ksc) {
+                cand[j + 1] = cand[j];
+                j--;
+            }
+            cand[j + 1] = key;
+        }
+    }
+
+    int pages = (cn + GEAR_BAG_ROWS - 1) / GEAR_BAG_ROWS;
+    if (pages < 1) pages = 1;
+    if (st->gear_bag_page >= pages) st->gear_bag_page = pages - 1;
+    if (st->gear_bag_page < 0) st->gear_bag_page = 0;
+    if (sel_cat == 0u) {
+        pub_s(h, "gear.bag_hdr", "Slot 4 unlocks upon class promotion");
+    } else {
+        pub_sf(h, "gear.bag_hdr", "Compatible %s in Bag (%d) · Sorted Best First · Page %d/%d",
+               uo_cat_plural(sel_cat), cn, st->gear_bag_page + 1, pages);
+    }
+
+    for (int r = 0; r < GEAR_BAG_ROWS; ++r) {
+        st->gear_row_bag[r] = -1;
+        char kl[24], kr[24];
+        snprintf(kl, sizeof(kl), "gear.b%d.l", r);
+        snprintf(kr, sizeof(kr), "gear.b%d.r", r);
+        int idx = st->gear_bag_page * GEAR_BAG_ROWS + r;
+        if (idx < cn) {
+            int bi = cand[idx];
+            st->gear_row_bag[r] = bi;
+            char ifb[36], sbuf[64];
+            uo_format_item_stats(st, st->bag[bi].iid, sbuf, sizeof(sbuf));
+            pub_s(h, kl, uo_item_name(st, st->bag[bi].iid, ifb, sizeof(ifb)));
+            pub_s(h, kr, sbuf);
+        } else {
+            pub_s(h, kl, (r == 0 && cn == 0) ? (sel_cat ? "No unequipped compatible gear in bag" : "") : "");
+            pub_s(h, kr, "");
+        }
+    }
+}
+
+static void publish_tactics_workbench(UoState *st, const EdenDsmodHostApi *h, int show) {
+    if (st->edit_char_idx < 0 || st->edit_char_idx >= st->char_count) st->edit_char_idx = 0;
+    if (st->tac_sel_row < 0 || st->tac_sel_row >= 8) st->tac_sel_row = 0;
+    if (st->tac_page < 0 || st->tac_page > 1) st->tac_page = 0;
+    if (!show || st->char_count == 0) {
+        pub_portrait(st, h, "tac.img", "tac.has_img", 0, 0);
+        for (int r = 0; r < TAC_PAGE_ROWS; ++r) {
+            char ks[24];
+            snprintf(ks, sizeof(ks), "tac.r%d.sel", r);
+            pub_i(h, ks, 0);
+        }
+        pub_i(h, "tac.can_edit", 0);
+        return;
+    }
+
+    const LiveChar *c = &st->chars[st->edit_char_idx];
+    int can_edit = (!st->in_stage && st->in_game) ? 1 : 0;
+    pub_i(h, "tac.can_edit", can_edit);
+    pub_portrait(st, h, "tac.img", "tac.has_img", c->name_id, 1);
+
+    char cfb[36];
+    pub_sf(h, "tac.hero", "%s  ·  %s  ·  Lv %u  ·  %uAP / %uPP",
+           c->name, uo_cls_name(st, c->cls, cfb, sizeof(cfb)), (unsigned)c->lv, (unsigned)c->ap, (unsigned)c->pp);
+    if (st->edit_toast_ticks > 0 && st->edit_toast[0]) {
+        pub_s(h, "tac.sub", st->edit_toast);
+    } else {
+        pub_sf(h, "tac.sub", "%s  ·  Viewing Slots %d-%d  ·  Tap row to edit",
+               hero_has_custom_tactics(c) ? "Custom Tactics Active" : "Default AI (Edit or Optimize to Customize)",
+               st->tac_page * 4 + 1, st->tac_page * 4 + 4);
+    }
+
+    /* Learned Skills Summary Strip (Active + Passive + Equip skills) */
+    uint32_t sslots[12];
+    uint16_t ssids[12];
+    int sn = collect_hero_skills(st, c, sslots, ssids, 12);
+    char sline[180];
+    size_t sp = (size_t)snprintf(sline, sizeof(sline), "Skills: ");
+    for (int i = 0; i < sn && sp + 20 < sizeof(sline); ++i) {
+        char sfb[32];
+        const SkillDef *sd = (ssids[i] < MAX_SKILL_DEFS) ? &st->skills[ssids[i]] : 0;
+        const char *tag = (sd && sd->ap > 0) ? "A" : "P";
+        int cost = (sd && sd->ap > 0) ? (int)sd->ap : (sd ? (int)sd->pp : 1);
+        sp += (size_t)snprintf(sline + sp, sizeof(sline) - sp, "%s[%d%s] %s",
+                               i ? " · " : "", cost, tag, uo_skill_name(st, ssids[i], sfb, sizeof(sfb)));
+    }
+    if (sn == 0) snprintf(sline, sizeof(sline), "Skills: None loaded yet");
+    pub_s(h, "tac.skills", sline);
+    pub_s(h, "tac.pg_lbl", st->tac_page == 0 ? "Rows 5-8 >" : "< Rows 1-4");
+
+    /* Preview rows: if hero still uses default AI (all rows empty), display unlocked skills as preview */
+    int has_custom = hero_has_custom_tactics(c);
+    for (int r = 0; r < TAC_PAGE_ROWS; ++r) {
+        int slot_r = st->tac_page * 4 + r;
+        char kl[24], kc[24], kst[24], ksel[24];
+        snprintf(kl, sizeof(kl), "tac.r%d.l", r);
+        snprintf(kc, sizeof(kc), "tac.r%d.c", r);
+        snprintf(kst, sizeof(kst), "tac.r%d.st", r);
+        snprintf(ksel, sizeof(ksel), "tac.r%d.sel", r);
+        pub_i(h, ksel, (slot_r == st->tac_sel_row) ? 1 : 0);
+
+        TacticRow tr;
+        if (has_custom) {
+            tr = c->tactics[slot_r];
+        } else {
+            clear_tactic_row(&tr);
+            if (slot_r < sn) tr.skill_slot = sslots[slot_r];
+        }
+
+        if (tr.skill_slot == 0u) {
+            pub_sf(h, kl, "#%d  (Empty Slot)", slot_r + 1);
+            pub_s(h, kc, "Tap Skill to assign");
+            pub_s(h, kst, "---");
+        } else {
+            uint16_t sid = resolve_tactic_skill_id(st, c, tr.skill_slot);
+            char sfb[32], f1[36], f2[36];
+            const SkillDef *sd = (sid < MAX_SKILL_DEFS) ? &st->skills[sid] : 0;
+            const char *ap_tag = (sd && sd->ap > 0) ? "AP" : "PP";
+            int cost = (sd && sd->ap > 0) ? (int)sd->ap : (sd ? (int)sd->pp : 1);
+            pub_sf(h, kl, "#%d  [%d%s] %s", slot_r + 1, cost, ap_tag, uo_skill_name(st, sid, sfb, sizeof(sfb)));
+            if (tr.cond1 > 0 && tr.cond2 > 0) {
+                pub_sf(h, kc, "1: %s  ·  2: %s",
+                       uo_factor_name(st, tr.cond1, f1, sizeof(f1)),
+                       uo_factor_name(st, tr.cond2, f2, sizeof(f2)));
+            } else if (tr.cond1 > 0) {
+                pub_sf(h, kc, "1: %s", uo_factor_name(st, tr.cond1, f1, sizeof(f1)));
+            } else if (tr.cond2 > 0) {
+                pub_sf(h, kc, "2: %s", uo_factor_name(st, tr.cond2, f2, sizeof(f2)));
+            } else {
+                pub_s(h, kc, "Always (No Condition)");
+            }
+            pub_s(h, kst, (tr.flags_0c & 1u) ? "OFF" : (has_custom ? "ON" : "DEF"));
+        }
+    }
+}
+
+static void publish_inventory_workbench(UoState *st, const EdenDsmodHostApi *h, int show) {
+    if (st->inv_cat < 0 || st->inv_cat > 3) st->inv_cat = 0;
+    if (st->inv_sel_row < 0 || st->inv_sel_row >= INV_ROWS) st->inv_sel_row = 0;
+    for (int f = 0; f < 4; ++f) {
+        char kf[16];
+        snprintf(kf, sizeof(kf), "inv.c%d", f);
+        pub_i(h, kf, (show && st->inv_cat == f) ? 1 : 0);
+    }
+    if (!show) {
+        pub_i(h, "inv.can_equip", 0);
+        return;
+    }
+
+    int list[MAX_BAG_ITEMS], n = 0;
+    for (int bi = 0; bi < st->bag_count; ++bi) {
+        const LiveBagItem *b = &st->bag[bi];
+        uint8_t cat = st->items[b->iid].cat;
+        if (st->inv_cat == 0 && !(b->count == 0u && cat >= 18u && cat <= 22u)) continue;
+        if (st->inv_cat == 1 && !(b->count == 0u && (cat == 23u || cat == 24u))) continue;
+        if (st->inv_cat == 2 && !(b->count == 0u && cat == 25u)) continue;
+        if (st->inv_cat == 3 && !(b->count > 0u)) continue;
+        list[n++] = bi;
+    }
+
+    /* Sort unequipped gear first, then by iid descending (higher tier first) */
+    for (int i = 1; i < n; ++i) {
+        int key = list[i];
+        const LiveBagItem *kb = &st->bag[key];
+        int k_free = (kb->count == 0u && kb->owner_cid == -1) ? 1 : 0;
+        int j = i - 1;
+        while (j >= 0) {
+            const LiveBagItem *jb = &st->bag[list[j]];
+            int j_free = (jb->count == 0u && jb->owner_cid == -1) ? 1 : 0;
+            if (j_free > k_free || (j_free == k_free && jb->iid >= kb->iid)) break;
+            list[j + 1] = list[j];
+            j--;
+        }
+        list[j + 1] = key;
+    }
+
+    int pages = (n + INV_ROWS - 1) / INV_ROWS;
+    if (pages < 1) pages = 1;
+    if (st->inv_page >= pages) st->inv_page = pages - 1;
+    if (st->inv_page < 0) st->inv_page = 0;
+
+    if (st->edit_toast_ticks > 0 && st->edit_toast[0]) {
+        pub_s(h, "inv.summary", st->edit_toast);
+    } else {
+        pub_sf(h, "inv.summary", "Bag: %d Gear  ·  %d Stacks  ·  Category: %d items",
+               st->equip_count, st->item_types, n);
+    }
+    pub_sf(h, "inv.page_txt", "Page %d/%d", st->inv_page + 1, pages);
+
+    for (int r = 0; r < INV_ROWS; ++r) {
+        st->inv_row_bag[r] = -1;
+        char kl[24], kr[24], ksel[24];
+        snprintf(kl, sizeof(kl), "inv.r%d.l", r);
+        snprintf(kr, sizeof(kr), "inv.r%d.r", r);
+        snprintf(ksel, sizeof(ksel), "inv.r%d.sel", r);
+        pub_i(h, ksel, (r == st->inv_sel_row) ? 1 : 0);
+        int idx = st->inv_page * INV_ROWS + r;
+        if (idx < n) {
+            int bi = list[idx];
+            st->inv_row_bag[r] = bi;
+            const LiveBagItem *b = &st->bag[bi];
+            char ifb[36], sbuf[64];
+            const char *nm = uo_item_name(st, b->iid, ifb, sizeof(ifb));
+            if (b->count > 0u) {
+                pub_sf(h, kl, "%s%s", (r == st->inv_sel_row) ? "> " : "  ", nm);
+                pub_sf(h, kr, "x%u", (unsigned)b->count);
+            } else {
+                uo_format_item_stats(st, b->iid, sbuf, sizeof(sbuf));
+                int oci = (b->owner_cid >= 0) ? find_char_by_cid(st, (uint32_t)b->owner_cid) : -1;
+                pub_sf(h, kl, "%s%s  (%s)", (r == st->inv_sel_row) ? "> " : "  ", nm,
+                       (oci >= 0) ? st->chars[oci].name : "In Bag");
+                pub_s(h, kr, sbuf);
+            }
+        } else {
+            pub_s(h, kl, (r == 0 && n == 0) ? "No items in this category" : "");
+            pub_s(h, kr, "");
+        }
+    }
+
+    /* Footer: Quick-Equip selected unequipped item onto active hero if compatible */
+    int sel_bi = st->inv_row_bag[st->inv_sel_row];
+    int can_eq = 0;
+    if (sel_bi >= 0 && st->char_count > 0 && !st->in_stage) {
+        if (st->edit_char_idx < 0 || st->edit_char_idx >= st->char_count) st->edit_char_idx = 0;
+        const LiveChar *hc = &st->chars[st->edit_char_idx];
+        const LiveBagItem *sb = &st->bag[sel_bi];
+        if (sb->count == 0u && sb->owner_cid == -1 && hc->cls < 80u) {
+            uint8_t icat = st->items[sb->iid].cat;
+            for (int s = 0; s < 4; ++s) {
+                if (uo_class_slot_cat(&st->classes[hc->cls], s) == icat) { can_eq = 1; break; }
+            }
+        }
+        char ifb[36], sbuf[64];
+        uo_format_item_stats(st, sb->iid, sbuf, sizeof(sbuf));
+        pub_sf(h, "inv.detail", "%s  ·  %s", uo_item_name(st, sb->iid, ifb, sizeof(ifb)), sbuf);
+        pub_sf(h, "inv.eq_lbl", "Equip %s", hc->name);
+    } else {
+        pub_s(h, "inv.detail", "Select any unequipped gear to equip, or tap Opt All Squads");
+        pub_s(h, "inv.eq_lbl", "Equip");
+    }
+    pub_i(h, "inv.can_equip", can_eq);
+}
+
 static void publish_allies_page(UoState *st, const EdenDsmodHostApi *h) {
+    if (st->ally_mode < 0 || st->ally_mode > 3) st->ally_mode = 0;
+    if (st->edit_char_idx < 0 || st->edit_char_idx >= st->char_count) st->edit_char_idx = 0;
+    for (int m = 0; m < 4; ++m) {
+        char km[16];
+        snprintf(km, sizeof(km), "ally.m%d", m);
+        pub_i(h, km, st->ally_mode == m ? 1 : 0);
+    }
+
+    publish_gear_workbench(st, h, st->ally_mode == 1);
+    publish_tactics_workbench(st, h, st->ally_mode == 2);
+    publish_inventory_workbench(st, h, st->ally_mode == 3);
+
+    int show_roster = (st->ally_mode == 0);
     pub_i(h, "ally.filter", st->ally_filter);
     for (int f = 0; f < 4; ++f) {
         char kf[16];
         snprintf(kf, sizeof(kf), "ally.f%d", f);
-        pub_i(h, kf, st->ally_filter == f ? 1 : 0);
+        pub_i(h, kf, (show_roster && st->ally_filter == f) ? 1 : 0);
     }
     pub_sf(h, "ally.summary", "Recruited: %d Total  ·  %d/%d Unique  ·  Promotable: %d",
            st->char_count, st->unique_recruited_count, UO_HERO_COUNT, st->promotable_count);
+
+    if (!show_roster) {
+        for (int r = 0; r < ALLY_ROWS; ++r) {
+            char ki[32], kh[32];
+            snprintf(ki, sizeof(ki), "ally.r%d.img", r);
+            snprintf(kh, sizeof(kh), "ally.r%d.has_img", r);
+            pub_portrait(st, h, ki, kh, 0, 0);
+        }
+        pub_portrait(st, h, "ally.detail_img", "ally.detail_has_img", 0, 0);
+        return;
+    }
 
     if (st->ally_filter == 3) {
         int list[UO_HERO_COUNT], n = 0;
@@ -2762,6 +4728,7 @@ static void publish_allies_page(UoState *st, const EdenDsmodHostApi *h) {
 
     int sel_idx = st->ally_page * ALLY_ROWS + st->ally_sel_row;
     if (sel_idx < n) {
+        st->edit_char_idx = list[sel_idx]; /* Keep Gear & Tactics hero synced with Roster selection */
         const LiveChar *c = &st->chars[list[sel_idx]];
         pub_portrait(st, h, "ally.detail_img", "ally.detail_has_img", c->name_id, 1);
         int best_b = -1, best_ready = -1;
@@ -3647,6 +5614,14 @@ static void uo_sample(void *inst, const EdenDsmodHostApi *h) {
     }
     if (st->ft_toast_ticks > 0) st->ft_toast_ticks--;
 
+    /* Execute any queued Inventory / Gear / Tactics / Squad live memory edit */
+    if (st->pending_op != UO_OP_NONE) {
+        if (execute_pending_op(st, h, save_buf)) {
+            force_heavy = 1;
+        }
+    }
+    if (st->edit_toast_ticks > 0) st->edit_toast_ticks--;
+
     /* Heavy table scan throttled to 4 Hz (every 15 ticks) */
     uint64_t tick = h->get_tick ? h->get_tick(h->userdata) : (st->last_heavy_tick + 15);
     if (force_heavy || st->last_heavy_tick == 0 || tick >= st->last_heavy_tick + 15 || tick < st->last_heavy_tick) {
@@ -4039,12 +6014,230 @@ static EdenDsmodBool uo_on_action(void *inst, const char *action, int64_t arg) {
     if (!st || !action) return 0;
 
     if (strcmp(action, "squad_select") == 0) {
-        if (arg >= 0 && arg < MAX_SQUADS) { st->sel_squad = (int)arg; return 1; }
+        if (arg >= 0 && arg < MAX_SQUADS) {
+            st->sel_squad = (int)arg;
+            st->sq_swap_mode = 0;
+            st->sq_bench_mode = 0;
+            return 1;
+        }
     } else if (strcmp(action, "squad_view_toggle") == 0) {
         st->squad_view = st->squad_view ? 0 : 1;
+        st->sq_swap_mode = 0;
+        st->sq_bench_mode = 0;
         return 1;
     } else if (strcmp(action, "squad_view") == 0) {
         st->squad_view = (arg != 0) ? 1 : 0;
+        return 1;
+    } else if (strcmp(action, "sq_slot_tap") == 0) {
+        if (arg >= 0 && arg < 6) {
+            int s = (int)arg;
+            if (st->sq_swap_mode && s != st->sq_sel_slot) {
+                st->pending_op = UO_OP_SQ_SWAP;
+                st->pending_a = st->sel_squad;
+                st->pending_b = st->sq_sel_slot;
+                st->pending_c = s;
+                st->sq_swap_mode = 0;
+                return 1;
+            }
+            st->sq_sel_slot = s;
+            st->sq_swap_mode = 0;
+            st->sq_bench_mode = 0;
+            int ci = st->squads[st->sel_squad].slot_char_idx[s];
+            if (ci >= 0 && ci < st->char_count) {
+                st->edit_char_idx = ci;
+                st->gear_bag_page = 0;
+                st->tac_page = 0;
+                st->tac_sel_row = 0;
+            }
+            return 1;
+        }
+    } else if (strcmp(action, "sq_swap_toggle") == 0) {
+        st->sq_swap_mode = st->sq_swap_mode ? 0 : 1;
+        st->sq_bench_mode = 0;
+        return 1;
+    } else if (strcmp(action, "sq_make_leader") == 0) {
+        st->pending_op = UO_OP_SQ_LEADER;
+        st->pending_a = st->sel_squad;
+        st->pending_b = st->sq_sel_slot;
+        return 1;
+    } else if (strcmp(action, "sq_remove") == 0) {
+        st->pending_op = UO_OP_SQ_REMOVE;
+        st->pending_a = st->sel_squad;
+        st->pending_b = st->sq_sel_slot;
+        return 1;
+    } else if (strcmp(action, "sq_bench_open") == 0) {
+        st->sq_bench_mode = st->sq_bench_mode ? 0 : 1;
+        st->sq_bench_page = 0;
+        st->sq_swap_mode = 0;
+        return 1;
+    } else if (strcmp(action, "sq_bench_page") == 0) {
+        st->sq_bench_page += (int)arg;
+        if (st->sq_bench_page < 0) st->sq_bench_page = 0;
+        return 1;
+    } else if (strcmp(action, "sq_bench_pick") == 0) {
+        if (arg >= 0 && arg < BENCH_PICK_ROWS) {
+            int ci = st->sq_bench_row_ci[(int)arg];
+            if (ci >= 0) {
+                st->pending_op = UO_OP_SQ_ADD_BENCH;
+                st->pending_a = st->sel_squad;
+                st->pending_b = st->sq_sel_slot;
+                st->pending_c = ci;
+                return 1;
+            }
+        }
+        return 0;
+    } else if (strcmp(action, "sq_opt_grid") == 0) {
+        st->pending_op = UO_OP_OPT_SQ_ARRANGE;
+        st->pending_a = st->sel_squad;
+        return 1;
+    } else if (strcmp(action, "sq_opt_full") == 0) {
+        st->pending_op = UO_OP_OPT_SQ_FULL;
+        st->pending_a = st->sel_squad;
+        return 1;
+    } else if (strcmp(action, "sq_opt_gear") == 0) {
+        st->pending_op = UO_OP_OPT_SQUAD_GEAR;
+        st->pending_a = st->sel_squad;
+        return 1;
+    } else if (strcmp(action, "sq_edit_hero") == 0) {
+        const LiveSquad *sq = &st->squads[st->sel_squad];
+        int ci = (st->sq_sel_slot >= 0 && st->sq_sel_slot < 6) ? sq->slot_char_idx[st->sq_sel_slot] : -1;
+        if (ci >= 0 && ci < st->char_count) {
+            st->edit_char_idx = ci;
+            st->ally_mode = (arg == 2) ? 2 : 1;
+            st->gear_sel_slot = 0;
+            st->gear_bag_page = 0;
+            st->tac_page = 0;
+            st->tac_sel_row = 0;
+            return 1;
+        }
+        return 0;
+    } else if (strcmp(action, "ally_mode") == 0) {
+        if (arg >= 0 && arg <= 3) {
+            st->ally_mode = (int)arg;
+            st->gear_bag_page = 0;
+            return 1;
+        }
+    } else if (strcmp(action, "hero_step") == 0) {
+        if (st->char_count > 0) {
+            st->edit_char_idx = (st->edit_char_idx + (int)arg + st->char_count) % st->char_count;
+            st->gear_bag_page = 0;
+            st->tac_page = 0;
+            st->tac_sel_row = 0;
+            return 1;
+        }
+    } else if (strcmp(action, "gear_slot") == 0) {
+        if (arg >= 0 && arg < 4) {
+            st->gear_sel_slot = (int)arg;
+            st->gear_bag_page = 0;
+            return 1;
+        }
+    } else if (strcmp(action, "gear_bag_page") == 0) {
+        st->gear_bag_page += (int)arg;
+        if (st->gear_bag_page < 0) st->gear_bag_page = 0;
+        return 1;
+    } else if (strcmp(action, "gear_equip_row") == 0) {
+        if (arg >= 0 && arg < GEAR_BAG_ROWS) {
+            int bi = st->gear_row_bag[(int)arg];
+            if (bi >= 0) {
+                st->pending_op = UO_OP_EQUIP;
+                st->pending_a = st->edit_char_idx;
+                st->pending_b = st->gear_sel_slot;
+                st->pending_c = bi;
+                return 1;
+            }
+        }
+        return 0;
+    } else if (strcmp(action, "gear_unequip") == 0) {
+        st->pending_op = UO_OP_UNEQUIP;
+        st->pending_a = st->edit_char_idx;
+        st->pending_b = st->gear_sel_slot;
+        return 1;
+    } else if (strcmp(action, "gear_opt_hero") == 0) {
+        st->pending_op = UO_OP_OPT_HERO_GEAR;
+        st->pending_a = st->edit_char_idx;
+        return 1;
+    } else if (strcmp(action, "tac_row_sel") == 0) {
+        if (arg >= 0 && arg < TAC_PAGE_ROWS) {
+            st->tac_sel_row = st->tac_page * 4 + (int)arg;
+            return 1;
+        }
+    } else if (strcmp(action, "tac_page_toggle") == 0) {
+        st->tac_page = st->tac_page ? 0 : 1;
+        st->tac_sel_row = st->tac_page * 4;
+        return 1;
+    } else if (strcmp(action, "tac_move") == 0) {
+        st->pending_op = UO_OP_TAC_MOVE;
+        st->pending_a = st->edit_char_idx;
+        st->pending_b = st->tac_sel_row;
+        st->pending_c = (arg < 0) ? -1 : 1;
+        return 1;
+    } else if (strcmp(action, "tac_toggle") == 0) {
+        st->pending_op = UO_OP_TAC_TOGGLE;
+        st->pending_a = st->edit_char_idx;
+        st->pending_b = st->tac_sel_row;
+        return 1;
+    } else if (strcmp(action, "tac_skill") == 0) {
+        st->pending_op = UO_OP_TAC_CYCLE_SKILL;
+        st->pending_a = st->edit_char_idx;
+        st->pending_b = st->tac_sel_row;
+        return 1;
+    } else if (strcmp(action, "tac_cond") == 0) {
+        st->pending_op = UO_OP_TAC_CYCLE_COND;
+        st->pending_a = st->edit_char_idx;
+        st->pending_b = st->tac_sel_row;
+        st->pending_c = (arg != 0) ? 1 : 0;
+        return 1;
+    } else if (strcmp(action, "tac_clear") == 0) {
+        st->pending_op = UO_OP_TAC_CLEAR;
+        st->pending_a = st->edit_char_idx;
+        st->pending_b = st->tac_sel_row;
+        return 1;
+    } else if (strcmp(action, "tac_opt_hero") == 0) {
+        st->pending_op = UO_OP_OPT_HERO_TAC;
+        st->pending_a = st->edit_char_idx;
+        return 1;
+    } else if (strcmp(action, "inv_cat") == 0) {
+        if (arg >= 0 && arg <= 3) {
+            st->inv_cat = (int)arg;
+            st->inv_page = 0;
+            st->inv_sel_row = 0;
+            return 1;
+        }
+    } else if (strcmp(action, "inv_page") == 0) {
+        st->inv_page += (int)arg;
+        if (st->inv_page < 0) st->inv_page = 0;
+        st->inv_sel_row = 0;
+        return 1;
+    } else if (strcmp(action, "inv_sel") == 0) {
+        if (arg >= 0 && arg < INV_ROWS) {
+            st->inv_sel_row = (int)arg;
+            return 1;
+        }
+    } else if (strcmp(action, "inv_equip_sel") == 0) {
+        int bi = st->inv_row_bag[st->inv_sel_row];
+        if (bi >= 0 && st->edit_char_idx >= 0 && st->edit_char_idx < st->char_count) {
+            const LiveChar *hc = &st->chars[st->edit_char_idx];
+            if (hc->cls < 80u) {
+                uint8_t icat = st->items[st->bag[bi].iid].cat;
+                int pick_slot = -1;
+                for (int s = 0; s < 4; ++s) {
+                    if (uo_class_slot_cat(&st->classes[hc->cls], s) == icat) {
+                        if (hc->equip_uid[s] == 0u) { pick_slot = s; break; }
+                        if (pick_slot < 0) pick_slot = s;
+                    }
+                }
+                if (pick_slot >= 0) {
+                    st->pending_op = UO_OP_EQUIP;
+                    st->pending_a = st->edit_char_idx;
+                    st->pending_b = pick_slot;
+                    st->pending_c = bi;
+                    return 1;
+                }
+            }
+        }
+        return 0;
+    } else if (strcmp(action, "inv_opt_all") == 0) {
+        st->pending_op = UO_OP_OPT_ALL_GEAR;
         return 1;
     } else if (strcmp(action, "ally_filter") == 0) {
         if (arg >= 0 && arg <= 3) { st->ally_filter = (int)arg; st->ally_page = 0; st->ally_sel_row = 0; return 1; }

@@ -386,6 +386,186 @@
    "action": "squad_view_toggle",
    "argument": 1
   },
+  "sq_swap_toggle": {
+   "kind": "module",
+   "action": "sq_swap_toggle",
+   "argument": 1
+  },
+  "sq_make_leader": {
+   "kind": "module",
+   "action": "sq_make_leader",
+   "argument": 1
+  },
+  "sq_remove": {
+   "kind": "module",
+   "action": "sq_remove",
+   "argument": 1
+  },
+  "sq_bench_open": {
+   "kind": "module",
+   "action": "sq_bench_open",
+   "argument": 1
+  },
+  "sq_bench_prev": {
+   "kind": "module",
+   "action": "sq_bench_page",
+   "argument": -1
+  },
+  "sq_bench_next": {
+   "kind": "module",
+   "action": "sq_bench_page",
+   "argument": 1
+  },
+  "sq_opt_grid": {
+   "kind": "module",
+   "action": "sq_opt_grid",
+   "argument": 1
+  },
+  "sq_opt_full": {
+   "kind": "module",
+   "action": "sq_opt_full",
+   "argument": 1
+  },
+  "sq_opt_gear": {
+   "kind": "module",
+   "action": "sq_opt_gear",
+   "argument": 1
+  },
+  "ally_m0": {
+   "kind": "module",
+   "action": "ally_mode",
+   "argument": 0
+  },
+  "ally_m1": {
+   "kind": "module",
+   "action": "ally_mode",
+   "argument": 1
+  },
+  "ally_m2": {
+   "kind": "module",
+   "action": "ally_mode",
+   "argument": 2
+  },
+  "ally_m3": {
+   "kind": "module",
+   "action": "ally_mode",
+   "argument": 3
+  },
+  "hero_prev": {
+   "kind": "module",
+   "action": "hero_step",
+   "argument": -1
+  },
+  "hero_next": {
+   "kind": "module",
+   "action": "hero_step",
+   "argument": 1
+  },
+  "gear_opt_hero": {
+   "kind": "module",
+   "action": "gear_opt_hero",
+   "argument": 1
+  },
+  "gear_unequip": {
+   "kind": "module",
+   "action": "gear_unequip",
+   "argument": 1
+  },
+  "gear_bag_prev": {
+   "kind": "module",
+   "action": "gear_bag_page",
+   "argument": -1
+  },
+  "gear_bag_next": {
+   "kind": "module",
+   "action": "gear_bag_page",
+   "argument": 1
+  },
+  "tac_opt_hero": {
+   "kind": "module",
+   "action": "tac_opt_hero",
+   "argument": 1
+  },
+  "tac_page_toggle": {
+   "kind": "module",
+   "action": "tac_page_toggle",
+   "argument": 1
+  },
+  "tac_up": {
+   "kind": "module",
+   "action": "tac_move",
+   "argument": -1
+  },
+  "tac_down": {
+   "kind": "module",
+   "action": "tac_move",
+   "argument": 1
+  },
+  "tac_toggle": {
+   "kind": "module",
+   "action": "tac_toggle",
+   "argument": 1
+  },
+  "tac_skill": {
+   "kind": "module",
+   "action": "tac_skill",
+   "argument": 1
+  },
+  "tac_c1": {
+   "kind": "module",
+   "action": "tac_cond",
+   "argument": 0
+  },
+  "tac_c2": {
+   "kind": "module",
+   "action": "tac_cond",
+   "argument": 1
+  },
+  "tac_clear": {
+   "kind": "module",
+   "action": "tac_clear",
+   "argument": 1
+  },
+  "inv_c0": {
+   "kind": "module",
+   "action": "inv_cat",
+   "argument": 0
+  },
+  "inv_c1": {
+   "kind": "module",
+   "action": "inv_cat",
+   "argument": 1
+  },
+  "inv_c2": {
+   "kind": "module",
+   "action": "inv_cat",
+   "argument": 2
+  },
+  "inv_c3": {
+   "kind": "module",
+   "action": "inv_cat",
+   "argument": 3
+  },
+  "inv_opt_all": {
+   "kind": "module",
+   "action": "inv_opt_all",
+   "argument": 1
+  },
+  "inv_equip_sel": {
+   "kind": "module",
+   "action": "inv_equip_sel",
+   "argument": 1
+  },
+  "inv_prev": {
+   "kind": "module",
+   "action": "inv_page",
+   "argument": -1
+  },
+  "inv_next": {
+   "kind": "module",
+   "action": "inv_page",
+   "argument": 1
+  },
   "ally_f0": {
    "kind": "module",
    "action": "ally_filter",
@@ -576,9 +756,124 @@
    "action": "squad_select",
    "argument": 9
   },
+  "sq_slot_0": {
+   "kind": "module",
+   "action": "sq_slot_tap",
+   "argument": 0
+  },
+  "sq_slot_1": {
+   "kind": "module",
+   "action": "sq_slot_tap",
+   "argument": 1
+  },
+  "sq_slot_2": {
+   "kind": "module",
+   "action": "sq_slot_tap",
+   "argument": 2
+  },
+  "sq_slot_3": {
+   "kind": "module",
+   "action": "sq_slot_tap",
+   "argument": 3
+  },
+  "sq_slot_4": {
+   "kind": "module",
+   "action": "sq_slot_tap",
+   "argument": 4
+  },
+  "sq_slot_5": {
+   "kind": "module",
+   "action": "sq_slot_tap",
+   "argument": 5
+  },
+  "sq_bpick_0": {
+   "kind": "module",
+   "action": "sq_bench_pick",
+   "argument": 0
+  },
+  "gear_slot_0": {
+   "kind": "module",
+   "action": "gear_slot",
+   "argument": 0
+  },
+  "gear_eq_0": {
+   "kind": "module",
+   "action": "gear_equip_row",
+   "argument": 0
+  },
+  "tac_sel_0": {
+   "kind": "module",
+   "action": "tac_row_sel",
+   "argument": 0
+  },
+  "sq_bpick_1": {
+   "kind": "module",
+   "action": "sq_bench_pick",
+   "argument": 1
+  },
+  "gear_slot_1": {
+   "kind": "module",
+   "action": "gear_slot",
+   "argument": 1
+  },
+  "gear_eq_1": {
+   "kind": "module",
+   "action": "gear_equip_row",
+   "argument": 1
+  },
+  "tac_sel_1": {
+   "kind": "module",
+   "action": "tac_row_sel",
+   "argument": 1
+  },
+  "sq_bpick_2": {
+   "kind": "module",
+   "action": "sq_bench_pick",
+   "argument": 2
+  },
+  "gear_slot_2": {
+   "kind": "module",
+   "action": "gear_slot",
+   "argument": 2
+  },
+  "gear_eq_2": {
+   "kind": "module",
+   "action": "gear_equip_row",
+   "argument": 2
+  },
+  "tac_sel_2": {
+   "kind": "module",
+   "action": "tac_row_sel",
+   "argument": 2
+  },
+  "sq_bpick_3": {
+   "kind": "module",
+   "action": "sq_bench_pick",
+   "argument": 3
+  },
+  "gear_slot_3": {
+   "kind": "module",
+   "action": "gear_slot",
+   "argument": 3
+  },
+  "gear_eq_3": {
+   "kind": "module",
+   "action": "gear_equip_row",
+   "argument": 3
+  },
+  "tac_sel_3": {
+   "kind": "module",
+   "action": "tac_row_sel",
+   "argument": 3
+  },
   "ally_sel_0": {
    "kind": "module",
    "action": "ally_select",
+   "argument": 0
+  },
+  "inv_sel_0": {
+   "kind": "module",
+   "action": "inv_sel",
    "argument": 0
   },
   "q_pin_0": {
@@ -601,6 +896,11 @@
    "action": "ally_select",
    "argument": 1
   },
+  "inv_sel_1": {
+   "kind": "module",
+   "action": "inv_sel",
+   "argument": 1
+  },
   "q_pin_1": {
    "kind": "module",
    "action": "quest_pin",
@@ -619,6 +919,11 @@
   "ally_sel_2": {
    "kind": "module",
    "action": "ally_select",
+   "argument": 2
+  },
+  "inv_sel_2": {
+   "kind": "module",
+   "action": "inv_sel",
    "argument": 2
   },
   "q_pin_2": {
@@ -641,6 +946,11 @@
    "action": "ally_select",
    "argument": 3
   },
+  "inv_sel_3": {
+   "kind": "module",
+   "action": "inv_sel",
+   "argument": 3
+  },
   "q_pin_3": {
    "kind": "module",
    "action": "quest_pin",
@@ -661,6 +971,11 @@
    "action": "ally_select",
    "argument": 4
   },
+  "inv_sel_4": {
+   "kind": "module",
+   "action": "inv_sel",
+   "argument": 4
+  },
   "q_pin_4": {
    "kind": "module",
    "action": "quest_pin",
@@ -679,6 +994,11 @@
   "ally_sel_5": {
    "kind": "module",
    "action": "ally_select",
+   "argument": 5
+  },
+  "inv_sel_5": {
+   "kind": "module",
+   "action": "inv_sel",
    "argument": 5
   },
   "q_pin_5": {
@@ -5545,8 +5865,8 @@
      "rect": [
       18,
       194,
-      916,
-      86
+      716,
+      80
      ],
      "bg": "#FF141E36",
      "color": "#FF8A6F36",
@@ -5555,33 +5875,33 @@
     {
      "type": "label",
      "rect": [
-      36,
-      204,
-      880,
+      34,
+      202,
+      684,
       34
      ],
-     "text_scale": 6,
+     "text_scale": 5,
      "color": "#FFE8C068",
      "align": "left",
      "bind_text": "sq.title",
-     "wrap_width": 880,
+     "wrap_width": 684,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 4
+     "text_min_scale": 3
     },
     {
      "type": "label",
      "rect": [
-      36,
-      244,
-      880,
+      34,
+      240,
+      684,
       28
      ],
      "text_scale": 4,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "sq.meta",
-     "wrap_width": 880,
+     "wrap_width": 684,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3
@@ -5589,16 +5909,50 @@
     {
      "type": "button",
      "rect": [
-      948,
+      744,
       194,
-      274,
-      86
+      150,
+      80
+     ],
+     "text": "Opt Grid",
+     "on_tap": "sq_opt_grid",
+     "bg": "#FF1A3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.can_edit"
+    },
+    {
+     "type": "button",
+     "rect": [
+      904,
+      194,
+      158,
+      80
+     ],
+     "text": "Opt Squad",
+     "on_tap": "sq_opt_full",
+     "bg": "#FF1A304A",
+     "color": "#FF5CC0FF",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.can_edit"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1072,
+      194,
+      150,
+      80
      ],
      "text": "Counters",
      "on_tap": "sq_view_toggle",
      "bg": "#FF2E497C",
      "color": "#FFFFBD52",
-     "text_scale": 5,
+     "text_scale": 4,
      "border": 2,
      "align": "center"
     },
@@ -5606,42 +5960,57 @@
      "type": "label",
      "rect": [
       22,
-      290,
-      900,
-      26
+      282,
+      1190,
+      24
      ],
      "text_scale": 4,
      "color": "#FF5CC0FF",
      "align": "left",
-     "text": "Front Row  \u00b7  Takes melee & shields the back",
-     "wrap_width": 900,
+     "text": "Front Row  \u00b7  Tap any slot to select, swap, set leader, or add from bench",
+     "wrap_width": 1190,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      312,
+      392,
+      144
+     ],
+     "text": "",
+     "on_tap": "sq_slot_0",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.v0"
     },
     {
      "type": "rect",
      "rect": [
       18,
-      324,
+      312,
       392,
-      152
+      144
      ],
-     "bg": "#FF18243E",
-     "color": "#FF2D4066",
-     "frame": 2,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 4,
+     "need_bind": "sq.slot0.sel"
     },
     {
      "type": "rect",
      "rect": [
       28,
-      344,
-      108,
-      108
+      334,
+      98,
+      98
      ],
      "bg": "#FF101728",
      "color": "#FF8A6F36",
@@ -5652,9 +6021,9 @@
      "type": "image",
      "rect": [
       30,
-      346,
-      104,
-      104
+      336,
+      94,
+      94
      ],
      "src_bind": "sq.slot0.img",
      "need_bind": "sq.slot0.show_img"
@@ -5662,29 +6031,28 @@
     {
      "type": "label",
      "rect": [
-      146,
-      338,
-      178,
-      34
+      136,
+      324,
+      188,
+      32
      ],
      "text_scale": 5,
      "color": "#FFE8C068",
      "align": "left",
      "bind_text": "sq.slot0.name",
-     "wrap_width": 178,
+     "wrap_width": 188,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
       398,
-      340,
+      326,
       72,
-      28
+      26
      ],
      "text_scale": 4,
      "color": "#FF5CE094",
@@ -5694,68 +6062,81 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
-      146,
-      382,
-      252,
-      32
+      136,
+      366,
+      262,
+      30
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "sq.slot0.cls",
-     "wrap_width": 252,
+     "wrap_width": 262,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
-      146,
-      428,
-      252,
+      136,
+      410,
+      262,
       28
      ],
      "text_scale": 4,
      "color": "#FFA5B7D4",
      "align": "left",
      "bind_text": "sq.slot0.stat",
-     "wrap_width": 252,
+     "wrap_width": 262,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
+    },
+    {
+     "type": "button",
+     "rect": [
+      424,
+      312,
+      392,
+      144
+     ],
+     "text": "",
+     "on_tap": "sq_slot_1",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.v0"
     },
     {
      "type": "rect",
      "rect": [
       424,
-      324,
+      312,
       392,
-      152
+      144
      ],
-     "bg": "#FF18243E",
-     "color": "#FF2D4066",
-     "frame": 2,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 4,
+     "need_bind": "sq.slot1.sel"
     },
     {
      "type": "rect",
      "rect": [
       434,
-      344,
-      108,
-      108
+      334,
+      98,
+      98
      ],
      "bg": "#FF101728",
      "color": "#FF8A6F36",
@@ -5766,9 +6147,9 @@
      "type": "image",
      "rect": [
       436,
-      346,
-      104,
-      104
+      336,
+      94,
+      94
      ],
      "src_bind": "sq.slot1.img",
      "need_bind": "sq.slot1.show_img"
@@ -5776,29 +6157,28 @@
     {
      "type": "label",
      "rect": [
-      552,
-      338,
-      178,
-      34
+      542,
+      324,
+      188,
+      32
      ],
      "text_scale": 5,
      "color": "#FFE8C068",
      "align": "left",
      "bind_text": "sq.slot1.name",
-     "wrap_width": 178,
+     "wrap_width": 188,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
       804,
-      340,
+      326,
       72,
-      28
+      26
      ],
      "text_scale": 4,
      "color": "#FF5CE094",
@@ -5808,68 +6188,81 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
-      552,
-      382,
-      252,
-      32
+      542,
+      366,
+      262,
+      30
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "sq.slot1.cls",
-     "wrap_width": 252,
+     "wrap_width": 262,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
-      552,
-      428,
-      252,
+      542,
+      410,
+      262,
       28
      ],
      "text_scale": 4,
      "color": "#FFA5B7D4",
      "align": "left",
      "bind_text": "sq.slot1.stat",
-     "wrap_width": 252,
+     "wrap_width": 262,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
+    },
+    {
+     "type": "button",
+     "rect": [
+      830,
+      312,
+      392,
+      144
+     ],
+     "text": "",
+     "on_tap": "sq_slot_2",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.v0"
     },
     {
      "type": "rect",
      "rect": [
       830,
-      324,
+      312,
       392,
-      152
+      144
      ],
-     "bg": "#FF18243E",
-     "color": "#FF2D4066",
-     "frame": 2,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 4,
+     "need_bind": "sq.slot2.sel"
     },
     {
      "type": "rect",
      "rect": [
       840,
-      344,
-      108,
-      108
+      334,
+      98,
+      98
      ],
      "bg": "#FF101728",
      "color": "#FF8A6F36",
@@ -5880,9 +6273,9 @@
      "type": "image",
      "rect": [
       842,
-      346,
-      104,
-      104
+      336,
+      94,
+      94
      ],
      "src_bind": "sq.slot2.img",
      "need_bind": "sq.slot2.show_img"
@@ -5890,29 +6283,28 @@
     {
      "type": "label",
      "rect": [
-      958,
-      338,
-      178,
-      34
+      948,
+      324,
+      188,
+      32
      ],
      "text_scale": 5,
      "color": "#FFE8C068",
      "align": "left",
      "bind_text": "sq.slot2.name",
-     "wrap_width": 178,
+     "wrap_width": 188,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
       1210,
-      340,
+      326,
       72,
-      28
+      26
      ],
      "text_scale": 4,
      "color": "#FF5CE094",
@@ -5922,87 +6314,99 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
-      958,
-      382,
-      252,
-      32
+      948,
+      366,
+      262,
+      30
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "sq.slot2.cls",
-     "wrap_width": 252,
+     "wrap_width": 262,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
-      958,
-      428,
-      252,
+      948,
+      410,
+      262,
       28
      ],
      "text_scale": 4,
      "color": "#FFA5B7D4",
      "align": "left",
      "bind_text": "sq.slot2.stat",
-     "wrap_width": 252,
+     "wrap_width": 262,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
       22,
-      488,
-      900,
-      26
+      464,
+      1190,
+      24
      ],
      "text_scale": 4,
      "color": "#FFE8C068",
      "align": "left",
      "text": "Back Row  \u00b7  Support, Magic & Ranged",
-     "wrap_width": 900,
+     "wrap_width": 1190,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      494,
+      392,
+      144
+     ],
+     "text": "",
+     "on_tap": "sq_slot_3",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.v0"
     },
     {
      "type": "rect",
      "rect": [
       18,
-      522,
+      494,
       392,
-      152
+      144
      ],
-     "bg": "#FF18243E",
-     "color": "#FF2D4066",
-     "frame": 2,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 4,
+     "need_bind": "sq.slot3.sel"
     },
     {
      "type": "rect",
      "rect": [
       28,
-      542,
-      108,
-      108
+      516,
+      98,
+      98
      ],
      "bg": "#FF101728",
      "color": "#FF8A6F36",
@@ -6013,9 +6417,9 @@
      "type": "image",
      "rect": [
       30,
-      544,
-      104,
-      104
+      518,
+      94,
+      94
      ],
      "src_bind": "sq.slot3.img",
      "need_bind": "sq.slot3.show_img"
@@ -6023,29 +6427,28 @@
     {
      "type": "label",
      "rect": [
-      146,
-      536,
-      178,
-      34
+      136,
+      506,
+      188,
+      32
      ],
      "text_scale": 5,
      "color": "#FFE8C068",
      "align": "left",
      "bind_text": "sq.slot3.name",
-     "wrap_width": 178,
+     "wrap_width": 188,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
       398,
-      538,
+      508,
       72,
-      28
+      26
      ],
      "text_scale": 4,
      "color": "#FF5CC0FF",
@@ -6055,68 +6458,81 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
-      146,
-      580,
-      252,
-      32
+      136,
+      548,
+      262,
+      30
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "sq.slot3.cls",
-     "wrap_width": 252,
+     "wrap_width": 262,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
-      146,
-      626,
-      252,
+      136,
+      592,
+      262,
       28
      ],
      "text_scale": 4,
      "color": "#FFA5B7D4",
      "align": "left",
      "bind_text": "sq.slot3.stat",
-     "wrap_width": 252,
+     "wrap_width": 262,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
+    },
+    {
+     "type": "button",
+     "rect": [
+      424,
+      494,
+      392,
+      144
+     ],
+     "text": "",
+     "on_tap": "sq_slot_4",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.v0"
     },
     {
      "type": "rect",
      "rect": [
       424,
-      522,
+      494,
       392,
-      152
+      144
      ],
-     "bg": "#FF18243E",
-     "color": "#FF2D4066",
-     "frame": 2,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 4,
+     "need_bind": "sq.slot4.sel"
     },
     {
      "type": "rect",
      "rect": [
       434,
-      542,
-      108,
-      108
+      516,
+      98,
+      98
      ],
      "bg": "#FF101728",
      "color": "#FF8A6F36",
@@ -6127,9 +6543,9 @@
      "type": "image",
      "rect": [
       436,
-      544,
-      104,
-      104
+      518,
+      94,
+      94
      ],
      "src_bind": "sq.slot4.img",
      "need_bind": "sq.slot4.show_img"
@@ -6137,29 +6553,28 @@
     {
      "type": "label",
      "rect": [
-      552,
-      536,
-      178,
-      34
+      542,
+      506,
+      188,
+      32
      ],
      "text_scale": 5,
      "color": "#FFE8C068",
      "align": "left",
      "bind_text": "sq.slot4.name",
-     "wrap_width": 178,
+     "wrap_width": 188,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
       804,
-      538,
+      508,
       72,
-      28
+      26
      ],
      "text_scale": 4,
      "color": "#FF5CC0FF",
@@ -6169,68 +6584,81 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
-      552,
-      580,
-      252,
-      32
+      542,
+      548,
+      262,
+      30
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "sq.slot4.cls",
-     "wrap_width": 252,
+     "wrap_width": 262,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
-      552,
-      626,
-      252,
+      542,
+      592,
+      262,
       28
      ],
      "text_scale": 4,
      "color": "#FFA5B7D4",
      "align": "left",
      "bind_text": "sq.slot4.stat",
-     "wrap_width": 252,
+     "wrap_width": 262,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
+    },
+    {
+     "type": "button",
+     "rect": [
+      830,
+      494,
+      392,
+      144
+     ],
+     "text": "",
+     "on_tap": "sq_slot_5",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.v0"
     },
     {
      "type": "rect",
      "rect": [
       830,
-      522,
+      494,
       392,
-      152
+      144
      ],
-     "bg": "#FF18243E",
-     "color": "#FF2D4066",
-     "frame": 2,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 4,
+     "need_bind": "sq.slot5.sel"
     },
     {
      "type": "rect",
      "rect": [
       840,
-      542,
-      108,
-      108
+      516,
+      98,
+      98
      ],
      "bg": "#FF101728",
      "color": "#FF8A6F36",
@@ -6241,9 +6669,9 @@
      "type": "image",
      "rect": [
       842,
-      544,
-      104,
-      104
+      518,
+      94,
+      94
      ],
      "src_bind": "sq.slot5.img",
      "need_bind": "sq.slot5.show_img"
@@ -6251,29 +6679,28 @@
     {
      "type": "label",
      "rect": [
-      958,
-      536,
-      178,
-      34
+      948,
+      506,
+      188,
+      32
      ],
      "text_scale": 5,
      "color": "#FFE8C068",
      "align": "left",
      "bind_text": "sq.slot5.name",
-     "wrap_width": 178,
+     "wrap_width": 188,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
       1210,
-      538,
+      508,
       72,
-      28
+      26
      ],
      "text_scale": 4,
      "color": "#FF5CC0FF",
@@ -6283,68 +6710,230 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
-      958,
-      580,
-      252,
-      32
+      948,
+      548,
+      262,
+      30
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "sq.slot5.cls",
-     "wrap_width": 252,
+     "wrap_width": 262,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "label",
      "rect": [
-      958,
-      626,
-      252,
+      948,
+      592,
+      262,
       28
      ],
      "text_scale": 4,
      "color": "#FFA5B7D4",
      "align": "left",
      "bind_text": "sq.slot5.stat",
-     "wrap_width": 252,
+     "wrap_width": 262,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.v0"
     },
     {
      "type": "rect",
      "rect": [
       18,
-      690,
+      648,
+      452,
+      74
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "need_bind": "sq.v0"
+    },
+    {
+     "type": "label",
+     "rect": [
+      32,
+      648,
+      424,
+      74
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "sq.slot_info",
+     "wrap_width": 424,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 74,
+     "need_bind": "sq.v0"
+    },
+    {
+     "type": "button",
+     "rect": [
+      480,
+      648,
+      178,
+      74
+     ],
+     "text": "",
+     "on_tap": "sq_swap_toggle",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.slot_occ"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      480,
+      648,
+      178,
+      74
+     ],
+     "bg": "#FF3A3214",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "sq.swap_mode"
+    },
+    {
+     "type": "label",
+     "rect": [
+      569,
+      648,
+      170,
+      74
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "center",
+     "bind_text": "sq.swap_lbl",
+     "wrap_width": 170,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 74,
+     "need_bind": "sq.slot_occ"
+    },
+    {
+     "type": "button",
+     "rect": [
+      668,
+      648,
+      172,
+      74
+     ],
+     "text": "Leader",
+     "on_tap": "sq_make_leader",
+     "bg": "#FF1D2C4D",
+     "color": "#FFFFBD52",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.slot_occ"
+    },
+    {
+     "type": "button",
+     "rect": [
+      850,
+      648,
+      182,
+      74
+     ],
+     "text": "Opt Gear",
+     "on_tap": "sq_opt_gear",
+     "bg": "#FF1A3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.slot_occ"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1042,
+      648,
+      180,
+      74
+     ],
+     "text": "To Bench",
+     "on_tap": "sq_remove",
+     "bg": "#FF3A1A1A",
+     "color": "#FFFF6B6B",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.slot_can_rem"
+    },
+    {
+     "type": "button",
+     "rect": [
+      480,
+      648,
+      360,
+      74
+     ],
+     "text": "+ Add From Bench",
+     "on_tap": "sq_bench_open",
+     "bg": "#FF1A3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.slot_can_add"
+    },
+    {
+     "type": "button",
+     "rect": [
+      850,
+      648,
+      372,
+      74
+     ],
+     "text": "Auto-Fill & Arrange",
+     "on_tap": "sq_opt_full",
+     "bg": "#FF1A304A",
+     "color": "#FF5CC0FF",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.slot_can_add"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      732,
       1204,
-      288
+      246
      ],
      "bg": "#FF141E36",
      "color": "#FF8A6F36",
      "frame": 2,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.show_adv"
     },
     {
      "type": "label",
      "rect": [
       36,
-      704,
+      742,
       1168,
-      34
+      30
      ],
      "text_scale": 5,
      "color": "#FF5CE094",
@@ -6352,18 +6941,17 @@
      "text": "Live Battle Arrangement Advisor",
      "wrap_width": 1168,
      "max_lines": 1,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.show_adv"
     },
     {
      "type": "label",
      "rect": [
       36,
-      750,
+      780,
       1168,
-      44
+      42
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "sq.adv0",
@@ -6371,18 +6959,17 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.show_adv"
     },
     {
      "type": "label",
      "rect": [
       36,
-      804,
+      826,
       1168,
-      44
+      42
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "sq.adv1",
@@ -6390,18 +6977,17 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.show_adv"
     },
     {
      "type": "label",
      "rect": [
       36,
-      858,
+      872,
       1168,
-      44
+      42
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "sq.adv2",
@@ -6409,18 +6995,17 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.show_adv"
     },
     {
      "type": "label",
      "rect": [
       36,
-      912,
+      918,
       1168,
-      44
+      42
      ],
-     "text_scale": 5,
+     "text_scale": 4,
      "color": "#FFFFBD52",
      "align": "left",
      "bind_text": "sq.adv3",
@@ -6428,16 +7013,406 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "hide_bind": "sq.view",
-     "hide_eq": 1
+     "need_bind": "sq.show_adv"
     },
     {
      "type": "rect",
      "rect": [
       18,
-      294,
+      732,
       1204,
-      684
+      246
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "label",
+     "rect": [
+      32,
+      740,
+      810,
+      38
+     ],
+     "text_scale": 4,
+     "color": "#FF5CE094",
+     "align": "left",
+     "bind_text": "sq.bench_hdr",
+     "wrap_width": 810,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 38,
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "button",
+     "rect": [
+      852,
+      738,
+      114,
+      42
+     ],
+     "text": "< Prev",
+     "on_tap": "sq_bench_prev",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "button",
+     "rect": [
+      976,
+      738,
+      114,
+      42
+     ],
+     "text": "Next >",
+     "on_tap": "sq_bench_next",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1100,
+      738,
+      110,
+      42
+     ],
+     "text": "Close",
+     "on_tap": "sq_bench_open",
+     "bg": "#FF3A1A1A",
+     "color": "#FFFF6B6B",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "button",
+     "rect": [
+      30,
+      788,
+      582,
+      86
+     ],
+     "text": "",
+     "on_tap": "sq_bpick_0",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      38,
+      799,
+      64,
+      64
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "sq.b0.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      40,
+      801,
+      60,
+      60
+     ],
+     "src_bind": "sq.b0.img",
+     "need_bind": "sq.b0.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      112,
+      798,
+      488,
+      32
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "sq.b0.l",
+     "wrap_width": 488,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "label",
+     "rect": [
+      112,
+      834,
+      488,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "sq.b0.r",
+     "wrap_width": 488,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "button",
+     "rect": [
+      624,
+      788,
+      582,
+      86
+     ],
+     "text": "",
+     "on_tap": "sq_bpick_1",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      632,
+      799,
+      64,
+      64
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "sq.b1.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      634,
+      801,
+      60,
+      60
+     ],
+     "src_bind": "sq.b1.img",
+     "need_bind": "sq.b1.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      706,
+      798,
+      488,
+      32
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "sq.b1.l",
+     "wrap_width": 488,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "label",
+     "rect": [
+      706,
+      834,
+      488,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "sq.b1.r",
+     "wrap_width": 488,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "button",
+     "rect": [
+      30,
+      882,
+      582,
+      86
+     ],
+     "text": "",
+     "on_tap": "sq_bpick_2",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      38,
+      893,
+      64,
+      64
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "sq.b2.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      40,
+      895,
+      60,
+      60
+     ],
+     "src_bind": "sq.b2.img",
+     "need_bind": "sq.b2.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      112,
+      892,
+      488,
+      32
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "sq.b2.l",
+     "wrap_width": 488,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "label",
+     "rect": [
+      112,
+      928,
+      488,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "sq.b2.r",
+     "wrap_width": 488,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "button",
+     "rect": [
+      624,
+      882,
+      582,
+      86
+     ],
+     "text": "",
+     "on_tap": "sq_bpick_3",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      632,
+      893,
+      64,
+      64
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CE094",
+     "frame": 2,
+     "need_bind": "sq.b3.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      634,
+      895,
+      60,
+      60
+     ],
+     "src_bind": "sq.b3.img",
+     "need_bind": "sq.b3.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      706,
+      892,
+      488,
+      32
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "sq.b3.l",
+     "wrap_width": 488,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "label",
+     "rect": [
+      706,
+      928,
+      488,
+      28
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "sq.b3.r",
+     "wrap_width": 488,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "sq.show_bench"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      286,
+      1204,
+      692
      ],
      "bg": "#FF141E36",
      "color": "#FFFFBD52",
@@ -6448,7 +7423,7 @@
      "type": "label",
      "rect": [
       38,
-      310,
+      302,
       1164,
       38
      ],
@@ -6466,9 +7441,9 @@
      "type": "rect",
      "rect": [
       34,
-      368,
+      360,
       1172,
-      74
+      76
      ],
      "bg": "#FF1A2744",
      "color": "#FF2D4066",
@@ -6479,7 +7454,7 @@
      "type": "label",
      "rect": [
       50,
-      378,
+      370,
       1140,
       28
      ],
@@ -6495,7 +7470,7 @@
      "type": "label",
      "rect": [
       50,
-      410,
+      402,
       1140,
       26
      ],
@@ -6513,9 +7488,9 @@
      "type": "rect",
      "rect": [
       34,
-      452,
+      446,
       1172,
-      74
+      76
      ],
      "bg": "#FF1A2744",
      "color": "#FF2D4066",
@@ -6526,7 +7501,7 @@
      "type": "label",
      "rect": [
       50,
-      462,
+      456,
       1140,
       28
      ],
@@ -6542,7 +7517,7 @@
      "type": "label",
      "rect": [
       50,
-      494,
+      488,
       1140,
       26
      ],
@@ -6560,9 +7535,9 @@
      "type": "rect",
      "rect": [
       34,
-      536,
+      532,
       1172,
-      74
+      76
      ],
      "bg": "#FF1A2744",
      "color": "#FF2D4066",
@@ -6573,7 +7548,7 @@
      "type": "label",
      "rect": [
       50,
-      546,
+      542,
       1140,
       28
      ],
@@ -6589,7 +7564,7 @@
      "type": "label",
      "rect": [
       50,
-      578,
+      574,
       1140,
       26
      ],
@@ -6607,9 +7582,9 @@
      "type": "rect",
      "rect": [
       34,
-      620,
+      618,
       1172,
-      74
+      76
      ],
      "bg": "#FF1A2744",
      "color": "#FF2D4066",
@@ -6620,7 +7595,7 @@
      "type": "label",
      "rect": [
       50,
-      630,
+      628,
       1140,
       28
      ],
@@ -6636,7 +7611,7 @@
      "type": "label",
      "rect": [
       50,
-      662,
+      660,
       1140,
       26
      ],
@@ -6656,7 +7631,7 @@
       34,
       704,
       1172,
-      74
+      76
      ],
      "bg": "#FF1A2744",
      "color": "#FF2D4066",
@@ -6701,9 +7676,9 @@
      "type": "rect",
      "rect": [
       34,
-      788,
+      790,
       1172,
-      74
+      76
      ],
      "bg": "#FF1A2744",
      "color": "#FF2D4066",
@@ -6714,7 +7689,7 @@
      "type": "label",
      "rect": [
       50,
-      798,
+      800,
       1140,
       28
      ],
@@ -6730,7 +7705,7 @@
      "type": "label",
      "rect": [
       50,
-      830,
+      832,
       1140,
       26
      ],
@@ -6748,9 +7723,9 @@
      "type": "rect",
      "rect": [
       34,
-      872,
+      876,
       1172,
-      74
+      76
      ],
      "bg": "#FF1A2744",
      "color": "#FF2D4066",
@@ -6761,7 +7736,7 @@
      "type": "label",
      "rect": [
       50,
-      882,
+      886,
       1140,
       28
      ],
@@ -6777,7 +7752,7 @@
      "type": "label",
      "rect": [
       50,
-      914,
+      918,
       1140,
       26
      ],
@@ -7234,10 +8209,10 @@
       18,
       126,
       292,
-      60
+      56
      ],
-     "text": "Recruited",
-     "on_tap": "ally_f0",
+     "text": "Roster",
+     "on_tap": "ally_m0",
      "bg": "#FF1D2C4D",
      "color": "#FFF4F7FC",
      "text_scale": 5,
@@ -7250,7 +8225,124 @@
       18,
       126,
       292,
-      60
+      56
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 3,
+     "need_bind": "ally.m0"
+    },
+    {
+     "type": "button",
+     "rect": [
+      322,
+      126,
+      292,
+      56
+     ],
+     "text": "Gear",
+     "on_tap": "ally_m1",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      322,
+      126,
+      292,
+      56
+     ],
+     "bg": "#00000000",
+     "color": "#FF5CE094",
+     "frame": 3,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      626,
+      126,
+      292,
+      56
+     ],
+     "text": "Tactics",
+     "on_tap": "ally_m2",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      626,
+      126,
+      292,
+      56
+     ],
+     "bg": "#00000000",
+     "color": "#FF5CC0FF",
+     "frame": 3,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      930,
+      126,
+      292,
+      56
+     ],
+     "text": "Inventory",
+     "on_tap": "ally_m3",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      930,
+      126,
+      292,
+      56
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      192,
+      292,
+      50
+     ],
+     "text": "Recruited",
+     "on_tap": "ally_f0",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m0"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      192,
+      292,
+      50
      ],
      "bg": "#00000000",
      "color": "#FFE8C068",
@@ -7261,25 +8353,26 @@
      "type": "button",
      "rect": [
       322,
-      126,
+      192,
       292,
-      60
+      50
      ],
      "text": "Bench",
      "on_tap": "ally_f1",
      "bg": "#FF1D2C4D",
      "color": "#FFF4F7FC",
-     "text_scale": 5,
+     "text_scale": 4,
      "border": 2,
-     "align": "center"
+     "align": "center",
+     "need_bind": "ally.m0"
     },
     {
      "type": "rect",
      "rect": [
       322,
-      126,
+      192,
       292,
-      60
+      50
      ],
      "bg": "#00000000",
      "color": "#FFE8C068",
@@ -7290,25 +8383,26 @@
      "type": "button",
      "rect": [
       626,
-      126,
+      192,
       292,
-      60
+      50
      ],
      "text": "Promotable",
      "on_tap": "ally_f2",
      "bg": "#FF1D2C4D",
      "color": "#FFF4F7FC",
-     "text_scale": 5,
+     "text_scale": 4,
      "border": 2,
-     "align": "center"
+     "align": "center",
+     "need_bind": "ally.m0"
     },
     {
      "type": "rect",
      "rect": [
       626,
-      126,
+      192,
       292,
-      60
+      50
      ],
      "bg": "#00000000",
      "color": "#FFE8C068",
@@ -7319,25 +8413,26 @@
      "type": "button",
      "rect": [
       930,
-      126,
+      192,
       292,
-      60
+      50
      ],
      "text": "Unrecruited",
      "on_tap": "ally_f3",
      "bg": "#FF1D2C4D",
      "color": "#FFF4F7FC",
-     "text_scale": 5,
+     "text_scale": 4,
      "border": 2,
-     "align": "center"
+     "align": "center",
+     "need_bind": "ally.m0"
     },
     {
      "type": "rect",
      "rect": [
       930,
-      126,
+      192,
       292,
-      60
+      50
      ],
      "bg": "#00000000",
      "color": "#FFE8C068",
@@ -7348,21 +8443,22 @@
      "type": "rect",
      "rect": [
       18,
-      196,
+      250,
       1204,
-      52
+      44
      ],
      "bg": "#FF141E36",
      "color": "#FF2D4066",
-     "frame": 2
+     "frame": 2,
+     "need_bind": "ally.m0"
     },
     {
      "type": "label",
      "rect": [
       36,
-      196,
+      250,
       840,
-      52
+      44
      ],
      "text_scale": 4,
      "color": "#FFE8C068",
@@ -7372,15 +8468,16 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "text_center_h": 52
+     "text_center_h": 44,
+     "need_bind": "ally.m0"
     },
     {
      "type": "label",
      "rect": [
       1204,
-      196,
+      250,
       314,
-      52
+      44
      ],
      "text_scale": 4,
      "color": "#FF5CC0FF",
@@ -7390,15 +8487,16 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "text_center_h": 52
+     "text_center_h": 44,
+     "need_bind": "ally.m0"
     },
     {
      "type": "button",
      "rect": [
       18,
-      258,
+      302,
       1204,
-      72
+      68
      ],
      "text": "",
      "on_tap": "ally_sel_0",
@@ -7406,15 +8504,16 @@
      "color": "#FFF4F7FC",
      "text_scale": 4,
      "border": 1,
-     "align": "center"
+     "align": "center",
+     "need_bind": "ally.m0"
     },
     {
      "type": "rect",
      "rect": [
       26,
-      265,
-      58,
-      58
+      309,
+      54,
+      54
      ],
      "bg": "#FF101728",
      "color": "#FF2D4066",
@@ -7425,9 +8524,9 @@
      "type": "image",
      "rect": [
       28,
-      267,
-      54,
-      54
+      311,
+      50,
+      50
      ],
      "src_bind": "ally.r0.img",
      "need_bind": "ally.r0.has_img"
@@ -7435,28 +8534,29 @@
     {
      "type": "label",
      "rect": [
-      96,
-      258,
-      704,
-      72
+      92,
+      302,
+      708,
+      68
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "ally.r0.l",
-     "wrap_width": 704,
+     "wrap_width": 708,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "text_center_h": 72
+     "text_center_h": 68,
+     "need_bind": "ally.m0"
     },
     {
      "type": "label",
      "rect": [
       1204,
-      258,
+      302,
       394,
-      72
+      68
      ],
      "text_scale": 4,
      "color": "#FFE8C068",
@@ -7466,15 +8566,16 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "text_center_h": 72
+     "text_center_h": 68,
+     "need_bind": "ally.m0"
     },
     {
      "type": "button",
      "rect": [
       18,
-      338,
+      376,
       1204,
-      72
+      68
      ],
      "text": "",
      "on_tap": "ally_sel_1",
@@ -7482,15 +8583,16 @@
      "color": "#FFF4F7FC",
      "text_scale": 4,
      "border": 1,
-     "align": "center"
+     "align": "center",
+     "need_bind": "ally.m0"
     },
     {
      "type": "rect",
      "rect": [
       26,
-      345,
-      58,
-      58
+      383,
+      54,
+      54
      ],
      "bg": "#FF101728",
      "color": "#FF2D4066",
@@ -7501,9 +8603,9 @@
      "type": "image",
      "rect": [
       28,
-      347,
-      54,
-      54
+      385,
+      50,
+      50
      ],
      "src_bind": "ally.r1.img",
      "need_bind": "ally.r1.has_img"
@@ -7511,28 +8613,29 @@
     {
      "type": "label",
      "rect": [
-      96,
-      338,
-      704,
-      72
+      92,
+      376,
+      708,
+      68
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "ally.r1.l",
-     "wrap_width": 704,
+     "wrap_width": 708,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "text_center_h": 72
+     "text_center_h": 68,
+     "need_bind": "ally.m0"
     },
     {
      "type": "label",
      "rect": [
       1204,
-      338,
+      376,
       394,
-      72
+      68
      ],
      "text_scale": 4,
      "color": "#FFE8C068",
@@ -7542,15 +8645,16 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "text_center_h": 72
+     "text_center_h": 68,
+     "need_bind": "ally.m0"
     },
     {
      "type": "button",
      "rect": [
       18,
-      418,
+      450,
       1204,
-      72
+      68
      ],
      "text": "",
      "on_tap": "ally_sel_2",
@@ -7558,15 +8662,16 @@
      "color": "#FFF4F7FC",
      "text_scale": 4,
      "border": 1,
-     "align": "center"
+     "align": "center",
+     "need_bind": "ally.m0"
     },
     {
      "type": "rect",
      "rect": [
       26,
-      425,
-      58,
-      58
+      457,
+      54,
+      54
      ],
      "bg": "#FF101728",
      "color": "#FF2D4066",
@@ -7577,9 +8682,9 @@
      "type": "image",
      "rect": [
       28,
-      427,
-      54,
-      54
+      459,
+      50,
+      50
      ],
      "src_bind": "ally.r2.img",
      "need_bind": "ally.r2.has_img"
@@ -7587,28 +8692,29 @@
     {
      "type": "label",
      "rect": [
-      96,
-      418,
-      704,
-      72
+      92,
+      450,
+      708,
+      68
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "ally.r2.l",
-     "wrap_width": 704,
+     "wrap_width": 708,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "text_center_h": 72
+     "text_center_h": 68,
+     "need_bind": "ally.m0"
     },
     {
      "type": "label",
      "rect": [
       1204,
-      418,
+      450,
       394,
-      72
+      68
      ],
      "text_scale": 4,
      "color": "#FFE8C068",
@@ -7618,15 +8724,16 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "text_center_h": 72
+     "text_center_h": 68,
+     "need_bind": "ally.m0"
     },
     {
      "type": "button",
      "rect": [
       18,
-      498,
+      524,
       1204,
-      72
+      68
      ],
      "text": "",
      "on_tap": "ally_sel_3",
@@ -7634,15 +8741,16 @@
      "color": "#FFF4F7FC",
      "text_scale": 4,
      "border": 1,
-     "align": "center"
+     "align": "center",
+     "need_bind": "ally.m0"
     },
     {
      "type": "rect",
      "rect": [
       26,
-      505,
-      58,
-      58
+      531,
+      54,
+      54
      ],
      "bg": "#FF101728",
      "color": "#FF2D4066",
@@ -7653,9 +8761,9 @@
      "type": "image",
      "rect": [
       28,
-      507,
-      54,
-      54
+      533,
+      50,
+      50
      ],
      "src_bind": "ally.r3.img",
      "need_bind": "ally.r3.has_img"
@@ -7663,28 +8771,29 @@
     {
      "type": "label",
      "rect": [
-      96,
-      498,
-      704,
-      72
+      92,
+      524,
+      708,
+      68
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "ally.r3.l",
-     "wrap_width": 704,
+     "wrap_width": 708,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "text_center_h": 72
+     "text_center_h": 68,
+     "need_bind": "ally.m0"
     },
     {
      "type": "label",
      "rect": [
       1204,
-      498,
+      524,
       394,
-      72
+      68
      ],
      "text_scale": 4,
      "color": "#FFE8C068",
@@ -7694,15 +8803,16 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "text_center_h": 72
+     "text_center_h": 68,
+     "need_bind": "ally.m0"
     },
     {
      "type": "button",
      "rect": [
       18,
-      578,
+      598,
       1204,
-      72
+      68
      ],
      "text": "",
      "on_tap": "ally_sel_4",
@@ -7710,15 +8820,16 @@
      "color": "#FFF4F7FC",
      "text_scale": 4,
      "border": 1,
-     "align": "center"
+     "align": "center",
+     "need_bind": "ally.m0"
     },
     {
      "type": "rect",
      "rect": [
       26,
-      585,
-      58,
-      58
+      605,
+      54,
+      54
      ],
      "bg": "#FF101728",
      "color": "#FF2D4066",
@@ -7729,9 +8840,9 @@
      "type": "image",
      "rect": [
       28,
-      587,
-      54,
-      54
+      607,
+      50,
+      50
      ],
      "src_bind": "ally.r4.img",
      "need_bind": "ally.r4.has_img"
@@ -7739,28 +8850,29 @@
     {
      "type": "label",
      "rect": [
-      96,
-      578,
-      704,
-      72
+      92,
+      598,
+      708,
+      68
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "ally.r4.l",
-     "wrap_width": 704,
+     "wrap_width": 708,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "text_center_h": 72
+     "text_center_h": 68,
+     "need_bind": "ally.m0"
     },
     {
      "type": "label",
      "rect": [
       1204,
-      578,
+      598,
       394,
-      72
+      68
      ],
      "text_scale": 4,
      "color": "#FFE8C068",
@@ -7770,15 +8882,16 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "text_center_h": 72
+     "text_center_h": 68,
+     "need_bind": "ally.m0"
     },
     {
      "type": "button",
      "rect": [
       18,
-      658,
+      672,
       1204,
-      72
+      68
      ],
      "text": "",
      "on_tap": "ally_sel_5",
@@ -7786,15 +8899,16 @@
      "color": "#FFF4F7FC",
      "text_scale": 4,
      "border": 1,
-     "align": "center"
+     "align": "center",
+     "need_bind": "ally.m0"
     },
     {
      "type": "rect",
      "rect": [
       26,
-      665,
-      58,
-      58
+      679,
+      54,
+      54
      ],
      "bg": "#FF101728",
      "color": "#FF2D4066",
@@ -7805,9 +8919,9 @@
      "type": "image",
      "rect": [
       28,
-      667,
-      54,
-      54
+      681,
+      50,
+      50
      ],
      "src_bind": "ally.r5.img",
      "need_bind": "ally.r5.has_img"
@@ -7815,28 +8929,29 @@
     {
      "type": "label",
      "rect": [
-      96,
-      658,
-      704,
-      72
+      92,
+      672,
+      708,
+      68
      ],
      "text_scale": 5,
      "color": "#FFF4F7FC",
      "align": "left",
      "bind_text": "ally.r5.l",
-     "wrap_width": 704,
+     "wrap_width": 708,
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "text_center_h": 72
+     "text_center_h": 68,
+     "need_bind": "ally.m0"
     },
     {
      "type": "label",
      "rect": [
       1204,
-      658,
+      672,
       394,
-      72
+      68
      ],
      "text_scale": 4,
      "color": "#FFE8C068",
@@ -7846,27 +8961,29 @@
      "max_lines": 1,
      "fit_text": true,
      "text_min_scale": 3,
-     "text_center_h": 72
+     "text_center_h": 68,
+     "need_bind": "ally.m0"
     },
     {
      "type": "rect",
      "rect": [
       18,
-      750,
+      752,
       926,
-      228
+      226
      ],
      "bg": "#FF141E36",
      "color": "#FF8A6F36",
-     "frame": 2
+     "frame": 2,
+     "need_bind": "ally.m0"
     },
     {
      "type": "rect",
      "rect": [
       34,
-      770,
-      188,
-      188
+      772,
+      186,
+      186
      ],
      "bg": "#FF101728",
      "color": "#FFE8C068",
@@ -7877,9 +8994,9 @@
      "type": "image",
      "rect": [
       36,
-      772,
-      184,
-      184
+      774,
+      182,
+      182
      ],
      "src_bind": "ally.detail_img",
      "need_bind": "ally.detail_has_img"
@@ -7888,7 +9005,7 @@
      "type": "label",
      "rect": [
       238,
-      766,
+      768,
       690,
       36
      ],
@@ -7899,7 +9016,8 @@
      "wrap_width": 690,
      "max_lines": 1,
      "fit_text": true,
-     "text_min_scale": 3
+     "text_min_scale": 3,
+     "need_bind": "ally.m0"
     },
     {
      "type": "label",
@@ -7914,13 +9032,14 @@
      "align": "left",
      "bind_text": "ally.detail_body",
      "wrap_width": 690,
-     "max_lines": 3
+     "max_lines": 3,
+     "need_bind": "ally.m0"
     },
     {
      "type": "button",
      "rect": [
       960,
-      750,
+      752,
       262,
       108
      ],
@@ -7930,7 +9049,8 @@
      "color": "#FFF4F7FC",
      "text_scale": 5,
      "border": 2,
-     "align": "center"
+     "align": "center",
+     "need_bind": "ally.m0"
     },
     {
      "type": "button",
@@ -7946,7 +9066,2114 @@
      "color": "#FFF4F7FC",
      "text_scale": 5,
      "border": 2,
-     "align": "center"
+     "align": "center",
+     "need_bind": "ally.m0"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      192,
+      72,
+      102
+     ],
+     "text": "<",
+     "on_tap": "hero_prev",
+     "bg": "#FF1D2C4D",
+     "color": "#FFE8C068",
+     "text_scale": 6,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      96,
+      192,
+      820,
+      102
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF8A6F36",
+     "frame": 2,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      106,
+      201,
+      84,
+      84
+     ],
+     "bg": "#FF101728",
+     "color": "#FFE8C068",
+     "frame": 2,
+     "need_bind": "gear.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      108,
+      203,
+      80,
+      80
+     ],
+     "src_bind": "gear.img",
+     "need_bind": "gear.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      202,
+      202,
+      700,
+      38
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "gear.hero",
+     "wrap_width": 700,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      202,
+      246,
+      700,
+      36
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "gear.sub",
+     "wrap_width": 700,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      922,
+      192,
+      72,
+      102
+     ],
+     "text": ">",
+     "on_tap": "hero_next",
+     "bg": "#FF1D2C4D",
+     "color": "#FFE8C068",
+     "text_scale": 6,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1004,
+      192,
+      218,
+      102
+     ],
+     "text": "Opt Gear",
+     "on_tap": "gear_opt_hero",
+     "bg": "#FF1A3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      304,
+      596,
+      114
+     ],
+     "text": "",
+     "on_tap": "gear_slot_0",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      304,
+      596,
+      114
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 4,
+     "need_bind": "gear.s0.sel"
+    },
+    {
+     "type": "label",
+     "rect": [
+      34,
+      314,
+      564,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "bind_text": "gear.s0.lbl",
+     "wrap_width": 564,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      34,
+      344,
+      564,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "gear.s0.name",
+     "wrap_width": 564,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      34,
+      382,
+      564,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "gear.s0.stat",
+     "wrap_width": 564,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      626,
+      304,
+      596,
+      114
+     ],
+     "text": "",
+     "on_tap": "gear_slot_1",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      626,
+      304,
+      596,
+      114
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 4,
+     "need_bind": "gear.s1.sel"
+    },
+    {
+     "type": "label",
+     "rect": [
+      642,
+      314,
+      564,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "bind_text": "gear.s1.lbl",
+     "wrap_width": 564,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      642,
+      344,
+      564,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "gear.s1.name",
+     "wrap_width": 564,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      642,
+      382,
+      564,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "gear.s1.stat",
+     "wrap_width": 564,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      430,
+      596,
+      114
+     ],
+     "text": "",
+     "on_tap": "gear_slot_2",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      430,
+      596,
+      114
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 4,
+     "need_bind": "gear.s2.sel"
+    },
+    {
+     "type": "label",
+     "rect": [
+      34,
+      440,
+      564,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "bind_text": "gear.s2.lbl",
+     "wrap_width": 564,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      34,
+      470,
+      564,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "gear.s2.name",
+     "wrap_width": 564,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      34,
+      508,
+      564,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "gear.s2.stat",
+     "wrap_width": 564,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      626,
+      430,
+      596,
+      114
+     ],
+     "text": "",
+     "on_tap": "gear_slot_3",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      626,
+      430,
+      596,
+      114
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 4,
+     "need_bind": "gear.s3.sel"
+    },
+    {
+     "type": "label",
+     "rect": [
+      642,
+      440,
+      564,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "bind_text": "gear.s3.lbl",
+     "wrap_width": 564,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      642,
+      470,
+      564,
+      34
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "gear.s3.name",
+     "wrap_width": 564,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      642,
+      508,
+      564,
+      26
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "gear.s3.stat",
+     "wrap_width": 564,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      556,
+      770,
+      54
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      32,
+      556,
+      742,
+      54
+     ],
+     "text_scale": 4,
+     "color": "#FF5CE094",
+     "align": "left",
+     "bind_text": "gear.bag_hdr",
+     "wrap_width": 742,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 54,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      798,
+      556,
+      186,
+      54
+     ],
+     "text": "Unequip",
+     "on_tap": "gear_unequip",
+     "bg": "#FF3A1A1A",
+     "color": "#FFFF6B6B",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "gear.can_unequip"
+    },
+    {
+     "type": "button",
+     "rect": [
+      994,
+      556,
+      108,
+      54
+     ],
+     "text": "<",
+     "on_tap": "gear_bag_prev",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1112,
+      556,
+      110,
+      54
+     ],
+     "text": ">",
+     "on_tap": "gear_bag_next",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      620,
+      1204,
+      82
+     ],
+     "text": "",
+     "on_tap": "gear_eq_0",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center",
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      620,
+      520,
+      82
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "gear.b0.l",
+     "wrap_width": 520,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1202,
+      620,
+      636,
+      82
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "right",
+     "bind_text": "gear.b0.r",
+     "wrap_width": 636,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      710,
+      1204,
+      82
+     ],
+     "text": "",
+     "on_tap": "gear_eq_1",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center",
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      710,
+      520,
+      82
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "gear.b1.l",
+     "wrap_width": 520,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1202,
+      710,
+      636,
+      82
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "right",
+     "bind_text": "gear.b1.r",
+     "wrap_width": 636,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      800,
+      1204,
+      82
+     ],
+     "text": "",
+     "on_tap": "gear_eq_2",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center",
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      800,
+      520,
+      82
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "gear.b2.l",
+     "wrap_width": 520,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1202,
+      800,
+      636,
+      82
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "right",
+     "bind_text": "gear.b2.r",
+     "wrap_width": 636,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      890,
+      1204,
+      82
+     ],
+     "text": "",
+     "on_tap": "gear_eq_3",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center",
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      890,
+      520,
+      82
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "gear.b3.l",
+     "wrap_width": 520,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1202,
+      890,
+      636,
+      82
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "right",
+     "bind_text": "gear.b3.r",
+     "wrap_width": 636,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 82,
+     "need_bind": "ally.m1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      192,
+      72,
+      102
+     ],
+     "text": "<",
+     "on_tap": "hero_prev",
+     "bg": "#FF1D2C4D",
+     "color": "#FFE8C068",
+     "text_scale": 6,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      96,
+      192,
+      820,
+      102
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF5CC0FF",
+     "frame": 2,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      106,
+      201,
+      84,
+      84
+     ],
+     "bg": "#FF101728",
+     "color": "#FF5CC0FF",
+     "frame": 2,
+     "need_bind": "tac.has_img"
+    },
+    {
+     "type": "image",
+     "rect": [
+      108,
+      203,
+      80,
+      80
+     ],
+     "src_bind": "tac.img",
+     "need_bind": "tac.has_img"
+    },
+    {
+     "type": "label",
+     "rect": [
+      202,
+      202,
+      700,
+      38
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "tac.hero",
+     "wrap_width": 700,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      202,
+      246,
+      700,
+      36
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "tac.sub",
+     "wrap_width": 700,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      922,
+      192,
+      72,
+      102
+     ],
+     "text": ">",
+     "on_tap": "hero_next",
+     "bg": "#FF1D2C4D",
+     "color": "#FFE8C068",
+     "text_scale": 6,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1004,
+      192,
+      218,
+      102
+     ],
+     "text": "Opt Tactics",
+     "on_tap": "tac_opt_hero",
+     "bg": "#FF1A3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      304,
+      990,
+      50
+     ],
+     "bg": "#FF1A2744",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      32,
+      304,
+      962,
+      50
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "left",
+     "bind_text": "tac.skills",
+     "wrap_width": 962,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 50,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1018,
+      304,
+      204,
+      50
+     ],
+     "text": "",
+     "on_tap": "tac_page_toggle",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1120,
+      304,
+      196,
+      50
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "center",
+     "bind_text": "tac.pg_lbl",
+     "wrap_width": 196,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 50,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      364,
+      1204,
+      116
+     ],
+     "text": "",
+     "on_tap": "tac_sel_0",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      364,
+      1204,
+      116
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 4,
+     "need_bind": "tac.r0.sel"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      378,
+      960,
+      40
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "tac.r0.l",
+     "wrap_width": 960,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1202,
+      378,
+      192,
+      40
+     ],
+     "text_scale": 5,
+     "color": "#FF5CE094",
+     "align": "right",
+     "bind_text": "tac.r0.st",
+     "wrap_width": 192,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      426,
+      1164,
+      40
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "tac.r0.c",
+     "wrap_width": 1164,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      490,
+      1204,
+      116
+     ],
+     "text": "",
+     "on_tap": "tac_sel_1",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      490,
+      1204,
+      116
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 4,
+     "need_bind": "tac.r1.sel"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      504,
+      960,
+      40
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "tac.r1.l",
+     "wrap_width": 960,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1202,
+      504,
+      192,
+      40
+     ],
+     "text_scale": 5,
+     "color": "#FF5CE094",
+     "align": "right",
+     "bind_text": "tac.r1.st",
+     "wrap_width": 192,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      552,
+      1164,
+      40
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "tac.r1.c",
+     "wrap_width": 1164,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      616,
+      1204,
+      116
+     ],
+     "text": "",
+     "on_tap": "tac_sel_2",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      616,
+      1204,
+      116
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 4,
+     "need_bind": "tac.r2.sel"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      630,
+      960,
+      40
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "tac.r2.l",
+     "wrap_width": 960,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1202,
+      630,
+      192,
+      40
+     ],
+     "text_scale": 5,
+     "color": "#FF5CE094",
+     "align": "right",
+     "bind_text": "tac.r2.st",
+     "wrap_width": 192,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      678,
+      1164,
+      40
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "tac.r2.c",
+     "wrap_width": 1164,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      742,
+      1204,
+      116
+     ],
+     "text": "",
+     "on_tap": "tac_sel_3",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      742,
+      1204,
+      116
+     ],
+     "bg": "#00000000",
+     "color": "#FFE8C068",
+     "frame": 4,
+     "need_bind": "tac.r3.sel"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      756,
+      960,
+      40
+     ],
+     "text_scale": 5,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "tac.r3.l",
+     "wrap_width": 960,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1202,
+      756,
+      192,
+      40
+     ],
+     "text_scale": 5,
+     "color": "#FF5CE094",
+     "align": "right",
+     "bind_text": "tac.r3.st",
+     "wrap_width": 192,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      804,
+      1164,
+      40
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "tac.r3.c",
+     "wrap_width": 1164,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      880,
+      120,
+      98
+     ],
+     "text": "Up",
+     "on_tap": "tac_up",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      148,
+      880,
+      134,
+      98
+     ],
+     "text": "Down",
+     "on_tap": "tac_down",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      292,
+      880,
+      148,
+      98
+     ],
+     "text": "On/Off",
+     "on_tap": "tac_toggle",
+     "bg": "#FF1D2C4D",
+     "color": "#FFFFBD52",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      450,
+      880,
+      192,
+      98
+     ],
+     "text": "Skill",
+     "on_tap": "tac_skill",
+     "bg": "#FF1A304A",
+     "color": "#FF5CC0FF",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      652,
+      880,
+      212,
+      98
+     ],
+     "text": "Cond 1",
+     "on_tap": "tac_c1",
+     "bg": "#FF1A3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      874,
+      880,
+      212,
+      98
+     ],
+     "text": "Cond 2",
+     "on_tap": "tac_c2",
+     "bg": "#FF1A3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1096,
+      880,
+      126,
+      98
+     ],
+     "text": "Clear",
+     "on_tap": "tac_clear",
+     "bg": "#FF3A1A1A",
+     "color": "#FFFF6B6B",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      192,
+      228,
+      54
+     ],
+     "text": "Weapons",
+     "on_tap": "inv_c0",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      192,
+      228,
+      54
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "inv.c0"
+    },
+    {
+     "type": "button",
+     "rect": [
+      256,
+      192,
+      228,
+      54
+     ],
+     "text": "Shields",
+     "on_tap": "inv_c1",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      256,
+      192,
+      228,
+      54
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "inv.c1"
+    },
+    {
+     "type": "button",
+     "rect": [
+      494,
+      192,
+      228,
+      54
+     ],
+     "text": "Accs",
+     "on_tap": "inv_c2",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      494,
+      192,
+      228,
+      54
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "inv.c2"
+    },
+    {
+     "type": "button",
+     "rect": [
+      732,
+      192,
+      228,
+      54
+     ],
+     "text": "Items",
+     "on_tap": "inv_c3",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      732,
+      192,
+      228,
+      54
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "inv.c3"
+    },
+    {
+     "type": "button",
+     "rect": [
+      974,
+      192,
+      248,
+      54
+     ],
+     "text": "Opt All Gear",
+     "on_tap": "inv_opt_all",
+     "bg": "#FF1A3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      256,
+      1204,
+      48
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF2D4066",
+     "frame": 2,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      256,
+      930,
+      48
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "left",
+     "bind_text": "inv.summary",
+     "wrap_width": 930,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 48,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      256,
+      224,
+      48
+     ],
+     "text_scale": 4,
+     "color": "#FF5CC0FF",
+     "align": "right",
+     "bind_text": "inv.page_txt",
+     "wrap_width": 224,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 48,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      314,
+      1204,
+      84
+     ],
+     "text": "",
+     "on_tap": "inv_sel_0",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center",
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      314,
+      1204,
+      84
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "inv.r0.sel"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      314,
+      580,
+      84
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "inv.r0.l",
+     "wrap_width": 580,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 84,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      314,
+      578,
+      84
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "right",
+     "bind_text": "inv.r0.r",
+     "wrap_width": 578,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 84,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      406,
+      1204,
+      84
+     ],
+     "text": "",
+     "on_tap": "inv_sel_1",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center",
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      406,
+      1204,
+      84
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "inv.r1.sel"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      406,
+      580,
+      84
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "inv.r1.l",
+     "wrap_width": 580,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 84,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      406,
+      578,
+      84
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "right",
+     "bind_text": "inv.r1.r",
+     "wrap_width": 578,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 84,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      498,
+      1204,
+      84
+     ],
+     "text": "",
+     "on_tap": "inv_sel_2",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center",
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      498,
+      1204,
+      84
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "inv.r2.sel"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      498,
+      580,
+      84
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "inv.r2.l",
+     "wrap_width": 580,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 84,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      498,
+      578,
+      84
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "right",
+     "bind_text": "inv.r2.r",
+     "wrap_width": 578,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 84,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      590,
+      1204,
+      84
+     ],
+     "text": "",
+     "on_tap": "inv_sel_3",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center",
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      590,
+      1204,
+      84
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "inv.r3.sel"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      590,
+      580,
+      84
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "inv.r3.l",
+     "wrap_width": 580,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 84,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      590,
+      578,
+      84
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "right",
+     "bind_text": "inv.r3.r",
+     "wrap_width": 578,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 84,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      682,
+      1204,
+      84
+     ],
+     "text": "",
+     "on_tap": "inv_sel_4",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center",
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      682,
+      1204,
+      84
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "inv.r4.sel"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      682,
+      580,
+      84
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "inv.r4.l",
+     "wrap_width": 580,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 84,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      682,
+      578,
+      84
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "right",
+     "bind_text": "inv.r4.r",
+     "wrap_width": 578,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 84,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "button",
+     "rect": [
+      18,
+      774,
+      1204,
+      84
+     ],
+     "text": "",
+     "on_tap": "inv_sel_5",
+     "bg": "#FF18243E",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 1,
+     "align": "center",
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      774,
+      1204,
+      84
+     ],
+     "bg": "#00000000",
+     "color": "#FFFFBD52",
+     "frame": 3,
+     "need_bind": "inv.r5.sel"
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      774,
+      580,
+      84
+     ],
+     "text_scale": 5,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "inv.r5.l",
+     "wrap_width": 580,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 84,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "label",
+     "rect": [
+      1204,
+      774,
+      578,
+      84
+     ],
+     "text_scale": 4,
+     "color": "#FFE8C068",
+     "align": "right",
+     "bind_text": "inv.r5.r",
+     "wrap_width": 578,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 84,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "rect",
+     "rect": [
+      18,
+      870,
+      638,
+      108
+     ],
+     "bg": "#FF141E36",
+     "color": "#FF8A6F36",
+     "frame": 2,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "label",
+     "rect": [
+      34,
+      870,
+      606,
+      108
+     ],
+     "text_scale": 4,
+     "color": "#FFF4F7FC",
+     "align": "left",
+     "bind_text": "inv.detail",
+     "wrap_width": 606,
+     "max_lines": 2,
+     "text_center_h": 108,
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "button",
+     "rect": [
+      666,
+      870,
+      264,
+      108
+     ],
+     "text": "",
+     "on_tap": "inv_equip_sel",
+     "bg": "#FF1A3A2A",
+     "color": "#FF5CE094",
+     "text_scale": 5,
+     "border": 2,
+     "align": "center",
+     "need_bind": "inv.can_equip"
+    },
+    {
+     "type": "label",
+     "rect": [
+      798,
+      870,
+      252,
+      108
+     ],
+     "text_scale": 5,
+     "color": "#FF5CE094",
+     "align": "center",
+     "bind_text": "inv.eq_lbl",
+     "wrap_width": 252,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 108,
+     "need_bind": "inv.can_equip"
+    },
+    {
+     "type": "button",
+     "rect": [
+      940,
+      870,
+      136,
+      108
+     ],
+     "text": "< Prev",
+     "on_tap": "inv_prev",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m3"
+    },
+    {
+     "type": "button",
+     "rect": [
+      1086,
+      870,
+      136,
+      108
+     ],
+     "text": "Next >",
+     "on_tap": "inv_next",
+     "bg": "#FF1D2C4D",
+     "color": "#FFF4F7FC",
+     "text_scale": 4,
+     "border": 2,
+     "align": "center",
+     "need_bind": "ally.m3"
     },
     {
      "type": "rect",
