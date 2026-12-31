@@ -32,6 +32,7 @@
 #include <algorithm>
 #include <cassert>
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <functional>
 #include <initializer_list>
@@ -4273,6 +4274,154 @@ void RunAll() {
     std::puts("0100ABF008968000_reader_test: all checks passed");
 }
 
+// Peanuts Native (2026-12-21): the game's objects sit elsewhere in the heap than the measured
+// constants, so the zone popup, CurrentScreen and the constant party address read other data.
+// The native chains (main slots) and the helper's beats must still give the party, the save
+// values and the field page after a battle.
+void TestShiftedHeapReachesFieldAndReadsSave() {
+    constexpr std::uint64_t kShift = 0x123450;
+    FakeHost fake = BuildLivePartyFixture({g_mewtwo, g_eternatus});
+    fake.main_base = 0x1000000000ull;
+    const std::uint64_t heap = fake.heap_begin;
+    const auto* a_root = sw_addresses::Find("party.array_root");
+    const auto* a_misc = sw_addresses::Find("misc8.money_badges");
+    const auto* a_cs = sw_addresses::Find("location.current_screen");
+    // personal_total.bin's real base HP + growth byte for these 3 species (read directly this
+    // cycle -- sw_level.h/sw_personal_stats.h's own file header comments).
+    fake.personal[150] = {13, 13, 106, 5}; // Mewtwo: mono Psychic, base HP 106, Slow
+    fake.personal[890] = {9, 15, 140, 5};  // Eternatus: Poison/Dragon, base HP 140, Slow
+    fake.personal[888] = {17, 17, 92, 5};  // Zacian (Hero of Many Battles): mono Fairy, base HP 92, Slow
+    const std::uint64_t party = heap + 0xA0000000ull;
+    for (auto& r : fake.regions)
+        if (r.base == heap + a_root->sysbot_offset) {
+            r.base = party;
+            PutU64(r.data, 0, fake.main_base + 0x2515C10);
+        }
+    fake.regions.push_back({heap + a_root->sysbot_offset, std::vector<unsigned char>(0x90, 0xEE)}); // junk
+    fake.regions.push_back({heap + a_cs->sysbot_offset, std::vector<unsigned char>(4, 0x5A)});      // junk
+    const auto ptr = [&](std::uint64_t at, std::uint64_t v) {
+        std::vector<unsigned char> b(8, 0);
+        PutU64(b, 0, v);
+        fake.regions.push_back({at, std::move(b)});
+    };
+    const std::uint64_t slot = fake.main_base + 0x2700000, global = heap + 0xA1000000ull, manager = heap + 0xA2000000ull;
+    ptr(fake.main_base + sw_variant::kMain.field_slot, slot);
+    ptr(slot, global);
+    ptr(global + 0x90, manager);
+    ptr(manager + 0x58, party);
+    const std::uint64_t gslot = fake.main_base + 0x2700100, gd = heap + 0x45021770 + kShift;
+    ptr(fake.main_base + sw_variant::kMain.game_data_slot, gslot);
+    ptr(gslot, gd);
+    ptr(gd + 0x208, heap + 0x45072D90 + kShift);
+    std::vector<unsigned char> misc(a_misc->size, 0);
+    PutU32(misc, 4, 12345);
+    fake.regions.push_back({heap + a_misc->sysbot_offset + kShift, std::move(misc)});
+
+    EdenDsmodHostApi host = MakeHostApi(fake);
+    sw_reader::Reader reader;
+    const std::uint64_t client = 0x2150000000ull;
+    std::uint64_t frames = 0;
+    const auto tick = [&](int n, bool battle, bool field, bool free) {
+        for (int i = 0; i < n; ++i) {
+            if (field) ++frames;
+            reader.SetFieldFrames(frames);
+            reader.SetFieldControl(free);
+            reader.SetBattleHint(battle, true, battle ? client : 0);
+            fake.ints.clear();
+            reader.Sample(host);
+        }
+    };
+    const auto is = [&](const char* k) { return fake.ints.count(k) ? fake.ints[k] : -1; };
+    tick(200, false, false, false);
+    assert(is("sw.state.title") == 1);
+    tick(29, false, true, true);
+    assert(is("sw.state.field_page") == 0);
+    tick(2, false, true, true);
+    assert(is("sw.state.field_page") == 1 && is("sw.party.count") == 2 && is("sw.party.0.ready") == 1);
+    for (int i = 0; i < 300; ++i) { tick(1, false, true, i % 50 > 25); assert(is("sw.state.field") == 1); } // dialogue
+    tick(120, true, false, false);
+    assert(is("sw.state.battle") == 1 && is("sw.state.field_page") == 0);
+    tick(120, false, false, false); // a stall under 5 s: still the battle
+    assert(is("sw.state.battle") == 1);
+    tick(60, true, false, false);
+    tick(40, false, true, false);   // over: the field runs, the player not free yet
+    assert(is("sw.state.field_page") == 1 && is("sw.state.battle") == 0);
+    bool money = false;
+    for (const auto& [k, v] : fake.ints) money = money || v == 12345;
+    assert(money);
+    std::puts("PASS shifted heap: field page, party and save values");
+}
+
+// The same host as its owner sees it (AYN Thor): the zone popup reads, so the loading page opens at
+// boot, then never ends -- the party address is junk (native = false: only the constant address
+// exists) or CurrentScreen's holds a constant 0xFF000000 (the "overlay" value) -- and after a
+// battle the battle page never leaves.
+void TestBootLoadingEndsWithReadableZone(bool native, std::uint32_t screen) {
+    FakeHost fake = BuildLivePartyFixture({g_mewtwo});
+    fake.personal[150] = {13, 13, 106, 5};
+    fake.main_base = 0x1000000000ull;
+    const std::uint64_t heap = fake.heap_begin;
+    const auto* a_root = sw_addresses::Find("party.array_root");
+    const auto* a_cs = sw_addresses::Find("location.current_screen");
+    const auto* a_zone = sw_addresses::Find("location.zone_name");
+    const auto ptr = [&](std::uint64_t at, std::uint64_t v) {
+        std::vector<unsigned char> b(8, 0);
+        PutU64(b, 0, v);
+        fake.regions.push_back({at, std::move(b)});
+    };
+    const std::uint64_t party = heap + 0xA0000000ull;
+    for (auto& r : fake.regions)
+        if (r.base == heap + a_root->sysbot_offset) {
+            r.base = party;
+            PutU64(r.data, 0, fake.main_base + 0x2515C10);
+        }
+    fake.regions.push_back({heap + a_root->sysbot_offset, std::vector<unsigned char>(0x90, 0xEE)});
+    if (native) {
+        ptr(fake.main_base + sw_variant::kMain.field_slot, fake.main_base + 0x2700000);
+        ptr(fake.main_base + 0x2700000, heap + 0xA1000000ull);
+        ptr(heap + 0xA1000000ull + 0x90, heap + 0xA2000000ull);
+        ptr(heap + 0xA2000000ull + 0x58, party);
+    }
+    std::vector<unsigned char> cs(4, 0), zone(a_zone->size, 0);
+    PutU32(cs, 0, screen);
+    fake.regions.push_back({heap + a_cs->sysbot_offset, std::move(cs)});
+    PutU32(zone, 0, 0xFFFFFFFFu);
+    PutU32(zone, 4, 0x00030008u);
+    for (int i = 0; i < 6; ++i) PutU16(zone, 8 + i * 2, static_cast<std::uint16_t>("Wyndon"[i]));
+    fake.regions.push_back({heap + a_zone->sysbot_offset, std::move(zone)});
+    EdenDsmodHostApi host = MakeHostApi(fake);
+    sw_reader::Reader reader;
+    std::uint64_t frames = 0;
+    const auto tick = [&](int n, bool battle, bool field, bool free) {
+        for (int i = 0; i < n; ++i) {
+            if (field) ++frames;
+            reader.SetFieldFrames(frames);
+            reader.SetFieldControl(free);
+            reader.SetBattleHint(battle, true, battle ? 0x2150000000ull : 0);
+            fake.ints.clear();
+            reader.Sample(host);
+        }
+    };
+    const auto is = [&](const char* k) { return fake.ints.count(k) ? fake.ints[k] : -1; };
+    tick(60, false, false, false);
+    assert(is("sw.state.boot_loading") == 1);
+    tick(200, false, true, true);
+    std::printf("native=%d screen=%08x: after boot loading=%lld map=%lld", native, screen,
+                (long long)is("sw.state.boot_loading"), (long long)is("sw.state.field_page"));
+    const bool boot_ok = is("sw.state.field_page") == 1;
+    tick(120, true, false, false);
+    const bool battle_ok = is("sw.state.battle") == 1;
+    tick(200, false, true, true);
+    std::printf("; after battle battle=%lld map=%lld\n", (long long)is("sw.state.battle"), (long long)is("sw.state.field_page"));
+    std::fflush(stdout);
+    if (!std::getenv("REPORT_ONLY")) assert(boot_ok && battle_ok && is("sw.state.field_page") == 1);
+}
+void TestBootLoading() {
+    for (const bool native : {true, false})
+        for (const std::uint32_t screen : {0u, 0xFF000000u, 0xFFFFFFFFu, 0x5A5A5A5Au})
+            TestBootLoadingEndsWithReadableZone(native, screen);
+}
+
 int main(int argc, char** argv) {
     // --private-data: the whole suite again on the real fixture save's bytes (SW_FIXTURES_DIR,
     // sw_test_fixtures.h); skipped (exit 77) when they are not set up.
@@ -4284,6 +4433,9 @@ int main(int argc, char** argv) {
         return 0;
     }
     FillSyntheticFixtures();
+    if (argc > 1 && std::strcmp(argv[1], "--shift") == 0) { TestBootLoading(); TestShiftedHeapReachesFieldAndReadsSave(); return 0; }
     RunAll();
+    TestShiftedHeapReachesFieldAndReadsSave();
+    TestBootLoading();
     return 0;
 }

@@ -165,20 +165,21 @@ public:
         PublishGameStrings(host);
         StepEvolutionTable(host); // M5: the 898-file evolution table loads in slices, never in one tick
 
-        SampleTrainer(host, heap_begin);
-        SampleMisc8(host, heap_begin);
+        ResolveSaveBase(host, heap_begin);
+        SampleTrainer(host, save_base_);
+        SampleMisc8(host, misc_base_);
         // The live party (party.array_root, current HP/status, the same objects the game's own Bag
         // uses) is the party source; the save-snapshot mirror (party.save_mirror) is only used,
         // whole, when the live array itself cannot be read -- never per slot (review M1: the two
         // orders can differ, so mixing them would put one member's data on another's tile).
         SampleLiveParty(host, heap_begin);
-        if (!live_party_ok_) SampleParty(host, heap_begin);
+        if (!live_party_ok_) SampleParty(host, save_base_);
         SamplePartyDetails(host);
-        SampleBag(host, heap_begin);
-        SampleRepel(host, heap_begin);
-        SampleDex(host, heap_begin);
+        SampleBag(host, save_base_);
+        SampleRepel(host, misc_base_);
+        SampleDex(host, save_base_);
         SampleLocation(host, heap_begin);
-        SampleDens(host, heap_begin);
+        SampleDens(host, save_base_);
         // SampleState (CurrentScreen -> field/battle classification) must run before SampleBattle:
         // the battle struct's own address is only meaningful (not stale prior-battle memory) while
         // the game is actually in a battle, and SampleBattle gates on this tick's classification.
@@ -186,7 +187,7 @@ public:
         map_area_ = -1;
         SampleOverworld(host);
         SampleMapPlaces(host);
-        SampleProgress(host, heap_begin);
+        SampleProgress(host, save_base_);
         SampleRoute(host);
         SampleBattle(host, heap_begin);
     }
@@ -206,6 +207,8 @@ public:
         battle_hint_ = false;
         helper_seen_ = false;
         field_frames_ = battle_end_field_frames_ = 0;
+        field_control_ticks_ = 0;
+        helper_field_ = false;
         battle_silent_ticks_ = 0;
         battle_client_ = 0;
         battle_command_waiting_ = false;
@@ -616,6 +619,8 @@ public:
     }
     // The guest helper's field frames seen so far this session (FieldStatus::frames, module-owned).
     void SetFieldFrames(std::uint64_t frames) { field_frames_ = frames; }
+    // The guest helper's "the player has control in the field" answer for this tick.
+    void SetFieldControl(bool free) { field_control_ticks_ = free ? field_control_ticks_ + 1 : 0; }
     // Field actions (2026-10-26): the Bag page's selected item (0 = none) and its live count, the
     // live Repel record, and whether this tick classified the game as in the field.
     int bag_sel_item() const { return bag_sel_item_id_; }
@@ -1028,6 +1033,9 @@ private:
     sw_helper::BattleView battle_view_{};
     bool battle_hint_ = false;
     bool helper_seen_ = false;
+    int field_control_ticks_ = 0;   // consecutive ticks SetFieldControl(true)
+    bool helper_field_ = false;     // field confirmed by the helper while the zone popup is unreadable
+    u64 save_base_ = 0, misc_base_ = 0; // heap_begin, corrected by the save objects' real addresses
     std::uint64_t field_frames_ = 0;            // FieldStatus::frames (SetFieldFrames)
     std::uint64_t battle_end_field_frames_ = 0; // field_frames_ at the battle beat's last tick
     int battle_silent_ticks_ = 0;
@@ -2061,6 +2069,34 @@ private:
     // blob's own EXP/IV/EV (sw_level.h). Reads up to `count` slots (review M1: the old cap of 5
     // was derived from a 5-member fixture; +0x80, the 6th pointer, is live when count is 6).
     // Change-driven: the decode and the ~70 publishes per slot only run when a raw byte changed.
+    // The save-block anchors were measured as heap_begin + constant under one host's allocator
+    // layout. Another host (Peanuts Native) can place the same objects elsewhere. The game's own
+    // main data slot names the game-data object, whose +0x208 names the KMisc/Repel object: their
+    // distance from the measured offsets is this host's shift (0 where the constants hold).
+    void ResolveSaveBase(const EdenDsmodHostApi& host, u64 heap_begin) {
+        constexpr u64 kGameData = 0x45021770, kRepelObject = 0x45072D90, kRepelField = 0x208;
+        save_base_ = misc_base_ = heap_begin;
+        u64 slot = 0, gd = 0, repel = 0;
+        if (!heap_begin || !host.main_base ||
+            !ReadStable(host, host.main_base + sw_variant::kMain.game_data_slot, &slot, sizeof slot) || !slot ||
+            !ReadStable(host, slot, &gd, sizeof gd) || !gd || (gd & 7) ||
+            !ReadStable(host, gd + kRepelField, &repel, sizeof repel) || !repel || (repel & 7)) return;
+        save_base_ = gd - kGameData;
+        misc_base_ = repel - kRepelObject;
+    }
+    // The live field party as the game and the guest helper reach it: field global +0x90 (field
+    // manager) +0x58, identified by its PokeParty vtable. 0 = not resolvable (no field yet).
+    u64 ResolveFieldParty(const EdenDsmodHostApi& host) {
+        constexpr u64 kPartyVtable = 0x2515C10; // main offset, the same in Sword and Shield 1.3.2
+        u64 slot = 0, global = 0, manager = 0, party = 0, vt = 0;
+        if (!host.main_base ||
+            !ReadStable(host, host.main_base + sw_variant::kMain.field_slot, &slot, sizeof slot) || !slot ||
+            !ReadStable(host, slot, &global, sizeof global) || !global ||
+            !ReadStable(host, global + 0x90, &manager, sizeof manager) || !manager ||
+            !ReadStable(host, manager + 0x58, &party, sizeof party) || !party ||
+            !ReadStable(host, party, &vt, sizeof vt) || vt != host.main_base + kPartyVtable) return 0;
+        return party;
+    }
     void SampleLiveParty(const EdenDsmodHostApi& host, u64 heap_begin) {
         live_party_ok_ = false;
         live_party_empty_ = false;
@@ -2077,7 +2113,8 @@ private:
         constexpr u64 kSlotPtrBase = 0x58;
         constexpr int kMaxLiveSlots = 6;
         constexpr u64 kBlobOffset = 0xD0;
-        const u64 root_addr = sw_addresses::Resolve(heap_begin, *a_root);
+        const u64 native_party = ResolveFieldParty(host);
+        const u64 root_addr = native_party ? native_party : sw_addresses::Resolve(heap_begin, *a_root);
         // One span: slot pointers +0x58..+0x87 and the count at +0x88 (review L7: no piecewise
         // reads of one record).
         std::array<std::uint8_t, 0x38> head{};
@@ -3418,6 +3455,7 @@ private:
     enum class Phase : int { kField = 0, kBattle = 1, kTitle = 2, kLoading = 3, kMenu = 4 };
 
     static constexpr int kFieldStableTicks = 120;     // 2 s @ 60 Hz -- owner's timeout fallback
+    static constexpr int kFieldControlTicks = 30;     // 0.5 s of helper-confirmed player control
     static constexpr int kReloadTriggerTicks = 18;    // 300 ms @ 60 Hz -- owner's reload trigger
     static constexpr int kBattleEndTicks = 30;        // 0.5 s after the helper's battle beat stopped
     // ... and only once the guest has run the field for a few frames since (field hook beats):
@@ -3442,7 +3480,10 @@ private:
         std::uint32_t screen = 0;
         const bool read_ok = ReadStable(host, sw_addresses::Resolve(heap_begin, *a), &screen, sizeof screen);
 
-        if (read_ok) {
+        // With the helper speaking, its battle and field beats classify without CurrentScreen
+        // (`screen` stays 0 = unnamed when the address is not readable).
+        if (!read_ok) screen = 0;
+        if (read_ok || helper_seen_) {
             // battle_hint_: the guest helper's "command menu waiting" beat (set by the module
             // before Sample) -- direct proof the battle client is selecting a command, used
             // because CurrentScreen was seen reading 0 (not the 0xFFFFFFFF sentinel) with the
@@ -3465,6 +3506,28 @@ private:
             // Sample()'s own call order guarantees it, same pattern SampleDens already relies on.
             const bool zone_valid = zone_cache_ready_;
             const bool party_valid = AnyLivePartySlotValid() || live_party_empty_;
+
+            // Field proof that needs no heap offset: the guest helper says the player has had
+            // control in the field for half a second and no battle client beats. Only used while
+            // the zone popup or the party cannot be read (their addresses do not hold on every
+            // host), where the rules below could never leave the title/loading/battle page.
+            if (zone_valid && party_valid) {
+                helper_field_ = false;
+                // Both read, but a constant CurrentScreen "overlay" value would hold the boot
+                // loading page forever: a player in control means the load is over.
+                if (phase_ == Phase::kLoading && helper_seen_ && !battle_hint_ &&
+                    field_control_ticks_ >= kFieldControlTicks) {
+                    phase_ = Phase::kField;
+                    confirmed_zone_name_ = zone_cache_;
+                    field_stable_ticks_ = reload_nonfield_ticks_ = 0;
+                }
+            }
+            else if (helper_seen_ && !battle_hint_ && field_control_ticks_ >= kFieldControlTicks) {
+                helper_field_ = true;
+                if (phase_ != Phase::kMenu) phase_ = Phase::kField;
+                if (zone_valid) confirmed_zone_name_ = zone_cache_;
+                field_stable_ticks_ = reload_nonfield_ticks_ = 0;
+            }
 
             switch (phase_) {
                 case Phase::kTitle:
@@ -3528,6 +3591,8 @@ private:
                         EnterBattle();
                     } else if (is_overlay) {
                         phase_ = Phase::kMenu;
+                    } else if (helper_field_) {
+                        reload_nonfield_ticks_ = 0; // nothing readable says the field was left
                     } else if (!is_field_sentinel) {
                         if (zone_valid && party_valid && !confirmed_zone_name_.empty() &&
                             zone_cache_ == confirmed_zone_name_) {
@@ -3576,6 +3641,9 @@ private:
                             }
                         } else {
                             battle_end_ticks_ = 0;
+                            // helper_field_: this host's zone/party cannot be read. Half a second
+                            // of real field frames with a silent battle client ends the battle.
+                            if (helper_field_ && field_frames_ - battle_end_field_frames_ >= 30) phase_ = Phase::kField;
                         }
                         break;
                     }
