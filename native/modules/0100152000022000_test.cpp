@@ -18,6 +18,8 @@
 #include <cstdio>
 #include <cstring>
 #include <map>
+#include <optional>
+#include <mutex>
 #include <string>
 #include <thread>
 #include <unordered_map>
@@ -195,6 +197,7 @@ EdenDsmodHostApi Api(Host& h) {
 constexpr u64 Root = 0x100000, SceneHolder = 0x101000, Scene = 0x102000, Oe = 0x103000;
 constexpr u64 Rd = 0x104000, Seq = 0x105000, Lm = 0x105100, Tm = 0x105200, CkArr = 0x105300;
 constexpr u64 Ck0 = 0x106000; // + 0x100 * i
+constexpr u64 LanguageObj = 0x140000;
 constexpr u64 Engine = 0x108000, RiHolder = 0x109000, Ri = 0x10a000, Se = 0x10b000;
 constexpr u64 Pm = 0x10c000, Kd = 0x10d000, Ku0 = 0x10e000, Veh0 = 0x110000, Move0 = 0x112000;
 constexpr u64 Id = 0x114000, Owners = 0x114100, Io = 0x114200, S0 = 0x114400, S1 = 0x114600;
@@ -296,6 +299,8 @@ void BuildGame(Host& h, int n) {
     h.Put(Root + 0x28, Engine);
     h.Put(Engine + 0x240, RiHolder);
     h.Put(Engine + 0x190, Se);
+    h.Put(Se + 0x820, LanguageObj);
+    h.Put(LanguageObj + 4, u32{1}); // USen
     h.Put(Se + 0x800, Pm);
     h.Put(RiHolder + 0x10, Ri);
     h.Map(Ri, 0x1a4);
@@ -988,7 +993,15 @@ constexpr std::array<const Pin*, 70> AllPins{
 constexpr u8 Build[16] = {0x15, 0x8C, 0x0C, 0x73, 0x99, 0xAA, 0xBD, 0x7B,
                           0xF8, 0x37, 0x95, 0xC2, 0xEF, 0x34, 0x84, 0xC7};
 
+std::mutex asked_mutex;
+std::vector<std::string> asked; ///< message archives looked for, in order (from the worker)
+
 size_t Romfs(void* p, const char* path, u64 offset, void* out, size_t size) {
+    if (const std::string s = path; s.ends_with("/message.sarc")) {
+        std::scoped_lock lock{asked_mutex};
+        if (asked.empty() || asked.back() != s)
+            asked.push_back(s);
+    }
     const auto& files = static_cast<Host*>(p)->romfs;
     const auto file = files.find(path[0] == '/' ? path + 1 : path);
     if (file == files.end() || offset > file->second.size())
@@ -1116,6 +1129,39 @@ void TestManyCups() {
     m.destroy(inst);
 }
 
+/// The names come from the archive of the language the game runs in, once it has set it.
+void TestLanguage() {
+    const auto archives = [](std::optional<u32> before, u32 id) {
+        Host h;
+        BuildGame401(h);
+        const auto api = v401::Api(h);
+        const auto& m = Module();
+        if (before)
+            h.Put(LanguageObj + 4, *before);
+        else
+            h.Put(Se + 0x820, u64{0});
+        void* inst = m.create(&api, "{}");
+        assert(inst);
+        asked.clear();
+        for (int i = 0; i < 20; ++i)
+            Step(m, inst, h, api);
+        assert(asked.empty());
+        h.Put(Se + 0x820, LanguageObj);
+        h.Put(LanguageObj + 4, id);
+        Race(m, inst, h, api, 1);
+        m.destroy(inst); // joins the worker
+        std::string all;
+        for (const auto& s : asked)
+            all += s.substr(s.find("UI/") + 3, 4) + " ";
+        return all;
+    };
+    assert(archives(0, 1) == "USen ");
+    assert(archives({}, 11) == "USes USen "); // no archives here, so English is the next try
+    assert(archives(0, 5) == "EUes USen ");
+    assert(archives(0, 8) == "USen "); // Russian: not in the page font
+    assert(archives(0, 99) == "USen ");
+}
+
 /// No table, one that cannot be used, or another build: the extra ids stay unknown.
 void TestNoExtraCups() {
     const auto course = [](const std::string& table, bool v400) {
@@ -1165,6 +1211,7 @@ int main() {
     v303::TestRace();
     v303::TestHorn();
     v303::TestCtgpWindow();
+    v401::TestLanguage();
     v401::TestExtraCups();
     v401::TestManyCups();
     v401::TestNoExtraCups();

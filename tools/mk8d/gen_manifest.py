@@ -28,6 +28,9 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from companion_text import localize  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 PKG = os.path.normpath(os.path.join(HERE, "..", "..", "packages", "MarioKart8Deluxe", "dualscreen"))
 if len(sys.argv) > 1:                # output directory override (sync_to_companions.sh copy)
@@ -1253,6 +1256,7 @@ def check_binds():
 
 # ---- output -------------------------------------------------------------------------------------
 check_binds()
+localize(manifest, "mk8d")
 os.makedirs(PKG, exist_ok=True)
 with open(os.path.join(PKG, "manifest.json"), "w") as f:
     json.dump(manifest, f, indent=1, ensure_ascii=False)

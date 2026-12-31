@@ -263,6 +263,11 @@ private:
     std::future<Preload> preload_job;
     bool preload_started{}, preload_done{};
     void PollPreload();
+    /// The language the game runs in, as its message archives are named ("USen", "EUes"...). False
+    /// until the game has set it; "USen" where it is not located or the page font cannot draw it.
+    bool ResolveLanguage();
+    std::string language;
+    int language_wait{};
     std::shared_ptr<const Mk8dAssets::MessageTable> common;
     std::optional<Mk8dIds::ItemPattern> item_pattern;
     std::string course_name, map_key, pict_key, cup_key;
