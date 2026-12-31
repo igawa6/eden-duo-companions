@@ -47,6 +47,13 @@ constexpr u8 BuildId[20]{0xA6, 0xCE, 0x40, 0xDC, 0x3A, 0xED, 0xB1, 0xBE, 0xCA, 0
                          0x2F, 0x1F, 0xF4, 0x51, 0x53, 0x07, 0xC7, 0xF2, 0xE6, 0x30};
 constexpr std::string_view KeyPrefix{"module:kfl:"};
 constexpr int ProgressInterval = 10; // samples between two reads of the save tree
+// The game's language: set flag and id (main+0x775cb0 picks its message folder with them). Only the
+// languages the companion font draws are listed.
+constexpr u64 LanguageSet = 0xA65F70, LanguageId = 0xA48B60;
+constexpr std::array<const char*, 11> LanguageNames{"",           "JP_English", "US_English", "US_French",
+                                                    "US_Spanish", "EU_English", "EU_German",  "EU_French",
+                                                    "EU_Spanish", "EU_Italian", "EU_Dutch"};
+constexpr int LanguageWait = 1800; // samples; then the companion stays in English
 constexpr int DataRetry = 300;       // samples between two tries to read the romfs names
 
 EdenDsmodBool SupportsBuild(const char* build_id) {
@@ -101,6 +108,8 @@ struct Module {
     KirbyAssets::Decoder assets;
     std::optional<KflData::Data> data;
     int data_wait{};
+    std::string language; ///< romfs message folder, empty until the game has set it
+    int language_wait{};
     KflProgress::Progress progress;
     bool progress_ok{};
     bool have_progress{}; // kept through loading screens, where no Root is readable for a moment
@@ -151,8 +160,21 @@ struct Module {
             numbers["kfl.coins"] = s.star_coins;
             numbers["kfl.stones"] = s.rare_stones;
         }
-        if (!data && --data_wait <= 0) {
-            data = KflData::Load(romfs);
+        if (language.empty()) {
+            std::uint8_t set = 0;
+            std::uint32_t id = 0;
+            const bool known = read(host.main_base + LanguageSet, &set, sizeof set) && set == 1 &&
+                               read(host.main_base + LanguageId, &id, sizeof id);
+            if (known && id < LanguageNames.size())
+                language = LanguageNames[id];
+            if (language.empty() && (known || ++language_wait >= LanguageWait))
+                language = "US_English";
+        }
+        if (!data && !language.empty() && --data_wait <= 0) {
+            data = KflData::Load(romfs, language);
+            if (!data && language != "US_English")
+                data = KflData::Load(romfs, language = "US_English");
+            KflView::SetSpanish(language.ends_with("Spanish"));
             data_wait = DataRetry;
         }
         host.publish_i64(host.userdata, "kfl.data", data ? 1 : 0);

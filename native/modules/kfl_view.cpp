@@ -37,6 +37,8 @@ int Goal(const KflData::Data& d, int i) {
     return 3; // the goal cage (ComebackedWaddleDeeCount, headless 2026-12-06)
 }
 
+bool spanish = false; // the few words of our own (the rest is the game's text)
+
 std::string Frac(int a, int b) {
     return std::to_string(a) + "/" + std::to_string(b);
 }
@@ -56,7 +58,7 @@ void PublishStage(const KflProgress::Progress& p, const KflData::Data* d, int i,
     for (int k = 0; k < KflProgress::RescueSlots; ++k)
         out.number(at + "h" + std::to_string(k), k >= hidden ? 0 : s.rescued[k] ? 2 : 1);
     out.number(at + "m0", s.cleared ? 2 : 1);
-    out.text(at + "m0.text", "Clear the stage");
+    out.text(at + "m0.text", spanish ? "Supera el nivel" : "Clear the stage");
     for (int k = 0; k < KflProgress::MissionSlots; ++k) {
         const std::string m = at + "m" + std::to_string(k + 1);
         const int phase = s.phase[k];
@@ -199,6 +201,10 @@ std::pair<int, int> StageDees(const KflProgress::Progress& p, const KflData::Dat
     return {got, max};
 }
 
+void SetSpanish(bool on) {
+    spanish = on;
+}
+
 void Publish(const KflProgress::Progress& p, const KflData::Data* d, const Selection& sel, const Sink& out) {
     // in a stage: what was done there since it started counts at once (the save follows at its end)
     if (const int live = KflData::StageIndex(p.live_level, p.live_stage); p.live_ok && p.place == LiveStage && live > 0) {
@@ -231,8 +237,8 @@ void Publish(const KflProgress::Progress& p, const KflData::Data* d, const Selec
     const int now = NowStage(p);
     out.number("kfl.now.ok", now > 0);
     out.text("kfl.now.mode", p.place == LiveStage && now == KflData::StageIndex(p.live_level, p.live_stage)
-                                 ? "PLAYING NOW"
-                                 : "LAST PLAYED");
+                                 ? (spanish ? "EN PARTIDA" : "PLAYING NOW")
+                                 : (spanish ? "LO ÚLTIMO" : "LAST PLAYED"));
     if (now > 0)
         PublishStage(p, d, now, "kfl.now.", out);
     // STAGES: the world and stage picked

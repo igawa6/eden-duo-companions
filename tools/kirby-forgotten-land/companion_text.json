@@ -1,0 +1,151 @@
+{
+ "package": "KirbyAndTheForgottenLand",
+ "languages": {
+  "es": [
+   "USes",
+   "EUes"
+  ]
+ },
+ "captions": {
+  "now": {
+   "en": "NOW",
+   "es": "AHORA"
+  },
+  "town": {
+   "en": "TOWN",
+   "es": "PUEBLO"
+  },
+  "collection": {
+   "en": "COLLECTION",
+   "es": "COLECCIÓN"
+  },
+  "stages": {
+   "en": "STAGES",
+   "es": "NIVELES"
+  },
+  "waddle_dees_rescued": {
+   "en": "WADDLE DEES RESCUED",
+   "es": "WADDLE DEES A SALVO"
+  },
+  "town_level": {
+   "en": "TOWN LEVEL",
+   "es": "NV. PUEBLO"
+  },
+  "places_in_town": {
+   "en": "PLACES IN TOWN",
+   "es": "LUGARES DEL PUEBLO"
+  },
+  "waddle_live_level": {
+   "en": "WADDLE LIVE! LEVEL",
+   "es": "NIVEL WADDLE LIVE!"
+  },
+  "spent_at_the_cafe": {
+   "en": "SPENT AT THE CAFE",
+   "es": "GASTO EN EL CAFÉ"
+  },
+  "load_a_save_file_to_begin": {
+   "en": "Load a save file to begin",
+   "es": "Carga una partida para empezar"
+  },
+  "best": {
+   "en": "Best",
+   "es": "Récord"
+  },
+  "waddle_dees_in_this_stage": {
+   "en": "WADDLE DEES IN THIS STAGE",
+   "es": "WADDLE DEES DEL NIVEL"
+  },
+  "hidden": {
+   "en": "HIDDEN",
+   "es": "OCULTOS"
+  },
+  "missions": {
+   "en": "MISSIONS",
+   "es": "MISIONES"
+  },
+  "no_stage_picked_yet": {
+   "en": "No stage picked yet",
+   "es": "Aún no eliges un nivel"
+  },
+  "pick_a_stage_on_the_world_map_an": {
+   "en": "Pick a stage on the world map and it shows up here.",
+   "es": "Elige un nivel en el mapa y aparecerá aquí."
+  },
+  "star_coins": {
+   "en": "STAR COINS",
+   "es": "MONEDAS"
+  },
+  "rare_stones": {
+   "en": "RARE STONES",
+   "es": "PIEDRAS RARAS"
+  },
+  "copy_abilities": {
+   "en": "COPY ABILITIES",
+   "es": "HABILIDADES"
+  },
+  "evolutions": {
+   "en": "EVOLUTIONS",
+   "es": "EVOLUCIONES"
+  },
+  "tap_for_details": {
+   "en": "TAP FOR DETAILS  >",
+   "es": "TOCA PARA VER MÁS  >"
+  },
+  "figures": {
+   "en": "FIGURES",
+   "es": "FIGURAS"
+  },
+  "treasure_roads": {
+   "en": "TREASURE ROADS",
+   "es": "RUTAS TESORO"
+  },
+  "blueprints": {
+   "en": "BLUEPRINTS",
+   "es": "PLANOS"
+  },
+  "back": {
+   "en": "< BACK",
+   "es": "< ATRÁS"
+  },
+  "tap_an_ability": {
+   "en": "Tap an ability",
+   "es": "Toca una habilidad"
+  },
+  "power": {
+   "en": "POWER",
+   "es": "PODER"
+  },
+  "rapid_fire": {
+   "en": "RAPID-FIRE",
+   "es": "RAPIDEZ"
+  },
+  "not_found_yet": {
+   "en": "Not found yet",
+   "es": "Sin encontrar"
+  },
+  "world_1": {
+   "en": "World 1",
+   "es": "Mundo 1"
+  },
+  "world_2": {
+   "en": "World 2",
+   "es": "Mundo 2"
+  },
+  "world_3": {
+   "en": "World 3",
+   "es": "Mundo 3"
+  },
+  "world_4": {
+   "en": "World 4",
+   "es": "Mundo 4"
+  },
+  "world_5": {
+   "en": "World 5",
+   "es": "Mundo 5"
+  },
+  "world_6": {
+   "en": "World 6",
+   "es": "Mundo 6"
+  }
+ }
+}

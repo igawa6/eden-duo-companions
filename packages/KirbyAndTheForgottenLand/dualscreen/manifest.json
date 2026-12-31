@@ -217,7 +217,7 @@
       138,
       72
      ],
-     "text": "NOW",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -227,6 +227,23 @@
      "on_tap": "tab_now"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#now",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      97,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 108,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       180,
@@ -234,13 +251,30 @@
       164,
       72
      ],
-     "text": "TOWN",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
      "border": 5,
      "color": "#FFF27BA8",
      "bg": "#FFFFF8EC"
+    },
+    {
+     "type": "label",
+     "text_src": "msbt:ui#town",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFF27BA8",
+     "rect": [
+      262,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 134,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
     },
     {
      "type": "button",
@@ -250,7 +284,7 @@
       320,
       72
      ],
-     "text": "COLLECTION",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -260,6 +294,23 @@
      "on_tap": "tab_collection"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#collection",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      518,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 290,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       692,
@@ -267,7 +318,7 @@
       216,
       72
      ],
-     "text": "STAGES",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -275,6 +326,23 @@
      "color": "#FFFFFFFF",
      "bg": "#FFF27BA8",
      "on_tap": "tab_stages"
+    },
+    {
+     "type": "label",
+     "text_src": "msbt:ui#stages",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      800,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 186,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
     },
     {
      "type": "image",
@@ -356,7 +424,6 @@
       0,
       0
      ],
-     "text": "WADDLE DEES RESCUED",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "anim": {
@@ -371,7 +438,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#waddle_dees_rescued"
     },
     {
      "type": "image",
@@ -466,7 +534,6 @@
       0,
       0
      ],
-     "text": "TOWN LEVEL",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "anim": {
@@ -481,7 +548,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#town_level"
     },
     {
      "type": "value",
@@ -544,7 +612,6 @@
       0,
       0
      ],
-     "text": "PLACES IN TOWN",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "anim": {
@@ -559,7 +626,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#places_in_town"
     },
     {
      "type": "image",
@@ -2217,7 +2285,6 @@
       0,
       0
      ],
-     "text": "WADDLE LIVE! LEVEL",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "anim": {
@@ -2232,7 +2299,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#waddle_live_level"
     },
     {
      "type": "value",
@@ -2268,7 +2336,6 @@
       0,
       0
      ],
-     "text": "SPENT AT THE CAFE",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "anim": {
@@ -2283,7 +2350,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#spent_at_the_cafe"
     },
     {
      "type": "image",
@@ -2383,11 +2451,11 @@
       0,
       0
      ],
-     "text": "Load a save file to begin",
      "text_scale": 7,
      "color": "#FF3A2A4A",
      "align": "center",
-     "need_bind": "!kfl.progress"
+     "need_bind": "!kfl.progress",
+     "text_src": "msbt:ui#load_a_save_file_to_begin"
     }
    ]
   },
@@ -2481,13 +2549,30 @@
       138,
       72
      ],
-     "text": "NOW",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
      "border": 5,
      "color": "#FFF27BA8",
      "bg": "#FFFFF8EC"
+    },
+    {
+     "type": "label",
+     "text_src": "msbt:ui#now",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFF27BA8",
+     "rect": [
+      97,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 108,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
     },
     {
      "type": "button",
@@ -2497,7 +2582,7 @@
       164,
       72
      ],
-     "text": "TOWN",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -2507,6 +2592,23 @@
      "on_tap": "tab_town"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#town",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      262,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 134,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       358,
@@ -2514,7 +2616,7 @@
       320,
       72
      ],
-     "text": "COLLECTION",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -2524,6 +2626,23 @@
      "on_tap": "tab_collection"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#collection",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      518,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 290,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       692,
@@ -2531,7 +2650,7 @@
       216,
       72
      ],
-     "text": "STAGES",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -2539,6 +2658,23 @@
      "color": "#FFFFFFFF",
      "bg": "#FFF27BA8",
      "on_tap": "tab_stages"
+    },
+    {
+     "type": "label",
+     "text_src": "msbt:ui#stages",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      800,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 186,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
     },
     {
      "type": "image",
@@ -2914,7 +3050,6 @@
       0,
       0
      ],
-     "text": "Best",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "need_bind": "kfl.now.ok",
@@ -2930,7 +3065,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#best"
     },
     {
      "type": "value",
@@ -3071,7 +3207,6 @@
       0,
       0
      ],
-     "text": "WADDLE DEES IN THIS STAGE",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "need_bind": "kfl.now.ok",
@@ -3087,7 +3222,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#waddle_dees_in_this_stage"
     },
     {
      "type": "value",
@@ -3126,7 +3262,6 @@
       0,
       0
      ],
-     "text": "HIDDEN",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "hide_bind": "kfl.now.hidden",
@@ -3144,7 +3279,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#hidden"
     },
     {
      "type": "image",
@@ -3394,7 +3530,6 @@
       0,
       0
      ],
-     "text": "MISSIONS",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "need_bind": "kfl.now.ok",
@@ -3410,7 +3545,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#missions"
     },
     {
      "type": "image",
@@ -4510,7 +4646,6 @@
       0,
       0
      ],
-     "text": "No stage picked yet",
      "text_scale": 7,
      "color": "#FF3A2A4A",
      "align": "center",
@@ -4527,7 +4662,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#no_stage_picked_yet"
     },
     {
      "type": "label",
@@ -4537,7 +4673,6 @@
       0,
       0
      ],
-     "text": "Pick a stage on the world map and it shows up here.",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "align": "center",
@@ -4554,7 +4689,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#pick_a_stage_on_the_world_map_an"
     },
     {
      "type": "label",
@@ -4632,11 +4768,11 @@
       0,
       0
      ],
-     "text": "Load a save file to begin",
      "text_scale": 7,
      "color": "#FF3A2A4A",
      "align": "center",
-     "need_bind": "!kfl.progress"
+     "need_bind": "!kfl.progress",
+     "text_src": "msbt:ui#load_a_save_file_to_begin"
     }
    ]
   },
@@ -4730,7 +4866,7 @@
       138,
       72
      ],
-     "text": "NOW",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -4740,6 +4876,23 @@
      "on_tap": "tab_now"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#now",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      97,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 108,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       180,
@@ -4747,7 +4900,7 @@
       164,
       72
      ],
-     "text": "TOWN",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -4757,6 +4910,23 @@
      "on_tap": "tab_town"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#town",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      262,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 134,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       358,
@@ -4764,7 +4934,7 @@
       320,
       72
      ],
-     "text": "COLLECTION",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -4774,6 +4944,23 @@
      "on_tap": "tab_collection"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#collection",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      518,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 290,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       692,
@@ -4781,13 +4968,30 @@
       216,
       72
      ],
-     "text": "STAGES",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
      "border": 5,
      "color": "#FFF27BA8",
      "bg": "#FFFFF8EC"
+    },
+    {
+     "type": "label",
+     "text_src": "msbt:ui#stages",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFF27BA8",
+     "rect": [
+      800,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 186,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
     },
     {
      "type": "image",
@@ -4852,7 +5056,6 @@
       0,
       0
      ],
-     "text": "World 1",
      "text_scale": 4,
      "color": "#FF3A2A4A",
      "align": "center",
@@ -4871,7 +5074,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#world_1"
     },
     {
      "type": "label",
@@ -4881,7 +5085,6 @@
       0,
       0
      ],
-     "text": "World 1",
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "align": "center",
@@ -4901,7 +5104,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#world_1"
     },
     {
      "type": "label",
@@ -5054,7 +5258,6 @@
       0,
       0
      ],
-     "text": "World 2",
      "text_scale": 4,
      "color": "#FF3A2A4A",
      "align": "center",
@@ -5073,7 +5276,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#world_2"
     },
     {
      "type": "label",
@@ -5083,7 +5287,6 @@
       0,
       0
      ],
-     "text": "World 2",
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "align": "center",
@@ -5103,7 +5306,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#world_2"
     },
     {
      "type": "label",
@@ -5256,7 +5460,6 @@
       0,
       0
      ],
-     "text": "World 3",
      "text_scale": 4,
      "color": "#FF3A2A4A",
      "align": "center",
@@ -5275,7 +5478,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#world_3"
     },
     {
      "type": "label",
@@ -5285,7 +5489,6 @@
       0,
       0
      ],
-     "text": "World 3",
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "align": "center",
@@ -5305,7 +5508,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#world_3"
     },
     {
      "type": "label",
@@ -5458,7 +5662,6 @@
       0,
       0
      ],
-     "text": "World 4",
      "text_scale": 4,
      "color": "#FF3A2A4A",
      "align": "center",
@@ -5477,7 +5680,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#world_4"
     },
     {
      "type": "label",
@@ -5487,7 +5691,6 @@
       0,
       0
      ],
-     "text": "World 4",
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "align": "center",
@@ -5507,7 +5710,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#world_4"
     },
     {
      "type": "label",
@@ -5660,7 +5864,6 @@
       0,
       0
      ],
-     "text": "World 5",
      "text_scale": 4,
      "color": "#FF3A2A4A",
      "align": "center",
@@ -5679,7 +5882,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#world_5"
     },
     {
      "type": "label",
@@ -5689,7 +5893,6 @@
       0,
       0
      ],
-     "text": "World 5",
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "align": "center",
@@ -5709,7 +5912,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#world_5"
     },
     {
      "type": "label",
@@ -5862,7 +6066,6 @@
       0,
       0
      ],
-     "text": "World 6",
      "text_scale": 4,
      "color": "#FF3A2A4A",
      "align": "center",
@@ -5881,7 +6084,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#world_6"
     },
     {
      "type": "label",
@@ -5891,7 +6095,6 @@
       0,
       0
      ],
-     "text": "World 6",
      "text_scale": 4,
      "color": "#FFFFFFFF",
      "align": "center",
@@ -5911,7 +6114,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#world_6"
     },
     {
      "type": "label",
@@ -8588,11 +8792,11 @@
       0,
       0
      ],
-     "text": "Load a save file to begin",
      "text_scale": 7,
      "color": "#FF3A2A4A",
      "align": "center",
-     "need_bind": "!kfl.progress"
+     "need_bind": "!kfl.progress",
+     "text_src": "msbt:ui#load_a_save_file_to_begin"
     }
    ]
   },
@@ -8687,7 +8891,7 @@
       138,
       72
      ],
-     "text": "NOW",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -8697,6 +8901,23 @@
      "on_tap": "tab_now"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#now",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      97,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 108,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       180,
@@ -8704,7 +8925,7 @@
       164,
       72
      ],
-     "text": "TOWN",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -8714,6 +8935,23 @@
      "on_tap": "tab_town"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#town",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      262,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 134,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       358,
@@ -8721,13 +8959,30 @@
       320,
       72
      ],
-     "text": "COLLECTION",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
      "border": 5,
      "color": "#FFF27BA8",
      "bg": "#FFFFF8EC"
+    },
+    {
+     "type": "label",
+     "text_src": "msbt:ui#collection",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFF27BA8",
+     "rect": [
+      518,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 290,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
     },
     {
      "type": "button",
@@ -8737,7 +8992,7 @@
       216,
       72
      ],
-     "text": "STAGES",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -8745,6 +9000,23 @@
      "color": "#FFFFFFFF",
      "bg": "#FFF27BA8",
      "on_tap": "tab_stages"
+    },
+    {
+     "type": "label",
+     "text_src": "msbt:ui#stages",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      800,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 186,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
     },
     {
      "type": "image",
@@ -8854,7 +9126,6 @@
       0,
       0
      ],
-     "text": "STAR COINS",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "anim": {
@@ -8869,7 +9140,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#star_coins"
     },
     {
      "type": "value",
@@ -8934,7 +9206,6 @@
       0,
       0
      ],
-     "text": "RARE STONES",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "anim": {
@@ -8949,7 +9220,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#rare_stones"
     },
     {
      "type": "value",
@@ -9058,7 +9330,6 @@
       0,
       0
      ],
-     "text": "COPY ABILITIES",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "anim": {
@@ -9073,7 +9344,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#copy_abilities"
     },
     {
      "type": "value",
@@ -9521,7 +9793,6 @@
       0,
       0
      ],
-     "text": "EVOLUTIONS",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "anim": {
@@ -9536,7 +9807,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#evolutions"
     },
     {
      "type": "value",
@@ -10272,7 +10544,6 @@
       0,
       0
      ],
-     "text": "TAP FOR DETAILS  >",
      "text_scale": 3,
      "color": "#FFF27BA8",
      "align": "right",
@@ -10288,7 +10559,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#tap_for_details"
     },
     {
      "type": "rect",
@@ -10383,7 +10655,6 @@
       0,
       0
      ],
-     "text": "FIGURES",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "anim": {
@@ -10398,7 +10669,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#figures"
     },
     {
      "type": "value",
@@ -10575,7 +10847,6 @@
       0,
       0
      ],
-     "text": "TREASURE ROADS",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "anim": {
@@ -10590,7 +10861,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#treasure_roads"
     },
     {
      "type": "value",
@@ -10767,7 +11039,6 @@
       0,
       0
      ],
-     "text": "BLUEPRINTS",
      "text_scale": 4,
      "color": "#FF8A7A99",
      "anim": {
@@ -10782,7 +11053,8 @@
        1240,
        950
       ]
-     }
+     },
+     "text_src": "msbt:ui#blueprints"
     },
     {
      "type": "value",
@@ -10884,11 +11156,11 @@
       0,
       0
      ],
-     "text": "Load a save file to begin",
      "text_scale": 7,
      "color": "#FF3A2A4A",
      "align": "center",
-     "need_bind": "!kfl.progress"
+     "need_bind": "!kfl.progress",
+     "text_src": "msbt:ui#load_a_save_file_to_begin"
     }
    ]
   },
@@ -10969,7 +11241,7 @@
       138,
       72
      ],
-     "text": "NOW",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -10979,6 +11251,23 @@
      "on_tap": "tab_now"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#now",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      97,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 108,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       180,
@@ -10986,7 +11275,7 @@
       164,
       72
      ],
-     "text": "TOWN",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -10996,6 +11285,23 @@
      "on_tap": "tab_town"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#town",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      262,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 134,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       358,
@@ -11003,7 +11309,7 @@
       320,
       72
      ],
-     "text": "COLLECTION",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -11013,6 +11319,23 @@
      "on_tap": "tab_collection"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#collection",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFF27BA8",
+     "rect": [
+      518,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 290,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       692,
@@ -11020,7 +11343,7 @@
       216,
       72
      ],
-     "text": "STAGES",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -11028,6 +11351,23 @@
      "color": "#FFFFFFFF",
      "bg": "#FFF27BA8",
      "on_tap": "tab_stages"
+    },
+    {
+     "type": "label",
+     "text_src": "msbt:ui#stages",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      800,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 186,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
     },
     {
      "type": "image",
@@ -11048,10 +11388,10 @@
       0,
       0
      ],
-     "text": "< BACK",
      "text_scale": 4,
      "color": "#FFF27BA8",
-     "align": "center"
+     "align": "center",
+     "text_src": "msbt:ui#back"
     },
     {
      "type": "rect",
@@ -12724,13 +13064,13 @@
       0,
       0
      ],
-     "text": "Tap an ability",
      "text_scale": 5,
      "color": "#FF8A7A99",
      "align": "center",
      "hide_bind": "kfl.ab.sel",
      "keep_min": 0,
-     "keep_max": 0
+     "keep_max": 0,
+     "text_src": "msbt:ui#tap_an_ability"
     },
     {
      "type": "image",
@@ -12791,10 +13131,10 @@
       0,
       0
      ],
-     "text": "POWER",
      "text_scale": 4,
      "color": "#FF8A7A99",
-     "need_bind": "kfl.ab.known"
+     "need_bind": "kfl.ab.known",
+     "text_src": "msbt:ui#power"
     },
     {
      "type": "image",
@@ -13019,10 +13359,10 @@
       0,
       0
      ],
-     "text": "RAPID-FIRE",
      "text_scale": 4,
      "color": "#FF8A7A99",
-     "need_bind": "kfl.ab.known"
+     "need_bind": "kfl.ab.known",
+     "text_src": "msbt:ui#rapid_fire"
     },
     {
      "type": "image",
@@ -13263,13 +13603,13 @@
       0,
       0
      ],
-     "text": "Not found yet",
      "text_scale": 4,
      "color": "#FFB4A9C2",
      "align": "center",
      "need_bind": "!kfl.ab.known",
      "hide_bind": "kfl.ab.sel",
-     "hide_eq": 0
+     "hide_eq": 0,
+     "text_src": "msbt:ui#not_found_yet"
     }
    ]
   },
@@ -13350,7 +13690,7 @@
       138,
       72
      ],
-     "text": "NOW",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -13360,6 +13700,23 @@
      "on_tap": "tab_now"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#now",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      97,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 108,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       180,
@@ -13367,7 +13724,7 @@
       164,
       72
      ],
-     "text": "TOWN",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -13377,6 +13734,23 @@
      "on_tap": "tab_town"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#town",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      262,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 134,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       358,
@@ -13384,7 +13758,7 @@
       320,
       72
      ],
-     "text": "COLLECTION",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -13394,6 +13768,23 @@
      "on_tap": "tab_collection"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#collection",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFF27BA8",
+     "rect": [
+      518,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 290,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       692,
@@ -13401,7 +13792,7 @@
       216,
       72
      ],
-     "text": "STAGES",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -13409,6 +13800,23 @@
      "color": "#FFFFFFFF",
      "bg": "#FFF27BA8",
      "on_tap": "tab_stages"
+    },
+    {
+     "type": "label",
+     "text_src": "msbt:ui#stages",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      800,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 186,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
     },
     {
      "type": "image",
@@ -13429,10 +13837,10 @@
       0,
       0
      ],
-     "text": "< BACK",
      "text_scale": 4,
      "color": "#FFF27BA8",
-     "align": "center"
+     "align": "center",
+     "text_src": "msbt:ui#back"
     },
     {
      "type": "rect",
@@ -13630,7 +14038,7 @@
       138,
       72
      ],
-     "text": "NOW",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -13640,6 +14048,23 @@
      "on_tap": "tab_now"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#now",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      97,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 108,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       180,
@@ -13647,7 +14072,7 @@
       164,
       72
      ],
-     "text": "TOWN",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -13657,6 +14082,23 @@
      "on_tap": "tab_town"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#town",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      262,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 134,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       358,
@@ -13664,7 +14106,7 @@
       320,
       72
      ],
-     "text": "COLLECTION",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -13674,6 +14116,23 @@
      "on_tap": "tab_collection"
     },
     {
+     "type": "label",
+     "text_src": "msbt:ui#collection",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFF27BA8",
+     "rect": [
+      518,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 290,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
+    },
+    {
      "type": "button",
      "rect": [
       692,
@@ -13681,7 +14140,7 @@
       216,
       72
      ],
-     "text": "STAGES",
+     "text": "",
      "align": "center",
      "pill": true,
      "text_scale": 5,
@@ -13689,6 +14148,23 @@
      "color": "#FFFFFFFF",
      "bg": "#FFF27BA8",
      "on_tap": "tab_stages"
+    },
+    {
+     "type": "label",
+     "text_src": "msbt:ui#stages",
+     "align": "center",
+     "text_scale": 5,
+     "color": "#FFFFFFFF",
+     "rect": [
+      800,
+      51,
+      0,
+      0
+     ],
+     "wrap_width": 186,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3
     },
     {
      "type": "image",
@@ -13709,10 +14185,10 @@
       0,
       0
      ],
-     "text": "< BACK",
      "text_scale": 4,
      "color": "#FFF27BA8",
-     "align": "center"
+     "align": "center",
+     "text_src": "msbt:ui#back"
     },
     {
      "type": "rect",
@@ -13962,5 +14438,26 @@
     "transition": "none"
    }
   }
+ ],
+ "msbt": {
+  "ui": "file:assets/text/{LANG}.msbt"
+ },
+ "msbt_lang": {
+  "AmericanEnglish": [
+   "US",
+   "USen"
+  ],
+  "LatinAmericanSpanish": [
+   "US",
+   "USes"
+  ],
+  "Spanish": [
+   "EU",
+   "EUes"
+  ]
+ },
+ "msbt_lang_fallback": [
+  "US",
+  "USen"
  ]
 }
