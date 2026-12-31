@@ -2241,6 +2241,23 @@ if(BUILD_TESTING AND NOT ANDROID)
         COMPILE_OPTIONS -Wall -Wextra -Werror)
 endif()
 
+# DRAGON BALL Z: KAKAROT update 1.70 (main E99DFFA39354B6068F8E7C984C77BC84): map, items, characters, story, Community
+# boards and battle. Pictures, fonts and English text come from the player's own paks (UE pak v8, zlib; BC1-BC7 via the host
+# decoder); nothing is encrypted. The kk_*_gen.inc tables hold row names, places and numbers, written by tools/kakarot.
+# SupportsBuild and Create compare all 32 bytes of the build ID. Test: dsmod-kk (build gate, junk memory, restored bytes).
+set(KK_SOURCES kk_assets.cpp kk_assets.h sz_stb.cpp "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp")
+dsmod_add_module(dsmod-kk EXCLUDE_FROM_ALL
+    TITLE 010051C0134F8000
+    SOURCES 010051C0134F8000.cpp ${KK_SOURCES}
+    INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+set_source_files_properties(010051C0134F8000.cpp kk_assets.cpp PROPERTIES COMPILE_OPTIONS "-Wall;-Wextra;-Werror")
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-kk KEEP_ASSERTS SOURCES 010051C0134F8000_test.cpp ${KK_SOURCES}
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder"
+        COMPILE_OPTIONS -Wall -Wextra -Werror)
+endif()
+
 # Sonic Racing CrossWorlds update 2.00 (main D2B8094093CE27AE8C624765C054360F): race standings with the racers' portraits,
 # the course map traced from where the racers drive, position, lap and time, and key art on the menu pages. The race is read
 # through the engine's own reflection (GUObjectArray and FNamePool at fixed places in main for this build; fields by name).

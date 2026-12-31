@@ -1,0 +1,2284 @@
+{
+ "Sub_Cpl010_01": {
+  "area": "Area04",
+  "pre": [
+   "Sub_Cpl008_01"
+  ],
+  "period": [
+   [
+    "C01_EVT_MAIN_03004",
+    "C01_EVT_MAIN_03004_380",
+    "C01_EVT_MAIN_03004",
+    "C01_EVT_MAIN_03004_055"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl014_01": {
+  "area": "Area07",
+  "pre": [
+   "Sub_Npc004_02"
+  ],
+  "period": [
+   [
+    "C01_EVT_MAIN_07003",
+    "C01_EVT_MAIN_07003_570",
+    "C01_EVT_MAIN_07003",
+    "C01_EVT_MAIN_07003_590"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc044_01": {
+  "area": "Area03",
+  "pre": [
+   "Sub_Cpl014_01"
+  ],
+  "period": [
+   [
+    "C01_EVT_MAIN_07003",
+    "C01_EVT_MAIN_07003_570",
+    "C01_EVT_MAIN_07003",
+    "C01_EVT_MAIN_07003_590"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc032_01": {
+  "area": "Area01",
+  "pre": [],
+  "period": [
+   [
+    "C01_EVT_MAIN_02002",
+    "C01_EVT_MAIN_02002_01",
+    "C01_EVT_MAIN_02002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc047_02": {
+  "area": "Area01",
+  "pre": [],
+  "period": [
+   [
+    "C01_EVT_MAIN_02002",
+    "C01_EVT_MAIN_02002_01",
+    "C01_EVT_MAIN_02002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc008_01_01": {
+  "area": "Area02",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_01001",
+    "None",
+    "C02_EVT_MAIN_01002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc026_02": {
+  "area": "Area03",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_01001",
+    "None",
+    "C02_EVT_MAIN_01002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl013_01": {
+  "area": "Area04",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_08006",
+    "None",
+    "C02_EVT_MAIN_08006",
+    "None"
+   ],
+   [
+    "C03_EVT_MAIN_08006",
+    "None",
+    "C03_EVT_MAIN_08006",
+    "None"
+   ],
+   [
+    "C03_EVT_MAIN_10004",
+    "None",
+    "C03_EVT_MAIN_10004",
+    "None"
+   ],
+   [
+    "C04_EVT_MAIN_01002",
+    "None",
+    "C04_EVT_MAIN_02003",
+    "None"
+   ],
+   [
+    "C04_EVT_MAIN_08004",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 2,
+  "replay": true
+ },
+ "Sub_Cpl012_01": {
+  "area": "Area01",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_08006",
+    "None",
+    "C02_EVT_MAIN_08006",
+    "None"
+   ],
+   [
+    "C03_EVT_MAIN_04002",
+    "None",
+    "C03_EVT_MAIN_04002",
+    "C03_EVT_MAIN_04002_050"
+   ],
+   [
+    "C03_EVT_MAIN_05001",
+    "None",
+    "C03_EVT_MAIN_05002",
+    "None"
+   ],
+   [
+    "C03_EVT_MAIN_06001",
+    "None",
+    "C03_EVT_MAIN_06001",
+    "None"
+   ],
+   [
+    "C03_EVT_MAIN_10004",
+    "None",
+    "C03_EVT_MAIN_10004",
+    "None"
+   ],
+   [
+    "C04_EVT_MAIN_08004",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 1,
+  "replay": true
+ },
+ "Sub_Cpl017_01": {
+  "area": "Area04",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_10004",
+    "None",
+    "C03_EVT_MAIN_10004",
+    "None"
+   ],
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 7,
+  "replay": true
+ },
+ "Sub_Cpl018_01": {
+  "area": "Area02",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_08006",
+    "None",
+    "C02_EVT_MAIN_08006",
+    "None"
+   ],
+   [
+    "C03_EVT_MAIN_08006",
+    "None",
+    "C03_EVT_MAIN_08006",
+    "None"
+   ],
+   [
+    "C03_EVT_MAIN_10004",
+    "None",
+    "C03_EVT_MAIN_10004",
+    "None"
+   ],
+   [
+    "C04_EVT_MAIN_01002",
+    "None",
+    "C04_EVT_MAIN_02003",
+    "None"
+   ],
+   [
+    "C04_EVT_MAIN_08004",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 3,
+  "replay": true
+ },
+ "Sub_Cpl019_01": {
+  "area": "Area02",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_08006",
+    "None",
+    "C02_EVT_MAIN_08006",
+    "None"
+   ],
+   [
+    "C03_EVT_MAIN_08006",
+    "None",
+    "C03_EVT_MAIN_08006",
+    "None"
+   ],
+   [
+    "C03_EVT_MAIN_10004",
+    "None",
+    "C03_EVT_MAIN_10004",
+    "None"
+   ],
+   [
+    "C04_EVT_MAIN_01002",
+    "None",
+    "C04_EVT_MAIN_02003",
+    "None"
+   ],
+   [
+    "C04_EVT_MAIN_08004",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 4,
+  "replay": true
+ },
+ "Sub_Npc030_01": {
+  "area": "Area03",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_10004",
+    "C03_EVT_MAIN_10004_520",
+    "C03_EVT_MAIN_10004",
+    "C03_EVT_MAIN_10004_600"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl025_01": {
+  "area": "Area02",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl023_01": {
+  "area": "Area03",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_08006",
+    "None",
+    "C02_EVT_MAIN_08006",
+    "None"
+   ],
+   [
+    "C03_EVT_MAIN_08006",
+    "None",
+    "C03_EVT_MAIN_08006",
+    "None"
+   ],
+   [
+    "C03_EVT_MAIN_10004",
+    "None",
+    "C03_EVT_MAIN_10004",
+    "None"
+   ],
+   [
+    "C04_EVT_MAIN_01002",
+    "None",
+    "C04_EVT_MAIN_02003",
+    "None"
+   ],
+   [
+    "C04_EVT_MAIN_08004",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 5,
+  "replay": true
+ },
+ "Sub_Npc005_01": {
+  "area": "Area02",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_08006",
+    "None",
+    "C02_EVT_MAIN_08006",
+    "C02_EVT_MAIN_08006_100"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc006_02": {
+  "area": "Area07",
+  "pre": [
+   "Sub_Cpl007_02"
+  ],
+  "period": [
+   [
+    "C02_EVT_MAIN_08006",
+    "None",
+    "C02_EVT_MAIN_08006",
+    "C02_EVT_MAIN_08006_100"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc015_01": {
+  "area": "Area13",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_02001",
+    "None",
+    "C03_EVT_MAIN_02001",
+    "None"
+   ],
+   [
+    "C03_EVT_MAIN_02004",
+    "None",
+    "C03_EVT_MAIN_02004",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc011_02": {
+  "area": "Area01",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_10004",
+    "C03_EVT_MAIN_10004_000",
+    "C03_EVT_MAIN_10004",
+    "C03_EVT_MAIN_10004_600"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc013_01_01": {
+  "area": "Area05",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_08006",
+    "None",
+    "C03_EVT_MAIN_09002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc012_01": {
+  "area": "Area14",
+  "pre": [
+   "Sub_Npc016_02_01"
+  ],
+  "period": [
+   [
+    "C03_EVT_MAIN_10004",
+    "C03_EVT_MAIN_10004_520",
+    "C03_EVT_MAIN_10004",
+    "C03_EVT_MAIN_10004_600"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl035_01": {
+  "area": "Area09",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_10004",
+    "None",
+    "C03_EVT_MAIN_10004",
+    "None"
+   ],
+   [
+    "C04_EVT_MAIN_08004",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 8,
+  "replay": true
+ },
+ "Sub_Cpl004_01": {
+  "area": "Area04",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_10004",
+    "None",
+    "C03_EVT_MAIN_10004",
+    "None"
+   ],
+   [
+    "C04_EVT_MAIN_01002",
+    "None",
+    "C04_EVT_MAIN_02003",
+    "None"
+   ],
+   [
+    "C04_EVT_MAIN_08004",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 6,
+  "replay": true
+ },
+ "Sub_Cpl026_01_01": {
+  "area": "Area09",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 10,
+  "replay": true
+ },
+ "Sub_Npc032_02": {
+  "area": "Area06",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_02003",
+    "None",
+    "C04_EVT_MAIN_02003",
+    "None"
+   ],
+   [
+    "C04_EVT_MAIN_08004",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl010_02": {
+  "area": "Area01",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_01003",
+    "C04_EVT_MAIN_01003_105",
+    "C04_EVT_MAIN_01004",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc019_01": {
+  "area": "Area05",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_02002",
+    "None",
+    "C04_EVT_MAIN_02002",
+    "C04_EVT_MAIN_02002_040"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc021_01": {
+  "area": "Area06",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_02003",
+    "C04_EVT_MAIN_02003_015",
+    "C04_EVT_MAIN_02003",
+    "C04_EVT_MAIN_02003_020"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl028B_01": {
+  "area": "Area07",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_01003",
+    "C04_EVT_MAIN_01003_105",
+    "C04_EVT_MAIN_01004",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl041A_01": {
+  "area": "Area03",
+  "pre": [
+   "Sub_Npc003_01"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl041E_01": {
+  "area": "Area05",
+  "pre": [
+   "Sub_Npc033_01"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc029_01": {
+  "area": "Area05",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 12,
+  "replay": true
+ },
+ "Sub_Cpl039_01": {
+  "area": "Area06",
+  "pre": [
+   "Sub_Npc029_01"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl005_01": {
+  "area": "Area07",
+  "pre": [
+   "Sub_Npc002_01"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl034_01": {
+  "area": "Area09",
+  "pre": [
+   "Sub_Npc002_01"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl030_01": {
+  "area": "Area10",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 11,
+  "replay": true
+ },
+ "Sub_Npc022_01": {
+  "area": "Area16",
+  "pre": [
+   "Sub_Npc033_01"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc002_01": {
+  "area": "Area11",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc023_01": {
+  "area": "Area07",
+  "pre": [],
+  "period": [
+   [
+    "C01_EVT_MAIN_07003",
+    "None",
+    "C02_EVT_MAIN_01002",
+    "None"
+   ],
+   [
+    "C02_EVT_MAIN_08006",
+    "None",
+    "C02_EVT_MAIN_08006",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc010_01": {
+  "area": "Area08",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_02004",
+    "None",
+    "C03_EVT_MAIN_02004",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl011_02": {
+  "area": "Area14",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_08006",
+    "C03_EVT_MAIN_08006_220",
+    "C03_EVT_MAIN_08006",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc047_01": {
+  "area": "Area10",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_08006",
+    "None",
+    "C03_EVT_MAIN_09002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl008_02": {
+  "area": "Area07",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_02002",
+    "None",
+    "C03_EVT_MAIN_02002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc023_02": {
+  "area": "Area08",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_08006",
+    "None",
+    "C03_EVT_MAIN_09002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc007_02": {
+  "area": "Area02",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_08006",
+    "None",
+    "C03_EVT_MAIN_08007",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl006_02": {
+  "area": "Area02",
+  "pre": [
+   "Sub_Npc030_01"
+  ],
+  "period": [
+   [
+    "C03_EVT_MAIN_10004",
+    "C03_EVT_MAIN_10004_520",
+    "C03_EVT_MAIN_10004",
+    "C03_EVT_MAIN_10004_600"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc018_01": {
+  "area": "Area03",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_01002",
+    "C04_EVT_MAIN_01002_240",
+    "C04_EVT_MAIN_01003",
+    "C04_EVT_MAIN_01003_100"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc038_01": {
+  "area": "Area02",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_01002",
+    "None",
+    "C04_EVT_MAIN_01003",
+    "C04_EVT_MAIN_01003_100"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl032_01": {
+  "area": "Area02",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_01003",
+    "C04_EVT_MAIN_01003_165",
+    "C04_EVT_MAIN_01004",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl031_01": {
+  "area": "Area07",
+  "pre": [
+   "Sub_Npc022_01"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl036_01": {
+  "area": "Area03",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_01002",
+    "C04_EVT_MAIN_01002_240",
+    "C04_EVT_MAIN_01003",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc042_01": {
+  "area": "Area10",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc033_01": {
+  "area": "Area08",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc003_01": {
+  "area": "Area03",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc035_01": {
+  "area": "Area07",
+  "pre": [
+   "Sub_Cpl041E_01"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl038_01": {
+  "area": "Area01",
+  "pre": [
+   "Sub_Npc002_01"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl001_01": {
+  "area": "Area08",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_08007",
+    "None",
+    "C03_EVT_MAIN_08007",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc007_01": {
+  "area": "Area02",
+  "pre": [],
+  "period": [
+   [
+    "C01_EVT_MAIN_01003",
+    "None",
+    "C01_EVT_MAIN_01003",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc004_02": {
+  "area": "Area07",
+  "pre": [],
+  "period": [
+   [
+    "C01_EVT_MAIN_07003",
+    "C01_EVT_MAIN_07003_570",
+    "C01_EVT_MAIN_07003",
+    "C01_EVT_MAIN_07003_590"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc011_00_01": {
+  "area": "Area07",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_02001",
+    "None",
+    "C03_EVT_MAIN_02001",
+    "None"
+   ],
+   [
+    "C03_EVT_MAIN_02004",
+    "None",
+    "C03_EVT_MAIN_02004",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc016_02_01": {
+  "area": "Area14",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_10004",
+    "C03_EVT_MAIN_10004_520",
+    "C03_EVT_MAIN_10004",
+    "C03_EVT_MAIN_10004_600"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc004_05": {
+  "area": "Area11",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_04001",
+    "None",
+    "C02_EVT_MAIN_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cooking_01": {
+  "area": "Area03",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_08006",
+    "None",
+    "C02_EVT_MAIN_08006",
+    "C02_EVT_MAIN_08006_100"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cooking_02": {
+  "area": "Area03",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_10004",
+    "C03_EVT_MAIN_10004_000",
+    "C03_EVT_MAIN_10004",
+    "C03_EVT_MAIN_10004_600"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cooking_03": {
+  "area": "Area03",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cooking_04": {
+  "area": "Area03",
+  "pre": [
+   "Sub_Cooking_03"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl009_03": {
+  "area": "Area04",
+  "pre": [
+   "Sub_Cpl006_01",
+   "Sub_Cpl007_01",
+   "Sub_Cpl008_01"
+  ],
+  "period": [
+   [
+    "C01_EVT_MAIN_03004",
+    "C01_EVT_MAIN_03004_045",
+    "C01_EVT_MAIN_03004",
+    "C01_EVT_MAIN_03004_055"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc013_02": {
+  "area": "Area04",
+  "pre": [],
+  "period": [
+   [
+    "C01_EVT_MAIN_04003",
+    "None",
+    "C01_EVT_MAIN_04008",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc005_02": {
+  "area": "Area07",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_01002",
+    "None",
+    "C02_EVT_MAIN_01002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl006_03": {
+  "area": "Area02",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_01001",
+    "None",
+    "C02_EVT_MAIN_01002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc086_01": {
+  "area": "Area11",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_03006",
+    "None",
+    "C02_EVT_MAIN_03006",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc087_01": {
+  "area": "Area11",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_04001",
+    "None",
+    "C02_EVT_MAIN_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl064_01_01": {
+  "area": "Area11",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_06002",
+    "None",
+    "C02_EVT_MAIN_06002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl007_02": {
+  "area": "Area07",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_08006",
+    "None",
+    "C02_EVT_MAIN_08006",
+    "C02_EVT_MAIN_08006_100"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc047_03_01": {
+  "area": "Area10",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_04003",
+    "C03_EVT_MAIN_04003_000",
+    "C03_EVT_MAIN_04005",
+    "None"
+   ],
+   [
+    "C03_EVT_MAIN_050025",
+    "C03_EVT_MAIN_05002_275",
+    "C03_EVT_MAIN_05003",
+    "C03_EVT_MAIN_05003_18"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc087_02": {
+  "area": "Area07",
+  "pre": [
+   "Sub_Cpl064_01_01",
+   "Sub_Npc087_01"
+  ],
+  "period": [
+   [
+    "C03_EVT_MAIN_05002",
+    "None",
+    "C03_EVT_MAIN_05002",
+    "C03_EVT_MAIN_05002_060"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc045_01": {
+  "area": "Area03",
+  "pre": [
+   "Sub_Npc044_01"
+  ],
+  "period": [
+   [
+    "C03_EVT_MAIN_08006",
+    "C03_EVT_MAIN_08006_220",
+    "C03_EVT_MAIN_08006",
+    "None"
+   ],
+   [
+    "C03_EVT_MAIN_10004",
+    "None",
+    "C03_EVT_MAIN_10004",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc086_02": {
+  "area": "Area01",
+  "pre": [
+   "Sub_Npc086_01"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc010_02": {
+  "area": "Area02",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc004_07": {
+  "area": "Area03",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_02001",
+    "None",
+    "C03_EVT_MAIN_02001",
+    "C03_EVT_MAIN_02001_060"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc004_06": {
+  "area": "Area07",
+  "pre": [
+   "Sub_Cpl003_01",
+   "Sub_Cpl028B_02"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl003_01": {
+  "area": "Area07",
+  "pre": [
+   "Sub_Npc010_02",
+   "Sub_Cpl031_01"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl028B_02": {
+  "area": "Area07",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl014_02": {
+  "area": "Area07",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_06002",
+    "None",
+    "C04_EVT_MAIN_06002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc060_01": {
+  "area": "Area03",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_01003",
+    "C04_EVT_MAIN_01003_105",
+    "C04_EVT_MAIN_01004",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl001_02": {
+  "area": "Area14",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl003_02": {
+  "area": "Area34",
+  "pre": [
+   "DLC_01_01001_Cpl001",
+   "DLC_01_01001_Cpl003"
+  ],
+  "period": [
+   [
+    "C01_EVT_MAIN_01002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl069_01": {
+  "area": "Area34",
+  "pre": [
+   "DLC_01_01001_Cpl003"
+  ],
+  "period": [
+   [
+    "C01_EVT_MAIN_01002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl076_01": {
+  "area": "Area37",
+  "pre": [
+   "DLC_02_01006"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl028B_03": {
+  "area": "Area37",
+  "pre": [
+   "Sub_Cpl076_01"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl003_03": {
+  "area": "Area37",
+  "pre": [
+   "Sub_Cpl028B_03"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc016_02_02": {
+  "area": "None",
+  "pre": [],
+  "period": [
+   [
+    "C03_EVT_MAIN_10004",
+    "C03_EVT_MAIN_10004_520",
+    "C03_EVT_MAIN_10004",
+    "C03_EVT_MAIN_10004_600"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc008_01_02": {
+  "area": "None",
+  "pre": [],
+  "period": [
+   [
+    "C02_EVT_MAIN_01001",
+    "None",
+    "C02_EVT_MAIN_01002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl043_01": {
+  "area": "Area16",
+  "pre": [
+   "Sub_Npc022_01"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Cpl042_01": {
+  "area": "Area03",
+  "pre": [
+   "Sub_Cpl028B_02"
+  ],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": true
+ },
+ "Sub_Npc003_02": {
+  "area": "Area02",
+  "pre": [],
+  "period": [
+   [
+    "C04_EVT_MAIN_08002",
+    "None",
+    "MainEp_Finish",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc005_03": {
+  "area": "Area02",
+  "pre": [
+   "Sub_Npc080_01"
+  ],
+  "period": [
+   [
+    "DLC_03_03006",
+    "None",
+    "DLC_03_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc006_03": {
+  "area": "Area40",
+  "pre": [],
+  "period": [
+   [
+    "DLC_03_03006",
+    "None",
+    "DLC_03_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc007_03": {
+  "area": "Area02",
+  "pre": [
+   "Sub_Npc080_01"
+  ],
+  "period": [
+   [
+    "DLC_03_03001",
+    "DLC_03_03001_190",
+    "DLC_03_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc007_04": {
+  "area": "Area35",
+  "pre": [],
+  "period": [
+   [
+    "DLC_03_01004",
+    "None",
+    "DLC_03_01004",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc026_03": {
+  "area": "Area03",
+  "pre": [],
+  "period": [
+   [
+    "DLC_03_03001",
+    "None",
+    "DLC_03_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc080_01": {
+  "area": "Area02",
+  "pre": [],
+  "period": [
+   [
+    "DLC_03_03001",
+    "DLC_03_03001_190",
+    "DLC_03_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl025_02": {
+  "area": "Area42",
+  "pre": [
+   "Sub_Cpl078_01",
+   "Sub_Cpl079_01",
+   "Sub_Cpl081_01"
+  ],
+  "period": [
+   [
+    "DLC_04_01003",
+    "DLC_04_01003_010",
+    "DLC_04_01003",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl064_02": {
+  "area": "Area42",
+  "pre": [],
+  "period": [
+   [
+    "DLC_04_01003",
+    "None",
+    "DLC_04_01003",
+    "None"
+   ],
+   [
+    "DLC_04_02002",
+    "None",
+    "DLC_04_02002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl064_03": {
+  "area": "Area42",
+  "pre": [
+   "Sub_Cpl064_02"
+  ],
+  "period": [
+   [
+    "DLC_04_03002",
+    "DLC_04_03002_060",
+    "DLC_04_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl078_01": {
+  "area": "Area42",
+  "pre": [],
+  "period": [
+   [
+    "DLC_04_01003",
+    "DLC_04_01003_010",
+    "DLC_04_01003",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl079_01": {
+  "area": "Area42",
+  "pre": [],
+  "period": [
+   [
+    "DLC_04_01003",
+    "DLC_04_01003_010",
+    "DLC_04_01003",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl081_01": {
+  "area": "Area42",
+  "pre": [],
+  "period": [
+   [
+    "DLC_04_01003",
+    "DLC_04_01003_010",
+    "DLC_04_01003",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl081_02": {
+  "area": "Area47",
+  "pre": [],
+  "period": [
+   [
+    "DLC_04_01004",
+    "DLC_04_01004_260",
+    "DLC_04_01004",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl003_04": {
+  "area": "Area42",
+  "pre": [],
+  "period": [
+   [
+    "DLC_04_04001",
+    "DLC_04_04001_010",
+    "DLC_04_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc007_05": {
+  "area": "Area56",
+  "pre": [],
+  "period": [
+   [
+    "DLC_05_01002",
+    "None",
+    "DLC_05_01002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc004_08": {
+  "area": "Area07",
+  "pre": [],
+  "period": [
+   [
+    "DLC_05_02003",
+    "DLC_05_02003_180",
+    "DLC_05_03001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc004_09": {
+  "area": "Area07",
+  "pre": [
+   "Sub_Npc004_08"
+  ],
+  "period": [
+   [
+    "DLC_05_02003",
+    "DLC_05_02003_180",
+    "DLC_05_03001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc004_10": {
+  "area": "Area07",
+  "pre": [
+   "Sub_Npc004_09"
+  ],
+  "period": [
+   [
+    "DLC_05_02003",
+    "DLC_05_02003_180",
+    "DLC_05_03001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc026_05": {
+  "area": "Area03",
+  "pre": [
+   "Sub_Npc004_10"
+  ],
+  "period": [
+   [
+    "DLC_05_02003",
+    "DLC_05_02003_180",
+    "DLC_05_03001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc019_02": {
+  "area": "Area57",
+  "pre": [],
+  "period": [
+   [
+    "DLC_05_02003",
+    "DLC_05_02003_180",
+    "DLC_05_03001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl008_03": {
+  "area": "None",
+  "pre": [],
+  "period": [
+   [
+    "DLC_05_01002",
+    "DLC_05_01002_90",
+    "DLC_05_01002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc007_06": {
+  "area": "Area02",
+  "pre": [],
+  "period": [
+   [
+    "DLC_06_01003",
+    "DLC_06_01003_135",
+    "DLC_06_01003",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl011_03": {
+  "area": "Area61",
+  "pre": [],
+  "period": [
+   [
+    "DLC_06_02003",
+    "DLC_06_02003_040",
+    "DLC_06_02003",
+    "DLC_06_02003_040"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl006_04": {
+  "area": "Area07",
+  "pre": [],
+  "period": [
+   [
+    "DLC_06_03001",
+    "DLC_06_03001_001",
+    "DLC_06_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc004_11": {
+  "area": "Area07",
+  "pre": [
+   "Sub_Npc007_06"
+  ],
+  "period": [
+   [
+    "DLC_06_03001",
+    "DLC_06_03001_001",
+    "DLC_06_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc003_03": {
+  "area": "Area62",
+  "pre": [],
+  "period": [
+   [
+    "DLC_06_03001",
+    "DLC_06_03001_001",
+    "DLC_06_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc016_03": {
+  "area": "Area04",
+  "pre": [],
+  "period": [
+   [
+    "DLC_06_03001",
+    "DLC_06_03001_001",
+    "DLC_06_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc026_06": {
+  "area": "Area62",
+  "pre": [
+   "DLC_06_03003"
+  ],
+  "period": [
+   [
+    "DLC_06_03001",
+    "DLC_06_03001_001",
+    "DLC_06_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl036_02": {
+  "area": "Area62",
+  "pre": [
+   "DLC_06_03003",
+   "Sub_Npc026_06"
+  ],
+  "period": [
+   [
+    "DLC_06_03001",
+    "DLC_06_03001_001",
+    "DLC_06_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl105_01": {
+  "area": "Area62",
+  "pre": [
+   "DLC_06_03003",
+   "Sub_Npc003_03"
+  ],
+  "period": [
+   [
+    "DLC_06_03001",
+    "DLC_06_03001_001",
+    "DLC_06_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc130_01": {
+  "area": "Area02",
+  "pre": [
+   "DLC_06_03003",
+   "Sub_Npc004_11",
+   "Sub_Cpl036_02"
+  ],
+  "period": [
+   [
+    "DLC_06_03001",
+    "DLC_06_03001_001",
+    "DLC_06_04001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc134A_01": {
+  "area": "Area73",
+  "pre": [
+   "Sub_Npc134A_02"
+  ],
+  "period": [
+   [
+    "DLC_07_02001",
+    "DLC_07_02001_220",
+    "DLC_07_03001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl001_04": {
+  "area": "Area71",
+  "pre": [],
+  "period": [
+   [
+    "DLC_07_02002",
+    "DLC_07_02002_010",
+    "DLC_07_02002",
+    "DLC_07_02002_060"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc141_01": {
+  "area": "Area71",
+  "pre": [],
+  "period": [
+   [
+    "DLC_07_02004",
+    "DLC_07_02004_220",
+    "DLC_07_03001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl001_05": {
+  "area": "Area71",
+  "pre": [],
+  "period": [
+   [
+    "DLC_07_02001",
+    "DLC_07_02001_220",
+    "DLC_07_02002",
+    "DLC_07_02002_060"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_NpcEx1030_01": {
+  "area": "Area71",
+  "pre": [],
+  "period": [
+   [
+    "DLC_07_02004",
+    "DLC_07_02004_220",
+    "DLC_07_03001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc134A_02": {
+  "area": "Area71",
+  "pre": [],
+  "period": [
+   [
+    "DLC_07_02001",
+    "DLC_07_02001_220",
+    "DLC_07_02002",
+    "DLC_07_02002_060"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl109_01": {
+  "area": "Area75",
+  "pre": [],
+  "period": [
+   [
+    "DLC_07_02005",
+    "DLC_07_02005_120",
+    "DLC_07_03001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc133_02": {
+  "area": "Area71",
+  "pre": [],
+  "period": [
+   [
+    "DLC_07_02005",
+    "DLC_07_02005_120",
+    "DLC_07_03001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc139_01": {
+  "area": "Area85",
+  "pre": [],
+  "period": [
+   [
+    "DLC_08_02001",
+    "DLC_08_02001_150",
+    "DLC_08_02001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc133_01": {
+  "area": "Area85",
+  "pre": [],
+  "period": [
+   [
+    "DLC_08_02001",
+    "DLC_08_02001_150",
+    "DLC_08_02001",
+    "None"
+   ],
+   [
+    "DLC_08_03001",
+    "None",
+    "DLC_08_03001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl001_06": {
+  "area": "Area86",
+  "pre": [],
+  "period": [
+   [
+    "DLC_08_02002",
+    "DLC_08_02002_140",
+    "DLC_08_02002",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl001_07": {
+  "area": "Area86",
+  "pre": [],
+  "period": [
+   [
+    "DLC_08_03001",
+    "None",
+    "DLC_08_03001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc140_01": {
+  "area": "Area87",
+  "pre": [],
+  "period": [
+   [
+    "DLC_08_03001",
+    "None",
+    "DLC_08_03001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Npc004_12": {
+  "area": "Area87",
+  "pre": [],
+  "period": [
+   [
+    "DLC_08_03001",
+    "DLC_08_03001_010",
+    "DLC_08_03001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ },
+ "Sub_Cpl115_01": {
+  "area": "Area82",
+  "pre": [],
+  "period": [
+   [
+    "DLC_08_03001",
+    "None",
+    "DLC_08_03001",
+    "None"
+   ]
+  ],
+  "wish": 0,
+  "replay": false
+ }
+}
