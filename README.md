@@ -87,6 +87,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 67 | [Hades](#hades) | `0100535012974000` | Base, v589824 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-1.0.1) | ⭐<br><a href="https://github.com/nathacks"><img src="https://img.shields.io/badge/nathacks-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="nathacks"></a> |
 | 68 | [Rhythm Heaven Groove](#rhythm-heaven-groove) | `0100D9F01D474000` | Base (no update) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/rhythm-heaven-groove-1.0.0) | ⭐<br><a href="https://github.com/yizerah"><img src="https://img.shields.io/badge/yizerah-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="yizerah"></a> |
 | 69 | [Unicorn Overlord](#unicorn-overlord) | `010069401ADB8000` | 1.05 (v262144) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/unicorn-overlord-1.0.0) | ⭐<br><a href="https://github.com/AwsomeFox"><img src="https://img.shields.io/badge/AwsomeFox-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="AwsomeFox"></a> |
+| 70 | [Plants vs. Zombies: Replanted](#plants-vs-zombies-replanted) | `01008C50239BE000` | 1.5.1 (v393216) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/plants-vs-zombies-replanted-1.0.0) | ⭐<br><a href="https://github.com/iTriedGit"><img src="https://img.shields.io/badge/iTriedGit-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="iTriedGit"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -2164,6 +2165,38 @@ The companion ships no game assets: the map texture, hero portraits, character/c
 - **Compatibility.** Western v1.05 (`010069401ADB8000`, `C841FFE2717FF03A`). Tested by the author on an AYN Thor with Peanuts Native 0.2.3 and on desktop `eden-cli`.
 
 Contributed by [AwsomeFox](https://github.com/AwsomeFox). Code: GPL-3.0-or-later. [Pages, writes and safety](packages/UnicornOverlord/README.md) · [Build and test](tools/unicorn-overlord/README.md)
+
+</details>
+
+---
+
+<a id="plants-vs-zombies-replanted"></a>
+
+## Plants vs. Zombies: Replanted
+
+<details>
+<summary>Screenshots and details</summary>
+
+`01008C50239BE000` · 1.5.1 (`FD16CF39105B2A7A`) · companion 1.0.0 · runtime 22
+
+| Roof | Roof at Night | Dr. Zomboss | Main Menu |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/plants-vs-zombies-replanted/01-roof.png" width="220" alt="Plants vs. Zombies: Replanted: Roof"> | <img src="screenshots/plants-vs-zombies-replanted/02-roof-night.png" width="220" alt="Plants vs. Zombies: Replanted: Roof at Night"> | <img src="screenshots/plants-vs-zombies-replanted/03-zomboss.png" width="220" alt="Plants vs. Zombies: Replanted: Dr. Zomboss"> | <img src="screenshots/plants-vs-zombies-replanted/04-menu.png" width="220" alt="Plants vs. Zombies: Replanted: Main Menu"> |
+
+While you defend the lawn, the zombies stroll past the fence on the second screen, in the manner of the Nintendo DS version. There is nothing to tap: it is there to look at.
+
+- **In a level.** The zombies the game sends out walk by a moment after they appear on the lawn, so nothing is given away. All 26 kinds have their own walk, in front of the yard being played: day, night, pool, fog, roof and roof at night. The game's progress bar with its flags runs along the bottom.
+- **Fog levels.** The fog lies over the picture too, and a Blover clears it.
+- **Dr. Zomboss.** He bends down, waits and spits fire and ice when he does so on the lawn. The bar shows the damage done to him.
+- **Between levels.** The ground beneath the main menu. Open the achievements and the page goes on across both screens as you scroll.
+
+**It never writes to the game.** The module only reads memory; your save is not touched.
+
+**No game assets.** The package holds two plain shapes (a white dot and a gradient strip) and tables of names and numbers. Every picture is built on the device from your own copy: the zombies and Zomboss are animated live from the game's own skeletons, and the scenes, the achievements page and the lettering are put together from the game's own sprites, font and texts. The scenes take about four seconds in the background when the game starts.
+
+- **Compatibility.** 1.5.1 (`01008C50239BE000`, `FD16CF39105B2A7A`), Android arm64 only. Tested by the author on an AYN Thor with Peanuts Native 0.2.3.
+
+Contributed by [iTriedGit](https://github.com/iTriedGit). Code: GPL-3.0-or-later. [Details and limits](packages/PlantsVsZombiesReplanted/README.md)
 
 </details>
 

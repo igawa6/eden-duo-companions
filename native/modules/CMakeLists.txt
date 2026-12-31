@@ -2625,3 +2625,26 @@ if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/unicorn-overlord/gen_manifest.py" --check)
 endif()
 # --- end dsmod-uo ---
+
+# --- Plants vs. Zombies: Replanted (dsmod-pvz) ---
+# 1.5.1 (FD16CF39105B2A7A). Zombies, scenes and lettering are built from the player's romfs. The module brings its own
+# memcpy and memset, so it must be compiled freestanding.
+set(PVZ_MODULE_SOURCES
+    01008C50239BE000.cpp
+    pvz_picture.h pvz_zombies.h pvz_scenes.h pvz_text.h pvz_boss.h
+    pvz_page_gen.inc pvz_zombies_gen.inc pvz_parts_gen.inc pvz_scenes_gen.inc pvz_boss_gen.inc)
+dsmod_add_module(dsmod-pvz EXCLUDE_FROM_ALL
+    TITLE 01008C50239BE000
+    SOURCES ${PVZ_MODULE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+target_compile_options(dsmod-pvz PRIVATE -ffreestanding -fno-builtin -fno-exceptions -fno-rtti
+    -fno-threadsafe-statics -Wall -Wextra -Wno-misleading-indentation)
+# The test includes the module's source: 01008C50239BE000_test.cpp <strings out> <pictures out>
+if(BUILD_TESTING AND NOT ANDROID)
+    add_executable(pvz-module-test 01008C50239BE000_test.cpp)
+    target_compile_features(pvz-module-test PRIVATE cxx_std_20)
+    target_include_directories(pvz-module-test PRIVATE "${CMAKE_CURRENT_LIST_DIR}" "${EDEN_SOURCE_ROOT}/src")
+    add_test(NAME dsmod-pvz-module COMMAND pvz-module-test
+        "${CMAKE_CURRENT_BINARY_DIR}/pvz-strings.txt" "${CMAKE_CURRENT_BINARY_DIR}/pvz-pictures.txt")
+endif()
+# --- end dsmod-pvz ---
