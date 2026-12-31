@@ -123,8 +123,8 @@ def main():
     # --- ITEMS (the map screen's Items label: digital_medium -> scale 6, colour #B4F0F8). On the
     # game's own Items row it would sit on LifeLabel (the two screens share this header, not the
     # row), so it takes the power-bomb row, centred, on BombLabel's baseline.
-    w.append({"type": "value", "rect": [CX, 134, 0, 0], "bind": "items_pct", "text": "ITEMS ",
-              "suffix": "%", "text_scale": 6, "align": "center", "color": TINT})
+    w.append({"type": "label", "rect": [CX, 134, 0, 0], "bind_text": "items_line", "text_scale": 6,
+              "align": "center", "color": TINT})
     # --- missiles, and power bombs on the row below once acquired (label hidden below 1 max) ---
     w.append({"type": "image", "rect": [CX + 127, 82, 46, 45], "src": CZ, "src_rect": UV_MISSILEICON_MENU})
     w.append({"type": "value", "rect": [CX + 177, 99, 0, 0], "bind": "missile",
@@ -322,6 +322,9 @@ def main():
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "wide_layout"))
     from add_wide_layout import apply_wide_layout
     man = apply_wide_layout("MetroidDread", man)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from companion_text import localize
+    localize(man, "dread")
     with open(PKG / "manifest.json", "w") as f:
         json.dump(man, f, indent=1)
         f.write("\n")

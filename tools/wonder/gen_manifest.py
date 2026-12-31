@@ -10,6 +10,9 @@ player's romfs (module:wonder:<key>) plus package-generated backgrounds (module:
 """
 import json, os, sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from companion_text import localize  # noqa: E402
+
 W, H = 1240, 1080
 W_WIDE = 1440
 DX_WIDE = W_WIDE - W  # 200 px extra width in 4:3 (1440x1080)
@@ -115,7 +118,8 @@ def wrong_pipe_card():
             image(500, 190, 240, 260, 'module:wonder:gen/pipe', **wb),
             label(620, 480, 'WRONG PIPE!', 16, INK, align='center', **wb),
             label(620, 590, 'This companion is for Super Mario Bros. Wonder Ver. 1.2.1.', 5, INK, align='center', **wb),
-            {'type': 'label', 'rect': [620, 640, 0, 0], 'bind_text': 'wonder.game_version_line', 'text_scale': 5,
+            {'type': 'label', 'rect': [620, 640, 0, 0], 'text_bind': 'wonder.game_version',
+             'text_map': {'100': 'msbt:ui#version_100', '101': 'msbt:ui#version_101'}, 'text_scale': 5,
              'color': GREY_TEXT, 'align': 'center', **wb},
             label(620, 730, 'Install the latest game update, then come back through the right pipe.', 5,
                   INK, align='center', **wb),
@@ -183,7 +187,8 @@ def map_page():
         ], DX_WIDE),
         label(48, 170, 'WORLD MAP', 6, YELLOW),
         value(48, 214, 'wonder.world', 11, '#FFFFFFFF', table='world'),
-        value(48, 300, 'wonder.world_seeds', 6, YELLOW, suffix=' WONDER SEEDS'),
+        {'type': 'label', 'rect': [48, 300, 0, 0], 'bind_text': 'wonder.world_seeds_line', 'text_scale': 6,
+         'color': YELLOW, 'rise': 0.5},
         image(40, 380, 1160, 210, 'module:wonder:gen/card/1160x210/26/F0FFFFFF',
               rect_alt=[40, 380, 1360, 210]),
         label(76, 404, 'SELECTED COURSE', 5, '#FF8A857A'),
@@ -314,7 +319,8 @@ def course_page():
             label(631, 740, 'WORLD SEEDS', 5, INK, align='center'),
             image(561, 785, 140, 140, 'module:wonder:icon/IconMotherSeed00'),
             value(631, 930, 'wonder.world_seeds', 6, INK, align='center'),
-            value(631, 980, 'wonder.run_seeds', 4, GREY_TEXT, align='center', suffix=' THIS RUN'),
+            {'type': 'label', 'rect': [631, 980, 0, 0], 'bind_text': 'wonder.run_seeds_line', 'text_scale': 4,
+             'color': GREY_TEXT, 'align': 'center'},
         ], 79),
         *shift_alt([
             label(855, 740, 'CURRENT FORM', 5, INK, align='center'),
@@ -440,6 +446,7 @@ for page in manifest['pages']:
         text_effects(page['widgets'])
     for wd in page['widgets']:
         wd.pop('_plain', None)
+localize(manifest, 'wonder')
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 out_dir = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'packages', 'SuperMarioWonder', 'dualscreen')

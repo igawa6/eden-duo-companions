@@ -68,6 +68,15 @@ constexpr Accessor CourseTableAccessor{0x32ff0c, 0x37bdd20};
 // The course table's ready byte sits 8 bytes below its pointer (same layout as 1.0.0).
 constexpr VAddr CourseTableReadyDelta = 8;
 
+// The game's region/language object (main+0x5d9fa0 returns its id): pointer here, ready byte at
+// +0x40, id at +0. The ids index the message archives' names; only the Latin ones are listed, the
+// game font the pages use has no other letters.
+constexpr VAddr RegionLanguage = 0x37cf878;
+constexpr std::array<std::string_view, 12> LanguageNames{"",     "USen", "USes", "USfr",
+                                                         "USpt", "EUen", "EUes", "EUfr",
+                                                         "EUde", "EUit", "EUpt", "EUnl"};
+constexpr int LanguageWaitSamples = 600; // then the companion stays in English
+
 // Instruction words the chains depend on; all four are unchanged from 1.0.0 (only moved).
 constexpr std::array<std::pair<VAddr, u32>, 4> CodeSignatures{{
     {0x104738, 0xb9400108}, // GameData getInt: ldr w8,[x8] (entry stride 0x28, value +0x1c)
@@ -335,7 +344,7 @@ public:
         constexpr int CatalogAttempts = 5;
         {
             std::scoped_lock lock{catalog_mutex};
-            if (catalog_state == 1 || catalog_running)
+            if (catalog_state == 1 || catalog_running || !ResolveLanguage())
                 return;
             if (catalog_state == 2 &&
                 (!host.get_tick || catalog_attempts >= CatalogAttempts ||
@@ -348,9 +357,12 @@ public:
         }
         if (catalog_thread.joinable())
             catalog_thread.join();
-        catalog_thread = std::thread([this] {
+        catalog_thread = std::thread([this, lang = language] {
             std::shared_ptr<const WonderCatalog::Catalog> built;
-            if (auto c = WonderCatalog::BuildCatalog(romfs))
+            auto c = WonderCatalog::BuildCatalog(romfs, lang);
+            if (!c && lang != "USen")
+                c = WonderCatalog::BuildCatalog(romfs);
+            if (c)
                 built = std::make_shared<const WonderCatalog::Catalog>(std::move(*c));
             auto built_routes = std::make_shared<std::map<std::string, WonderCatalog::Route>>();
             if (built) {
@@ -368,6 +380,22 @@ public:
             routes = std::move(built_routes);
             catalog_running = false;
         });
+    }
+    // The language the game runs in, once it has decided it (it cannot change later).
+    bool ResolveLanguage() {
+        if (!language.empty())
+            return true;
+        const auto object = Ptr(host.main_base + RegionLanguage);
+        const auto ready = object ? Read<u8>(*object + 0x40) : std::nullopt;
+        const auto id = ready && *ready == 1 ? Read<u32>(*object) : std::nullopt;
+        if (id && *id < LanguageNames.size())
+            language = LanguageNames[*id];
+        if (language.empty() && (id || ++language_wait >= LanguageWaitSamples))
+            language = "USen";
+        return !language.empty();
+    }
+    bool Spanish() const {
+        return language.ends_with("es");
     }
     ~Reader() {
         stopping = true;
@@ -493,6 +521,8 @@ private:
     int catalog_state{}; // 0 building, 1 ready, 2 failed (guarded by catalog_mutex)
     bool catalog_running{};
     int catalog_attempts{};
+    std::string_view language; ///< message archive name, "" until the game has set it
+    int language_wait{};
     u64 catalog_retry_tick{};
     std::atomic<bool> stopping{}; ///< destructor: the catalog thread skips the remaining routes
     std::thread catalog_thread;
@@ -1054,7 +1084,7 @@ void Reader::Sample() {
         I64("wonder.status", StatusUnsupported);
         I64("wonder.page", PageSetup);
         I64("wonder.wrong_build", 1);
-        Text("wonder.game_version_line", "Your game is Ver. " + std::string{game_version} + ".");
+        I64("wonder.game_version", game_version == "1.0.0" ? 100 : 101);
         return;
     }
     frame_i64.clear();
@@ -1137,7 +1167,9 @@ void Reader::SampleValues() {
     const auto world = GameDataInt(KeyWorld);
     const auto world_seeds = GameDataInt(KeyWorldSeeds);
     int w = world && *world >= 1 && *world <= 9 ? static_cast<int>(*world) : -1;
-    I64("wonder.world_seeds", world_seeds && *world_seeds <= 999 ? s64{*world_seeds} : -1);
+    const s64 seeds = world_seeds && *world_seeds <= 999 ? s64{*world_seeds} : -1;
+    I64("wonder.world_seeds", seeds);
+    Text("wonder.world_seeds_line", std::to_string(seeds) + (Spanish() ? " SEMILLAS" : " WONDER SEEDS"));
 
     int lives = -1, gold = -1, purple = -1;
     if (!CourseCoins(lives, gold, purple))
@@ -1215,16 +1247,18 @@ void Reader::SampleValues() {
     }
     const auto area = AreaName();
     // One line, laid out by the text renderer: "COURSE 005 \u2022 MAIN AREA" / "... SUB-AREA 2".
+    const bool es = Spanish();
     char course_line[64];
-    std::snprintf(course_line, sizeof(course_line), "COURSE %03d", *course);
+    std::snprintf(course_line, sizeof(course_line), es ? "NIVEL %03d" : "COURSE %03d", *course);
     std::string line{course_line};
     if (area) {
         const auto us = area->rfind('_');
         const std::string part = us == std::string::npos ? *area : area->substr(us + 1);
         if (part == "Main")
-            line += " \u2022 MAIN AREA";
+            line += es ? " \u2022 PRINCIPAL" : " \u2022 MAIN AREA";
         else if (part.starts_with("Sub") && part.size() > 3)
-            line += " \u2022 SUB-AREA " + std::to_string(std::atoi(part.c_str() + 3));
+            line += (es ? " \u2022 SUBZONA " : " \u2022 SUB-AREA ") +
+                    std::to_string(std::atoi(part.c_str() + 3));
     }
     Text("wonder.course_line", line);
     run_seeds = RunSeeds();
@@ -1240,7 +1274,9 @@ void Reader::SampleValues() {
                 PublishRail(r->second, pos->first, pos->second, flowers ? *flowers : 0, w, *course);
         }
     }
-    I64("wonder.run_seeds", run_seeds ? run_seeds->count : -1);
+    const s64 run = run_seeds ? s64{run_seeds->count} : -1;
+    I64("wonder.run_seeds", run);
+    Text("wonder.run_seeds_line", std::to_string(run) + (es ? " AHORA" : " THIS RUN"));
     Status(OverlayPresent() ? StatusTransition : StatusCourse);
 }
 

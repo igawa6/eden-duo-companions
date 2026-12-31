@@ -14,6 +14,9 @@ import json
 import os
 import sys
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+from companion_text import localize  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 # the companion's own repo (tools/) or eden-duo-companions (tools/kirby-forgotten-land/)
 UPSTREAM = os.path.isdir(os.path.join(HERE, "..", "..", "packages"))
@@ -540,7 +543,7 @@ FONT_TXT = ("# Game font for the companion pages: <font>[:<cap height px>]. The 
 
 def outputs(out):
     """The files this script makes: the manifest and kfl_font.txt beside it."""
-    return {out: json.dumps(manifest(), indent=1) + "\n",
+    return {out: json.dumps(localize(manifest(), "kirby-forgotten-land", fit=True), indent=1) + "\n",
             os.path.join(os.path.dirname(out), "kfl_font.txt"): FONT_TXT}
 
 

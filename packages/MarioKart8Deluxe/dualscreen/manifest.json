@@ -4650,7 +4650,6 @@
      ],
      "text_scale": 7,
      "color": "#FF2A1E00",
-     "text": "NEXT RACE",
      "align": "center",
      "need_bind": "ui.card",
      "rect_alt": [
@@ -4658,7 +4657,8 @@
       144,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#next_race"
     },
     {
      "type": "rect",
@@ -5021,7 +5021,6 @@
      ],
      "text_scale": 5,
      "color": "#FF4A4D53",
-     "text": "Waiting for the race...",
      "align": "center",
      "need_bind": "ui.card",
      "rect_alt": [
@@ -5029,7 +5028,8 @@
       850,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#waiting_for_the_race"
     },
     {
      "type": "image",
@@ -5102,7 +5102,6 @@
      ],
      "text_scale": 9,
      "color": "#FF4A4D53",
-     "text": "WAITING FOR RACE",
      "align": "center",
      "need_bind": "ui.okver",
      "hide_bind": "ui.card",
@@ -5112,7 +5111,8 @@
       640,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#waiting_for_race"
     },
     {
      "type": "rect",
@@ -5714,7 +5714,6 @@
      ],
      "text_scale": 7,
      "color": "#FFFFFFFF",
-     "text": "UNSUPPORTED GAME VERSION",
      "align": "center",
      "need_bind": "ui.badver",
      "rect_alt": [
@@ -5722,7 +5721,8 @@
       234,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#unsupported_game_version"
     },
     {
      "type": "button",
@@ -5814,7 +5814,6 @@
      ],
      "text_scale": 5,
      "color": "#FF7A8089",
-     "text": "Detected:",
      "align": "right",
      "need_bind": "ui.badver",
      "rect_alt": [
@@ -5822,7 +5821,8 @@
       570,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#detected"
     },
     {
      "type": "label",
@@ -5834,7 +5834,6 @@
      ],
      "text_scale": 5,
      "color": "#FF7A8089",
-     "text": "Supported:",
      "align": "right",
      "need_bind": "ui.badver",
      "rect_alt": [
@@ -5842,7 +5841,8 @@
       630,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#supported"
     },
     {
      "type": "label",
@@ -5873,7 +5873,6 @@
      ],
      "text_scale": 4,
      "color": "#FF26282C",
-     "text": "Install the 4.0.0 update to use the dual screen.",
      "align": "center",
      "need_bind": "ui.badver",
      "rect_alt": [
@@ -5881,7 +5880,8 @@
       720,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#install_the_4_0_0_update_to_use"
     },
     {
      "type": "label",
@@ -5915,14 +5915,14 @@
      ],
      "text_scale": 5,
      "color": "#FFE0303A",
-     "text": "1.0.0 (no update)",
      "need_bind": "bv.100",
      "rect_alt": [
       720,
       570,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#1_0_0_no_update"
     },
     {
      "type": "label",
@@ -5934,14 +5934,14 @@
      ],
      "text_scale": 5,
      "color": "#FFE0303A",
-     "text": "unknown build",
      "need_bind": "bv.0",
      "rect_alt": [
       720,
       570,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#unknown_build"
     },
     {
      "type": "button",
@@ -5974,7 +5974,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "Race in progress - show",
      "align": "center",
      "need_bind": "go.horn",
      "on_tap": "go.horn.light",
@@ -5983,7 +5982,8 @@
       865,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#race_in_progress_show"
     },
     {
      "type": "button",
@@ -6016,7 +6016,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "Race in progress - show",
      "align": "center",
      "need_bind": "go.map",
      "on_tap": "go.map.light",
@@ -6025,7 +6024,8 @@
       865,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#race_in_progress_show"
     },
     {
      "type": "rect",
@@ -6497,7 +6497,6 @@
      ],
      "text_scale": 3,
      "color": "#FF4A4D53",
-     "text": "In a race: hold the horn or map for light / dark,  hold the ranking for names",
      "align": "center",
      "need_bind": "ui.okver",
      "hide_bind": "ui.race",
@@ -6507,7 +6506,8 @@
       920,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#in_a_race_hold_the_horn_or_map_f"
     },
     {
      "type": "label",
@@ -7464,7 +7464,6 @@
      ],
      "text_scale": 7,
      "color": "#FF2A1E00",
-     "text": "NEXT RACE",
      "align": "center",
      "need_bind": "ui.card",
      "rect_alt": [
@@ -7472,7 +7471,8 @@
       144,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#next_race"
     },
     {
      "type": "rect",
@@ -7835,7 +7835,6 @@
      ],
      "text_scale": 5,
      "color": "#FFC8CED8",
-     "text": "Waiting for the race...",
      "align": "center",
      "need_bind": "ui.card",
      "rect_alt": [
@@ -7843,7 +7842,8 @@
       850,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#waiting_for_the_race"
     },
     {
      "type": "image",
@@ -7916,7 +7916,6 @@
      ],
      "text_scale": 9,
      "color": "#FFC8CED8",
-     "text": "WAITING FOR RACE",
      "align": "center",
      "need_bind": "ui.okver",
      "hide_bind": "ui.card",
@@ -7926,7 +7925,8 @@
       640,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#waiting_for_race"
     },
     {
      "type": "rect",
@@ -8528,7 +8528,6 @@
      ],
      "text_scale": 7,
      "color": "#FFFFFFFF",
-     "text": "UNSUPPORTED GAME VERSION",
      "align": "center",
      "need_bind": "ui.badver",
      "rect_alt": [
@@ -8536,7 +8535,8 @@
       234,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#unsupported_game_version"
     },
     {
      "type": "button",
@@ -8628,7 +8628,6 @@
      ],
      "text_scale": 5,
      "color": "#FF8391A6",
-     "text": "Detected:",
      "align": "right",
      "need_bind": "ui.badver",
      "rect_alt": [
@@ -8636,7 +8635,8 @@
       570,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#detected"
     },
     {
      "type": "label",
@@ -8648,7 +8648,6 @@
      ],
      "text_scale": 5,
      "color": "#FF8391A6",
-     "text": "Supported:",
      "align": "right",
      "need_bind": "ui.badver",
      "rect_alt": [
@@ -8656,7 +8655,8 @@
       630,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#supported"
     },
     {
      "type": "label",
@@ -8687,7 +8687,6 @@
      ],
      "text_scale": 4,
      "color": "#FFF2F5F8",
-     "text": "Install the 4.0.0 update to use the dual screen.",
      "align": "center",
      "need_bind": "ui.badver",
      "rect_alt": [
@@ -8695,7 +8694,8 @@
       720,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#install_the_4_0_0_update_to_use"
     },
     {
      "type": "label",
@@ -8729,14 +8729,14 @@
      ],
      "text_scale": 5,
      "color": "#FFE0303A",
-     "text": "1.0.0 (no update)",
      "need_bind": "bv.100",
      "rect_alt": [
       720,
       570,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#1_0_0_no_update"
     },
     {
      "type": "label",
@@ -8748,14 +8748,14 @@
      ],
      "text_scale": 5,
      "color": "#FFE0303A",
-     "text": "unknown build",
      "need_bind": "bv.0",
      "rect_alt": [
       720,
       570,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#unknown_build"
     },
     {
      "type": "button",
@@ -8788,7 +8788,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "Race in progress - show",
      "align": "center",
      "need_bind": "go.horn",
      "on_tap": "go.horn.dark",
@@ -8797,7 +8796,8 @@
       865,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#race_in_progress_show"
     },
     {
      "type": "button",
@@ -8830,7 +8830,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "Race in progress - show",
      "align": "center",
      "need_bind": "go.map",
      "on_tap": "go.map.dark",
@@ -8839,7 +8838,8 @@
       865,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#race_in_progress_show"
     },
     {
      "type": "rect",
@@ -9451,7 +9451,6 @@
      ],
      "text_scale": 3,
      "color": "#FFC8CED8",
-     "text": "In a race: hold the horn or map for light / dark,  hold the ranking for names",
      "align": "center",
      "need_bind": "ui.okver",
      "hide_bind": "ui.race",
@@ -9461,7 +9460,8 @@
       920,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#in_a_race_hold_the_horn_or_map_f"
     },
     {
      "type": "label",
@@ -10418,7 +10418,6 @@
      ],
      "text_scale": 7,
      "color": "#FF2A1E00",
-     "text": "LOADING",
      "align": "center",
      "need_bind": "ui.card",
      "rect_alt": [
@@ -10426,7 +10425,8 @@
       144,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#loading"
     },
     {
      "type": "rect",
@@ -10872,7 +10872,6 @@
      ],
      "text_scale": 9,
      "color": "#FF4A4D53",
-     "text": "LOADING",
      "align": "center",
      "need_bind": "ui.okver",
      "hide_bind": "ui.card",
@@ -10882,7 +10881,8 @@
       640,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#loading"
     },
     {
      "type": "rect",
@@ -12299,7 +12299,6 @@
      ],
      "text_scale": 7,
      "color": "#FF2A1E00",
-     "text": "LOADING",
      "align": "center",
      "need_bind": "ui.card",
      "rect_alt": [
@@ -12307,7 +12306,8 @@
       144,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#loading"
     },
     {
      "type": "rect",
@@ -12753,7 +12753,6 @@
      ],
      "text_scale": 9,
      "color": "#FFC8CED8",
-     "text": "LOADING",
      "align": "center",
      "need_bind": "ui.okver",
      "hide_bind": "ui.card",
@@ -12763,7 +12762,8 @@
       640,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#loading"
     },
     {
      "type": "rect",
@@ -20057,7 +20057,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "USE",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -20077,7 +20076,8 @@
        866,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#use"
     },
     {
      "type": "label",
@@ -20089,7 +20089,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "ITEM",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -20109,7 +20108,8 @@
        866,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#item"
     },
     {
      "type": "button",
@@ -23871,7 +23871,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "USE",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -23891,7 +23890,8 @@
        756,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#use"
     },
     {
      "type": "label",
@@ -23903,7 +23903,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "ITEM",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -23923,7 +23922,8 @@
        756,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#item"
     },
     {
      "type": "rect",
@@ -29974,7 +29974,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "USE",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -29994,7 +29993,8 @@
        866,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#use"
     },
     {
      "type": "label",
@@ -30006,7 +30006,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "ITEM",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -30026,7 +30025,8 @@
        866,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#item"
     },
     {
      "type": "image",
@@ -33073,7 +33073,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "USE",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -33093,7 +33092,8 @@
        756,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#use"
     },
     {
      "type": "label",
@@ -33105,7 +33105,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "ITEM",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -33125,7 +33124,8 @@
        756,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#item"
     },
     {
      "type": "rect",
@@ -39771,7 +39771,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "USE",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -39791,7 +39790,8 @@
        866,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#use"
     },
     {
      "type": "label",
@@ -39803,7 +39803,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "ITEM",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -39823,7 +39822,8 @@
        866,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#item"
     },
     {
      "type": "button",
@@ -43585,7 +43585,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "USE",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -43605,7 +43604,8 @@
        756,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#use"
     },
     {
      "type": "label",
@@ -43617,7 +43617,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "ITEM",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -43637,7 +43636,8 @@
        756,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#item"
     },
     {
      "type": "rect",
@@ -49568,7 +49568,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "USE",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -49588,7 +49587,8 @@
        866,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#use"
     },
     {
      "type": "label",
@@ -49600,7 +49600,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "ITEM",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -49620,7 +49619,8 @@
        866,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#item"
     },
     {
      "type": "image",
@@ -52667,7 +52667,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "USE",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -52687,7 +52686,8 @@
        756,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#use"
     },
     {
      "type": "label",
@@ -52699,7 +52699,6 @@
      ],
      "text_scale": 6,
      "color": "#FFFFFFFF",
-     "text": "ITEM",
      "align": "center",
      "on_tap": "mk.use_item",
      "rect_alt": [
@@ -52719,7 +52718,8 @@
        756,
        1080
       ]
-     }
+     },
+     "text_src": "msbt:ui#item"
     },
     {
      "type": "rect",
@@ -52808,5 +52808,26 @@
     }
    ]
   }
+ ],
+ "msbt": {
+  "ui": "file:assets/text/{LANG}.msbt"
+ },
+ "msbt_lang": {
+  "AmericanEnglish": [
+   "US",
+   "USen"
+  ],
+  "LatinAmericanSpanish": [
+   "US",
+   "USes"
+  ],
+  "Spanish": [
+   "EU",
+   "EUes"
+  ]
+ },
+ "msbt_lang_fallback": [
+  "US",
+  "USen"
  ]
 }

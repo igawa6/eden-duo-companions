@@ -55,6 +55,7 @@ struct Profile {
     // Framework root and race info (RaceInfoHolder, RaceInfo, ActiveScene, SceneKind).
     u64 root_scene_holder, scene_holder_scene, scene_flags, scene_kind;
     u64 root_engine, engine_raceinfo_holder, holder_raceinfo;
+    u64 language_system, language_object; ///< see ResolveLanguage (0 = not located)
     // Object engine and directors (Phase, KartDirector, ItemDirector).
     u64 scene_object_engine, oe_rd, oe_kd, oe_id;
     // Race director (Phase, LapsTotal, Checker*, Timer*).
@@ -154,6 +155,8 @@ constexpr Profile Build{
     .root_engine = 0x28,
     .engine_raceinfo_holder = 0x240,
     .holder_raceinfo = 0x10,
+    .language_system = 0x190,
+    .language_object = 0x820,
     .scene_object_engine = 0x190 + 8 * 4,
     .oe_rd = 0x218,
     .oe_kd = 0x238,
@@ -280,6 +283,8 @@ constexpr Profile Build{
     .root_engine = 0x28,
     .engine_raceinfo_holder = 0x240,
     .holder_raceinfo = 0x10,
+    .language_system = 0x190,
+    .language_object = 0x820,
     .scene_object_engine = 0x190 + 8 * 4,
     .oe_rd = 0x218,
     .oe_kd = 0x238,
@@ -2000,13 +2005,42 @@ std::string Reader::EmblemCode(int driver, int variant) const {
     return *code;
 }
 
+bool Reader::ResolveLanguage() {
+    if (!language.empty())
+        return true;
+    // main+0x41fa18 (4.0.1): the names in the order of the game's language ids. Only languages the
+    // page font (USen) can draw are listed.
+    static constexpr std::array<std::string_view, 12> Names{"",     "USen", "EUfr", "EUde",
+                                                            "EUit", "EUes", "EUnl", "EUpt",
+                                                            "",     "EUen", "USfr", "USes"};
+    constexpr int WaitSamples = 1800;
+    if (!prof || prof->language_object == 0) {
+        language = "USen";
+        return true;
+    }
+    // main+0x8ace98: [[[root+0x28]+0x190]+0x820], the id at +4 (0 = Japanese, or not set yet)
+    const auto cell = root_cell ? Ptr(root_cell) : std::nullopt;
+    const auto root = cell ? Ptr(*cell) : std::nullopt;
+    const auto engine = root ? Ptr(*root + prof->root_engine) : std::nullopt;
+    const auto system = engine ? Ptr(*engine + prof->language_system) : std::nullopt;
+    const auto object = system ? Ptr(*system + prof->language_object) : std::nullopt;
+    const auto id = object ? Read<u32>(*object + 4) : std::nullopt;
+    if (id && *id > 0 && *id < Names.size() && !Names[*id].empty())
+        language = Names[*id];
+    else if ((id && *id > 0) || ++language_wait >= WaitSamples)
+        language = "USen";
+    return !language.empty();
+}
+
 void Reader::PollPreload() {
+    if (!preload_started && !ResolveLanguage())
+        return;
     if (!preload_started) {
         preload_started = true;
         const EdenDsmodHostApi api = host;
         Mk8dAssets::Library* lib = &assets;
         const bool names_wanted = want_names, cups_wanted = prof && prof->cups_table;
-        preload_job = std::async(std::launch::async, [api, lib, names_wanted, cups_wanted] {
+        preload_job = std::async(std::launch::async, [api, lib, names_wanted, cups_wanted, lang = language] {
             const auto read = [&api](const char* path, std::size_t max) {
                 const std::size_t n =
                     api.read_romfs ? api.read_romfs(api.userdata, path, 0, nullptr, 0) : 0;
@@ -2017,7 +2051,11 @@ void Reader::PollPreload() {
             };
             Preload out;
             if (names_wanted)
-                out.common = lib->LoadMessages(api, "USen", "Common");
+            {
+                out.common = lib->LoadMessages(api, lang, "Common");
+                if (!out.common && lang != "USen")
+                    out.common = lib->LoadMessages(api, "USen", "Common");
+            }
             if (cups_wanted) {
                 const auto cups = read("Peanuts/cups.tsv", MaxCupsTable);
                 out.extra_courses =

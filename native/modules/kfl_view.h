@@ -104,6 +104,9 @@ KirbyAssets::Image Recolour(const KirbyAssets::Image& star, StarFill fill);
 
 /// Publishes every page value (see the .cpp for the names). `d` may be null until the romfs has
 /// been read: then the names are empty and the counts that need it are 0.
+/// The words the module writes itself, in Spanish instead of English.
+void SetSpanish(bool on);
+
 void Publish(const KflProgress::Progress& p, const KflData::Data* d, const Selection& sel, const Sink& out);
 
 } // namespace KflView

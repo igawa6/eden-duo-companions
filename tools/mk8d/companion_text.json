@@ -1,0 +1,67 @@
+{
+ "package": "MarioKart8Deluxe",
+ "languages": {
+  "es": [
+   "USes",
+   "EUes"
+  ]
+ },
+ "captions": {
+  "next_race": {
+   "en": "NEXT RACE",
+   "es": "PRÓXIMA CARRERA"
+  },
+  "waiting_for_the_race": {
+   "en": "Waiting for the race...",
+   "es": "Esperando la carrera..."
+  },
+  "waiting_for_race": {
+   "en": "WAITING FOR RACE",
+   "es": "ESPERANDO CARRERA"
+  },
+  "unsupported_game_version": {
+   "en": "UNSUPPORTED GAME VERSION",
+   "es": "VERSIÓN NO COMPATIBLE"
+  },
+  "detected": {
+   "en": "Detected:",
+   "es": "Detectada:"
+  },
+  "supported": {
+   "en": "Supported:",
+   "es": "Compatibles:"
+  },
+  "install_the_4_0_0_update_to_use": {
+   "en": "Install the 4.0.0 update to use the dual screen.",
+   "es": "Instala la versión 4.0.0 para usar la segunda pantalla."
+  },
+  "1_0_0_no_update": {
+   "en": "1.0.0 (no update)",
+   "es": "1.0.0 (sin actualizar)"
+  },
+  "unknown_build": {
+   "en": "unknown build",
+   "es": "desconocida"
+  },
+  "race_in_progress_show": {
+   "en": "Race in progress - show",
+   "es": "Carrera en curso - ver"
+  },
+  "in_a_race_hold_the_horn_or_map_f": {
+   "en": "In a race: hold the horn or map for light / dark,  hold the ranking for names",
+   "es": "En carrera: mantén la bocina o el mapa: claro / oscuro,  la tabla: nombres"
+  },
+  "loading": {
+   "en": "LOADING",
+   "es": "CARGANDO"
+  },
+  "use": {
+   "en": "USE",
+   "es": "USAR"
+  },
+  "item": {
+   "en": "ITEM",
+   "es": "OBJETO"
+  }
+ }
+}

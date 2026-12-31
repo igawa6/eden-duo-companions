@@ -165,6 +165,7 @@ A live area map on the second screen, drawn the way the game draws its own:
 - **EMMI zones**: grey while the EMMI is active and green once it has been destroyed, read from the game's own state.
 - **Water** as the game's map shows it, including the level moving while a pool drains or fills.
 - **Status**: energy and tanks, missiles, power bombs and item collection percentage.
+- **Language.** Area names, the mission log and abilities follow the game in English, Spanish, French, German, Italian and Dutch, without accents. The companion's own captions are in English and Spanish; with the other languages they stay in English.
 
 The companion ships no game art: map geometry and icons are built from your own game files.
 
@@ -188,6 +189,7 @@ Browse the island map, equipment and collected items on the companion while the 
 - **Map** of the overworld and dungeons with Link's live position, region names, rupees, seashells and what is on X, Y and B. Dungeon maps show rooms, chests, stairs and the boss room, and switch automatically when you enter a dungeon. Place, change and remove your own map pins.
 - **Gear**: the items you can assign, such as magic powder, bombs, arrows, hookshot, rod, boomerang and bottles, with their counts. Equip to X or Y by dragging an item onto a slot, or by tapping the item and then the slot.
 - **Items**: sword, shield, tunic, bracelet, boots, flippers and other equipment, the eight instruments, ocarina songs, trading item, heart pieces, secret seashells and secret stones.
+- **Language.** Captions and region names in English and Spanish, following the game; with the other languages they stay in English.
 
 The companion ships no game art: it uses your own game files.
 
@@ -220,6 +222,7 @@ The race screen of the Wii U GamePad, on your second screen:
 - **Next race, loading and idle screens** on the game's own loading-screen art, with the course picture, cup and class.
 - **CTGP-DX v1.1.1** on game version 3.0.3: custom tracks show their own maps, pictures and names. Install CTGP-DX in Eden Duo as a normal game mod (**Add-ons**, **Install**, **Mods**), next to the companion.
 - **Custom cups.** Custom cups added by mods in Peanuts Native (game version 4.0.1) get the loading card and race page too.
+- **Language.** On game version 4.0.1 and 4.0.0, course, cup and racer names follow the game in the languages written with the Latin alphabet. The companion's own captions are in English and Spanish; with the other languages they stay in English. Game version 3.0.3 stays in English.
 - **Other versions.** On an unsupported game version the companion shows which version it found and which ones it supports, and reads nothing.
 
 The companion ships no game art: icons, maps, emblems, backgrounds, the font and all text are read from your own game files.
@@ -255,6 +258,7 @@ The title, world map and course views keep the game’s visual style across stat
 - **World map.** The world's name and seeds, the selected course, all nine worlds, and an **Open Courses** button that opens the game's course list.
 - **Title screen** art while you choose your save and character.
 - Lives, coins and flower coins in the game's own lettering.
+- **Language.** Course names follow the game in the languages written with the Latin alphabet. The companion's own captions are in English and Spanish; with the other languages they stay in English.
 - **Other versions.** On any other game version the companion shows a notice and reads nothing.
 
 The companion ships no game art: pictures, icons, the font and course names are read from your own game files.
@@ -1681,6 +1685,7 @@ Four tabs drawn in the game's own style (its font, icons and mission stars): **N
 
 - **Live in a stage.** Missions and cages tick off the moment they are done, before the game saves them at the end of the stage, and counted missions show how far they are (`2/5`). Loading screens inside a stage keep the page as it was.
 - **No spoilers.** Missions not yet revealed show as `???`, worlds not reached yet are not listed, figures not owned are question marks.
+- **Language.** Names and texts follow the game in the languages written with the Latin alphabet. The companion's own captions are in English and Spanish; with the other languages they stay in English.
 - **How it works.** The module reads the live save tree from the current scene's script VM, the current map path, and the stage's mission manager; it writes nothing to the game.
 - **Compatibility.** Game version 1.1.0 only (other builds are refused). Tested on Peanuts Native on an AYN Thor Max; Eden Duo was tested headless only.
 

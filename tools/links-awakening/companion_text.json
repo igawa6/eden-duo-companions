@@ -1,0 +1,327 @@
+{
+ "package": "LinksAwakening",
+ "languages": {
+  "es": [
+   "USes",
+   "EUes"
+  ]
+ },
+ "captions": {
+  "zone_01": {
+   "en": "Koholint Island",
+   "es": "Isla Koholint"
+  },
+  "zone_02": {
+   "en": "Tal Tal Mountain Range",
+   "es": "Cordillera de Tal Tal"
+  },
+  "zone_03": {
+   "en": "Mt. Tamaranch",
+   "es": "Monte Tamaranch"
+  },
+  "zone_04": {
+   "en": "Goponga Swamp",
+   "es": "Pantano de Goponga"
+  },
+  "zone_05": {
+   "en": "Tal Tal Heights",
+   "es": "Meseta de Tal Tal"
+  },
+  "zone_06": {
+   "en": "Mysterious Forest",
+   "es": "Bosque Misterioso"
+  },
+  "zone_07": {
+   "en": "Koholint Prairie",
+   "es": "Pradera de Koholint"
+  },
+  "zone_08": {
+   "en": "Tabahl Wasteland",
+   "es": "Páramo de Tabahl"
+  },
+  "zone_09": {
+   "en": "Cemetery",
+   "es": "Cementerio"
+  },
+  "zone_10": {
+   "en": "Kanalet Castle",
+   "es": "Castillo de Kanalet"
+  },
+  "zone_11": {
+   "en": "Rapids Ride",
+   "es": "Ruta de los rápidos"
+  },
+  "zone_12": {
+   "en": "Mabe Village",
+   "es": "Aldea Mabe"
+  },
+  "zone_13": {
+   "en": "Ukuku Prairie",
+   "es": "Pradera de Ukuku"
+  },
+  "zone_14": {
+   "en": "Shrine Waterfall",
+   "es": "Cascada del templo"
+  },
+  "zone_15": {
+   "en": "Ancient Ruins",
+   "es": "Ruinas antiguas"
+  },
+  "zone_16": {
+   "en": "Face Shrine",
+   "es": "Templo del Rostro"
+  },
+  "zone_17": {
+   "en": "South of the Village",
+   "es": "Sur de la aldea"
+  },
+  "zone_18": {
+   "en": "Signpost Maze",
+   "es": "Laberinto de letreros"
+  },
+  "zone_19": {
+   "en": "Pothole Field",
+   "es": "Huerta de los Hoyos"
+  },
+  "zone_20": {
+   "en": "Animal Village",
+   "es": "Aldea Animal"
+  },
+  "zone_21": {
+   "en": "Toronbo Shores",
+   "es": "Litoral de Toronbo"
+  },
+  "zone_22": {
+   "en": "Martha's Bay",
+   "es": "Bahía de Martha"
+  },
+  "zone_23": {
+   "en": "East of the Bay",
+   "es": "Este de la bahía"
+  },
+  "zone_24": {
+   "en": "Yarna Desert",
+   "es": "Desierto de Yarna"
+  },
+  "zone_25": {
+   "en": "Level 1 - Tail Cave",
+   "es": "Nivel 1 - Cueva del Rabo"
+  },
+  "zone_26": {
+   "en": "Level 2 - Bottle Grotto",
+   "es": "Nivel 2 - Gruta del Cántaro"
+  },
+  "zone_27": {
+   "en": "Level 3 - Key Cavern",
+   "es": "Nivel 3 - Caverna de la Llave"
+  },
+  "zone_28": {
+   "en": "Level 4 - Angler's Tunnel",
+   "es": "Nivel 4 - Túnel Abisal"
+  },
+  "zone_29": {
+   "en": "Level 5 - Catfish's Maw",
+   "es": "Nivel 5 - Fauces del Bagre"
+  },
+  "zone_30": {
+   "en": "Level 6 - Face Shrine",
+   "es": "Nivel 6 - Templo del Rostro"
+  },
+  "zone_31": {
+   "en": "Level 7 - Eagle's Tower",
+   "es": "Nivel 7 - Torre del Águila"
+  },
+  "zone_32": {
+   "en": "Level 8 - Turtle Rock",
+   "es": "Nivel 8 - Roca de la Tortuga"
+  },
+  "zone_33": {
+   "en": "Wind Fish's Egg",
+   "es": "Huevo del Pez del Viento"
+  },
+  "zone_34": {
+   "en": "Color Dungeon",
+   "es": "Mazmorra del color"
+  },
+  "zone_35": {
+   "en": "Dream Shrine",
+   "es": "Santuario del Ensueño"
+  },
+  "zone_36": {
+   "en": "Sale's House o' Bananas",
+   "es": "Platanería de Vendo"
+  },
+  "zone_37": {
+   "en": "Trendy Game",
+   "es": "Sala de juegos"
+  },
+  "zone_38": {
+   "en": "Henhouse",
+   "es": "Corral"
+  },
+  "zone_39": {
+   "en": "Weird Mr. Write",
+   "es": "Casa del Dr. Wright"
+  },
+  "zone_40": {
+   "en": "Fishing Pond",
+   "es": "Estanque de pesca"
+  },
+  "zone_41": {
+   "en": "House by the Bay",
+   "es": "Casa de la bahía"
+  },
+  "zone_42": {
+   "en": "Village Library",
+   "es": "Biblioteca"
+  },
+  "zone_43": {
+   "en": "Madam MeowMeow's House",
+   "es": "Casa de doña Miaumiau"
+  },
+  "zone_44": {
+   "en": "Witch's Hut",
+   "es": "Casa de la bruja"
+  },
+  "zone_45": {
+   "en": "Marin and Tarin's House",
+   "es": "Casa de Marin y Tarin"
+  },
+  "zone_46": {
+   "en": "Dampé's Shack",
+   "es": "Choza de Dampé"
+  },
+  "zone_47": {
+   "en": "Quadruplets House",
+   "es": "Casa de los cuatrillizos"
+  },
+  "zone_48": {
+   "en": "Raft Shop",
+   "es": "Puesto de balsas"
+  },
+  "zone_49": {
+   "en": "Richard's Villa",
+   "es": "Finca de Richard"
+  },
+  "zone_50": {
+   "en": "Seashell Mansion",
+   "es": "Mansión Caracola"
+  },
+  "zone_51": {
+   "en": "Town Tool Shop",
+   "es": "Tienda de utensilios"
+  },
+  "zone_52": {
+   "en": "Telephone Booth",
+   "es": "Cabina telefónica"
+  },
+  "zone_53": {
+   "en": "Crazy Tracy's Health Spa",
+   "es": "Centro holístico de Tracy"
+  },
+  "zone_54": {
+   "en": "Old Man Ulrira's House",
+   "es": "Casa de los abuelos"
+  },
+  "dungeon_0": {
+   "en": "Level 1 - Tail Cave",
+   "es": "Nivel 1 - Cueva del Rabo"
+  },
+  "dungeon_1": {
+   "en": "Level 2 - Bottle Grotto",
+   "es": "Nivel 2 - Gruta del Cántaro"
+  },
+  "dungeon_2": {
+   "en": "Level 3 - Key Cavern",
+   "es": "Nivel 3 - Caverna de la Llave"
+  },
+  "dungeon_3": {
+   "en": "Level 4 - Angler's Tunnel",
+   "es": "Nivel 4 - Túnel Abisal"
+  },
+  "dungeon_4": {
+   "en": "Level 5 - Catfish's Maw",
+   "es": "Nivel 5 - Fauces del Bagre"
+  },
+  "dungeon_5": {
+   "en": "Level 6 - Face Shrine",
+   "es": "Nivel 6 - Templo del Rostro"
+  },
+  "dungeon_6": {
+   "en": "Level 7 - Eagle's Tower",
+   "es": "Nivel 7 - Torre del Águila"
+  },
+  "dungeon_7": {
+   "en": "Level 8 - Turtle Rock",
+   "es": "Nivel 8 - Roca de la Tortuga"
+  },
+  "dungeon_9": {
+   "en": "Color Dungeon",
+   "es": "Mazmorra del color"
+  },
+  "reset": {
+   "en": "Reset",
+   "es": "Centrar"
+  },
+  "gear": {
+   "en": "Gear",
+   "es": "Equipo"
+  },
+  "items": {
+   "en": "Items",
+   "es": "Objetos"
+  },
+  "pins": {
+   "en": "Pins",
+   "es": "Marcas"
+  },
+  "pin_at_link": {
+   "en": "Pin at Link",
+   "es": "En Link"
+  },
+  "change": {
+   "en": "Change",
+   "es": "Cambiar"
+  },
+  "remove": {
+   "en": "Remove",
+   "es": "Quitar"
+  },
+  "tap_the_map_to_add_a_pin_tap_a_p": {
+   "en": "Tap the map\nto add a pin.\nTap a pin to\nchange it.",
+   "es": "Toca el mapa\ny pon marcas.\nToca una y\ncámbiala."
+  },
+  "all_30_pins_are_placed_remove_on": {
+   "en": "All 30 pins\nare placed.\nRemove one\nto add more.",
+   "es": "Ya hay 30\nmarcas.\nQuita una\npara seguir."
+  },
+  "pins_hidden_tap_show_all_to_edit": {
+   "en": "Pins hidden.\nTap Show all\nto edit pins.",
+   "es": "Ocultas.\nToca Ver todo\npara editar."
+  },
+  "show_on_map": {
+   "en": "Show on map",
+   "es": "En el mapa"
+  },
+  "show_all": {
+   "en": "Show all",
+   "es": "Ver todo"
+  },
+  "hide_all": {
+   "en": "Hide all",
+   "es": "Ocultar"
+  },
+  "hide_pins": {
+   "en": "Hide pins",
+   "es": "Sin marcas"
+  },
+  "drag_an_item_onto_x_or_y_or_tap": {
+   "en": "Drag an item onto X or Y, or tap the item and then the slot",
+   "es": "Arrastra un objeto a X o Y, o toca el objeto y luego el espacio"
+  },
+  "close": {
+   "en": "Close",
+   "es": "Cerrar"
+  }
+ }
+}

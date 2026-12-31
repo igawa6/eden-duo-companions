@@ -1412,7 +1412,6 @@
       0,
       0
      ],
-     "text": "Protocol Mismatch Detected",
      "text_scale": 5,
      "align": "center",
      "color": "#FFEF0031",
@@ -1423,7 +1422,8 @@
       636,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#protocol_mismatch_detected"
     },
     {
      "type": "label",
@@ -1433,7 +1433,6 @@
       0,
       0
      ],
-     "text": "Use Patch v2.1.0 to Proceed.",
      "text_scale": 4,
      "align": "center",
      "color": "#FFEF0031",
@@ -1444,7 +1443,8 @@
       680,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#use_patch_v2_1_0_to_proceed"
     },
     {
      "type": "image",
@@ -1630,7 +1630,6 @@
       0,
       0
      ],
-     "text": "Synchronizing environment...",
      "text_scale": 5,
      "align": "center",
      "color": "#FF7FD4E8",
@@ -1642,7 +1641,8 @@
       636,
       0,
       0
-     ]
+     ],
+     "text_src": "msbt:ui#synchronizing_environment"
     },
     {
      "type": "image",
@@ -2445,16 +2445,14 @@
      ]
     },
     {
-     "type": "value",
+     "type": "label",
      "rect": [
       620,
       134,
       0,
       0
      ],
-     "bind": "items_pct",
-     "text": "ITEMS ",
-     "suffix": "%",
+     "bind_text": "items_line",
      "text_scale": 6,
      "align": "center",
      "color": "#FFB4F0F8",
@@ -2603,7 +2601,7 @@
       196,
       56
      ],
-     "text": "RESET VIEW",
+     "text": "",
      "text_scale": 4,
      "align": "center",
      "pill": true,
@@ -2619,6 +2617,28 @@
       988,
       251,
       56
+     ]
+    },
+    {
+     "type": "label",
+     "text_src": "msbt:ui#reset_view",
+     "align": "center",
+     "text_scale": 4,
+     "color": "#FF7FD4E8",
+     "need_bind": "map_ready",
+     "hide_bind": "view_custom:dread_map",
+     "hide_eq": 0,
+     "rect": [
+      1126,
+      1006,
+      0,
+      0
+     ],
+     "rect_alt": [
+      1298,
+      1006,
+      0,
+      0
      ]
     },
     {
@@ -5874,5 +5894,26 @@
   "point": "map_ready",
   "max": 1
  },
- "min_runtime": 12
+ "min_runtime": 12,
+ "msbt": {
+  "ui": "file:assets/text/{LANG}.msbt"
+ },
+ "msbt_lang": {
+  "AmericanEnglish": [
+   "US",
+   "USen"
+  ],
+  "LatinAmericanSpanish": [
+   "US",
+   "USes"
+  ],
+  "Spanish": [
+   "EU",
+   "EUes"
+  ]
+ },
+ "msbt_lang_fallback": [
+  "US",
+  "USen"
+ ]
 }

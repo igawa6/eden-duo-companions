@@ -8,7 +8,7 @@ A second-screen companion for Kirby and the Forgotten Land, made by AlterDigga.
 | Game version | 1.1.0, main build `A6CE40DC3AEDB1BE...` (the only build the module reads) |
 | Package | `min_runtime` 22, native module required |
 | Tested with | Peanuts Native on an AYN Thor Max (Android arm64); headless with eden-cli on Linux |
-| Languages | English |
+| Languages | The game's, where it uses the Latin alphabet; captions in English and Spanish |
 
 ## What the bottom screen shows
 
@@ -55,6 +55,6 @@ It only reads the game. Nothing is written.
 ## Untested
 
 - Other game versions (refused by the build check).
-- Languages other than English.
+- Languages other than English and Latin American Spanish, and the Spanish pages with a save loaded.
 - Eden Duo on a device: the device tests ran on Peanuts Native; Eden was tested headless only.
 - The Nintendo Switch 2 Edition and its Star-Crossed World.
