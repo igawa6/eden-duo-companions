@@ -2169,6 +2169,41 @@ Contributed by [AwsomeFox](https://github.com/AwsomeFox). Code: GPL-3.0-or-later
 
 ---
 
+<a id="dragon-ball-z-kakarot"></a>
+
+## DRAGON BALL Z: KAKAROT
+
+<details>
+<summary>Details</summary>
+
+`010051C0134F8000` · game update 1.70 (build `E99DFFA39354B606`) · companion 1.0.0 · runtime 17
+
+| Map | Battle | Town map |
+|:---:|:---:|:---:|
+| <img src="screenshots/kakarot/map.jpg" width="300" alt="DRAGON BALL Z: KAKAROT: Map"> | <img src="screenshots/kakarot/battle.jpg" width="300" alt="DRAGON BALL Z: KAKAROT: Battle"> | <img src="screenshots/kakarot/town-map.jpg" width="300" alt="DRAGON BALL Z: KAKAROT: Town map"> |
+
+| Items | Characters | Skill Tree |
+|:---:|:---:|:---:|
+| <img src="screenshots/kakarot/items.jpg" width="300" alt="DRAGON BALL Z: KAKAROT: Items"> | <img src="screenshots/kakarot/attacks.jpg" width="300" alt="DRAGON BALL Z: KAKAROT: Characters"> | <img src="screenshots/kakarot/skill-tree.jpg" width="300" alt="DRAGON BALL Z: KAKAROT: Skill Tree"> |
+
+| Story | Community | Victory |
+|:---:|:---:|:---:|
+| <img src="screenshots/kakarot/story.jpg" width="300" alt="DRAGON BALL Z: KAKAROT: Story"> | <img src="screenshots/kakarot/community.jpg" width="300" alt="DRAGON BALL Z: KAKAROT: Community"> | <img src="screenshots/kakarot/victory.jpg" width="300" alt="DRAGON BALL Z: KAKAROT: Victory"> |
+
+A map, menu and battle panel in the game's own look. **Map**: the area or town you are in with your position, quests, collectibles, shops and training spots; tap a pin to track it, place your own marker, or filter the pins. **Items**: heal, set the battle shortcuts, see what you can cook and where to get what is missing. **Characters**: attacks, transformations, support attacks, stats, Know-How and the Skill Tree for the leader and both supports. **Story**: main and side quests with goals and rewards. **Community**: all seven boards, with each member's links and the points a change would bring. **Battle**: opens by itself, with the enemy's HP and your attacks, supports, transformations and items as touch buttons. The DLC stories are supported too.
+
+**This companion changes your game.** When you ask it to, it learns skills for Z Orbs, uses recovery items, and changes equipped attacks, Know-How, battle shortcuts and Community boards in the game's memory; the game keeps these the next time it saves. While the Map tab is open it hides the game's radar, quest banner and the notice below it, and it puts them back on the other tabs and when the companion closes.
+
+- **How it works.** The module reads the game from memory and takes portraits, icons, maps, the font and the English text from your own game files; they are not encrypted, so no key is involved. The battle buttons press controller buttons. The World Map button sets two bytes for one press so that the World Map opens directly, and puts them back. Update 1.70 only; on other builds the module does not load.
+- **Compatibility.** Tested on Peanuts Native on an AYN Thor and on the Eden Duo desktop build, with the game in English.
+
+The companion ships no game art, text or fonts.
+Contributed by [bitesnake3](https://github.com/bitesnake3). Code: GPL-3.0-or-later. [Build and test](packages/Kakarot/README.md)
+
+</details>
+
+---
+
 ## Contribute to Another Game
 
 Anyone can write a companion for another game, without rebuilding Eden Duo. Start with [**Contribute to Another Game**](docs/CONTRIBUTE.md): what a companion is, what the runtime offers, the reverse-engineering tools, which documents to read in which order, and how to share your companion.
