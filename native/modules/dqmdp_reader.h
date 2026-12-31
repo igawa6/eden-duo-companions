@@ -2,7 +2,7 @@
 // DRAGON QUEST MONSTERS: The Dark Prince (0100A77018EA0000), update 1.0.6 (build 99C5DEFF): reads where the player is, what they have
 // explored, the season and the party from the running game's memory. Read-only.
 //
-// Unity 2021 IL2CPP. The class list (main+0x9CD5E28) gives two single objects, each checked by its class name:
+// Unity 2020.3 IL2CPP. The class list (main+0x9CD5E28) gives two single objects, each checked by its class name:
 //   Scene.Field.Core            the field: party +0x30, screen +0x70, timer +0x88
 //   SaveData.BookOfAdventure    the open save: player +0x28, explored ground +0x70 (the game keeps both up to date while walking)
 #pragma once

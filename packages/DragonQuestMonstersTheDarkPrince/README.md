@@ -25,7 +25,7 @@ It only reads the game. Nothing is written to it or to your save.
 
 ## How it reads the game
 
-- The game is Unity 2021 (IL2CPP). Its class list hangs off `main+0x9CD5E28`; `Scene.Field.Core` (14710) and
+- The game is Unity 2020.3 (IL2CPP). Its class list hangs off `main+0x9CD5E28`; `Scene.Field.Core` (14710) and
   `SaveData.BookOfAdventure` (16899) are taken from it only when their names and namespaces match, and the object
   behind each must point back to its class. Everything else is a field of these two. Values are read ten times a
   second at most, the slow ones twice a second.
