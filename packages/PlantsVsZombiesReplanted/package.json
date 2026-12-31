@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "type": "dual-screen-mod",
+  "title_id": "01008C50239BE000",
+  "name": "Plants vs. Zombies: Replanted",
+  "version": "1.0.0",
+  "requires_module": true,
+  "module": {
+    "abi": 1,
+    "build_ids": [
+      "FD16CF39105B2A7A"
+    ]
+  },
+  "min_runtime": 22
+}
