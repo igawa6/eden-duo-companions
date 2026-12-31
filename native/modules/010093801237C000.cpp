@@ -15,6 +15,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <future>
 #include <functional>
 #include <map>
 #include <memory>
@@ -444,6 +445,9 @@ public:
     // replaced the manifest's authored template, and the game strings the pages bind as
     // "loc:<KEY>" (published once the job has loaded the localization table).
     std::shared_ptr<MapJob> map_job;
+    void FollowGameLanguage();
+    int language_id{-1}; ///< the game's language, -1 until it is known
+    std::future<std::unordered_map<std::string, std::string>> language_job;
     bool map_installed{};
     struct LocText {
         std::string key;                // us_english.txt key
@@ -1803,7 +1807,10 @@ void Reader::ReadMissionLog(std::vector<std::string>& ids) const {
 
 // BTXT: "BTXT" u16 u16, then repeated ASCII key\0 + UTF-16LE text \0\0. Kept as ASCII (the
 // canvas font is ASCII): non-ASCII glyphs drop, "{cN}" colour tags drop. False when not a BTXT.
-bool ParseBtxt(const std::vector<u8>& bytes, std::unordered_map<std::string, std::string>& out) {
+// With `latin1`, accented letters become the plain letter: the font has them, but past ASCII its
+// glyphs are not in codepoint order (DecodeFont).
+bool ParseBtxt(const std::vector<u8>& bytes, std::unordered_map<std::string, std::string>& out,
+               bool latin1 = false) {
     if (bytes.size() <= 8 || std::memcmp(bytes.data(), "BTXT", 4) != 0)
         return false;
     size_t p = 8;
@@ -1831,6 +1838,15 @@ bool ParseBtxt(const std::vector<u8>& bytes, std::unordered_map<std::string, std
             }
             if (ch >= 32 && ch < 127)
                 text += static_cast<char>(ch);
+            else if (latin1 && ch >= 0xC0 && ch <= 0xFF) {
+                static constexpr std::string_view Plain{"AAAAAAACEEEEIIIIDNOOOOO OUUUUY s"
+                                                        "aaaaaaaceeeeiiiidnooooo ouuuuy y"};
+                static_assert(Plain.size() == 0x40);
+                if (const char plain = Plain[ch - 0xC0]; plain != ' ')
+                    text += plain;
+                if (ch == 0xDF) // sharp s
+                    text += 's';
+            }
         }
         p += 2;
         out.emplace(std::move(k), std::move(text));
@@ -2867,6 +2883,8 @@ void Reader::TickDread(dread::StateSnapshot& snapshot) {
             energy_frag_state_cached = frag_state;
         }
         snapshot.ints["items_pct"] = items_pct_cached;
+        snapshot.texts["items_line"] = (language_id == 2 || language_id == 8 ? "OBJETOS " : "ITEMS ") +
+                                       std::to_string(items_pct_cached) + "%";
         snapshot.ints["items_total_pct"] = items_total_cached;
         snapshot.ints["energy_parts"] = energy_parts_cached;
         snapshot.ints["energy_frag_state"] = energy_frag_state_cached;
@@ -3091,6 +3109,7 @@ void Reader::Sample() {
 void Reader::Tick() {
     if (map_job && !map_installed && map_job->Done())
         InstallMapJob();
+    FollowGameLanguage();
     if (host.begin_output)
         host.begin_output(host.userdata);
     current.ints.clear();
@@ -3128,6 +3147,52 @@ void Reader::Tick() {
     PublishMapState();
     if (host.end_output)
         host.end_output(host.userdata);
+}
+
+void Reader::FollowGameLanguage() {
+    // The text manager (main+0x119ca00 creates it, slot main+0x1CBA118) keeps the id of the language
+    // file it loaded at +0x2060, an index into the names below (main+0x1CB5438); 0x7FFFFFFF before.
+    // English keeps the us_english table loaded as before, and so do the languages the HUD font
+    // cannot draw.
+    static constexpr std::array<const char*, 10> Names{
+        nullptr, nullptr, "eu_spanish", "eu_french", "eu_german",
+        "eu_dutch", "eu_italian", nullptr, "us_spanish", "us_french"};
+    if (language_job.valid()) {
+        if (language_job.wait_for(std::chrono::seconds(0)) != std::future_status::ready)
+            return;
+        auto strings = language_job.get();
+        if (!strings.empty()) {
+            localized = std::move(strings);
+            localized_loaded = true;
+        }
+    }
+    if (language_id >= 0 || !map_installed || !host.read_romfs)
+        return;
+    const VAddr slot = Relocated(0x1CBA118);
+    auto& memory = system.ApplicationMemory();
+    const VAddr holder = AddressIsSane(slot, 8) ? memory.Read64(slot) : 0;
+    const VAddr manager = AddressIsSane(holder, 8) ? memory.Read64(holder) : 0;
+    if (!AddressIsSane(manager + 0x2060, 4))
+        return;
+    const u32 id = memory.Read32(manager + 0x2060);
+    if (id > 14)
+        return;
+    language_id = static_cast<int>(id);
+    const char* name = id < Names.size() ? Names[id] : nullptr;
+    if (!name)
+        return;
+    language_job = std::async(std::launch::async, [api = host, name] {
+        const std::string path = std::string{"romfs:/system/localization/"} + name + ".txt";
+        std::unordered_map<std::string, std::string> strings;
+        const size_t size = api.read_romfs(api.userdata, path.c_str(), 0, nullptr, 0);
+        if (size > 0 && size <= (16u << 20)) {
+            std::vector<u8> bytes(size);
+            if (api.read_romfs(api.userdata, path.c_str(), 0, bytes.data(), size) != size ||
+                !ParseBtxt(bytes, strings, true))
+                strings.clear();
+        }
+        return strings;
+    });
 }
 
 void Reader::InstallMapJob() {

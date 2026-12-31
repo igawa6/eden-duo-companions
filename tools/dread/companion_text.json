@@ -1,0 +1,27 @@
+{
+ "package": "MetroidDread",
+ "languages": {
+  "es": [
+   "USes",
+   "EUes"
+  ]
+ },
+ "captions": {
+  "protocol_mismatch_detected": {
+   "en": "Protocol Mismatch Detected",
+   "es": "Protocolo incompatible"
+  },
+  "use_patch_v2_1_0_to_proceed": {
+   "en": "Use Patch v2.1.0 to Proceed.",
+   "es": "Usa la versión 2.1.0 para continuar."
+  },
+  "synchronizing_environment": {
+   "en": "Synchronizing environment...",
+   "es": "Sincronizando entorno..."
+  },
+  "reset_view": {
+   "en": "RESET VIEW",
+   "es": "CENTRAR"
+  }
+ }
+}
