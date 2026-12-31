@@ -1,0 +1,263 @@
+{
+ "package": "SuperMarioWonder",
+ "languages": {
+  "es": [
+   "USes",
+   "EUes"
+  ]
+ },
+ "captions": {
+  "wrong_pipe": {
+   "en": "WRONG PIPE!",
+   "es": "¡OTRO TUBO!"
+  },
+  "this_companion_is_for_super_mari": {
+   "en": "This companion is for Super Mario Bros. Wonder Ver. 1.2.1.",
+   "es": "Esto es para Super Mario Bros. Wonder ver. 1.2.1."
+  },
+  "install_the_latest_game_update_t": {
+   "en": "Install the latest game update, then come back through the right pipe.",
+   "es": "Instala la última actualización y vuelve por el tubo correcto."
+  },
+  "nothing_is_read_from_the_game_un": {
+   "en": "Nothing is read from the game until then.",
+   "es": "Hasta entonces no se lee nada del juego."
+  },
+  "this_companion_is_for": {
+   "en": "THIS COMPANION IS FOR",
+   "es": "ESTO ES PARA"
+  },
+  "super_mario_bros_wonder_ver_1_2": {
+   "en": "SUPER MARIO BROS. WONDER VER. 1.2.1",
+   "es": "SUPER MARIO BROS. WONDER VER. 1.2.1"
+  },
+  "update_the_game_then_come_back": {
+   "en": "UPDATE THE GAME, THEN COME BACK",
+   "es": "ACTUALIZA EL JUEGO Y VUELVE"
+  },
+  "start": {
+   "en": "START",
+   "es": "INICIO"
+  },
+  "goal": {
+   "en": "GOAL",
+   "es": "META"
+  },
+  "next_area": {
+   "en": "NEXT AREA",
+   "es": "SIGUIENTE"
+  },
+  "secret": {
+   "en": "SECRET",
+   "es": "SECRETO"
+  },
+  "check": {
+   "en": "CHECK",
+   "es": "CONTROL"
+  },
+  "area": {
+   "en": "AREA",
+   "es": "ZONA"
+  },
+  "10_flower_coins": {
+   "en": "10-FLOWER COINS",
+   "es": "MONEDAS DE 10"
+  },
+  "world_seeds": {
+   "en": "WORLD SEEDS",
+   "es": "SEMILLAS"
+  },
+  "current_form": {
+   "en": "CURRENT FORM",
+   "es": "FORMA"
+  },
+  "item_balloon": {
+   "en": "ITEM BALLOON",
+   "es": "RESERVA"
+  },
+  "empty": {
+   "en": "EMPTY",
+   "es": "VACÍO"
+  },
+  "hold": {
+   "en": "HOLD",
+   "es": "LISTO"
+  },
+  "paused": {
+   "en": "PAUSED",
+   "es": "PAUSA"
+  },
+  "open_courses": {
+   "en": "OPEN COURSES",
+   "es": "VER NIVELES"
+  },
+  "world_map": {
+   "en": "WORLD MAP",
+   "es": "MAPA"
+  },
+  "selected_course": {
+   "en": "SELECTED COURSE",
+   "es": "NIVEL ELEGIDO"
+  },
+  "enter_this_course_on_the_upper_s": {
+   "en": "Enter this course on the upper screen",
+   "es": "Entra al nivel en la pantalla superior"
+  },
+  "move_onto_a_course_to_see_its_de": {
+   "en": "Move onto a course to see its details",
+   "es": "Ve a un nivel para ver sus datos"
+  },
+  "the_map_and_counters_remain_live": {
+   "en": "The map and counters remain live",
+   "es": "El mapa y los contadores siguen activos"
+  },
+  "flower_kingdom": {
+   "en": "FLOWER KINGDOM",
+   "es": "REINO FLOR"
+  },
+  "world_index_use_open_courses_to": {
+   "en": "World index - use Open Courses to travel in the game's menu",
+   "es": "Lista de mundos - usa Ver niveles para viajar"
+  },
+  "version_100": {
+   "en": "Your game is Ver. 1.0.0.",
+   "es": "Tu juego es la ver. 1.0.0."
+  },
+  "version_101": {
+   "en": "Your game is Ver. 1.0.1.",
+   "es": "Tu juego es la ver. 1.0.1."
+  },
+  "world_1": {
+   "en": "Pipe-Rock Plateau",
+   "es": "Pradera Tubirroca"
+  },
+  "world_1_caps": {
+   "en": "PIPE-ROCK PLATEAU",
+   "es": "PRADERA TUBIRROCA"
+  },
+  "world_1_live": {
+   "en": "LIVE - PIPE-ROCK PLATEAU",
+   "es": "EN VIVO - PRADERA TUBIRROCA"
+  },
+  "world_2": {
+   "en": "Petal Isles",
+   "es": "Archipiélago Pétalo"
+  },
+  "world_2_caps": {
+   "en": "PETAL ISLES",
+   "es": "ARCHIPIÉLAGO PÉTALO"
+  },
+  "world_2_live": {
+   "en": "LIVE - PETAL ISLES",
+   "es": "EN VIVO - ARCHIPIÉLAGO PÉTALO"
+  },
+  "world_3": {
+   "en": "Fluff-Puff Peaks",
+   "es": "Cordillera Nub Nub"
+  },
+  "world_3_caps": {
+   "en": "FLUFF-PUFF PEAKS",
+   "es": "CORDILLERA NUB NUB"
+  },
+  "world_3_live": {
+   "en": "LIVE - FLUFF-PUFF PEAKS",
+   "es": "EN VIVO - CORDILLERA NUB NUB"
+  },
+  "world_4": {
+   "en": "Shining Falls",
+   "es": "Cascadas Doradas"
+  },
+  "world_4_caps": {
+   "en": "SHINING FALLS",
+   "es": "CASCADAS DORADAS"
+  },
+  "world_4_live": {
+   "en": "LIVE - SHINING FALLS",
+   "es": "EN VIVO - CASCADAS DORADAS"
+  },
+  "world_5": {
+   "en": "Sunbaked Desert",
+   "es": "Desierto Tostisol"
+  },
+  "world_5_caps": {
+   "en": "SUNBAKED DESERT",
+   "es": "DESIERTO TOSTISOL"
+  },
+  "world_5_live": {
+   "en": "LIVE - SUNBAKED DESERT",
+   "es": "EN VIVO - DESIERTO TOSTISOL"
+  },
+  "world_6": {
+   "en": "Fungi Mines",
+   "es": "Minas Fungijí"
+  },
+  "world_6_caps": {
+   "en": "FUNGI MINES",
+   "es": "MINAS FUNGIJÍ"
+  },
+  "world_6_live": {
+   "en": "LIVE - FUNGI MINES",
+   "es": "EN VIVO - MINAS FUNGIJÍ"
+  },
+  "world_7": {
+   "en": "Deep Magma Bog",
+   "es": "Volcán Caldera"
+  },
+  "world_7_caps": {
+   "en": "DEEP MAGMA BOG",
+   "es": "VOLCÁN CALDERA"
+  },
+  "world_7_live": {
+   "en": "LIVE - DEEP MAGMA BOG",
+   "es": "EN VIVO - VOLCÁN CALDERA"
+  },
+  "world_8": {
+   "en": "Bowser's Castle",
+   "es": "Castillo de Bowser"
+  },
+  "world_8_caps": {
+   "en": "BOWSER'S CASTLE",
+   "es": "CASTILLO DE BOWSER"
+  },
+  "world_8_live": {
+   "en": "LIVE - BOWSER'S CASTLE",
+   "es": "EN VIVO - CASTILLO DE BOWSER"
+  },
+  "world_9": {
+   "en": "Special World",
+   "es": "Mundo Especial"
+  },
+  "world_9_caps": {
+   "en": "SPECIAL WORLD",
+   "es": "MUNDO ESPECIAL"
+  },
+  "world_9_live": {
+   "en": "LIVE - SPECIAL WORLD",
+   "es": "EN VIVO - MUNDO ESPECIAL"
+  },
+  "form_small": {
+   "en": "SMALL",
+   "es": "PEQUEÑO"
+  },
+  "form_super": {
+   "en": "SUPER",
+   "es": "SÚPER"
+  },
+  "form_fire": {
+   "en": "FIRE",
+   "es": "FUEGO"
+  },
+  "form_elephant": {
+   "en": "ELEPHANT",
+   "es": "ELEFANTE"
+  },
+  "form_drill": {
+   "en": "DRILL",
+   "es": "TALADRO"
+  },
+  "form_bubble": {
+   "en": "BUBBLE",
+   "es": "BURBUJA"
+  }
+ }
+}
