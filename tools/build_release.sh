@@ -630,7 +630,7 @@ fi
 if want uo; then
   # Western v1.05 (C841FFE2717FF03A). Map and hero portraits decoded at runtime from RomFS CPKs.
   # shellcheck disable=SC2046
-  pkg UnicornOverlord UnicornOverlord "${UO_VERSION:-1.0.0}" --min-runtime 18 \
+  pkg UnicornOverlord UnicornOverlord "${UO_VERSION:-1.1.0}" --min-runtime 18 \
     --module "linux-x86_64=$UO_LINUX_SO" --module "android-arm64-v8a=$UO_ANDROID_SO" \
     $(build_ids UnicornOverlord)
 fi
