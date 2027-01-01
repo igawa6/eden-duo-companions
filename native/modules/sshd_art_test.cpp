@@ -231,8 +231,8 @@ void CheckNativeColours(sshd::Art& art, const std::string& key, const sshd::Img&
     const auto at = [&](int x, int y) { return art.LastMapClasses()[static_cast<size_t>(y) * img.w + x]; };
     if (key == "map/F000") {
         // world (8000, -4000), the lake east of the Bazaar (StageF000Water, class 7)
-        assert(at(1340, 852) == 7);
-        const float* px = img.at(1340, 852);
+        assert(at(1240, 1180) == 7);
+        const float* px = img.at(1240, 1180);
         assert(px[2] > px[0] + 0.2f); // blue
     }
     if (key == "map/F100")

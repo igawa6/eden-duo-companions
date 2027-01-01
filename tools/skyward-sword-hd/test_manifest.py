@@ -189,8 +189,10 @@ class ManifestTest(unittest.TestCase):
                 cb = generator.CB
                 self.assertTrue(px >= cx + cb + 8 or px + pw <= cx - 8 or py >= cy + cb + 8 or py + ph <= cy - 8)
         windows = {w['follow_window'] for w in ready if w['type'] == 'map' and w['area'] != 'GEN'
-                   and w['area'] not in generator.REALMS and w['area'] != 'F023'}
+                   and w['area'] not in generator.REALMS and w['area'] not in ('F023', 'F301_1')}
         self.assertEqual(windows, {generator.READY_WINDOW})
+        self.assertEqual({w['follow_window'] for w in ready if w['type'] == 'map' and w['area'] == 'F301_1'},
+                         {generator.SAND_SEA_WINDOW})
         # dev.34: the generic frame's window is in its own frame units
         self.assertEqual({w['follow_window'] for w in ready if w['type'] == 'map' and w['area'] == 'GEN'},
                          {generator.GEN_READY_WINDOW})
@@ -865,9 +867,9 @@ class ManifestTest(unittest.TestCase):
         pages = {p['id']: p['widgets'] for p in manifest['pages']}
         maps = [w for pg in ('ready', 'mapfull') for w in pages[pg] if w.get('type') == 'map']
         binds = {(m['area'].removesuffix('_m'), m.get('image_bind')) for m in maps}
-        for st in ('F300', 'F401'):
+        for st in ('F000', 'F300', 'F401', 'F301_1'):
             self.assertIn((st, 'sshd.fmap.src'), binds)
-        self.assertIn(('F000', None), binds)
+        self.assertIn(('F100', None), binds)
         self.assertIn(('D100', 'sshd.dmap.src'), binds)
         # the area's own picture stays the fallback for an empty bound key
         self.assertEqual(manifest['map']['areas']['F300']['image'], generator.K + 'map/F300')
@@ -1140,8 +1142,8 @@ class Dev38Test(unittest.TestCase):
 
     def test_fly_page_sky_pans_and_resets(self):
         fly = self.pages['fly']
-        (sky,) = [w for w in fly if w.get('type') == 'map']
-        self.assertEqual(sky['id'], 'sky_map')
+        sky = next(w for w in fly if w.get('id') == 'sky_map')
+        self.assertEqual(sky['type'], 'map')
         self.assertTrue(sky['pan_zoom'] and self.areas['F020']['clamp_view'])
         self.assertEqual(sky['follow_window'], generator.SKY_FOLLOW)  # home: the whole Sky with the bird
         self.assertEqual(sky['min_zoom'], 1.0)
@@ -1162,7 +1164,7 @@ class Dev38Test(unittest.TestCase):
             self.assertEqual(bool(pads), pg == 'ready', pg)
             for w in ws:
                 if w.get('pan_zoom') and pg != 'ready':
-                    self.assertTrue(w['id'].startswith('big_') or w['id'] == 'sky_map', w['id'])
+                    self.assertTrue(w['id'].startswith('big_') or w['id'] in ('sky_map', 'sky_map_target'), w['id'])
         ready_pz = {w['id'] for w in self.pages['ready'] if w.get('pan_zoom')}
         self.assertEqual(ready_pz, {'stickpad_0', 'stickpad_1'})
         cpp = (Path(__file__).resolve().parents[2] / 'native/modules/01002DA013484000.cpp').read_text()
@@ -2207,6 +2209,7 @@ class Dev48Test(unittest.TestCase):
             text = f.read_text()
             self.assertNotRegex(text, r'steward S\d|hardening [HM]\d|audit R\d|owner design call|20261115-ui-polish', f.name)
 
+
 class StageNameTest(unittest.TestCase):
     """Issue #59: the game writes a shorter stage name with its NUL but keeps the old bytes after it,
     so "F300" entered from "F300_4" reads F 3 0 0 \\0 4 \\0 \\0. Stages match up to their terminator."""
@@ -2247,10 +2250,10 @@ class StageNameTest(unittest.TestCase):
     def test_points_split_name_into_u32_and_bytes(self):
         p = self.data['points']
         self.assertNotIn('stage.id', p)
-        self.assertEqual(p['stage.id4'], {'type': 'u32', 'addr': 'main+0x5af0070'})
+        self.assertEqual(p['stage.id4'], {'type': 'u32', 'addr': 'main+0x2bf98d8'})
         self.assertEqual([p[f'stage.b{i}'] for i in (4, 5, 6)],
-                         [{'type': 'u8', 'addr': f'main+0x5af007{i}'} for i in (4, 5, 6)])
-        self.assertEqual(p['stage.name']['addr'], 'main+0x5af0070')
+                         [{'type': 'u8', 'addr': f'main+0x{0x2bf98d8 + i:x}'} for i in (4, 5, 6)])
+        self.assertEqual(p['stage.name']['addr'], 'main+0x2bf98d8')
 
     def test_short_name_with_stale_byte_after_terminator(self):
         self.assertEqual(self.matching(b'F300\x004'), (['stage.is_F300'], False))
