@@ -424,6 +424,14 @@ struct Instance {
     uint64_t story_addr = 0;
     sshd::StoryTable story_table;
     int story_why = 1;      // dev.41: the last story read's reason (StoryLazy; sshd.story.why)
+    char last_log_stage[9]{}; // one-shot stage transition diagnostic log
+    struct SeenTadtone {
+        uint64_t addr = 0;
+        float x = 0, z = 0;
+        int color = 0;
+        bool alive = false;
+    };
+    std::vector<SeenTadtone> seen_tadtones;
 };
 
 // Native Options > Screen Display: bit 7 of the byte at main+0x5AF7730 (0 Normal, 1 Simple; found by
@@ -600,6 +608,20 @@ constexpr uint64_t kStateNormal = 0x164F988;    // dLytControlGame_c::StateID_No
 //   the Practice Sword is item flag 10 = +0x9F3 bit 0, reader analysis.)
 //   (slot+0x9E0..0x9E3 are the tail of the story-flag block, re-copied from main+0x182E1C0 on pause.)
 constexpr uint64_t kSlot = 0x5AEAD54;
+// dScGame::currentSpawnInfo.stageName (verified main+0xE05F2C): the actual currently loaded stage
+// (unlike kSlot + 0x531C which stays on the saved area during temporary minigames such as the
+// Skyloft Spiral Charge target challenge in F020 layer 6). Falls back to kSlot + 0x531C when empty
+// or unreadable (including unit tests that only populate kSlot + 0x531C).
+constexpr uint64_t kLiveStage = 0x2BF98D8;
+bool ReadStage(const EdenDsmodHostApi* host, char* out, size_t n) {
+    if (host == nullptr || host->read_memory == nullptr || n == 0)
+        return false;
+    std::memset(out, 0, n);
+    if (host->read_memory(host->userdata, host->main_base + kLiveStage, out, n) && out[0] != '\0')
+        return true;
+    std::memset(out, 0, n);
+    return host->read_memory(host->userdata, host->main_base + kSlot + 0x531C, out, n) != EDEN_DSMOD_FALSE;
+}
 void PublishCrystals(const EdenDsmodHostApi* host) {
     uint16_t packed = 0;
     uint32_t scene = 0;
@@ -757,15 +779,15 @@ void PublishBeacons(const EdenDsmodHostApi* host) {
         uint32_t base, mask;
     };
     static constexpr AreaBeacons kB[] = {{"F401", 0x70, 0x537D}, {"F402", 0x70, 0x537D}, {"F100", 0xAC, 0x537E},
-                                       {"F200", 0x160, 0x5381}, {"F300", 0x214, 0x5384}, {"F302", 0x250, 0x5385},
-                                       {"F303", 0x2C8, 0x5387}, {"F301", 0x430, 0x538D}, {"F000", 0x34, 0x537C},
-                                       {"F020", 0x34, 0x537C}};
+                                       {"F103", 0xAC, 0x537E}, {"F200", 0x160, 0x5381}, {"F300", 0x214, 0x5384},
+                                       {"F302", 0x250, 0x5385}, {"F303", 0x2C8, 0x5387}, {"F301", 0x430, 0x538D},
+                                       {"F000", 0x34, 0x537C}, {"F020", 0x34, 0x537C}};
     char st[8]{};
     const uint64_t slot = host->main_base + kSlot;
     int n = 0;
     if (host->publish_text != nullptr)
         host->publish_text(host->userdata, "sshd.bc.src", "module:sshd:beacon/84");
-    if (host->read_memory(host->userdata, slot + 0x531C, st, sizeof(st))) {
+    if (ReadStage(host, st, sizeof(st))) {
         for (const auto& a : kB) {
             if (std::strncmp(st, a.stage, 8) != 0)
                 continue;
@@ -779,7 +801,8 @@ void PublishBeacons(const EdenDsmodHostApi* host) {
                 const auto& keys = kBeaconKeys[i];
                 host->publish_i64(host->userdata, keys[0], on ? 1 : 0);
                 // These native Lanayru maps and the sky have +x right and +z down, matching Link and the art.
-                const bool flipped = std::strncmp(st, "F301", 8) == 0 ||
+                const bool flipped = std::strncmp(st, "F103", 8) == 0 ||
+                                     std::strncmp(st, "F301", 8) == 0 ||
                                      std::strncmp(st, "F302", 8) == 0 ||
                                      std::strncmp(st, "F303", 8) == 0 ||
                                      std::strncmp(st, "F020", 8) == 0;
@@ -834,9 +857,8 @@ void PublishCubes(const EdenDsmodHostApi* host) {
     char st[8]{};
     uint8_t f[5]{};
     uint32_t scene = 0;
-    const uint64_t slot = host->main_base + kSlot;
     const bool read = host->read_memory != nullptr &&
-                      host->read_memory(host->userdata, slot + 0x531C, st, sizeof(st)) &&
+                      ReadStage(host, st, sizeof(st)) &&
                       host->read_memory(host->userdata, host->main_base + kStoryFlags + 0x1B, f, sizeof(f)) &&
                       host->read_memory(host->userdata, host->main_base + 0x182A7F4, &scene, sizeof(scene));
     const int region = read && scene != 0x53656C74 ? CubeRegion(st) : -1;
@@ -887,7 +909,7 @@ void PublishGoddessChests(const EdenDsmodHostApi* host) {
     char st[8]{};
     const uint64_t slot = host->main_base + kSlot;
     // dev.35: also Inside the Thunderhead (F023: the Sky's scene, STIF flag index 21, same chests)
-    bool sky = host->read_memory != nullptr && host->read_memory(host->userdata, slot + 0x531C, st, sizeof(st)) &&
+    bool sky = ReadStage(host, st, sizeof(st)) &&
                (std::strncmp(st, "F020", 8) == 0 || std::strncmp(st, "F023", 8) == 0);
     uint32_t saved = 0, live = 0;
     uint8_t story[5]{};
@@ -957,7 +979,7 @@ GateIn ReadGate(const EdenDsmodHostApi* host) {
         return host->read_memory(host->userdata, a, out, n) != EDEN_DSMOD_FALSE;
     };
     const uint64_t b = host->main_base;
-    g.read = rd(b + kSlot + 0x531C, g.stage, 8) && rd(b + 0x182A7F4, &g.scene, 4) && rd(b + kEventManager, &g.events, 8);
+    g.read = ReadStage(host, g.stage, 8) && rd(b + 0x182A7F4, &g.scene, 4) && rd(b + kEventManager, &g.events, 8);
     g.stage[8] = 0;
     if (g.events != 0 && !rd(g.events + 0x248, &g.ev, 4))
         g.read = false;
@@ -1757,7 +1779,7 @@ int LBlocked(const Instance* inst, const EdenDsmodHostApi* host) {
     if (host->read_memory == nullptr ||
         !host->read_memory(host->userdata, host->main_base + 0x182A7F4, &scene, 4) || scene == 0x53656C74)
         return 1;
-    if (!host->read_memory(host->userdata, host->main_base + kSlot + 0x531C, st, sizeof(st)) || st[0] == 0)
+    if (!ReadStage(host, st, sizeof(st)) || st[0] == 0)
         return 9;
     // the debounced pause / map state (MenuGate; dev.44 the layout controller's state, not the stack
     // slot dev.40..43 read here, which also returned 2 on a failed read); 7 = no menu state for longer
@@ -2001,7 +2023,7 @@ int SwimState(const EdenDsmodHostApi* host) {
         return 0; // no player object (title, loading): the pane mirror decides
     if (!host->read_memory(host->userdata, player + 0x460, &flags, 4) ||
         !host->read_memory(host->userdata, player + 0x468, &action, 4) ||
-        !host->read_memory(host->userdata, host->main_base + kSlot + 0x531C, st, sizeof(st)))
+        !ReadStage(host, st, sizeof(st)))
         return -1;
     if ((flags & kInWater) == 0)
         return 0;
@@ -2313,7 +2335,7 @@ void PublishOpenChests(const EdenDsmodHostApi* host) {
     char st[9]{};
     const uint64_t slot = host->main_base + kSlot;
     const ChestStage* cs = nullptr;
-    if (host->read_memory(host->userdata, slot + 0x531C, st, 8))
+    if (ReadStage(host, st, 8))
         for (const auto& s : kChestStages)
             if (std::strcmp(st, s.stage) == 0)
                 cs = &s;
@@ -2407,8 +2429,15 @@ void PublishCone(Instance* inst, const EdenDsmodHostApi* host, bool away) {
     char st[9]{};
     int16_t yaw = 0;
     uint32_t scene = 0;
-    const bool read = host->read_memory(host->userdata, host->main_base + kSlot + 0x531C, st, 8) &&
-                      host->read_memory(host->userdata, host->main_base + 0x623E7BE, &yaw, sizeof(yaw)) &&
+    uint64_t player = 0;
+    bool has_yaw = false;
+    if (host->read_memory(host->userdata, host->main_base + kPlayerPtr, &player, 8) && player != 0 &&
+        host->read_memory(host->userdata, player + 0x13E, &yaw, sizeof(yaw)))
+        has_yaw = true;
+    else if (host->read_memory(host->userdata, host->main_base + 0x623E7BE, &yaw, sizeof(yaw)))
+        has_yaw = true;
+    const bool read = ReadStage(host, st, 8) &&
+                      has_yaw &&
                       host->read_memory(host->userdata, host->main_base + 0x182A7F4, &scene, sizeof(scene));
     // the stage drawn with another stage's picture uses that picture's axes (manifest ALIASES)
     std::string_view s(st);
@@ -2462,6 +2491,10 @@ constexpr uint64_t kStatueFlagFn = 0x8BA1BC, kStatueAlwaysFn = 0x8BA1EC;
 constexpr int kTriforceSlots = 3; // dev.34: Sky Keep's Triforce pieces
 constexpr int kStatueSlots = 8, kDoorSlots = 24, kPlaceSlots = 4, kKeySlots = 8, kChestSlots = 16, kMarkSlots = 6,
               kBalloonSlots = 4, kCaveSlots = 2, kKikwiSlots = 5, kTargetSlots = 16, kBugSlots = 16;
+constexpr int kTadtoneSlots = 80;
+constexpr uint16_t kProfClef = 0x283;       // OBJ_CLEF (Flooded Faron Woods Tadtone collectible)
+constexpr int kBirdTargetSlots = 12;
+constexpr uint16_t kProfBirdTarget = 0x25A; // RoAtTar (Skyloft Spiral Charge targets, MapSky main+0xC71938, icon 0x12)
 constexpr uint16_t kProfBugTag = 0x1C1; // insect spawn tag (Bug Medal locations, dev.33)
 // dev.34 (item 10): profile 0x1A7 is the actor "Bee" (static map analysis of
 // the actor names). The field class's group-2 walker emits its bug dot (N_mushi_00, category
@@ -2471,6 +2504,7 @@ constexpr uint16_t kProfBugTag = 0x1C1; // insect spawn tag (Bug Medal locations
 // kind (0x13) for it, not drawn here.
 constexpr uint16_t kProfBee = 0x1A7;
 struct LiveObj {
+    uint64_t addr;
     uint16_t prof;
     uint32_t params;
     float x, y, z;
@@ -2486,7 +2520,7 @@ struct LiveObj {
     uint64_t c650, p540, c760; // 0xCA lock child, 0xCB lock pointer, 0xCD lock child
     uint8_t b802, b803;        // 0xCA unlock flag (signed), lock type
     uint8_t b7b9, b7ba;        // 0xCD lock type, flag
-    uint8_t opened;            // chest (0x1E8): +0x1994, 1 = opened; bug tag (0x1C1): 1 = drawn
+    uint8_t opened;            // chest (0x1E8): +0x1994, 1 = opened; bug tag (0x1C1): 1 = drawn; clef (0x283): 1 = hidden/disabled
     uint16_t fid;              // Kikwi: the face callback's story id (+0x19FA); pmf holds the callback
 };
 // Bounded walk (sshd::NextTreeNode: kTreeWalkMax nodes, at most kTreeClimbMax ancestor steps per
@@ -2510,12 +2544,14 @@ std::vector<LiveObj> WalkLiveObjects(const EdenDsmodHostApi* host) {
             std::memcpy(&prof, hdr + 0x10, 2);
             if (prof == kProfDoorA || prof == kProfDoorB || prof == kProfDoor || prof == kProfStatue ||
                 prof == kProfMapMark || prof == sshd::kProfCC || prof == sshd::kProfTBox || prof == kProfBeedle ||
-                prof == kProfBugTag || prof == kProfBee || IsKikwi(prof)) {
+                prof == kProfBugTag || prof == kProfBee || prof == kProfClef || prof == kProfBirdTarget ||
+                IsKikwi(prof)) {
                 uint8_t a[0x180]{};
                 if (rd(nd[4], a, sizeof(a))) {
                     uint32_t prop = 0;
                     std::memcpy(&prop, a + 0x15C, 4);
                     LiveObj o{};
+                    o.addr = nd[4];
                     o.prof = prof;
                     std::memcpy(&o.params, a + 0xC, 4);
                     std::memcpy(&o.x, a + 0x144, 4);
@@ -2565,6 +2601,21 @@ std::vector<LiveObj> WalkLiveObjects(const EdenDsmodHostApi* host) {
                             live = ptr != 0 || (t[0x1D7] != 0 && t[0x1D8 + i] != 0);
                         }
                         o.opened = ok && t[0x1D6] == 0 && count >= 1 && live ? 1 : 0; // 1 = a bug location
+                    } else if (prof == kProfClef) {
+                        // fBase_c lifecycle + dAcOClef_c::mStateMgr current state ID (+0x520):
+                        // StateID_Die (main+0x15FE530) or StateID_WaitPhantom (main+0x15FE310) =
+                        // collected / phantom. When a timed group resets, the engine transitions
+                        // back to StateID_Wait / PathMove so o.opened returns to 0 automatically.
+                        uint64_t st_ptr = 0;
+                        const bool has_st = rd(nd[4] + 0x520, &st_ptr, 8);
+                        const uint64_t st_off =
+                            has_st && st_ptr >= host->main_base ? st_ptr - host->main_base : 0;
+                        const bool state_done = st_off == 0x15FE530u || st_off == 0x15FE310u;
+                        o.opened =
+                            (a[0x12] != 1 || a[0x13] != 0 || (a[0x17] & 0x0E) != 0 || state_done) ? 1 : 0;
+                    } else if (prof == kProfBirdTarget) {
+                        // RoAtTar (0x25A): MapSky main+0xC71938 checks only ([actor+0x15D]&1)==0 (prop&0x100)
+                        o.opened = 0;
                     } else if (IsKikwi(prof)) {
                         // the face callback (vtable +0x1D0) and its story id (+0x19FA)
                         uint64_t vt = 0, cb = 0;
@@ -2735,7 +2786,8 @@ void TurnXZ(int rot, float& x, float& z) {
 constexpr sshd::Box kMapCompass{1065, 21, 1215, 171};
 constexpr sshd::Box kMapReset{1004, 778, 1220, 906};
 constexpr std::pair<std::string_view, int> kMapTitleW[] = {
-    {"F401", 645}, {"F100", 565}, {"F200", 608}, {"F300", 645}, {"F301", 723}, {"F302", 629}, {"F303", 629}};
+    {"F401", 645}, {"F100", 565}, {"F103", 565}, {"F200", 608}, {"F300", 645}, {"F301", 723}, {"F302", 629},
+    {"F303", 629}};
 constexpr sshd::Box kFlyAvoid[] = {
     {32, 26, 512, 146}, {1065, 21, 1215, 171}, {40, 180, 160, 620}, {300, 790, 576, 882}, {40, 744, 286, 910},
     {930, 450, 1215, 902}, {1004, 190, 1220, 318}};
@@ -2893,7 +2945,7 @@ DungeonCtx ReadDungeon(Instance* inst, const EdenDsmodHostApi* host) {
     DungeonCtx c;
     char st[9]{};
     const uint64_t slot = host->main_base + kSlot;
-    if (!host->read_memory(host->userdata, slot + 0x531C, st, 8))
+    if (!ReadStage(host, st, 8))
         return c;
     c.stage = st;
     for (const auto& d : kDungeonStages)
@@ -2979,6 +3031,10 @@ uint32_t DungeonLitRooms(uint16_t visited) {
 // the Sealed Grounds by the temple (F402) has its own geometry in the F401 frame. Empty = the
 // area's own picture.
 std::string FieldMapKey(std::string_view stage, bool past, int layer = -1) {
+    // Skyloft (F000): the Isle of the Goddess is a layer-specific world-space DZB (F000Megami on
+    // normal layers, F000LastDungeon on Sky Keep layers 6 / 7, absent after it falls).
+    if (stage == "F000" && layer >= 0 && layer < 30)
+        return "module:sshd:map/F000/4294967295/0/4294967295/" + std::to_string((layer + 1) << sshd::kMapLayerShift);
     // dev.33 (static map analysis C3): in F402's layer 7 the native draws
     // the world-space F406Col background over the pit (Art::Map state kMapF406)
     if (stage == "F402")
@@ -2994,22 +3050,44 @@ std::string FieldMapKey(std::string_view stage, bool past, int layer = -1) {
 void PublishFieldMap(Instance* inst, const EdenDsmodHostApi* host, StoryLazy& story) {
     char st[9]{};
     std::string key;
-    if (host->read_memory(host->userdata, host->main_base + kSlot + 0x531C, st, 8)) {
+    if (ReadStage(host, st, 8)) {
         bool past = false;
         // the loaded layer (dev.33): s8 main+0x2BF98FB, the current spawn info's layer
         int8_t layer = -1;
         if (!host->read_memory(host->userdata, host->main_base + 0x2BF98FB, &layer, 1))
             layer = -1;
-        if (inst != nullptr && std::strcmp(inst->fmap_stage, st) == 0 && inst->fmap_past >= 0) {
-            past = inst->fmap_past != 0; // latched for this stage visit
-        } else if (std::string_view(st) == "F301_1") {
-            // dev.33 (static map analysis C5, main+0xE05F2C): story 519 (the Sea Chart activated), read
-            // once at stage load like MapRelated; unreadable = not latched, read again
-            const auto chart = story.Get().Flag(519);
-            if (chart)
-                past = *chart;
-            else
-                st[0] = '\0';
+        const bool is_sand_sea = std::string_view(st) == "F301_1";
+        if (inst != nullptr && std::strcmp(inst->fmap_stage, st) == 0 && inst->fmap_past >= 0 &&
+            (!is_sand_sea || inst->fmap_past == 1)) {
+            past = inst->fmap_past != 0; // latched for this stage visit (F301_1 only latches true)
+        } else if (is_sand_sea) {
+            // Native main+0xE05F24..0xE05F94: F301_1 uses the past Sea Chart (room_obj0k) when
+            // scene flag 3 is set OR story 519 (Sea Chart activated) is set. Never latch false on
+            // F301_1 so mid-visit Sea Chart activation takes effect immediately, and fall back to
+            // the save-slot story words if StoryWordsOf fails transiently.
+            uint64_t mgr = 0;
+            uint16_t idx = 0;
+            bool sf3 = false;
+            if (host->read_memory(host->userdata, host->main_base + 0x182DEF8, &mgr, 8) && mgr != 0 &&
+                host->read_memory(host->userdata, mgr + 0x4A, &idx, 2) && SceneFlag(host, idx & 0x1FFF, -1, 3, &sf3) &&
+                sf3) {
+                past = true;
+            } else {
+                const StoryCtx& sc = story.Get();
+                const auto chart = sc.Flag(519);
+                if (chart) {
+                    past = *chart;
+                } else if (sc.table != nullptr) {
+                    sshd::StoryWords fallback{};
+                    if (host->read_memory(host->userdata, host->main_base + kSlot + sshd::kStoryWordsOff, fallback.w,
+                                          sizeof(fallback.w))) {
+                        fallback.valid = true;
+                        const auto fv = sshd::StoryValue(*sc.table, fallback, 519);
+                        if (fv)
+                            past = *fv != 0;
+                    }
+                }
+            }
         } else if (std::string_view(st) == "F300") {
             // the current scene (manager *(main+0x182DEF8) u16 +0x4A) and its flag 3; unreadable =
             // the present picture
@@ -3022,9 +3100,13 @@ void PublishFieldMap(Instance* inst, const EdenDsmodHostApi* host, StoryLazy& st
             else
                 st[0] = '\0'; // unreadable: not latched, read again next sample
         }
-        if (inst != nullptr && st[0] != '\0' && std::strcmp(inst->fmap_stage, st) != 0) {
-            std::snprintf(inst->fmap_stage, sizeof(inst->fmap_stage), "%s", st);
-            inst->fmap_past = past ? 1 : 0;
+        if (inst != nullptr && st[0] != '\0') {
+            if (std::strcmp(inst->fmap_stage, st) != 0) {
+                std::snprintf(inst->fmap_stage, sizeof(inst->fmap_stage), "%s", st);
+                inst->fmap_past = (is_sand_sea && !past) ? -1 : (past ? 1 : 0);
+            } else if (is_sand_sea && past) {
+                inst->fmap_past = 1;
+            }
         }
         key = FieldMapKey(st, past, layer);
         host->publish_i64(host->userdata, "sshd.stage.layer", layer);
@@ -3045,7 +3127,7 @@ void PublishGenMap(const EdenDsmodHostApi* host, const DungeonCtx& dc) {
     float pos[3]{};
     uint32_t scene = 0;
     const sshd::GenStage* g = nullptr;
-    if (host->read_memory(host->userdata, host->main_base + kSlot + 0x531C, st, 8) &&
+    if (ReadStage(host, st, 8) &&
         host->read_memory(host->userdata, host->main_base + 0x182A7F4, &scene, 4) && scene != 0x53656C74 &&
         host->read_memory(host->userdata, host->main_base + 0x623E7C4, pos, sizeof(pos)) && std::isfinite(pos[0]) &&
         std::isfinite(pos[2]))
@@ -3638,7 +3720,7 @@ void PublishLiveMarkers(Instance* inst, const EdenDsmodHostApi* host, const Dung
     uint32_t scene_name = 0;
     int16_t scene = -1;
     const uint64_t slot = host->main_base + kSlot;
-    const bool read = host->read_memory(host->userdata, slot + 0x531C, st, 8) &&
+    const bool read = ReadStage(host, st, 8) &&
                       host->read_memory(host->userdata, slot + 0x5318, &scene, 2) &&
                       host->read_memory(host->userdata, host->main_base + 0x182A7F4, &scene_name, 4);
     const std::string_view sv(st);
@@ -3909,6 +3991,146 @@ void PublishLiveMarkers(Instance* inst, const EdenDsmodHostApi* host, const Dung
         }
     }
     PubOff(pub, "kk", nk, kKikwiSlots);
+    // Flooded Faron Woods (F103) Tadtones: every live OBJ_CLEF (0x283) actor (76 total across 17
+    // groups) plotted individually at its real-time (x, z) position with its exact in-game color;
+    // once collected during the F103 visit, it stays on the map greyed out (tadtone/0/<color>).
+    int ntt = 0;
+    if (sv == "F103") {
+        // Exact in-game color anchors measured from F103 bounds (0=Yellow, 1=Cyan, 2=Purple,
+        // 3=Red, 4=DarkBlue, 5=Green). Multi-anchor groups (#6 ring, #8 tree, #11 river) cover
+        // every note along their full path.
+        struct TtAnchor {
+            float x, z;
+            int color;
+        };
+        static constexpr TtAnchor kAnchors[] = {
+            {2360.0f, -10080.0f, 0},   // #1  Yellow (1, N under lily pad)
+            {5275.0f, -11020.0f, 1},   // #2  Light Blue (8, NE open water)
+            {7460.0f, -8955.0f, 2},    // #3  Purple (4, NE Viewing Platform)
+            {5820.0f, -6050.0f, 3},    // #4  Red (1, ENE)
+            {2725.0f, -4360.0f, 1},    // #5  Light Blue (1, E of Great Tree)
+            {7915.0f, -3140.0f, 2},    // #6  Purple (8, E ring north)
+            {9735.0f, -1170.0f, 2},    // #6  Purple (8, E ring east)
+            {8005.0f, 515.0f, 2},      // #6  Purple (8, E ring south)
+            {6365.0f, -985.0f, 2},     // #6  Purple (8, E ring west)
+            {1725.0f, 3330.0f, 4},     // #7  Dark Blue (1, SE hollow tree)
+            {1905.0f, 2580.0f, 0},     // #8  Yellow (4, SE tree north)
+            {2360.0f, 3235.0f, 0},     // #8  Yellow (4, SE tree east)
+            {2180.0f, 3985.0f, 0},     // #8  Yellow (4, SE tree south)
+            {85.0f, 9800.0f, 2},       // #9  Purple (4, far south)
+            {-5560.0f, 2580.0f, 3},    // #10 Red (2, SW-mid near Kikwi)
+            {-10200.0f, 985.0f, 4},    // #11 Dark Blue (16, SW river north)
+            {-9930.0f, 4925.0f, 4},    // #11 Dark Blue (16, SW river mid)
+            {-7925.0f, 8205.0f, 4},    // #11 Dark Blue (16, SW river bend)
+            {-4920.0f, 8490.0f, 4},    // #11 Dark Blue (16, SW river east)
+            {-7380.0f, -1545.0f, 5},   // #12 Green (8, west arc)
+            {-3920.0f, -2485.0f, 1},   // #13 Light Blue (4, W-center near Bucha)
+            {-1555.0f, -2110.0f, 0},   // #14 Yellow (8, center E of Bucha)
+            {-5015.0f, -4640.0f, 4},   // #15 Dark Blue (2, NW-center)
+            {-2280.0f, -8580.0f, 3},   // #16 Red (4, NW around tree)
+            {-5195.0f, -10550.0f, 5},  // #17 Green (1, far NW behind boulder)
+        };
+        const auto color_at = [](float x, float z) {
+            int best = 0;
+            float best_d2 = 1e30f;
+            for (const auto& a : kAnchors) {
+                const float dx = x - a.x, dz = z - a.z;
+                const float d2 = dx * dx + dz * dz;
+                if (d2 < best_d2) {
+                    best_d2 = d2;
+                    best = a.color;
+                }
+            }
+            return best;
+        };
+        if (inst != nullptr) {
+            // Auto-detect which byte of OBJ_CLEF::params carries the F103 (scene 3) Tadtone
+            // completion flag (verified from save diff: 17 consecutive scene flags 31..47).
+            int best_shift = -1;
+            int clef_total = 0;
+            int shift_hits[4] = {0, 0, 0, 0};
+            for (const auto& o : objs) {
+                if (o.prof != kProfClef)
+                    continue;
+                ++clef_total;
+                for (int s = 0; s < 4; ++s) {
+                    const uint32_t b = (o.params >> (s * 8)) & 0xFFu;
+                    if (b >= 31u && b <= 47u)
+                        ++shift_hits[s];
+                }
+            }
+            if (clef_total > 0) {
+                int best_n = 0;
+                for (int s = 0; s < 4; ++s) {
+                    if (shift_hits[s] > best_n) {
+                        best_n = shift_hits[s];
+                        best_shift = s * 8;
+                    }
+                }
+                if (best_n * 2 < clef_total)
+                    best_shift = -1;
+            }
+            for (auto& s : inst->seen_tadtones)
+                s.alive = false;
+            for (const auto& o : objs) {
+                if (o.prof != kProfClef)
+                    continue;
+                bool flag_done = false;
+                if (best_shift >= 0) {
+                    const int fl = static_cast<int>((o.params >> best_shift) & 0xFFu);
+                    if (fl >= 31 && fl <= 47)
+                        SceneFlag(host, 3, -1, fl, &flag_done);
+                }
+                const bool alive = o.opened == 0 && !flag_done;
+                bool found = false;
+                for (auto& s : inst->seen_tadtones) {
+                    if (s.addr == o.addr) {
+                        if (alive) {
+                            s.x = o.x;
+                            s.z = o.z;
+                            s.alive = true;
+                        }
+                        found = true;
+                        break;
+                    }
+                }
+                if (!found && static_cast<int>(inst->seen_tadtones.size()) < kTadtoneSlots) {
+                    inst->seen_tadtones.push_back({o.addr, o.x, o.z, color_at(o.x, o.z), alive});
+                }
+            }
+            for (const auto& s : inst->seen_tadtones) {
+                if (ntt >= kTadtoneSlots)
+                    break;
+                char src[48];
+                std::snprintf(src, sizeof(src), "module:sshd:tadtone/%d/%d", s.alive ? 1 : 0, s.color);
+                PubMarker(pub, "tt", ntt++, u_of(s.x), v_of(s.z), src);
+            }
+        } else {
+            for (const auto& o : objs) {
+                if (o.prof != kProfClef || ntt >= kTadtoneSlots)
+                    continue;
+                char src[48];
+                std::snprintf(src, sizeof(src), "module:sshd:tadtone/1/%d", color_at(o.x, o.z));
+                PubMarker(pub, "tt", ntt++, u_of(o.x), v_of(o.z), src);
+            }
+        }
+    } else if (inst != nullptr && !inst->seen_tadtones.empty()) {
+        inst->seen_tadtones.clear();
+    }
+    PubOff(pub, "tt", ntt, kTadtoneSlots);
+    pub.i("sshd.tt.n", ntt);
+    // Skyloft target flying challenge (F020 layer 6, native MapSky main+0xC71938, icon 0x12):
+    // every live, non-hidden RoAtTar (0x25A) actor is an active bullseye target on the Sky map.
+    int nbt = 0;
+    if (sv == "F020") {
+        for (const auto& o : objs) {
+            if (o.prof != kProfBirdTarget || nbt >= kBirdTargetSlots)
+                continue;
+            PubMarker(pub, "bt", nbt++, u_of(o.x), v_of(o.z));
+        }
+    }
+    PubOff(pub, "bt", nbt, kBirdTargetSlots);
+    pub.t("sshd.bt.src", "module:sshd:birdtarget");
     pub.i("sshd.live.n", static_cast<int64_t>(objs.size())); // diagnostics only (objects walked), unbound
     pub.Publish(host);
     PublishPlates(inst, host, pub.plates, sv);
@@ -3924,7 +4146,7 @@ void PublishLiveMarkers(Instance* inst, const EdenDsmodHostApi* host, const Dung
 void PublishSkyLayers(Instance* inst, const EdenDsmodHostApi* host) {
     char st[9]{};
     uint32_t scene_name = 0;
-    const bool sky = host->read_memory(host->userdata, host->main_base + kSlot + 0x531C, st, 8) &&
+    const bool sky = ReadStage(host, st, 8) &&
                      host->read_memory(host->userdata, host->main_base + 0x182A7F4, &scene_name, 4) &&
                      (std::strcmp(st, "F020") == 0 || std::strcmp(st, "F023") == 0) && scene_name != 0x53656C74;
     uint8_t s[0x30]{};
@@ -4011,12 +4233,54 @@ void PublishSkyLayers(Instance* inst, const EdenDsmodHostApi* host) {
     }
 }
 
+// Live player position and gameplay gate: reads Link's live actor pointer (*(main+0x1826AD0),
+// position at +0x144) with fallback to the static copy at main+0x623E7C4. Fixes stages such as
+// Flooded Faron Woods (F103) where the static copy may lag or read zero while Link is active.
+void PublishPlayerState(Instance* inst, const EdenDsmodHostApi* host) {
+    if (host->read_memory == nullptr)
+        return;
+    char st[9]{};
+    uint32_t scene = 0;
+    uint64_t player = 0;
+    float spos[3]{}, ppos[3]{};
+    const bool has_st = ReadStage(host, st, 8);
+    const bool has_sc = host->read_memory(host->userdata, host->main_base + 0x182A7F4, &scene, 4) != EDEN_DSMOD_FALSE;
+    const bool has_pl = host->read_memory(host->userdata, host->main_base + kPlayerPtr, &player, 8) != EDEN_DSMOD_FALSE &&
+                        player != 0;
+    const bool has_spos = host->read_memory(host->userdata, host->main_base + 0x623E7C4, spos, sizeof(spos)) != EDEN_DSMOD_FALSE &&
+                          std::isfinite(spos[0]) && std::isfinite(spos[1]) && std::isfinite(spos[2]);
+    const bool has_ppos = has_pl &&
+                          host->read_memory(host->userdata, player + 0x144, ppos, sizeof(ppos)) != EDEN_DSMOD_FALSE &&
+                          std::isfinite(ppos[0]) && std::isfinite(ppos[1]) && std::isfinite(ppos[2]);
+    const bool use_ppos = has_ppos && (std::fabs(ppos[0]) + std::fabs(ppos[2]) >= 1.0f || !has_spos);
+    const float lx = use_ppos ? ppos[0] : (has_spos ? spos[0] : 0.0f);
+    const float ly = use_ppos ? ppos[1] : (has_spos ? spos[1] : 0.0f);
+    const float lz = use_ppos ? ppos[2] : (has_spos ? spos[2] : 0.0f);
+    const bool title = has_sc && scene == 0x53656C74;
+    const bool in_play = has_st && st[0] != 0 && !title && (has_pl || std::fabs(lx) + std::fabs(lz) >= 1.0f);
+    host->publish_i64(host->userdata, "sshd.in_play", in_play ? 1 : 0);
+    if (host->publish_f64 != nullptr) {
+        host->publish_f64(host->userdata, "sshd.link.x", lx);
+        host->publish_f64(host->userdata, "sshd.link.y", ly);
+        host->publish_f64(host->userdata, "sshd.link.z", lz);
+        host->publish_f64(host->userdata, "sshd.link.vf", -lz);
+    }
+    if (inst != nullptr && host->log != nullptr && has_st && std::strncmp(inst->last_log_stage, st, 8) != 0) {
+        std::snprintf(inst->last_log_stage, sizeof(inst->last_log_stage), "%s", st);
+        char msg[160];
+        std::snprintf(msg, sizeof(msg), "sshd: stage='%s' in_play=%d player=%d pos=(%.1f,%.1f,%.1f) scene=0x%08x",
+                      st, in_play ? 1 : 0, has_pl ? 1 : 0, lx, ly, lz, scene);
+        host->log(host->userdata, EDEN_DSMOD_LOG_INFO, msg);
+    }
+}
+
 void Sample(void* instance, const EdenDsmodHostApi* host) {
     if (host == nullptr || host->publish_i64 == nullptr) {
         return;
     }
     if (instance != nullptr)
         static_cast<Instance*>(instance)->diag.Tick();
+    PublishPlayerState(static_cast<Instance*>(instance), host);
     PublishCrystals(host);
     PublishCubes(host);
     PublishStamina(host);

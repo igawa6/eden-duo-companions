@@ -185,6 +185,9 @@ public:
     /// A Kikwi face (MapField N_morijin_00: nh_moriJin_00 20 units; elder = N_morijin_01:
     /// nh_moriJin_01 25 x 34 at 0.8), each over its shadow at the group's 0.9 scale; 40-unit canvas.
     std::optional<Img> Kikwi(int elder);
+    /// A Tadtone collectible group marker for Flooded Faron Woods (F103): color-coded musical note
+    /// with dark outline and optional remaining count badge (when count > 1); 96 x 96 canvas.
+    std::optional<Img> Tadtone(int count, int color);
     std::optional<Img> Place(int label, int deg, int region);
     std::optional<Img> Thunderhead(int entered);
     std::optional<Img> Column(int region);

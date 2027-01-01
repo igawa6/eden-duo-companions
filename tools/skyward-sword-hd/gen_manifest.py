@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.normpath(os.path.join(HERE, '..', '..'))
 PKG = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, 'packages', 'SkywardSwordHD')
 TITLE = '01002DA013484000'
-VERSION = '1.0.2'
+VERSION = '1.1.0'
 BUILD = '5441AF3C89F97E1D25A8CCF14C742BF82336D8A8'
 W, H = 1240, 1080
 W_WIDE = 1440  # 4:3 alternate canvas (Eden Duo 1.4.2+ canvas_wide)
@@ -107,8 +107,9 @@ PAD = 40
 AREAS = [
     # stage, xmin, xmax, zmin, zmax, ppu, title
     ('F401', -20480.32, 7684.18, -7573.23, 15558.50, 0.07, 'Sealed Grounds'),
-    ('F000', -12000.00, 16000.00, -16500.00, 10500.00, 0.065, 'Skyloft'),
+    ('F000', -12000.00, 16000.00, -23000.00, 10500.00, 0.060, 'Skyloft'),
     ('F100', -20205.19, 15220.30, -13870.62, 17657.00, 0.055, 'Faron Woods'),
+    ('F103', -15392.20, 15217.40, -13870.60, 17657.00, 0.055, 'Faron Woods'),
     ('F200', -27285.70, 32744.30, -51405.40, 16608.50, 0.029, 'Eldin Volcano'),
     ('F300', -42247.30, 18011.90, -17744.30, 24101.20, 0.033, 'Lanayru Desert'),
     ('F301', -5000.00, 17500.00, -13000.00, 11000.00, 0.0843, 'Lanayru Sand Sea'),
@@ -150,7 +151,7 @@ AREAS = [
 # id (stage.bzs STIF +0x12) in 0-Common/007-MapText.msbt. The Ready title is MAP_<id>_S (one line;
 # the AREAS title must equal it, test_manifest.py), the Map page plate MAP_<id> with the game's own
 # line breaks (art ctitle: the native plate draws "Farore's / Silent Realm" on two lines).
-MAP_NAME_ID = {'F401': 1, 'F000': 0, 'F100': 2, 'F200': 5, 'F300': 8, 'F301': 10, 'F302': 9, 'F303': 40,
+MAP_NAME_ID = {'F401': 1, 'F000': 0, 'F100': 2, 'F103': 2, 'F200': 5, 'F300': 8, 'F301': 10, 'F302': 9, 'F303': 40,
                'F301_4': 44, 'F301_1': 10, 'D100': 11, 'D200': 12, 'D101': 14, 'D201': 16, 'D300': 13,
                'D301': 15, 'D003': 17, 'F010r': 30, 'S000': 21, 'S100': 18, 'S200': 20, 'S300': 19}
 # dev.34 (item 2): the generic sub-stage frame (module PublishGenMap, sshd_art.h kGenHalf / kGenPx):
@@ -174,12 +175,12 @@ DUNGEON_INDEX = {'D100': 11, 'D101': 12, 'D200': 14, 'D201': 15, 'D300': 17, 'D3
 DUNGEONS = set(DUNGEON_INDEX)
 # dev.32: field areas whose picture follows a live state (module PublishFieldMap: the Lanayru past
 # variant in F300, the Sealed Grounds by the temple's own geometry in F402)
-FIELD_STATE = {'F300', 'F401', 'F301_1'}
+FIELD_STATE = {'F000', 'F300', 'F401', 'F301_1'}
 # native +x right / +z down, live map captures (D100 / D200 / D300 / Isle of Songs: dev.30; Sky Keep's
 # tiles, live D003_0: dev.31; overworld fields and their Silent Realms: dev.32, native F000 / F200 / F300
 # captures and offline renders of the map colour analysis). The Sealed
 # Grounds keep +x left / +z up (native view-cone calibration).
-NATIVE_XZ = {'F000', 'F100', 'F200', 'F300', 'F301', 'F302', 'F303', 'F301_4', 'F301_1', 'D100', 'D200', 'D300', 'D101', 'D201', 'D301',
+NATIVE_XZ = {'F000', 'F100', 'F103', 'F200', 'F300', 'F301', 'F302', 'F303', 'F301_4', 'F301_1', 'D100', 'D200', 'D300', 'D101', 'D201', 'D301',
              'F010r', 'D003', 'S000', 'S100', 'S200', 'S300'}
 FLIP = DUNGEONS | NATIVE_XZ
 # Stages drawn with another stage's picture: F402 is the Sealed Grounds by the temple (same world
@@ -193,6 +194,7 @@ SKY = ('F020', -180000.0, 180000.0, -140000.0, 110000.0, 0.0055)
 # 2026-11-11). The old 300000 window (about the native scale, 530000 across 1920 px) framed only
 # 220500 units of Z, so tags north of Link were clipped at the top.
 SKY_FOLLOW = 380000
+SKY_TARGET_FOLLOW = 115000  # F020 layer 6 Spiral Charge challenge: zoomed-in view matching in-game 1x zoom
 # dev.35 (item 5): Inside the Thunderhead (F023) shares the Sky's world frame (its room repeats the
 # Sky's RockSky / IslTrea / MapMark actors at the same x, z) and the native map draws it as the sky
 # map (live dev.35 hero F023: the same islands, rocks and thunderhead ring as the native F020 map,
@@ -233,6 +235,7 @@ MAP_MAX_MAG, MAP_ZOOM_IN_MIN, MAP_ZOOM_IN_CAP = 3.0, 2.0, 4.0
 # Ready minimap: 1.5x the old 8000-unit window (owner 2026-11-11, "zoom out a bit"). The runtime draws
 # Link, beacons and Goddess Chests with the same follow transform, so they stay in place.
 READY_WINDOW = 12000  # world units across the 700 px minimap
+SAND_SEA_WINDOW = 48000  # F301_1 is 150,200 units wide: show nearby islands and shoreline while sailing
 # dev.38 Ready swipe pad: the gold trail (sshd::Stroke::kTrailPoints dots; alpha level 0..15 -> the
 # game's gold at that alpha, the native HUD rims' gold (255, 231, 135))
 TRAIL_DOTS, TRAIL_PX = 24, 88
@@ -339,8 +342,14 @@ BUGS = {'group': 'bugs', 'count': 16, 'x': 'sshd.bg{i}.u', 'y': 'sshd.bg{i}.v', 
 # Kikwi faces (art kikwi/<elder>, 40-unit canvas; module sshd.kk0..4)
 KIKWI = {'group': 'kikwi', 'count': 5, 'x': 'sshd.kk{i}.u', 'y': 'sshd.kk{i}.v', 'kind': 'sshd.kk{i}.on',
          'hide_when_kind': 0, 'icon_src_bind': 'sshd.kk{i}.src', 'size': round(40 * FIELD_UNIT)}
+# Flooded Faron Woods (F103) Tadtones: all 76 live OBJ_CLEF notes (art tadtone/1/<color>, 96 px canvas)
+TADTONES = {'group': 'tadtones', 'count': 80, 'x': 'sshd.tt{i}.u', 'y': 'sshd.tt{i}.v', 'kind': 'sshd.tt{i}.on',
+            'hide_when_kind': 0, 'icon_src_bind': 'sshd.tt{i}.src', 'size': 42}
+# Skyloft target flying challenge (F020 layer 6): live RoAtTar (0x25A) bullseyes (MapSky th_targetMini_00)
+BIRD_TARGETS = {'group': 'birdtargets', 'count': 12, 'x': 'sshd.bt{i}.u', 'y': 'sshd.bt{i}.v',
+                'kind': 'sshd.bt{i}.on', 'hide_when_kind': 0, 'icon_src_bind': 'sshd.bt.src', 'size': 40}
 # field maps that can show neighbouring-area plates (the native draws them on field maps only)
-PLACE_STAGES = ('F401', 'F100', 'F200', 'F300', 'F301', 'F302', 'F303')
+PLACE_STAGES = ('F401', 'F100', 'F103', 'F200', 'F300', 'F301', 'F302', 'F303')
 
 
 # Map page floor tabs (art floortab: 130 x 76 layout units at 2 px), left column under the title
@@ -368,9 +377,12 @@ CONE_PREFETCH = {'group': 'conepf', 'count': 1, 'x': 'sshd.cone.pfu', 'y': 'sshd
 
 # Slot of the live save file in main .bss (verified live).
 SLOT = 0x5AEAD54
+# dScGame::currentSpawnInfo.stageName (main+0x2BF98D8): actual live loaded stage
+# (tracks temporary minigames like F020 layer 6 Spiral Charge training even while SLOT+0x531C stays F000).
+STAGE_ADDR = 0x2BF98D8
 
 
-# The stage name is a char[8] at slot+0x531C. The game writes a new name with its NUL but does not
+# The stage name is a NUL-terminated char[8]. The game writes a new name with its NUL but does not
 # clear the bytes after it, so "F300" entered from "F300_4" reads F 3 0 0 \0 4 \0 \0 (issue #59):
 # the bytes after the terminator are garbage. The name is read as stage.id4 (u32, the first four
 # characters) plus one u8 per later byte (stage.b4 ...), and each stage is matched up to its NUL.
@@ -432,11 +444,15 @@ def pan_view(area, ppu, win, rect=MAP_RECT):
 
 
 def vbind(st):
+    if st == 'F103':
+        return 'sshd.link.vf'
     return 'sshd.sk.lv' if st == 'D003' else 'link.vf' if st in FLIP else 'link.v'
 
 
 def ubind(st):
     """Link's map u: Sky Keep's tile frame (module), x where the native map has +x right, else -x."""
+    if st == 'F103':
+        return 'sshd.link.x'
     return 'sshd.sk.lu' if st == 'D003' else 'link.x' if st in NATIVE_XZ else 'link.u'
 
 
@@ -524,7 +540,7 @@ def refusal_pill(cx, cy, gate, words, h=PILL_H, cap=PILL_CAP):
 # mapPlace_00_color keys): 0 brown, 1 forest green, 2 volcano red, 3 desert yellow, 4 light green,
 # 5 teal, 6 purple. Faron green is the live Sealed Grounds plate (capture 05, 2026-11-11); Eldin red
 # and Lanayru yellow follow the key colours; the sky / Skyloft / Sky Keep picks are unverified.
-REGION_COLOR = {**{st: 1 for st in ('F401', 'F100', 'D100', 'D101')},
+REGION_COLOR = {**{st: 1 for st in ('F401', 'F100', 'F103', 'D100', 'D101')},
                 **{st: 2 for st in ('F200', 'D200', 'D201')},
                 **{st: 3 for st in ('F300', 'F301', 'F302', 'F303', 'F301_4', 'F301_1', 'D300', 'D301')},
                 **{st: 5 for st in ('F000', 'F020', 'F010r')},
@@ -646,7 +662,7 @@ def build():
         areas[st]['dynamic_markers'] = [cone_marker(ubind(st), vbind(st)), CONE_PREFETCH]
         if st in OPEN_CHEST_STAGES:
             areas[st]['dynamic_markers'].append(OPEN_CHESTS)
-        if st in ('F401', 'F000', 'F100', 'F200', 'F300', 'F301', 'F302', 'F303'):  # player beacons (module PublishBeacons)
+        if st in ('F401', 'F000', 'F100', 'F103', 'F200', 'F300', 'F301', 'F302', 'F303'):  # player beacons (module PublishBeacons)
             areas[st]['dynamic_markers'].append({'group': 'beacons', 'count': 5, 'x': 'sshd.bc{i}.u', 'y': 'sshd.bc{i}.v',
                                                  'kind': 'sshd.bc{i}.on', 'hide_when_kind': 0,
                                                  'icon_src_bind': 'sshd.bc.src', 'size': 64})
@@ -663,7 +679,7 @@ def build():
             areas[st]['dynamic_markers'] += ([BUGS] if st.startswith('F') else []) + [DOORS, STATUES]
             if st.startswith('F'):
                 areas[st]['dynamic_markers'] += ([TARGETS] if st == 'F000' else []) + [CAVES, KIKWI] + \
-                    ([BEEDLE] if st == 'F000' else []) + [BALLOONS]
+                    ([BEEDLE] if st == 'F000' else []) + [BALLOONS] + ([TADTONES] if st == 'F103' else [])
         if st in PLACE_STAGES:  # the Map page's own copy with the neighbouring-area plates
             areas[st + '_m'] = {**areas[st], 'dynamic_markers': areas[st]['dynamic_markers'] + [PLACES]}
         if st in DUNGEONS:  # the Map page's own copy: its view tells the module the page is open
@@ -672,7 +688,7 @@ def build():
             'type': 'map', 'id': 'mini_' + st, 'area': st, 'rect': [MX - MR, MY - MR, 2 * MR, 2 * MR],
             'bg': '#FFD9C48E', 'area_label': False,
             'follow_window': TRIAL_UPX * 2 * MR if st in REALM_BLOB + (REALM_NONE,) else
-            2 * S000_SPAN if st == REALM_WHOLE else READY_WINDOW,
+            2 * S000_SPAN if st == REALM_WHOLE else SAND_SEA_WINDOW if st == 'F301_1' else READY_WINDOW,
             'marker_x_bind': ubind(st), 'marker_y_bind': vbind(st),
             'marker_src': K + 'lyt/Map2D/tr_linkPIcon_00', 'marker_size': [84, 84],
             'need_bind': 'stage.show_' + st,
@@ -1007,13 +1023,13 @@ def build():
             'hearts.base_q': {'type': 'u16', 'addr': f'main+{SLOT + 0x5302:#x}'},
             # main+0x5AEB51C = slot+0x7C8 (a cheat list's prose says +0x6C8; its address is +0x7C8)
             'arrows': {'type': 'u8', 'addr': f'main+{SLOT + 0xA62:#x}'},
-            'stage.id4': {'type': 'u32', 'addr': f'main+{SLOT + 0x531C:#x}'},
-            **{f'stage.b{i}': {'type': 'u8', 'addr': f'main+{SLOT + 0x531C + i:#x}'}
+            'stage.id4': {'type': 'u32', 'addr': f'main+{STAGE_ADDR:#x}'},
+            **{f'stage.b{i}': {'type': 'u8', 'addr': f'main+{STAGE_ADDR + i:#x}'}
                for i in stage_byte_points(ALL_STAGE_NAMES)},
             **{f'dfl.{i}': {'type': 'u16', 'addr': f'main+{SLOT + 0xA64 + 16 * i:#x}'} for i in sorted(set(DUNGEON_INDEX.values()))},
             'wings': {'type': 'u16', 'addr': 'main+0x6186B32'},
             'stamina': {'type': 'u32', 'addr': 'main+0x6244B58'},
-            'stage.name': {'type': 'cstring', 'addr': f'main+{SLOT + 0x531C:#x}'},
+            'stage.name': {'type': 'cstring', 'addr': f'main+{STAGE_ADDR:#x}'},
         },
     }
     data_points = {}
@@ -1031,7 +1047,7 @@ def build():
                                          {'group': 'beacons', 'count': 5, 'x': 'sshd.bc{i}.u', 'y': 'sshd.bc{i}.v',
                                           'kind': 'sshd.bc{i}.on', 'hide_when_kind': 0,
                                           'icon_src_bind': 'sshd.bc.src', 'size': 64}, SKY_BEEDLE, SKY_BALLOONS,
-                                         ISLAND_NAMES]}
+                                         BIRD_TARGETS, ISLAND_NAMES]}
     # dev.35: Inside the Thunderhead: the same picture and frame; the thunderhead ring, the light
     # columns, Link's cone, the Goddess tags (the Sky's scene, STIF flag index 21 in both stages),
     # the bird statues and the Sky-class NPC balloons of its live map marks (native F023: two
@@ -1044,8 +1060,14 @@ def build():
     fly.append({'type': 'map', 'id': 'sky_map', 'area': 'F020', 'rect': [20, 20, 1200, 882], 'bg': '#FFD9C48E',
                 'area_label': False, 'follow_window': SKY_FOLLOW, 'marker_x_bind': 'sky.u',
                 'marker_y_bind': 'sky.v', 'marker_src': K + 'loft', 'marker_size': [110, 110],
+                'need_bind': 'sky.normal',
                 # dev.38: drag / pinch like the Map page; home = the whole Sky with the bird on it
                 **pan_view(areas[SKY[0]], sppu, SKY_FOLLOW, (20, 20, 1200, 882))})
+    fly.append({'type': 'map', 'id': 'sky_map_target', 'area': 'F020', 'rect': [20, 20, 1200, 882], 'bg': '#FFD9C48E',
+                'area_label': False, 'follow_window': SKY_TARGET_FOLLOW, 'marker_x_bind': 'sky.u',
+                'marker_y_bind': 'sky.v', 'marker_src': K + 'loft', 'marker_size': [110, 110],
+                'need_bind': 'sky.challenge',
+                **pan_view(areas[SKY[0]], sppu, SKY_TARGET_FOLLOW, (20, 20, 1200, 882))})
     fly += area_plate('The Sky', 32, 26, region=REGION_COLOR['F020'])
     # dev.38: Reset under the compass (module kFlyAvoid): glides the Sky view home
     # dev.46 (alt A): the choice plank, opaque on the paper, centred in the unchanged tap rect; the tap
@@ -1053,8 +1075,13 @@ def build():
     fly += choice_button(FLY_RESET[0], FLY_RESET[1] + (RESET_H - RESET_ART_H) // 2, RESET_W, RESET_ART_H, 'Reset', 26,
                          'fly_reset', opaque=True)
     fly.append({'type': 'rect', 'rect': [FLY_RESET[0], FLY_RESET[1], RESET_W, RESET_H], 'color': '#00000000', 'frame': 0,
-                'on_tap': 'sky_reset', 'haptic': 'light', 'select_group': 'sshd.press', 'payload': PRESS['fly_reset']})
+                'on_tap': 'sky_reset', 'haptic': 'light', 'select_group': 'sshd.press', 'payload': PRESS['fly_reset'],
+                'need_bind': 'sky.normal'})
+    fly.append({'type': 'rect', 'rect': [FLY_RESET[0], FLY_RESET[1], RESET_W, RESET_H], 'color': '#00000000', 'frame': 0,
+                'on_tap': 'sky_target_reset', 'haptic': 'light', 'select_group': 'sshd.press', 'payload': PRESS['fly_reset'],
+                'need_bind': 'sky.challenge'})
     manifest['actions']['sky_reset'] = {'kind': 'view_reset', 'view': 'sky_map'}
+    manifest['actions']['sky_target_reset'] = {'kind': 'view_reset', 'view': 'sky_map_target'}
     fly.append(img(K + 'compass', W - 100 - COMPASS // 2, 96 - COMPASS // 2, COMPASS, COMPASS))
     # altitude gauge (native sun / column / cloud) with the Loftwing riding on it
     GT, GH = 180, 440
@@ -1106,7 +1133,12 @@ def build():
     # old slot contents, so the title gate below uses the scene start name instead.
     standby = [img(K + 'bg/0/0/1240/1080', 0, 0, W, H),
                img(K + 'lyt/Map2D/th_skyloftMap_00', W // 2 - 220, 266, 440, 560),
-               text_img('title', 34, 'Skyward Sword HD', W // 2, 900, 552, 67)]
+               text_img('title', 34, 'Skyward Sword HD', W // 2, 900, 552, 67),
+               # Fallback tap-to-enter if the companion loaded while already in-game (savestate / reload)
+               {'type': 'rect', 'rect': [0, 0, W, H], 'color': '#00000000', 'frame': 0,
+                'on_tap': 'go_ready', 'need_bind': 'page.is_ready'},
+               {'type': 'rect', 'rect': [0, 0, W, H], 'color': '#00000000', 'frame': 0,
+                'on_tap': 'go_fly', 'need_bind': 'page.is_fly'}]
     # any other game build: the module refuses it and no points load, so page.mode never resolves
     # and the companion stays on this first page (dev.42: the notice lived on Ready,
     # which another build never reaches). Built-in block font, as no module art exists there.
@@ -1120,7 +1152,8 @@ def build():
     manifest['derived'] += [
         {'name': 'scene.title', 'expr': 'scene.name4 == 1399221364'},
         {'name': 'sword.none', 'expr': '!sshd.sword.has'},
-        {'name': 'page.mode', 'expr': '(scene.title || stage.id4 == 0 || abs(link.x) + abs(link.z) < 1) ? 0 : (stage.is_F020 ? 2 : 1)'}]
+        {'name': 'page.mode', 'expr': '(!sshd.in_play && (scene.title || stage.id4 == 0 || abs(link.x) + abs(link.z) < 1)) ? 0 : (stage.is_F020 ? 2 : 1)'},
+        {'name': 'page.is_ready', 'cmp': 'eq', 'a': 'page.mode', 'b': 1}]
     for act in ('spin_h', 'spin_v'):
         manifest['actions'][act] = {'kind': 'module', 'action': act, 'argument': 0}
     manifest['page_binds'] = [
@@ -1134,6 +1167,8 @@ def build():
         {'name': 'wing.on2', 'expr': 'wings > 2'},
         {'name': 'sky.v', 'expr': '-link.z'},
         {'name': 'stage.is_F020', 'expr': stage_match('F020')},
+        {'name': 'sky.challenge', 'expr': 'stage.is_F020 && sshd.stage.layer == 6'},
+        {'name': 'sky.normal', 'expr': '!(stage.is_F020 && sshd.stage.layer == 6)'},
         # 0 at the cloud, -(GH-110) px at the sun
         {'name': 'alt.dy', 'expr': f'-clamp((link.y - ({ALT_LO})) / ({ALT_HI - ALT_LO}), 0, 1) * {GH - 110}',
          'floor': True},
@@ -1709,7 +1744,6 @@ def apply_wide_layout(manifest):
             r = list(w['rect'])
             x, y, ww, hh = r
             wid = str(w.get('id', ''))
-            src = str(w.get('src', ''))
 
             if idx == 0 and ww == W and hh == H:
                 set_alt(w, [0, 0, W_WIDE, H])
@@ -1730,7 +1764,7 @@ def apply_wide_layout(manifest):
             elif pid == 'fly':
                 if idx == 1 and ww == 1216:
                     set_alt(w, [12, 12, 1416, 898])
-                elif idx == 2 and ww == 1200:
+                elif idx in (2, 3) and ww == 1200:
                     set_alt(w, [20, 20, 1400, 882])
                 elif x >= 930 and y < 900:
                     # the whole D-pad cluster (socket 946, down layer 933) docks right together
@@ -1747,7 +1781,7 @@ def apply_wide_layout(manifest):
             elif pid == 'mapfull':
                 if idx == 1 and ww == 1216:
                     set_alt(w, [12, 12, 1416, 900])
-                elif 2 <= idx <= 33 and ww == 1200:
+                elif w.get('type') == 'map' and ww == 1200:
                     set_alt(w, [20, 20, 1400, 884])
                 elif x <= 150 and y < 900:
                     pass

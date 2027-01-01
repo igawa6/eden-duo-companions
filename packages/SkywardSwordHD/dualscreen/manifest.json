@@ -3,7 +3,7 @@
  "title_id": "01002DA013484000",
  "name": "Skyward Sword HD companion",
  "_about": "The Legend of Zelda: Skyward Sword HD (1.0.1) dual-screen companion: Ready, flight, maps, gear, and a bag with pouch, collection and settings, with title standby and a right-stick guide/slash helper. Every picture is decoded at runtime from the player's own romfs; the package ships no game art.",
- "version": "1.0.2",
+ "version": "1.1.0",
  "min_runtime": 23,
  "requires_module": true,
  "module": {
@@ -268,12 +268,12 @@
    },
    "F000": {
     "min": [
-     -12615.385,
-     -11100.0
+     -12666.667,
+     -11150.0
     ],
     "max": [
-     16600.0,
-     17115.385
+     16650.0,
+     23666.667
     ],
     "image": "module:sshd:map/F000",
     "no_pin": false,
@@ -597,6 +597,246 @@
       "hide_when_kind": 0,
       "icon_src_bind": "sshd.nb{i}.src",
       "size": 269
+     },
+     {
+      "group": "places",
+      "count": 4,
+      "x": "sshd.pl{i}.u",
+      "y": "sshd.pl{i}.v",
+      "kind": "sshd.pl{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.pl{i}.src",
+      "size": 900
+     }
+    ],
+    "clamp_view": true
+   },
+   "F103": {
+    "min": [
+     -16119.473,
+     -18383.945
+    ],
+    "max": [
+     15935.073,
+     14597.873
+    ],
+    "image": "module:sshd:map/F103",
+    "no_pin": false,
+    "dynamic_markers": [
+     {
+      "group": "cone",
+      "count": 1,
+      "x": "sshd.link.x",
+      "y": "sshd.link.vf",
+      "kind": "sshd.cone.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.cone.src",
+      "size": 400
+     },
+     {
+      "group": "conepf",
+      "count": 1,
+      "x": "sshd.cone.pfu",
+      "y": "sshd.cone.pfv",
+      "kind": "sshd.cone.pf",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.cone.pfsrc",
+      "size": 400
+     },
+     {
+      "group": "beacons",
+      "count": 5,
+      "x": "sshd.bc{i}.u",
+      "y": "sshd.bc{i}.v",
+      "kind": "sshd.bc{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.bc.src",
+      "size": 64
+     },
+     {
+      "group": "bugs",
+      "count": 16,
+      "x": "sshd.bg{i}.u",
+      "y": "sshd.bg{i}.v",
+      "kind": "sshd.bg{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.bg.src",
+      "size": 67
+     },
+     {
+      "group": "doors",
+      "count": 24,
+      "x": "sshd.dr{i}.u",
+      "y": "sshd.dr{i}.v",
+      "kind": "sshd.dr{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.dr{i}.src",
+      "size": 101
+     },
+     {
+      "group": "statues",
+      "count": 8,
+      "x": "sshd.st{i}.u",
+      "y": "sshd.st{i}.v",
+      "kind": "sshd.st{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.st{i}.src",
+      "size": 54
+     },
+     {
+      "group": "caves",
+      "count": 2,
+      "x": "sshd.cv{i}.u",
+      "y": "sshd.cv{i}.v",
+      "kind": "sshd.cv{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.cv.src",
+      "size": 67
+     },
+     {
+      "group": "kikwi",
+      "count": 5,
+      "x": "sshd.kk{i}.u",
+      "y": "sshd.kk{i}.v",
+      "kind": "sshd.kk{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.kk{i}.src",
+      "size": 134
+     },
+     {
+      "group": "balloons",
+      "count": 4,
+      "x": "sshd.nb{i}.u",
+      "y": "sshd.nb{i}.v",
+      "kind": "sshd.nb{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.nb{i}.src",
+      "size": 269
+     },
+     {
+      "group": "tadtones",
+      "count": 80,
+      "x": "sshd.tt{i}.u",
+      "y": "sshd.tt{i}.v",
+      "kind": "sshd.tt{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.tt{i}.src",
+      "size": 42
+     }
+    ],
+    "clamp_view": true
+   },
+   "F103_m": {
+    "min": [
+     -16119.473,
+     -18383.945
+    ],
+    "max": [
+     15935.073,
+     14597.873
+    ],
+    "image": "module:sshd:map/F103",
+    "no_pin": false,
+    "dynamic_markers": [
+     {
+      "group": "cone",
+      "count": 1,
+      "x": "sshd.link.x",
+      "y": "sshd.link.vf",
+      "kind": "sshd.cone.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.cone.src",
+      "size": 400
+     },
+     {
+      "group": "conepf",
+      "count": 1,
+      "x": "sshd.cone.pfu",
+      "y": "sshd.cone.pfv",
+      "kind": "sshd.cone.pf",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.cone.pfsrc",
+      "size": 400
+     },
+     {
+      "group": "beacons",
+      "count": 5,
+      "x": "sshd.bc{i}.u",
+      "y": "sshd.bc{i}.v",
+      "kind": "sshd.bc{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.bc.src",
+      "size": 64
+     },
+     {
+      "group": "bugs",
+      "count": 16,
+      "x": "sshd.bg{i}.u",
+      "y": "sshd.bg{i}.v",
+      "kind": "sshd.bg{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.bg.src",
+      "size": 67
+     },
+     {
+      "group": "doors",
+      "count": 24,
+      "x": "sshd.dr{i}.u",
+      "y": "sshd.dr{i}.v",
+      "kind": "sshd.dr{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.dr{i}.src",
+      "size": 101
+     },
+     {
+      "group": "statues",
+      "count": 8,
+      "x": "sshd.st{i}.u",
+      "y": "sshd.st{i}.v",
+      "kind": "sshd.st{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.st{i}.src",
+      "size": 54
+     },
+     {
+      "group": "caves",
+      "count": 2,
+      "x": "sshd.cv{i}.u",
+      "y": "sshd.cv{i}.v",
+      "kind": "sshd.cv{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.cv.src",
+      "size": 67
+     },
+     {
+      "group": "kikwi",
+      "count": 5,
+      "x": "sshd.kk{i}.u",
+      "y": "sshd.kk{i}.v",
+      "kind": "sshd.kk{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.kk{i}.src",
+      "size": 134
+     },
+     {
+      "group": "balloons",
+      "count": 4,
+      "x": "sshd.nb{i}.u",
+      "y": "sshd.nb{i}.v",
+      "kind": "sshd.nb{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.nb{i}.src",
+      "size": 269
+     },
+     {
+      "group": "tadtones",
+      "count": 80,
+      "x": "sshd.tt{i}.u",
+      "y": "sshd.tt{i}.v",
+      "kind": "sshd.tt{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.tt{i}.src",
+      "size": 42
      },
      {
       "group": "places",
@@ -3709,6 +3949,16 @@
       "size": 167
      },
      {
+      "group": "birdtargets",
+      "count": 12,
+      "x": "sshd.bt{i}.u",
+      "y": "sshd.bt{i}.v",
+      "kind": "sshd.bt{i}.on",
+      "hide_when_kind": 0,
+      "icon_src_bind": "sshd.bt.src",
+      "size": 40
+     },
+     {
       "group": "island_names",
       "count": 7,
       "x": "sshd.isl{i}.u",
@@ -4389,6 +4639,10 @@
    "expr": "stage.id4 == 808464710 && stage.b4 == 0"
   },
   {
+   "name": "stage.is_F103",
+   "expr": "stage.id4 == 858796358 && stage.b4 == 0"
+  },
+  {
    "name": "stage.is_F200",
    "expr": "stage.id4 == 808464966 && stage.b4 == 0"
   },
@@ -4466,7 +4720,7 @@
   },
   {
    "name": "stage.unknown",
-   "expr": "!(stage.is_F401 || stage.is_F000 || stage.is_F100 || stage.is_F200 || stage.is_F300 || stage.is_F301 || stage.is_F302 || stage.is_F303 || stage.is_F301_4 || stage.is_F301_1 || stage.is_D100 || stage.is_D200 || stage.is_D101 || stage.is_D201 || stage.is_D300 || stage.is_D301 || stage.is_D003 || stage.is_F010r || stage.is_S000 || stage.is_S100 || stage.is_S200 || stage.is_S300 || stage.is_F020 || stage.is_F023)"
+   "expr": "!(stage.is_F401 || stage.is_F000 || stage.is_F100 || stage.is_F103 || stage.is_F200 || stage.is_F300 || stage.is_F301 || stage.is_F302 || stage.is_F303 || stage.is_F301_4 || stage.is_F301_1 || stage.is_D100 || stage.is_D200 || stage.is_D101 || stage.is_D201 || stage.is_D300 || stage.is_D301 || stage.is_D003 || stage.is_F010r || stage.is_S000 || stage.is_S100 || stage.is_S200 || stage.is_S300 || stage.is_F020 || stage.is_F023)"
   },
   {
    "name": "stage.is_F023",
@@ -4489,6 +4743,10 @@
   {
    "name": "stage.show_F100",
    "expr": "stage.is_F100"
+  },
+  {
+   "name": "stage.show_F103",
+   "expr": "stage.is_F103"
   },
   {
    "name": "stage.show_F200",
@@ -4821,7 +5079,13 @@
   },
   {
    "name": "page.mode",
-   "expr": "(scene.title || stage.id4 == 0 || abs(link.x) + abs(link.z) < 1) ? 0 : (stage.is_F020 ? 2 : 1)"
+   "expr": "(!sshd.in_play && (scene.title || stage.id4 == 0 || abs(link.x) + abs(link.z) < 1)) ? 0 : (stage.is_F020 ? 2 : 1)"
+  },
+  {
+   "name": "page.is_ready",
+   "cmp": "eq",
+   "a": "page.mode",
+   "b": 1
   },
   {
    "name": "sky.u",
@@ -4850,6 +5114,14 @@
   {
    "name": "stage.is_F020",
    "expr": "stage.id4 == 808595526 && stage.b4 == 0"
+  },
+  {
+   "name": "sky.challenge",
+   "expr": "stage.is_F020 && sshd.stage.layer == 6"
+  },
+  {
+   "name": "sky.normal",
+   "expr": "!(stage.is_F020 && sshd.stage.layer == 6)"
   },
   {
    "name": "alt.dy",
@@ -5073,7 +5345,7 @@
   },
   {
    "name": "map.pannable",
-   "expr": "stage.show_F401 || stage.show_F000 || stage.show_F100 || stage.show_F200 || stage.show_F300 || stage.show_F301 || stage.show_F302 || stage.show_F303 || stage.show_F301_4 || stage.show_F301_1 || stage.show_D100 || stage.show_D200 || stage.show_D101 || stage.show_D201 || stage.show_D300 || stage.show_D301 || stage.show_D003 || stage.show_F010r || stage.show_S000 || stage.show_GEN || stage.is_F023"
+   "expr": "stage.show_F401 || stage.show_F000 || stage.show_F100 || stage.show_F103 || stage.show_F200 || stage.show_F300 || stage.show_F301 || stage.show_F302 || stage.show_F303 || stage.show_F301_4 || stage.show_F301_1 || stage.show_D100 || stage.show_D200 || stage.show_D101 || stage.show_D201 || stage.show_D300 || stage.show_D301 || stage.show_D003 || stage.show_F010r || stage.show_S000 || stage.show_GEN || stage.is_F023"
   },
   {
    "name": "bsel.w0",
@@ -7052,6 +7324,10 @@
    "kind": "view_reset",
    "view": "sky_map"
   },
+  "sky_target_reset": {
+   "kind": "view_reset",
+   "view": "sky_map_target"
+  },
   "spin_h": {
    "kind": "module",
    "action": "spin_h",
@@ -7131,6 +7407,10 @@
   "map_reset_F100": {
    "kind": "view_reset",
    "view": "big_F100"
+  },
+  "map_reset_F103": {
+   "kind": "view_reset",
+   "view": "big_F103"
   },
   "map_reset_F200": {
    "kind": "view_reset",
@@ -7710,6 +7990,44 @@
       1240,
       1080
      ],
+     "color": "#00000000",
+     "frame": 0,
+     "on_tap": "go_ready",
+     "need_bind": "page.is_ready",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      1240,
+      1080
+     ],
+     "color": "#00000000",
+     "frame": 0,
+     "on_tap": "go_fly",
+     "need_bind": "page.is_fly",
+     "rect_alt": [
+      0,
+      0,
+      1440,
+      1080
+     ]
+    },
+    {
+     "type": "rect",
+     "rect": [
+      0,
+      0,
+      1240,
+      1080
+     ],
      "bg": "#F01A1810",
      "color": "#00000000",
      "frame": 0,
@@ -7832,6 +8150,7 @@
       84
      ],
      "need_bind": "stage.show_F000",
+     "image_bind": "sshd.fmap.src",
      "rect_alt": [
       370,
       80,
@@ -7860,6 +8179,34 @@
       84
      ],
      "need_bind": "stage.show_F100",
+     "rect_alt": [
+      370,
+      80,
+      700,
+      700
+     ]
+    },
+    {
+     "type": "map",
+     "id": "mini_F103",
+     "area": "F103",
+     "rect": [
+      270,
+      80,
+      700,
+      700
+     ],
+     "bg": "#FFD9C48E",
+     "area_label": false,
+     "follow_window": 12000,
+     "marker_x_bind": "sshd.link.x",
+     "marker_y_bind": "sshd.link.vf",
+     "marker_src": "module:sshd:lyt/Map2D/tr_linkPIcon_00",
+     "marker_size": [
+      84,
+      84
+     ],
+     "need_bind": "stage.show_F103",
      "rect_alt": [
       370,
       80,
@@ -8048,7 +8395,7 @@
      ],
      "bg": "#FFD9C48E",
      "area_label": false,
-     "follow_window": 12000,
+     "follow_window": 48000,
      "marker_x_bind": "link.x",
      "marker_y_bind": "link.vf",
      "marker_src": "module:sshd:lyt/Map2D/tr_linkPIcon_00",
@@ -11077,6 +11424,23 @@
       67
      ],
      "need_bind": "stage.is_F100",
+     "rect_alt": [
+      538,
+      836,
+      365,
+      67
+     ]
+    },
+    {
+     "type": "image",
+     "src": "module:sshd:txt/title/34/Faron Woods",
+     "rect": [
+      438,
+      836,
+      365,
+      67
+     ],
+     "need_bind": "stage.is_F103",
      "rect_alt": [
       538,
       836,
@@ -15523,9 +15887,41 @@
       110,
       110
      ],
+     "need_bind": "sky.normal",
      "pan_zoom": true,
      "min_zoom": 1.0,
      "max_zoom": 4.0,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      882
+     ]
+    },
+    {
+     "type": "map",
+     "id": "sky_map_target",
+     "area": "F020",
+     "rect": [
+      20,
+      20,
+      1200,
+      882
+     ],
+     "bg": "#FFD9C48E",
+     "area_label": false,
+     "follow_window": 115000,
+     "marker_x_bind": "sky.u",
+     "marker_y_bind": "sky.v",
+     "marker_src": "module:sshd:loft",
+     "marker_size": [
+      110,
+      110
+     ],
+     "need_bind": "sky.challenge",
+     "pan_zoom": true,
+     "min_zoom": 0.307,
+     "max_zoom": 2.0,
      "rect_alt": [
       20,
       20,
@@ -15616,6 +16012,29 @@
      "haptic": "light",
      "select_group": "sshd.press",
      "payload": 2,
+     "need_bind": "sky.normal",
+     "rect_alt": [
+      1204,
+      190,
+      200,
+      112
+     ]
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1004,
+      190,
+      200,
+      112
+     ],
+     "color": "#00000000",
+     "frame": 0,
+     "on_tap": "sky_target_reset",
+     "haptic": "light",
+     "select_group": "sshd.press",
+     "payload": 2,
+     "need_bind": "sky.challenge",
      "rect_alt": [
       1204,
       190,
@@ -16718,6 +17137,7 @@
      "bg": "#FFD9C48E",
      "area_label": false,
      "follow_window": 14400.0,
+     "image_bind": "sshd.fmap.src",
      "marker_x_bind": "link.x",
      "marker_y_bind": "link.vf",
      "marker_src": "module:sshd:lyt/Map2D/tr_linkPIcon_00",
@@ -16727,8 +17147,8 @@
      ],
      "need_bind": "stage.show_F000",
      "pan_zoom": true,
-     "min_zoom": 0.375,
-     "max_zoom": 2.34,
+     "min_zoom": 0.304,
+     "max_zoom": 2.16,
      "rect_alt": [
       20,
       20,
@@ -16757,6 +17177,37 @@
       84
      ],
      "need_bind": "stage.show_F100",
+     "pan_zoom": true,
+     "min_zoom": 0.321,
+     "max_zoom": 2.0,
+     "rect_alt": [
+      20,
+      20,
+      1400,
+      884
+     ]
+    },
+    {
+     "type": "map",
+     "id": "big_F103",
+     "area": "F103_m",
+     "rect": [
+      20,
+      20,
+      1200,
+      884
+     ],
+     "bg": "#FFD9C48E",
+     "area_label": false,
+     "follow_window": 14400.0,
+     "marker_x_bind": "sshd.link.x",
+     "marker_y_bind": "sshd.link.vf",
+     "marker_src": "module:sshd:lyt/Map2D/tr_linkPIcon_00",
+     "marker_size": [
+      84,
+      84
+     ],
+     "need_bind": "stage.show_F103",
      "pan_zoom": true,
      "min_zoom": 0.321,
      "max_zoom": 2.0,
@@ -17749,6 +18200,28 @@
     },
     {
      "type": "image",
+     "src": "module:sshd:areaplate/565/120/1",
+     "rect": [
+      32,
+      26,
+      565,
+      120
+     ],
+     "need_bind": "stage.is_F103"
+    },
+    {
+     "type": "image",
+     "src": "module:sshd:ctitle/plate/34/365/67/MAP_02",
+     "rect": [
+      124,
+      47,
+      365,
+      67
+     ],
+     "need_bind": "stage.is_F103"
+    },
+    {
+     "type": "image",
      "src": "module:sshd:areaplate/608/120/2",
      "rect": [
       32,
@@ -18335,6 +18808,28 @@
      "on_tap": "map_reset_F100",
      "haptic": "light",
      "need_bind": "stage.show_F100",
+     "select_group": "sshd.press",
+     "payload": 1,
+     "rect_alt": [
+      1204,
+      778,
+      200,
+      112
+     ]
+    },
+    {
+     "type": "rect",
+     "rect": [
+      1004,
+      778,
+      200,
+      112
+     ],
+     "color": "#00000000",
+     "frame": 0,
+     "on_tap": "map_reset_F103",
+     "haptic": "light",
+     "need_bind": "stage.show_F103",
      "select_group": "sshd.press",
      "payload": 1,
      "rect_alt": [

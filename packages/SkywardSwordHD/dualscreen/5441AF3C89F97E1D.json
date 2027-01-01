@@ -33,19 +33,19 @@
   },
   "stage.id4": {
    "type": "u32",
-   "addr": "main+0x5af0070"
+   "addr": "main+0x2bf98d8"
   },
   "stage.b4": {
    "type": "u8",
-   "addr": "main+0x5af0074"
+   "addr": "main+0x2bf98dc"
   },
   "stage.b5": {
    "type": "u8",
-   "addr": "main+0x5af0075"
+   "addr": "main+0x2bf98dd"
   },
   "stage.b6": {
    "type": "u8",
-   "addr": "main+0x5af0076"
+   "addr": "main+0x2bf98de"
   },
   "dfl.11": {
    "type": "u16",
@@ -85,7 +85,7 @@
   },
   "stage.name": {
    "type": "cstring",
-   "addr": "main+0x5af0070"
+   "addr": "main+0x2bf98d8"
   },
   "pouch.id0": {
    "type": "u16",

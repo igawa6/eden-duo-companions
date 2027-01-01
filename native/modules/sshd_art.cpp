@@ -1470,8 +1470,9 @@ constexpr AreaMap kAreas[] = {
     // dev.32: the Sealed Grounds by the temple (F402) in its own geometry (the F401 frame; the
     // module binds it while Link is in F402)
     {"F402", -20480.32f, 7684.18f, -7573.23f, 15558.50f, 0.07f, false},
-    {"F000", -12000.00f, 16000.00f, -16500.00f, 10500.00f, 0.065f, true, true, true}, // Skyloft island (cloud plane cropped)
+    {"F000", -12000.00f, 16000.00f, -23000.00f, 10500.00f, 0.060f, true, true, true}, // Skyloft + Isle of the Goddess
     {"F100", -20205.19f, 15220.30f, -13870.62f, 17657.00f, 0.055f, false, true, true}, // Faron Woods
+    {"F103", -15392.20f, 15217.40f, -13870.60f, 17657.00f, 0.055f, false, true, true}, // Flooded Faron Woods
     {"D100", -12360.00f, 9789.19f, -20613.68f, 9144.76f, 0.07f, false, true, true}, // Skyview Temple: native +x right (dev.30, live D100 overview)
     {"D200", -12300.81f, 12374.02f, -19320.00f, 17557.12f, 0.06f, false, true, true}, // Earth Temple: native +x right (dev.30)
     {"D101", -18220.10f, 12400.00f, -13649.60f, 7030.71f, 0.075f, false, true, true}, // Ancient Cistern: native +x right
@@ -1700,6 +1701,8 @@ constexpr StageDzb kStageDzbs[] = {
     // each with the room it lies over most (rooms 5, 6, 10)
     {"D201", "DwnLavaD2", "DwnLavaD2_B", 5},      {"D201", "FlowLavaD2", "FlowLavaD2_A", 6},
     {"D201", "FlowLavaD2", "FlowLavaD2_B", 10},
+    // Post-crash Sealed Grounds (F406): world-space fallen Isle of the Goddess over the pit
+    {"F406", "F406Col", "F406Col", -1},
 };
 
 // dev.35 (dev.35 analysis, item 2): the water surface actor WaterSf (OBJS at the
@@ -1710,9 +1713,18 @@ constexpr StageDzb kStageDzbs[] = {
 struct LayerDzb {
     const char* stage;
     uint32_t layers; // bit n = layer n
-    const char* arc; // oarc/<arc>.arc with dzb/<arc>.dzb + dat/<arc>.plc
+    const char* arc; // oarc/<arc>.arc with dzb/<name>.dzb + dat/<name>.plc
+    const char* name = nullptr; // internal dzb/plc basename (nullptr = same as arc)
 };
 constexpr LayerDzb kLayerDzbs[] = {
+    // Skyloft Isle of the Goddess (world space): normal layers carry oarc/F000Megami.arc (internal
+    // files misspelled F000Meagami), Sky Keep layers 6 / 7 carry oarc/F000LastDungeon.arc; post-fall
+    // layers (8, 9, 18, 19, 21, ...) omit both so the island disappears once it falls.
+    {"F000",
+     (1u << 1) | (1u << 2) | (1u << 3) | (1u << 4) | (1u << 5) | (1u << 10) | (1u << 12) | (1u << 13) | (1u << 14) |
+         (1u << 15) | (1u << 16) | (1u << 17) | (1u << 20) | (1u << 28),
+     "F000Megami", "F000Meagami"},
+    {"F000", (1u << 6) | (1u << 7), "F000LastDungeon", nullptr},
     {"F100_1", (1u << 1) | (1u << 2), "WaterF104A"},
     {"F100_1", 1u << 3, "WaterF104D"},
     {"F103_1", (1u << 1) | (1u << 2), "WaterF104B"},
@@ -2284,9 +2296,10 @@ std::optional<Img> Art::Map(std::string_view stage, uint32_t room_mask, int floo
                     if (!arc)
                         break; // unreadable layer archive: the rooms alone
                 }
+                const char* nm = l.name != nullptr ? l.name : l.arc;
                 auto oarc = U8Get(*arc, std::string("oarc/") + l.arc + ".arc");
-                auto dzb = oarc ? U8Get(*oarc, std::string("dzb/") + l.arc + ".dzb") : std::nullopt;
-                auto plc = oarc ? U8Get(*oarc, std::string("dat/") + l.arc + ".plc") : std::nullopt;
+                auto dzb = oarc ? U8Get(*oarc, std::string("dzb/") + nm + ".dzb") : std::nullopt;
+                auto plc = oarc ? U8Get(*oarc, std::string("dat/") + nm + ".plc") : std::nullopt;
                 if (dzb && plc)
                     DzbTris(*dzb, PlcRows(*plc), SilentRealm(st), faces);
             }
@@ -3592,6 +3605,129 @@ std::optional<Img> Art::Kikwi(int elder) {
     return c;
 }
 
+std::optional<Img> Art::Tadtone(int count, int color) {
+    const bool collected = count <= 0;
+    if (count > 99)
+        count = 99;
+    static constexpr float kPal[6][3] = {
+        {1.00f, 0.89f, 0.20f}, // 0: yellow
+        {0.24f, 0.90f, 1.00f}, // 1: light blue / cyan
+        {0.80f, 0.33f, 1.00f}, // 2: purple / magenta
+        {1.00f, 0.27f, 0.33f}, // 3: red
+        {0.29f, 0.42f, 1.00f}, // 4: dark blue / indigo
+        {0.30f, 0.91f, 0.35f}, // 5: green
+    };
+    const int ci = ((color % 6) + 6) % 6;
+    const float cr = collected ? 0.54f : kPal[ci][0];
+    const float cg = collected ? 0.56f : kPal[ci][1];
+    const float cb = collected ? 0.60f : kPal[ci][2];
+    const float alpha_mul = collected ? 0.60f : 1.0f;
+    constexpr int S = 96;
+    Img c(S, S);
+    const auto blend = [&](int x, int y, float r, float g, float b, float a) {
+        a *= alpha_mul;
+        if (x < 0 || y < 0 || x >= S || y >= S || a <= 0.0f)
+            return;
+        float* d = &c.p[4 * (y * S + x)];
+        const float out_a = a + d[3] * (1.0f - a);
+        if (out_a > 1e-6f) {
+            d[0] = (r * a + d[0] * d[3] * (1.0f - a)) / out_a;
+            d[1] = (g * a + d[1] * d[3] * (1.0f - a)) / out_a;
+            d[2] = (b * a + d[2] * d[3] * (1.0f - a)) / out_a;
+            d[3] = out_a;
+        }
+    };
+    // Distance from (x, y) to the eighth-note / tadtone silhouette (negative inside).
+    const auto dist_seg = [](float px, float py, float ax, float ay, float bx, float by) {
+        const float dx = bx - ax, dy = by - ay;
+        const float l2 = dx * dx + dy * dy;
+        float t = l2 > 1e-6f ? ((px - ax) * dx + (py - ay) * dy) / l2 : 0.0f;
+        t = std::clamp(t, 0.0f, 1.0f);
+        return std::hypot(px - (ax + t * dx), py - (ay + t * dy));
+    };
+    const auto note_sdf = [&](float px, float py) {
+        // Oval note head centred at (38, 60), tilted slightly counter-clockwise
+        const float hx = (px - 38.0f) * 0.92f + (py - 60.0f) * 0.39f;
+        const float hy = -(px - 38.0f) * 0.39f + (py - 60.0f) * 0.92f;
+        const float head = (std::hypot(hx / 18.0f, hy / 13.5f) - 1.0f) * 14.5f;
+        // Stem from (51, 56) up to (51, 18)
+        const float stem = dist_seg(px, py, 51.0f, 56.0f, 51.0f, 18.0f) - 4.2f;
+        // Curved flag / tadtone tail from (51, 18) -> (69, 28) -> (64, 43)
+        const float flag1 = dist_seg(px, py, 51.0f, 18.0f, 68.0f, 27.0f) - 4.5f;
+        const float flag2 = dist_seg(px, py, 68.0f, 27.0f, 64.0f, 42.0f) - 3.6f;
+        return std::min({head, stem, flag1, flag2});
+    };
+    for (int y = 0; y < S; ++y) {
+        for (int x = 0; x < S; ++x) {
+            const float px = static_cast<float>(x) + 0.5f, py = static_cast<float>(y) + 0.5f;
+            // Soft drop shadow
+            const float sd = note_sdf(px - 2.5f, py - 3.5f);
+            if (sd < 7.5f) {
+                const float sa = std::clamp((7.5f - sd) / 5.0f, 0.0f, 1.0f) * 0.42f;
+                blend(x, y, 0.04f, 0.07f, 0.12f, sa);
+            }
+            const float d = note_sdf(px, py);
+            // Crisp dark outline (4.5 px outside)
+            if (d < 5.0f) {
+                const float oa = std::clamp(5.0f - d, 0.0f, 1.0f);
+                blend(x, y, 0.09f, 0.13f, 0.20f, oa);
+            }
+            // Luminous colored body
+            if (d < 0.8f) {
+                const float fa = std::clamp(0.8f - d, 0.0f, 1.0f);
+                const float hi = std::clamp(1.0f - std::hypot(px - 33.0f, py - 55.0f) / 10.0f, 0.0f, 1.0f);
+                const float r = std::min(1.0f, cr + hi * 0.55f);
+                const float g = std::min(1.0f, cg + hi * 0.55f);
+                const float b = std::min(1.0f, cb + hi * 0.55f);
+                blend(x, y, r, g, b, fa);
+            }
+        }
+    }
+    // Optional count badge in bottom-right corner when a group has > 1 remaining Tadtone
+    if (count > 1) {
+        static constexpr uint8_t kFont[10][5] = {
+            {7, 5, 5, 5, 7}, {2, 6, 2, 2, 7}, {7, 1, 7, 4, 7}, {7, 1, 7, 1, 7}, {5, 5, 7, 1, 1},
+            {7, 4, 7, 1, 7}, {7, 4, 7, 5, 7}, {7, 1, 2, 2, 2}, {7, 5, 7, 5, 7}, {7, 5, 7, 1, 7},
+        };
+        const int nd = count >= 10 ? 2 : 1;
+        const int bw = nd == 2 ? 32 : 22, bh = 22;
+        const int bx0 = S - bw - 4, by0 = S - bh - 4;
+        const float cx = bx0 + bw * 0.5f, cy = by0 + bh * 0.5f;
+        const float rx = bw * 0.5f, ry = bh * 0.5f;
+        for (int y = by0 - 2; y <= by0 + bh + 2; ++y) {
+            for (int x = bx0 - 2; x <= bx0 + bw + 2; ++x) {
+                const float dx = std::max(0.0f, std::fabs(x + 0.5f - cx) - (rx - ry));
+                const float dy = y + 0.5f - cy;
+                const float pd = std::hypot(dx, dy) - ry;
+                if (pd < 1.5f) {
+                    const float a = std::clamp(1.5f - pd, 0.0f, 1.0f);
+                    blend(x, y, 0.07f, 0.11f, 0.18f, a * 0.94f);
+                }
+                if (pd > -1.8f && pd < 0.6f) {
+                    const float a = std::clamp(1.0f - std::fabs(pd + 0.6f), 0.0f, 1.0f);
+                    blend(x, y, 0.95f, 0.90f, 0.68f, a * 0.85f);
+                }
+            }
+        }
+        const int digs[2] = {count / 10, count % 10};
+        const int start_d = nd == 2 ? 0 : 1;
+        for (int di = start_d; di < 2; ++di) {
+            const int ox = bx0 + (nd == 2 ? (di == 0 ? 6 : 18) : 7);
+            const int oy = by0 + 4;
+            for (int row = 0; row < 5; ++row) {
+                for (int col = 0; col < 3; ++col) {
+                    if ((kFont[digs[di]][row] >> (2 - col)) & 1) {
+                        for (int sy = 0; sy < 3; ++sy)
+                            for (int sx = 0; sx < 3; ++sx)
+                                blend(ox + col * 3 + sx, oy + row * 3 + sy, 1.0f, 1.0f, 1.0f, 1.0f);
+                    }
+                }
+            }
+        }
+    }
+    return c;
+}
+
 std::optional<Img> Art::StartArrow(int deg) {
     auto t = Layout("MapField", "tr_start_01");
     if (!t || deg < 0 || deg >= 360)
@@ -4218,6 +4354,10 @@ std::optional<Img> Art::Build(std::string_view key) {
         return Triforce();
     if (kind == "target" && p.size() == 2)
         return Target(num(p[1]));
+    if (kind == "birdtarget")
+        return Layout("MapSky", "th_targetMini_00");
+    if (kind == "tadtone" && p.size() == 3)
+        return Tadtone(num(p[1]), num(p[2]));
     if (kind == "bug")
         return Bug();
     if (kind == "closedchest")
