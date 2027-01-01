@@ -14,14 +14,16 @@
   "hud.pos": 1,
   "hud.map": 1,
   "hud.lap": 1,
-  "hud.time": 1
+  "hud.time": 1,
+  "hud.total": 1
  },
  "persist_flags": [
   "hud.lead",
   "hud.pos",
   "hud.map",
   "hud.lap",
-  "hud.time"
+  "hud.time",
+  "hud.total"
  ],
  "nav": {
   "color": "#FFFF9800",
@@ -39,6 +41,56 @@
    "page": "main",
    "transition": "fade",
    "duration_ms": 200
+  },
+  "hub_view_0": {
+   "kind": "module",
+   "action": "hub_view",
+   "argument": 0
+  },
+  "hub_view_1": {
+   "kind": "module",
+   "action": "hub_view",
+   "argument": 1
+  },
+  "hub_view_2": {
+   "kind": "module",
+   "action": "hub_view",
+   "argument": 2
+  },
+  "hub_area_1": {
+   "kind": "module",
+   "action": "hub_area",
+   "argument": 1
+  },
+  "hub_area_2": {
+   "kind": "module",
+   "action": "hub_area",
+   "argument": 2
+  },
+  "hub_area_3": {
+   "kind": "module",
+   "action": "hub_area",
+   "argument": 3
+  },
+  "hub_area_4": {
+   "kind": "module",
+   "action": "hub_area",
+   "argument": 4
+  },
+  "hub_area_5": {
+   "kind": "module",
+   "action": "hub_area",
+   "argument": 5
+  },
+  "hub_prev": {
+   "kind": "module",
+   "action": "hub_step",
+   "argument": -1
+  },
+  "hub_next": {
+   "kind": "module",
+   "action": "hub_step",
+   "argument": 1
   },
   "toggle_hud.lead": {
    "kind": "flag",
@@ -109,6 +161,20 @@
    "kind": "module",
    "action": "hud_time",
    "argument": 0
+  },
+  "toggle_hud.total": {
+   "kind": "flag",
+   "flag": "hud.total"
+  },
+  "hud_total_on": {
+   "kind": "module",
+   "action": "hud_total",
+   "argument": 1
+  },
+  "hud_total_off": {
+   "kind": "module",
+   "action": "hud_total",
+   "argument": 0
   }
  },
  "enforce": [
@@ -171,13 +237,41 @@
    "every_ms": 500,
    "flag": "hud.time",
    "value": false
+  },
+  {
+   "action": "hud_total_on",
+   "every_ms": 500,
+   "flag": "hud.total",
+   "value": true
+  },
+  {
+   "action": "hud_total_off",
+   "every_ms": 500,
+   "flag": "hud.total",
+   "value": false
   }
  ],
  "pages": [
   {
    "id": "main",
    "nav_order": [
-    "cog"
+    "cog",
+    "hub_tab_0",
+    "hub_tab_1",
+    "hub_tab_2",
+    "hub_prev",
+    "hub_next",
+    "hub_card_1",
+    "hub_card_2",
+    "hub_card_3",
+    "hub_card_4",
+    "hub_card_5",
+    "hub_panel_1",
+    "hub_panel_3",
+    "hub_panel_4",
+    "hub_panel_5",
+    "hub_panel_2",
+    "hub_cog"
    ],
    "widgets": [
     {
@@ -466,7 +560,7 @@
       1080
      ],
      "src": "module:ctr:loading",
-     "need_bind": "!ctr.race"
+     "need_bind": "ctr.wait"
     },
     {
      "id": "cog",
@@ -478,7 +572,350 @@
       112
      ],
      "src": "module:ctr:cog",
-     "need_bind": "!ctr.race",
+     "need_bind": "ctr.wait",
+     "on_tap": "open_settings"
+    },
+    {
+     "type": "image",
+     "rect": [
+      0,
+      0,
+      1240,
+      1080
+     ],
+     "src": "module:ctr:hub:bg",
+     "need_bind": "hub.on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      0,
+      100,
+      1240,
+      868
+     ],
+     "src_bind": "hub.pic",
+     "need_bind": "hub.on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      0,
+      0,
+      1240,
+      100
+     ],
+     "src_bind": "hub.bar",
+     "need_bind": "hub.on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      0,
+      968,
+      1240,
+      112
+     ],
+     "src_bind": "hub.tabs",
+     "need_bind": "hub.on"
+    },
+    {
+     "type": "image",
+     "rect": [
+      0,
+      0,
+      104,
+      104
+     ],
+     "x_bind": "hub.x",
+     "y_bind": "hub.y",
+     "src_bind": "hub.h",
+     "need_bind": "hub.m0"
+    },
+    {
+     "type": "image",
+     "rect": [
+      0,
+      0,
+      72,
+      72
+     ],
+     "x_bind": "hub.x",
+     "y_bind": "hub.y",
+     "src_bind": "hub.h",
+     "need_bind": "hub.m1"
+    },
+    {
+     "id": "hub_tab_0",
+     "type": "rect",
+     "rect": [
+      0,
+      968,
+      413,
+      112
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_view_0",
+     "need_bind": "hub.on"
+    },
+    {
+     "id": "hub_tab_1",
+     "type": "rect",
+     "rect": [
+      413,
+      968,
+      413,
+      112
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_view_1",
+     "need_bind": "hub.on"
+    },
+    {
+     "id": "hub_tab_2",
+     "type": "rect",
+     "rect": [
+      826,
+      968,
+      413,
+      112
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_view_2",
+     "need_bind": "hub.on"
+    },
+    {
+     "id": "hub_prev",
+     "type": "rect",
+     "rect": [
+      0,
+      100,
+      240,
+      84
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_prev",
+     "need_bind": "hub.v0"
+    },
+    {
+     "id": "hub_next",
+     "type": "rect",
+     "rect": [
+      1000,
+      100,
+      240,
+      84
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_next",
+     "need_bind": "hub.v0"
+    },
+    {
+     "id": "hub_map_1",
+     "type": "rect",
+     "rect": [
+      18,
+      320,
+      300,
+      250
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_area_1",
+     "need_bind": "hub.v1"
+    },
+    {
+     "id": "hub_map_2",
+     "type": "rect",
+     "rect": [
+      130,
+      570,
+      320,
+      390
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_area_2",
+     "need_bind": "hub.v1"
+    },
+    {
+     "id": "hub_map_4",
+     "type": "rect",
+     "rect": [
+      320,
+      340,
+      390,
+      320
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_area_4",
+     "need_bind": "hub.v1"
+    },
+    {
+     "id": "hub_map_3",
+     "type": "rect",
+     "rect": [
+      450,
+      662,
+      260,
+      290
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_area_3",
+     "need_bind": "hub.v1"
+    },
+    {
+     "id": "hub_map_5",
+     "type": "rect",
+     "rect": [
+      396,
+      112,
+      314,
+      280
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_area_5",
+     "need_bind": "hub.v1"
+    },
+    {
+     "id": "hub_card_1",
+     "type": "rect",
+     "rect": [
+      724,
+      112,
+      504,
+      162
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_area_1",
+     "need_bind": "hub.v1"
+    },
+    {
+     "id": "hub_card_2",
+     "type": "rect",
+     "rect": [
+      724,
+      282,
+      504,
+      162
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_area_2",
+     "need_bind": "hub.v1"
+    },
+    {
+     "id": "hub_card_3",
+     "type": "rect",
+     "rect": [
+      724,
+      452,
+      504,
+      162
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_area_3",
+     "need_bind": "hub.v1"
+    },
+    {
+     "id": "hub_card_4",
+     "type": "rect",
+     "rect": [
+      724,
+      622,
+      504,
+      162
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_area_4",
+     "need_bind": "hub.v1"
+    },
+    {
+     "id": "hub_card_5",
+     "type": "rect",
+     "rect": [
+      724,
+      792,
+      504,
+      162
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_area_5",
+     "need_bind": "hub.v1"
+    },
+    {
+     "id": "hub_panel_1",
+     "type": "rect",
+     "rect": [
+      10,
+      106,
+      604,
+      322
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_area_1",
+     "need_bind": "hub.v2"
+    },
+    {
+     "id": "hub_panel_3",
+     "type": "rect",
+     "rect": [
+      626,
+      106,
+      604,
+      322
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_area_3",
+     "need_bind": "hub.v2"
+    },
+    {
+     "id": "hub_panel_4",
+     "type": "rect",
+     "rect": [
+      10,
+      436,
+      604,
+      322
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_area_4",
+     "need_bind": "hub.v2"
+    },
+    {
+     "id": "hub_panel_5",
+     "type": "rect",
+     "rect": [
+      626,
+      436,
+      604,
+      322
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_area_5",
+     "need_bind": "hub.v2"
+    },
+    {
+     "id": "hub_panel_2",
+     "type": "rect",
+     "rect": [
+      10,
+      766,
+      1220,
+      196
+     ],
+     "color": "#00000000",
+     "on_tap": "hub_area_2",
+     "need_bind": "hub.v2"
+    },
+    {
+     "id": "hub_cog",
+     "type": "image",
+     "rect": [
+      1144,
+      6,
+      84,
+      84
+     ],
+     "src": "module:ctr:cog",
+     "need_bind": "hub.on",
      "on_tap": "open_settings"
     },
     {
@@ -558,6 +995,7 @@
     "set_2",
     "set_3",
     "set_4",
+    "set_5",
     "set_back"
    ],
    "widgets": [
@@ -574,9 +1012,9 @@
     {
      "type": "image",
      "rect": [
-      170,
-      100,
-      900,
+      20,
+      150,
+      600,
       230
      ],
      "src": "module:ctr:set:row:0:1",
@@ -585,9 +1023,9 @@
     {
      "type": "image",
      "rect": [
-      170,
-      100,
-      900,
+      20,
+      150,
+      600,
       230
      ],
      "src": "module:ctr:set:row:0:0",
@@ -597,10 +1035,10 @@
      "id": "set_0",
      "type": "rect",
      "rect": [
-      270,
-      130,
-      680,
-      165
+      20,
+      150,
+      600,
+      230
      ],
      "color": "#00000000",
      "on_tap": "toggle_hud.lead"
@@ -608,9 +1046,9 @@
     {
      "type": "image",
      "rect": [
-      170,
-      265,
-      900,
+      20,
+      415,
+      600,
       230
      ],
      "src": "module:ctr:set:row:1:1",
@@ -619,9 +1057,9 @@
     {
      "type": "image",
      "rect": [
-      170,
-      265,
-      900,
+      20,
+      415,
+      600,
       230
      ],
      "src": "module:ctr:set:row:1:0",
@@ -631,10 +1069,10 @@
      "id": "set_1",
      "type": "rect",
      "rect": [
-      270,
-      295,
-      680,
-      165
+      20,
+      415,
+      600,
+      230
      ],
      "color": "#00000000",
      "on_tap": "toggle_hud.pos"
@@ -642,9 +1080,9 @@
     {
      "type": "image",
      "rect": [
-      170,
-      430,
-      900,
+      20,
+      680,
+      600,
       230
      ],
      "src": "module:ctr:set:row:2:1",
@@ -653,9 +1091,9 @@
     {
      "type": "image",
      "rect": [
-      170,
-      430,
-      900,
+      20,
+      680,
+      600,
       230
      ],
      "src": "module:ctr:set:row:2:0",
@@ -665,10 +1103,10 @@
      "id": "set_2",
      "type": "rect",
      "rect": [
-      270,
-      460,
+      20,
       680,
-      165
+      600,
+      230
      ],
      "color": "#00000000",
      "on_tap": "toggle_hud.map"
@@ -676,9 +1114,9 @@
     {
      "type": "image",
      "rect": [
-      170,
-      595,
-      900,
+      620,
+      150,
+      600,
       230
      ],
      "src": "module:ctr:set:row:3:1",
@@ -687,9 +1125,9 @@
     {
      "type": "image",
      "rect": [
-      170,
-      595,
-      900,
+      620,
+      150,
+      600,
       230
      ],
      "src": "module:ctr:set:row:3:0",
@@ -699,10 +1137,10 @@
      "id": "set_3",
      "type": "rect",
      "rect": [
-      270,
-      625,
-      680,
-      165
+      620,
+      150,
+      600,
+      230
      ],
      "color": "#00000000",
      "on_tap": "toggle_hud.lap"
@@ -710,9 +1148,9 @@
     {
      "type": "image",
      "rect": [
-      170,
-      760,
-      900,
+      620,
+      415,
+      600,
       230
      ],
      "src": "module:ctr:set:row:4:1",
@@ -721,9 +1159,9 @@
     {
      "type": "image",
      "rect": [
-      170,
-      760,
-      900,
+      620,
+      415,
+      600,
       230
      ],
      "src": "module:ctr:set:row:4:0",
@@ -733,13 +1171,47 @@
      "id": "set_4",
      "type": "rect",
      "rect": [
-      270,
-      790,
-      680,
-      165
+      620,
+      415,
+      600,
+      230
      ],
      "color": "#00000000",
      "on_tap": "toggle_hud.time"
+    },
+    {
+     "type": "image",
+     "rect": [
+      620,
+      680,
+      600,
+      230
+     ],
+     "src": "module:ctr:set:row:5:1",
+     "need_bind": "@flag:hud.total"
+    },
+    {
+     "type": "image",
+     "rect": [
+      620,
+      680,
+      600,
+      230
+     ],
+     "src": "module:ctr:set:row:5:0",
+     "need_bind": "!@flag:hud.total"
+    },
+    {
+     "id": "set_5",
+     "type": "rect",
+     "rect": [
+      620,
+      680,
+      600,
+      230
+     ],
+     "color": "#00000000",
+     "on_tap": "toggle_hud.total"
     },
     {
      "id": "set_back",

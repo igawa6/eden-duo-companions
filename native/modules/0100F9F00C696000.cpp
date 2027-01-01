@@ -3,13 +3,17 @@
 
 // Crash Team Racing Nitro-Fueled module: ABI glue.
 //   ctr_reader.{h,cpp}   race reader: racers, ranks, positions, track, laps, the minimap widget
+//   ctr_hub.{h,cpp}      the Adventure hub: what is collected, the warp pads and their rules
+//   ctr_hub_art.cpp      the Adventure pages' pictures (ctr_draw.h: the shared drawing helpers)
 //   ctr_art.{h,cpp}      the page's pictures composed from the player's romfs (Alchemy assets)
 //   ctr_alchemy.{h,cpp}  igArchive / IGZ / igImage2 / igBitmapFont / minimap data readers
 //   ctr_lzma.{h,cpp}     the archives' raw LZMA blocks
 // Supported build: 1.0.15 (update v983040), main 1C689518406930512C13DDF4217E7676. Every other
 // known build loads too, but only publishes the "update required" page (no reads, no writes).
-// Actions hud_lead / hud_pos / hud_map / hud_lap / hud_time (argument 1 = hide, 0 = show) come
-// from the settings page's enforce entries; the reader applies them on the top screen.
+// Actions hud_lead / hud_pos / hud_map / hud_lap / hud_time / hud_total (argument 1 = hide, 0 =
+// show) come from the settings page's enforce entries; the reader applies them on the top screen.
+// Actions hub_view (0 area, 1 world, 2 collection) / hub_area (1..5) / hub_step (-1, 1): the
+// Adventure pages' tabs and areas.
 
 #include "core/mods/dsmod_module_abi.h"
 #include "core/mods/dsmod_module_extensions.h"
@@ -121,7 +125,7 @@ EdenDsmodBool ActionCallback(void* p, const char* action, std::int64_t argument)
     static constexpr std::pair<std::string_view, int> Hud[]{
         {"hud_lead", CtrReader::HudLeaders}, {"hud_pos", CtrReader::HudPosition},
         {"hud_map", CtrReader::HudMap},      {"hud_lap", CtrReader::HudLap},
-        {"hud_time", CtrReader::HudTime}};
+        {"hud_time", CtrReader::HudTime},    {"hud_total", CtrReader::HudTotals}};
     if (!p || !action)
         return EDEN_DSMOD_FALSE;
     auto* m = static_cast<Module*>(p);
@@ -132,7 +136,18 @@ EdenDsmodBool ActionCallback(void* p, const char* action, std::int64_t argument)
             m->reader.SetHudHidden(element, argument != 0);
             return EDEN_DSMOD_TRUE;
         }
-    return EDEN_DSMOD_FALSE;
+    // the Adventure pages: tabs, area cards / panels, previous and next area
+    const std::string_view name{action};
+    const int value = argument >= -1 && argument <= 5 ? static_cast<int>(argument) : 0;
+    if (name == "hub_view")
+        m->reader.SetHubView(value);
+    else if (name == "hub_area")
+        m->reader.ShowHubArea(value);
+    else if (name == "hub_step")
+        m->reader.StepHubArea(value);
+    else
+        return EDEN_DSMOD_FALSE;
+    return EDEN_DSMOD_TRUE;
 }
 EdenDsmodBool LoadImageCallback(void* p, const EdenDsmodHostApi* host, const char* key, void* receiver,
                                 EdenDsmodImageSink sink) {

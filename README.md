@@ -28,7 +28,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 8 | [The Binding of Isaac: Afterbirth+ and Repentance DLC](#the-binding-of-isaac-afterbirth-and-repentance-dlc) | `010021C000B6A000` | 1.7.9b | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/the-binding-of-isaac-1.0.3) | 🥇<br><a href="https://ko-fi.com/U3I527XBIL"><img src="https://img.shields.io/badge/Armando_Chacon-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Armando Chacon"></a> |
 | 9 | [Pokémon Brilliant Diamond / Luminescent Platinum](#pokemon-brilliant-diamond-luminescent-platinum) | `0100000011D90000` | 1.3.0 (vanilla or Luminescent Platinum 2.2F) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-luminescent-platinum-1.0.5) | 🗳️<br><a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
 | 10 | [Pokémon Shining Pearl / Luminescent Platinum](#pokemon-shining-pearl-luminescent-platinum) | `010018E011D92000` | 1.3.0 (vanilla or Luminescent Platinum 2.2F) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/pokemon-shining-pearl-1.0.5) | 🗳️<br><a href="https://ko-fi.com/polls/Next-Switch-Game-on-Eden-Duo-M0V127VUYA"><img src="https://img.shields.io/badge/Poll_Winner-1ABC9C?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Poll Winner"></a> |
-| 11 | [Crash Team Racing Nitro-Fueled](#crash-team-racing-nitro-fueled) | `0100F9F00C696000` | 1.0.15 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/crash-team-racing-nitro-fueled-1.0.0) | |
+| 11 | [Crash Team Racing Nitro-Fueled](#crash-team-racing-nitro-fueled) | `0100F9F00C696000` | 1.0.15 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/crash-team-racing-nitro-fueled-1.1.0) | |
 | 12 | [Dragon Quest III HD-2D Remake](#dragon-quest-iii-hd-2d-remake) | `01003E601E324000` | 1.1.0, 1.1.2 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-iii-hd-2d-remake-1.1.1) | 🥇<br><a href="https://ko-fi.com/G0I027XSOG"><img src="https://img.shields.io/badge/jzc-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="jzc"></a> |
 | 13 | [Chained Echoes](#chained-echoes) | `0100C510166F0000` | 1.41 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/chained-echoes-1.0.0) | 🥇<br><a href="https://ko-fi.com/U7U31RLL6S"><img src="https://img.shields.io/badge/Jadesigns-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Jadesigns"></a> |
 | 14 | [Yoru Tomosu](#yoru-tomosu) | `0100C2901153C000` | 1.0.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/yoru-tomosu-1.0.0) | 🥇<br><a href="https://ko-fi.com/igawa6/commissions"><img src="https://img.shields.io/badge/Anon.-F16061?style=flat-square&logo=ko-fi&logoColor=white" style="vertical-align: middle;" alt="Anon."></a> |
@@ -421,20 +421,27 @@ The companion ships no game art: pictures, fonts and text are read from your own
 <details>
 <summary>Screenshots and details</summary>
 
-`0100F9F00C696000` · game version 1.0.15 · companion 1.0.0
+`0100F9F00C696000` · game version 1.0.15 · companion 1.1.0
 
 | Race | HUD settings | Native HUD comparison |
 |:---:|:---:|:---:|
 | <img src="screenshots/crash-team-racing-nitro-fueled/race.png" width="300" alt="Crash Team Racing Nitro-Fueled: Race"> | <img src="screenshots/crash-team-racing-nitro-fueled/settings.png" width="300" alt="Crash Team Racing Nitro-Fueled: HUD settings"> | <img src="screenshots/crash-team-racing-nitro-fueled/hud.png" width="300" alt="Crash Team Racing Nitro-Fueled: Native HUD comparison"> |
 
-Follow racer order, course positions, lap and clock on the companion. The settings and comparison views show control of the native game’s five HUD elements.
+| Adventure area | Adventure world | Adventure collection |
+|:---:|:---:|:---:|
+| <img src="screenshots/crash-team-racing-nitro-fueled/adventure-area.png" width="300" alt="Crash Team Racing Nitro-Fueled: Adventure area"> | <img src="screenshots/crash-team-racing-nitro-fueled/adventure-world.png" width="300" alt="Crash Team Racing Nitro-Fueled: Adventure world"> | <img src="screenshots/crash-team-racing-nitro-fueled/adventure-collection.png" width="300" alt="Crash Team Racing Nitro-Fueled: Adventure collection"> |
 
-A live race panel with the game’s own art and racer names.
+Follow racer order, course positions, lap and clock on the companion. The settings and comparison views show control of the native game’s HUD. In Adventure mode, the hub’s map and what you have collected take the page between races.
 
+A live race panel and the Adventure world map, with the game’s own art and names.
+
+- **Adventure map.** In the hub, the area you are in with your position and every warp pad: available, trophy won, complete or locked, and what still opens a locked one. The arrows show the other areas.
+- **World.** The five areas joined into one map, with what each one has left. Tap an area to open it.
+- **Collection.** Every trophy, CTR token, relic (sapphire, gold, platinum), boss key and gem: in colour when you have it, faded when you don’t, with a padlock while it cannot be won yet. Totals stay at the top of all three pages.
 - **Standings.** Follow racer order, names and portraits, with animated rank changes.
 - **Course map.** Live racer positions on the native minimap.
 - **Race status.** Your position, lap and race clock.
-- **HUD settings.** Show or hide the native rank list, position, minimap, lap and timer.
+- **HUD settings.** Show or hide the native rank list, position, minimap, lap and timer. In the Adventure hub, the minimap switch covers its own minimap, and another one its relic, key and trophy counters.
 - **Other versions.** Known older builds show a version notice and do not use the supported reader.
 
 The companion ships no game art: pictures, fonts and text are read from your own game files.
@@ -442,6 +449,7 @@ The companion ships no game art: pictures, fonts and text are read from your own
 Limitations:
 
 - Designed for one local player in races.
+- Area names and labels on the Adventure pages are in English; track and boss names follow the game’s language.
 
 </details>
 

@@ -21,14 +21,23 @@
 //   wrongpatch:<base|old>      "UPDATE REQUIRED" for a release other than 1.0.15, full canvas
 //   cog                        the settings button (options cog on a navy disc), CogPx
 //   set:bg                     the HUD settings page backdrop (header, hint, BACK footer)
-//   set:row:<i>:<0|1>          settings row i (0 rank list .. 4 timer), value SHOW (0) / HIDE (1)
+//   set:row:<i>:<0|1>          settings row i (0 rank list .. 4 timer, 5 hub totals), value SHOW (0) / HIDE (1)
+//   hub:bg                     the Adventure pages' backdrop, full canvas
+//   hub:bar:<progress>         the collection counters (HubBarH tall)
+//   hub:tabs:<view>            the AREA / WORLD / COLLECTION tabs, one selected
+//   hub:area:<1..5>:<progress> one area: its map with every warp pad, and what each one gives
+//   hub:world:<progress>       the five areas joined into one map, and a card for each
+//   hub:list:<progress>        everything there is to collect
+// <progress> is the hash of a CtrHub::Progress handed to SetHub.
 // Track keys are the level's folder name, e.g. "t111_crash_cove"; Driver keys the driver data
 // name, e.g. "DriverCrash".
 
 #pragma once
 
 #include "ctr_alchemy.h"
+#include "ctr_hub.h"
 
+#include <array>
 #include <cstdint>
 #include <memory>
 #include <mutex>
@@ -36,6 +45,7 @@
 #include <string>
 #include <string_view>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 struct EdenDsmodHostApi;
@@ -53,7 +63,7 @@ inline constexpr int HeadPx = 78, PlayerHeadPx = 100, PlayerMarkerPx = 128;
 inline constexpr int NameW = 300, NameH = 72, DigitW = 64, DigitH = 80, RankW = 420, RankH = 330,
                      LapW = 300, LapH = 110;
 /// The HUD settings page: one row picture (label + option bar).
-inline constexpr int SetRowW = 900, SetRowH = 230, CogPx = 112;
+inline constexpr int SetRowW = 600, SetRowH = 230, CogPx = 112;
 /// The ranking column: row 0's top and the row pitch (the cards slide in steps of it).
 inline constexpr int RankRowY = 22, RankRowDy = 132;
 /// The race timer: per-character boxes and the stopwatch icon.
@@ -66,6 +76,22 @@ struct MapView {
     float off_x{}, off_y{}; ///< canvas position of the crop's top-left
 };
 
+/// The Adventure pages (canvas pixels): counters on top, tabs at the foot, the picture between.
+inline constexpr int HubBarH = 100, HubPicY = 100, HubPicH = 868, HubTabsY = 968, HubTabsH = 112;
+/// The area page: the map's box, the list beside it; markers of the player.
+inline constexpr int HubMapX = 20, HubMapY = 196, HubMapW = 740, HubMapH = 690;
+inline constexpr int HubListX = 776, HubListY = 192, HubListW = 452, HubListH = 764;
+inline constexpr int HubArrowW = 120, HubTitleH = 84, HubMarkerPx = 104, HubWorldMarkerPx = 72;
+/// The world page: the joined map (its world origin is WorldLeft / WorldTop), the area cards.
+inline constexpr int HubWorldX = 18, HubWorldY = 112, HubWorldW = 692, HubWorldH = 842;
+inline constexpr int HubCardX = 724, HubCardY = 112, HubCardW = 504, HubCardH = 162, HubCardDy = 170;
+/// The collection page: four area panels, then Gemstone Valley's.
+inline constexpr int HubPanelW = 604, HubPanelH = 322, HubPanelDx = 616, HubPanelDy = 330,
+                     HubPanelX = 10, HubPanelY = 106, HubWideY = 766, HubWideH = 196;
+
+/// World (x, y) -> canvas pixels on the world page.
+void HubWorldPoint(float x, float y, float& px, float& py);
+
 class Library {
 public:
     friend struct LibraryTestAccess;
@@ -77,7 +103,25 @@ public:
     std::optional<CtrAlchemy::MinimapParams> Params(const EdenDsmodHostApi& host,
                                                     const std::string& track);
 
+    /// Keeps `p` for the hub:* keys that name its hash (any thread).
+    void SetHub(std::shared_ptr<const CtrHub::Progress> p);
+    /// Where the area page's map shows world (x, y), once `hub:area:<area>` was composed.
+    bool HubAreaPoint(int area, float x, float y, float& px, float& py);
+
 private:
+    std::shared_ptr<const CtrAlchemy::Image> LoadHub(const EdenDsmodHostApi& host,
+                                                     const std::string& what);
+    /// Frame 0 (the front view) of a 512 px, 64 px per cell sprite sheet of the hub archive.
+    std::optional<CtrAlchemy::Image> HubSprite(const EdenDsmodHostApi& host, std::string_view name);
+    struct HubIcons;
+    std::shared_ptr<const HubIcons> Icons(const EdenDsmodHostApi& host);
+    struct HubView {
+        float x{}, y{}, scale{}; ///< canvas = (x, y) + texture fraction * scale
+    };
+    std::array<HubView, CtrHub::AreaCount + 1> hub_views{};
+    std::vector<std::pair<std::uint64_t, std::shared_ptr<const CtrHub::Progress>>> hub_progress;
+    std::shared_ptr<const HubIcons> hub_icons;
+
     /// `romfs_path` may name a member archive: "archives/update.pak#archives/DriverBAL.pak".
     std::shared_ptr<CtrAlchemy::Archive> ArchiveFor(const EdenDsmodHostApi& host,
                                                     const std::string& romfs_path);

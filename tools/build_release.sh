@@ -350,7 +350,7 @@ fi
 if want ctr; then
   # 1.0.15 (BuildId) first, then OtherBuilds, as in native/modules/0100F9F00C696000.cpp; the
   # other builds get the wrong-patch page.
-  pkg CrashTeamRacingNitroFueled CrashTeamRacingNitroFueledDS "${CTR_VERSION:-1.0.0}" --min-runtime 18 \
+  pkg CrashTeamRacingNitroFueled CrashTeamRacingNitroFueledDS "${CTR_VERSION:-1.1.0}" --min-runtime 18 \
     --module "linux-x86_64=$CTR_LINUX_SO" --module "android-arm64-v8a=$CTR_ANDROID_SO" \
     --build-id 1C68951840693051 --build-id 04D1CFEB1E0B9349 --build-id 20E862BD6C39D8AE \
     --build-id 22DF179B89611807 --build-id 47E60871471F1CE9 --build-id 64736428D344E78E \
