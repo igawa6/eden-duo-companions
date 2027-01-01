@@ -2537,6 +2537,30 @@ if(BUILD_TESTING AND NOT ANDROID)
 endif()
 # --- end dsmod-dq11 ---
 
+# --- DRAGON QUEST MONSTERS: The Withered World (dsmod-dqmww) ---
+# 1.0.1 (0AB1F8E1ADFA5416). Everything, the area map included, is read from the running game's memory (ASTC through the host).
+# No game data is shipped. Reads only.
+set(DQMWW_PARTS
+    dqmww_picture.cpp
+    dqmww_picture.h
+    dqmww_reader.cpp
+    dqmww_reader.h)
+dsmod_add_module(dsmod-dqmww EXCLUDE_FROM_ALL
+    TITLE 01000F1021FB0000
+    SOURCES 01000F1021FB0000.cpp ${DQMWW_PARTS}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+target_compile_options(dsmod-dqmww PRIVATE -Wall -Wextra -Werror)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-dqmww-picture SOURCES dqmww_picture_test.cpp dqmww_check.h ${DQMWW_PARTS})
+    dsmod_add_test(dsmod-dqmww-reader SOURCES dqmww_reader_test.cpp dqmww_fake_game.h dqmww_check.h ${DQMWW_PARTS})
+    dsmod_add_test(dsmod-dqmww-module SOURCES dqmww_module_test.cpp dqmww_fake_game.h dqmww_check.h ${DQMWW_PARTS})
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    add_test(NAME dsmod-dqmww-manifest
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/dragon-quest-monsters-the-withered-world/gen_manifest.py" --check)
+endif()
+# --- end dsmod-dqmww ---
+
 # --- Donkey Kong Country: Tropical Freeze (dsmod-dkctf) ---
 # Supports Base v0 (0E7A480A50A0D3DD...) and Update v131072 (F48BD40D89B529C1...).
 # Art and fonts are decoded at runtime from the player's own UI/UIPak.pak RomFS.

@@ -1,0 +1,883 @@
+{
+ "format": 1,
+ "title_id": "01000F1021FB0000",
+ "name": "DRAGON QUEST MONSTERS: The Withered World map",
+ "min_runtime": 22,
+ "requires_module": true,
+ "module": {
+  "abi": 1,
+  "build_ids": [
+   "0AB1F8E1ADFA5416"
+  ]
+ },
+ "_note": "Read-only. The area maps are the running game's own, read from its memory; none are shipped. GPL-3.0-or-later; font Exo 2, SIL OFL 1.1.",
+ "canvas_w": 1240,
+ "canvas_h": 1080,
+ "background": "#FF0B1F18",
+ "font": "file:font.mfnt",
+ "font_atlas": "file:font.png",
+ "nav": false,
+ "map": {
+  "style": {
+   "background": "#FF10291F"
+  },
+  "areas": {
+   "world": {
+    "min": [
+     0,
+     0
+    ],
+    "max": [
+     1000,
+     1000
+    ],
+    "image": "file:img/blank.png",
+    "no_pin": false,
+    "dynamic_markers": [
+     {
+      "group": "pins",
+      "count": 60,
+      "x": "n{i}.x",
+      "y": "n{i}.y",
+      "icon_src_bind": "n{i}.pic",
+      "size": 52
+     },
+     {
+      "group": "goals",
+      "count": 4,
+      "x": "g{i}.x",
+      "y": "g{i}.y",
+      "icon_src_bind": "g{i}.pic",
+      "size": 84
+     }
+    ]
+   }
+  }
+ },
+ "preload": [
+  "file:img/none.png",
+  "file:img/exit.png",
+  "file:img/arrow.png"
+ ],
+ "actions": {
+  "whole": {
+   "kind": "view_reset",
+   "view": "area_map"
+  }
+ },
+ "page_binds": [
+  {
+   "point": "ww.ready",
+   "equals": 1,
+   "when_equal": {
+    "page": "map",
+    "transition": "fade",
+    "duration_ms": 200
+   },
+   "when_not_equal": {
+    "page": "wait",
+    "transition": "fade",
+    "duration_ms": 200
+   }
+  }
+ ],
+ "pages": [
+  {
+   "id": "wait",
+   "title": "wait",
+   "widgets": [
+    {
+     "type": "image",
+     "rect": [
+      430,
+      320,
+      120,
+      120
+     ],
+     "src": "file:img/leaf0.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "!module_error"
+    },
+    {
+     "type": "image",
+     "rect": [
+      560,
+      300,
+      120,
+      120
+     ],
+     "src": "file:img/leaf1.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "!module_error"
+    },
+    {
+     "type": "image",
+     "rect": [
+      690,
+      320,
+      120,
+      120
+     ],
+     "src": "file:img/leaf2.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "!module_error"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      480,
+      0,
+      0
+     ],
+     "text_scale": 8,
+     "color": "#FFF6FAEC",
+     "align": "center",
+     "need_bind": "!module_error",
+     "text": "Open your adventure"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      570,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FF9DBBA8",
+     "align": "center",
+     "need_bind": "!module_error",
+     "text": "The map fills in by itself once you can walk."
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      470,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FFFFC9C9",
+     "align": "center",
+     "need_bind": "module_error",
+     "bind_text": "module_error_message",
+     "wrap_width": 1000,
+     "max_lines": 5
+    }
+   ]
+  },
+  {
+   "id": "map",
+   "title": "map",
+   "widgets": [
+    {
+     "type": "label",
+     "rect": [
+      40,
+      16,
+      0,
+      0
+     ],
+     "text_scale": 8,
+     "color": "#FFF6FAEC",
+     "bind_text": "area.name",
+     "wrap_width": 1160,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4,
+     "text_center_h": 60
+    },
+    {
+     "type": "image",
+     "rect": [
+      16,
+      92,
+      1208,
+      792
+     ],
+     "src": "file:img/window.png",
+     "color": "#FFFFFFFF",
+     "fill": "slice",
+     "slice": [
+      22,
+      22,
+      22,
+      22
+     ]
+    },
+    {
+     "type": "map",
+     "id": "area_map",
+     "rect": [
+      24,
+      100,
+      1192,
+      776
+     ],
+     "area": "world",
+     "area_label": false,
+     "bg": "#FF10291F",
+     "need_bind": "map.on",
+     "pan_zoom": true,
+     "min_zoom": 1,
+     "max_zoom": 8,
+     "view_idle_ms": 30000,
+     "overlays": [
+      {
+       "src_bind": "t0",
+       "x0": 0,
+       "x1": 250,
+       "y0": 750,
+       "y1": 1000
+      },
+      {
+       "src_bind": "t1",
+       "x0": 250,
+       "x1": 500,
+       "y0": 750,
+       "y1": 1000
+      },
+      {
+       "src_bind": "t2",
+       "x0": 500,
+       "x1": 750,
+       "y0": 750,
+       "y1": 1000
+      },
+      {
+       "src_bind": "t3",
+       "x0": 750,
+       "x1": 1000,
+       "y0": 750,
+       "y1": 1000
+      },
+      {
+       "src_bind": "t4",
+       "x0": 0,
+       "x1": 250,
+       "y0": 500,
+       "y1": 750
+      },
+      {
+       "src_bind": "t5",
+       "x0": 250,
+       "x1": 500,
+       "y0": 500,
+       "y1": 750
+      },
+      {
+       "src_bind": "t6",
+       "x0": 500,
+       "x1": 750,
+       "y0": 500,
+       "y1": 750
+      },
+      {
+       "src_bind": "t7",
+       "x0": 750,
+       "x1": 1000,
+       "y0": 500,
+       "y1": 750
+      },
+      {
+       "src_bind": "t8",
+       "x0": 0,
+       "x1": 250,
+       "y0": 250,
+       "y1": 500
+      },
+      {
+       "src_bind": "t9",
+       "x0": 250,
+       "x1": 500,
+       "y0": 250,
+       "y1": 500
+      },
+      {
+       "src_bind": "t10",
+       "x0": 500,
+       "x1": 750,
+       "y0": 250,
+       "y1": 500
+      },
+      {
+       "src_bind": "t11",
+       "x0": 750,
+       "x1": 1000,
+       "y0": 250,
+       "y1": 500
+      },
+      {
+       "src_bind": "t12",
+       "x0": 0,
+       "x1": 250,
+       "y0": 0,
+       "y1": 250
+      },
+      {
+       "src_bind": "t13",
+       "x0": 250,
+       "x1": 500,
+       "y0": 0,
+       "y1": 250
+      },
+      {
+       "src_bind": "t14",
+       "x0": 500,
+       "x1": 750,
+       "y0": 0,
+       "y1": 250
+      },
+      {
+       "src_bind": "t15",
+       "x0": 750,
+       "x1": 1000,
+       "y0": 0,
+       "y1": 250
+      },
+      {
+       "src": "file:img/none.png",
+       "show_bind": "map.view",
+       "x0": 0,
+       "y0": 0,
+       "x1": 10,
+       "y1": 10
+      }
+     ],
+     "marker_x_bind": "map.me_x",
+     "marker_y_bind": "map.me_y",
+     "marker_rotate_bind": "map.me_dir",
+     "marker_src": "file:img/arrow.png",
+     "marker_size": [
+      66,
+      66
+     ],
+     "view_rect_x0_bind": "map.x0",
+     "view_rect_y0_bind": "map.y0",
+     "view_rect_x1_bind": "map.x1",
+     "view_rect_y1_bind": "map.y1",
+     "view_rect_pad": 12
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      460,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FF9DBBA8",
+     "align": "center",
+     "need_bind": "map.off",
+     "text": "No map for this place"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1126,
+      786,
+      76,
+      76
+     ],
+     "src": "file:img/whole.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "map.on",
+     "on_tap": "whole"
+    },
+    {
+     "type": "image",
+     "rect": [
+      16,
+      894,
+      293,
+      172
+     ],
+     "src": "file:img/card.png",
+     "color": "#FFFFFFFF",
+     "fill": "slice",
+     "slice": [
+      22,
+      22,
+      22,
+      22
+     ],
+     "repeat": 4,
+     "repeat_bind": "big.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      908,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFF6FAEC",
+     "bind_text": "m{i}.name",
+     "wrap_width": 185,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 40,
+     "repeat": 4,
+     "repeat_bind": "big.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      289,
+      910,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFF2C46C",
+     "align": "right",
+     "bind_text": "m{i}.lv",
+     "text_center_h": 36,
+     "repeat": 4,
+     "repeat_bind": "big.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "bar",
+     "rect": [
+      36,
+      960,
+      253,
+      38
+     ],
+     "bind": "m{i}.hp",
+     "max_bind": "m{i}.hpm",
+     "color": "#FF2E8B50",
+     "bg": "#FF0A1B15",
+     "frame": 0,
+     "repeat": 4,
+     "repeat_bind": "big.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      46,
+      960,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFF6FAEC",
+     "text": "HP",
+     "text_center_h": 38,
+     "repeat": 4,
+     "repeat_bind": "big.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      279,
+      960,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFF6FAEC",
+     "align": "right",
+     "bind_text": "m{i}.hpt",
+     "text_center_h": 38,
+     "repeat": 4,
+     "repeat_bind": "big.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "bar",
+     "rect": [
+      36,
+      1010,
+      253,
+      38
+     ],
+     "bind": "m{i}.mp",
+     "max_bind": "m{i}.mpm",
+     "color": "#FF2F68BE",
+     "bg": "#FF0A1B15",
+     "frame": 0,
+     "repeat": 4,
+     "repeat_bind": "big.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      46,
+      1010,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFF6FAEC",
+     "text": "MP",
+     "text_center_h": 38,
+     "repeat": 4,
+     "repeat_bind": "big.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      279,
+      1010,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFF6FAEC",
+     "align": "right",
+     "bind_text": "m{i}.mpt",
+     "text_center_h": 38,
+     "repeat": 4,
+     "repeat_bind": "big.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "image",
+     "rect": [
+      16,
+      894,
+      293,
+      82
+     ],
+     "src": "file:img/card.png",
+     "color": "#FFFFFFFF",
+     "fill": "slice",
+     "slice": [
+      22,
+      22,
+      22,
+      22
+     ],
+     "repeat": 4,
+     "repeat_bind": "front.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      32,
+      900,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFF6FAEC",
+     "bind_text": "m{i}.name",
+     "wrap_width": 195,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 34,
+     "repeat": 4,
+     "repeat_bind": "front.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      293,
+      901,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFF2C46C",
+     "align": "right",
+     "bind_text": "m{i}.lv",
+     "text_center_h": 32,
+     "repeat": 4,
+     "repeat_bind": "front.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "bar",
+     "rect": [
+      32,
+      936,
+      127,
+      28
+     ],
+     "bind": "m{i}.hp",
+     "max_bind": "m{i}.hpm",
+     "color": "#FF2E8B50",
+     "bg": "#FF0A1B15",
+     "frame": 0,
+     "repeat": 4,
+     "repeat_bind": "front.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      40,
+      936,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFF6FAEC",
+     "text": "HP",
+     "text_center_h": 28,
+     "repeat": 4,
+     "repeat_bind": "front.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      151,
+      936,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFF6FAEC",
+     "align": "right",
+     "bind_text": "m{i}.hps",
+     "text_center_h": 28,
+     "repeat": 4,
+     "repeat_bind": "front.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "bar",
+     "rect": [
+      166,
+      936,
+      127,
+      28
+     ],
+     "bind": "m{i}.mp",
+     "max_bind": "m{i}.mpm",
+     "color": "#FF2F68BE",
+     "bg": "#FF0A1B15",
+     "frame": 0,
+     "repeat": 4,
+     "repeat_bind": "front.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      174,
+      936,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFF6FAEC",
+     "text": "MP",
+     "text_center_h": 28,
+     "repeat": 4,
+     "repeat_bind": "front.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      285,
+      936,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFF6FAEC",
+     "align": "right",
+     "bind_text": "m{i}.mps",
+     "text_center_h": 28,
+     "repeat": 4,
+     "repeat_bind": "front.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "image",
+     "rect": [
+      16,
+      984,
+      293,
+      82
+     ],
+     "src": "file:img/card.png",
+     "color": "#FFFFFFFF",
+     "fill": "slice",
+     "slice": [
+      22,
+      22,
+      22,
+      22
+     ],
+     "repeat": 4,
+     "repeat_bind": "rest.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      32,
+      990,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFF6FAEC",
+     "bind_text": "r{i}.name",
+     "wrap_width": 195,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 34,
+     "repeat": 4,
+     "repeat_bind": "rest.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      293,
+      991,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFF2C46C",
+     "align": "right",
+     "bind_text": "r{i}.lv",
+     "text_center_h": 32,
+     "repeat": 4,
+     "repeat_bind": "rest.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "bar",
+     "rect": [
+      32,
+      1026,
+      127,
+      28
+     ],
+     "bind": "r{i}.hp",
+     "max_bind": "r{i}.hpm",
+     "color": "#FF2E8B50",
+     "bg": "#FF0A1B15",
+     "frame": 0,
+     "repeat": 4,
+     "repeat_bind": "rest.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      40,
+      1026,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFF6FAEC",
+     "text": "HP",
+     "text_center_h": 28,
+     "repeat": 4,
+     "repeat_bind": "rest.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      151,
+      1026,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFF6FAEC",
+     "align": "right",
+     "bind_text": "r{i}.hps",
+     "text_center_h": 28,
+     "repeat": 4,
+     "repeat_bind": "rest.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "bar",
+     "rect": [
+      166,
+      1026,
+      127,
+      28
+     ],
+     "bind": "r{i}.mp",
+     "max_bind": "r{i}.mpm",
+     "color": "#FF2F68BE",
+     "bg": "#FF0A1B15",
+     "frame": 0,
+     "repeat": 4,
+     "repeat_bind": "rest.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      174,
+      1026,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFF6FAEC",
+     "text": "MP",
+     "text_center_h": 28,
+     "repeat": 4,
+     "repeat_bind": "rest.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      285,
+      1026,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFF6FAEC",
+     "align": "right",
+     "bind_text": "r{i}.mps",
+     "text_center_h": 28,
+     "repeat": 4,
+     "repeat_bind": "rest.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      470,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FFFFC9C9",
+     "align": "center",
+     "need_bind": "module_error",
+     "bind_text": "module_error_message",
+     "wrap_width": 1000,
+     "max_lines": 5
+    }
+   ]
+  }
+ ]
+}

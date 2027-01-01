@@ -38,6 +38,7 @@
 #   01008C0016544000-SeaOfStars-<ver>.dsmod.zip (opt-in GAMES=sos)
 #   0100E67012924000-TheWitcher3-<ver>.dsmod.zip (opt-in GAMES=w3)
 #   01006C300E9F0000-DragonQuestXIS-<ver>.dsmod.zip (opt-in GAMES=dq11)
+#   01000F1021FB0000-DragonQuestMonstersTheWitheredWorld-<ver>.dsmod.zip (opt-in GAMES=dqmww)
 #   0100C1F0051B6000-DonkeyKongCountryTropicalFreeze-<ver>.dsmod.zip (opt-in GAMES=dkctf)
 #   010062B01525C000-Persona4Golden-<ver>.dsmod.zip (opt-in GAMES=p4g)
 #   0100BC300CB48000-Spira-<ver>.dsmod.zip (opt-in GAMES=spira)
@@ -94,6 +95,7 @@
 #   SOS_ANDROID_SO                      Sea of Stars (01008C0016544000.so from tools/sea-of-stars/package.py module, Android only, opt-in GAMES=sos)
 #   W3_LINUX_SO / W3_ANDROID_SO         The Witcher 3: Wild Hunt (dsmod-w3, opt-in GAMES=w3)
 #   DQ11_LINUX_SO / DQ11_ANDROID_SO     DRAGON QUEST XI S (dsmod-dq11, opt-in GAMES=dq11)
+#   DQMWW_LINUX_SO / DQMWW_ANDROID_SO   DRAGON QUEST MONSTERS: The Withered World (dsmod-dqmww, opt-in GAMES=dqmww)
 #   DKCTF_ANDROID_SO                    Donkey Kong Country: Tropical Freeze (dsmod-dkctf, Android only, opt-in GAMES=dkctf)
 #   P4G_ANDROID_SO                      Persona 4 Golden (dsmod-p4g, Android only, opt-in GAMES=p4g)
 #   SPIRA_ANDROID_SO                    FINAL FANTASY X/X-2 HD Remaster (tools/spira/build.py, Android only, opt-in GAMES=spira)
@@ -104,7 +106,7 @@
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.2
-# FFR_VERSION to 1.0.13, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.1, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.1, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0, DQ11_VERSION to 1.1.0, DKCTF_VERSION to 1.0.0 and OT1_VERSION to 1.0.0.
+# FFR_VERSION to 1.0.13, TOTK_VERSION to 1.0.1, DSTS_VERSION to 1.0.0, RTDX_VERSION to 1.0.2, MLB_VERSION to 1.0.1, MPR_VERSION to 1.0.1, XC3_VERSION to 1.0.1, FF6_VERSION to 1.0.2, HADES2_VERSION to 1.0.0, FLI_VERSION to 1.0.0, KFL_VERSION to 1.0.0, SZ_VERSION to 1.0.0, FF1_VERSION to FF5_VERSION to 1.0.1, CROSSWORLDS_VERSION to 1.0.0, DQB1_VERSION to 1.1.0, DQB2_VERSION to 1.0.1, DDV_VERSION to 1.1.0, SOS_VERSION to 1.0.0, W3_VERSION to 1.0.0, DQ11_VERSION to 1.1.0, DQMWW_VERSION to 1.0.0, DKCTF_VERSION to 1.0.0 and OT1_VERSION to 1.0.0.
 # GAMES selects which archives to build (default: "p5r dread la mk8d wonder acnh fe3h isaac
 # lp lp-pearl ctr dq3 ce p3p"); only the selected
 # games' modules are required.
@@ -237,6 +239,9 @@ if want w3; then
 fi
 if want dq11; then
   : "${DQ11_LINUX_SO:?set DQ11_LINUX_SO}" "${DQ11_ANDROID_SO:?set DQ11_ANDROID_SO}"
+fi
+if want dqmww; then
+  : "${DQMWW_LINUX_SO:?set DQMWW_LINUX_SO}" "${DQMWW_ANDROID_SO:?set DQMWW_ANDROID_SO}"
 fi
 if want dkctf; then
   : "${DKCTF_ANDROID_SO:?set DKCTF_ANDROID_SO}"
@@ -585,6 +590,14 @@ if want dq11; then
   pkg DragonQuestXIS DragonQuestXIS "${DQ11_VERSION:-1.1.0}" --min-runtime 22 \
     --module "linux-x86_64=$DQ11_LINUX_SO" --module "android-arm64-v8a=$DQ11_ANDROID_SO" \
     $(build_ids DragonQuestXIS)
+fi
+if want dqmww; then
+  # Game 1.0.1 (main build 0AB1F8E1ADFA5416). Reads only; the area map is the texture the running game has in memory, so nothing of
+  # the game ships. min_runtime 22: the manifest uses the top-level "preload" key.
+  # shellcheck disable=SC2046
+  pkg DragonQuestMonstersTheWitheredWorld DragonQuestMonstersTheWitheredWorld "${DQMWW_VERSION:-1.0.0}" --min-runtime 22 \
+    --module "linux-x86_64=$DQMWW_LINUX_SO" --module "android-arm64-v8a=$DQMWW_ANDROID_SO" \
+    $(build_ids DragonQuestMonstersTheWitheredWorld)
 fi
 if want dkctf; then
   # Base v0 (0E7A480A50A0D3DD...) and Update v131072 (F48BD40D89B529C1...).
