@@ -2625,3 +2625,33 @@ if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/unicorn-overlord/gen_manifest.py" --check)
 endif()
 # --- end dsmod-uo ---
+
+# --- DRAGON QUEST MONSTERS: The Dark Prince (dsmod-dqmdp) ---
+# 1.0.6 (99C5DEFFA2A401BA). The area maps are put together from the player's own files (UnityFS, LZ4, ASTC through the host),
+# pinned by offset and size in dqmdp_maps.inc (numbers and names of files and objects only). No game data is shipped. Reads only.
+set(DQMDP_PARTS
+    dqmdp_bundle.cpp
+    dqmdp_bundle.h
+    dqmdp_maps.cpp
+    dqmdp_maps.h
+    dqmdp_maps.inc
+    dqmdp_picture.cpp
+    dqmdp_picture.h
+    dqmdp_reader.cpp
+    dqmdp_reader.h)
+dsmod_add_module(dsmod-dqmdp EXCLUDE_FROM_ALL
+    TITLE 0100A77018EA0000
+    SOURCES 0100A77018EA0000.cpp ${DQMDP_PARTS}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions)
+target_compile_options(dsmod-dqmdp PRIVATE -Wall -Wextra -Werror)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-dqmdp-bundle SOURCES dqmdp_bundle_test.cpp ${DQMDP_PARTS})
+    dsmod_add_test(dsmod-dqmdp-picture SOURCES dqmdp_picture_test.cpp ${DQMDP_PARTS})
+    dsmod_add_test(dsmod-dqmdp-reader SOURCES dqmdp_reader_test.cpp dqmdp_fake_game.h ${DQMDP_PARTS})
+    dsmod_add_test(dsmod-dqmdp-module SOURCES dqmdp_module_test.cpp dqmdp_fake_game.h ${DQMDP_PARTS})
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    add_test(NAME dsmod-dqmdp-manifest
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/dragon-quest-monsters-the-dark-prince/gen_manifest.py" --check)
+endif()
+# --- end dsmod-dqmdp ---

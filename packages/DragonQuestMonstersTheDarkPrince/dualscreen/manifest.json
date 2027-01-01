@@ -1,0 +1,582 @@
+{
+ "format": 1,
+ "title_id": "0100A77018EA0000",
+ "name": "DRAGON QUEST MONSTERS: The Dark Prince map",
+ "min_runtime": 22,
+ "requires_module": true,
+ "module": {
+  "abi": 1,
+  "build_ids": [
+   "99C5DEFFA2A401BA"
+  ]
+ },
+ "_note": "Read-only. The area maps are put together at run time from the player's own game files; none are shipped. GPL-3.0-or-later; font Exo 2, SIL OFL 1.1.",
+ "canvas_w": 1240,
+ "canvas_h": 1080,
+ "background": "#FF0B1626",
+ "font": "file:font.mfnt",
+ "font_atlas": "file:font.png",
+ "nav": false,
+ "map": {
+  "style": {
+   "background": "#FF0D1F2F"
+  },
+  "areas": {
+   "world": {
+    "min": [
+     0,
+     0
+    ],
+    "max": [
+     1000,
+     1000
+    ],
+    "image": "file:img/blank.png",
+    "no_pin": false,
+    "dynamic_markers": [
+     {
+      "group": "spots",
+      "count": 40,
+      "x": "s{i}.x",
+      "y": "s{i}.y",
+      "icon_src_bind": "s{i}.pic",
+      "size": 50
+     },
+     {
+      "group": "story",
+      "count": 4,
+      "x": "p{i}.x",
+      "y": "p{i}.y",
+      "icon_src_bind": "p{i}.pic",
+      "size": 150
+     }
+    ]
+   }
+  }
+ },
+ "preload": [
+  "file:img/exit.png",
+  "file:img/inn.png",
+  "file:img/bank.png",
+  "file:img/shop.png",
+  "file:img/travel.png",
+  "file:img/ladder.png",
+  "file:img/pin.png",
+  "file:img/arrow.png"
+ ],
+ "actions": {
+  "whole": {
+   "kind": "view_reset",
+   "view": "area_map"
+  }
+ },
+ "page_binds": [
+  {
+   "point": "dqm.ready",
+   "equals": 1,
+   "when_equal": {
+    "page": "map",
+    "transition": "fade",
+    "duration_ms": 200
+   },
+   "when_not_equal": {
+    "page": "wait",
+    "transition": "fade",
+    "duration_ms": 200
+   }
+  }
+ ],
+ "pages": [
+  {
+   "id": "wait",
+   "title": "wait",
+   "widgets": [
+    {
+     "type": "image",
+     "rect": [
+      408.0,
+      330,
+      94,
+      94
+     ],
+     "src": "file:img/spring.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "!module_error"
+    },
+    {
+     "type": "image",
+     "rect": [
+      518.0,
+      330,
+      94,
+      94
+     ],
+     "src": "file:img/summer.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "!module_error"
+    },
+    {
+     "type": "image",
+     "rect": [
+      628.0,
+      330,
+      94,
+      94
+     ],
+     "src": "file:img/autumn.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "!module_error"
+    },
+    {
+     "type": "image",
+     "rect": [
+      738.0,
+      330,
+      94,
+      94
+     ],
+     "src": "file:img/winter.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "!module_error"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      480,
+      0,
+      0
+     ],
+     "text_scale": 8,
+     "color": "#FFFFF8E6",
+     "align": "center",
+     "need_bind": "!module_error",
+     "text": "Open your adventure"
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      570,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FF9FB2CC",
+     "align": "center",
+     "need_bind": "!module_error",
+     "text": "The map fills in by itself once you can walk."
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      470,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FFFFC9C9",
+     "align": "center",
+     "need_bind": "module_error",
+     "bind_text": "module_error_message",
+     "wrap_width": 1000,
+     "max_lines": 5
+    }
+   ]
+  },
+  {
+   "id": "map",
+   "title": "map",
+   "widgets": [
+    {
+     "type": "label",
+     "rect": [
+      40,
+      26,
+      0,
+      0
+     ],
+     "text_scale": 8,
+     "color": "#FFFFF8E6",
+     "bind_text": "area.name",
+     "wrap_width": 620,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 4,
+     "text_center_h": 60
+    },
+    {
+     "type": "label",
+     "rect": [
+      806,
+      34,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FFE8D6A0",
+     "align": "right",
+     "bind_text": "season.clock",
+     "need_bind": "season.runs",
+     "text_center_h": 48
+    },
+    {
+     "type": "image",
+     "rect": [
+      832,
+      20,
+      76,
+      76
+     ],
+     "src": "file:img/spring_off.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "!season.is0"
+    },
+    {
+     "type": "image",
+     "rect": [
+      824,
+      10,
+      94,
+      94
+     ],
+     "src": "file:img/spring.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "season.is0"
+    },
+    {
+     "type": "image",
+     "rect": [
+      932,
+      20,
+      76,
+      76
+     ],
+     "src": "file:img/summer_off.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "!season.is1"
+    },
+    {
+     "type": "image",
+     "rect": [
+      924,
+      10,
+      94,
+      94
+     ],
+     "src": "file:img/summer.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "season.is1"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1032,
+      20,
+      76,
+      76
+     ],
+     "src": "file:img/autumn_off.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "!season.is2"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1024,
+      10,
+      94,
+      94
+     ],
+     "src": "file:img/autumn.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "season.is2"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1132,
+      20,
+      76,
+      76
+     ],
+     "src": "file:img/winter_off.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "!season.is3"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1124,
+      10,
+      94,
+      94
+     ],
+     "src": "file:img/winter.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "season.is3"
+    },
+    {
+     "type": "image",
+     "rect": [
+      16,
+      116,
+      1208,
+      780
+     ],
+     "src": "file:img/window.png",
+     "color": "#FFFFFFFF",
+     "fill": "slice",
+     "slice": [
+      22,
+      22,
+      22,
+      22
+     ]
+    },
+    {
+     "type": "map",
+     "id": "area_map",
+     "rect": [
+      24,
+      124,
+      1192,
+      764
+     ],
+     "area": "world",
+     "area_label": false,
+     "bg": "#FF0D1F2F",
+     "need_bind": "map.on",
+     "pan_zoom": true,
+     "min_zoom": 1,
+     "max_zoom": 8,
+     "view_idle_ms": 30000,
+     "overlays": [
+      {
+       "src_bind": "map.src",
+       "x0": 0,
+       "y0": 0,
+       "x1": 1000,
+       "y1": 1000
+      }
+     ],
+     "marker_x_bind": "map.me_x",
+     "marker_y_bind": "map.me_y",
+     "marker_rotate_bind": "map.me_dir",
+     "marker_src": "file:img/arrow.png",
+     "marker_size": [
+      66,
+      66
+     ],
+     "view_rect_x0_bind": "map.x0",
+     "view_rect_y0_bind": "map.y0",
+     "view_rect_x1_bind": "map.x1",
+     "view_rect_y1_bind": "map.y1",
+     "view_rect_pad": 12
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      480,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FF9FB2CC",
+     "align": "center",
+     "need_bind": "map.off",
+     "text": "No map for this place"
+    },
+    {
+     "type": "image",
+     "rect": [
+      1126,
+      798,
+      76,
+      76
+     ],
+     "src": "file:img/whole.png",
+     "color": "#FFFFFFFF",
+     "need_bind": "map.on",
+     "on_tap": "whole"
+    },
+    {
+     "type": "image",
+     "rect": [
+      16,
+      908,
+      293,
+      158
+     ],
+     "src": "file:img/card.png",
+     "color": "#FFFFFFFF",
+     "fill": "slice",
+     "slice": [
+      22,
+      22,
+      22,
+      22
+     ],
+     "repeat": 4,
+     "repeat_bind": "party.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      36,
+      920,
+      0,
+      0
+     ],
+     "text_scale": 5,
+     "color": "#FFFFF8E6",
+     "bind_text": "m{i}.name",
+     "wrap_width": 185,
+     "max_lines": 1,
+     "fit_text": true,
+     "text_min_scale": 3,
+     "text_center_h": 38,
+     "repeat": 4,
+     "repeat_bind": "party.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      289,
+      922,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFE8D6A0",
+     "align": "right",
+     "bind_text": "m{i}.lv",
+     "text_center_h": 34,
+     "repeat": 4,
+     "repeat_bind": "party.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "bar",
+     "rect": [
+      36,
+      966,
+      253,
+      36
+     ],
+     "bind": "m{i}.hp",
+     "max_bind": "m{i}.hpm",
+     "color": "#FF2E8B50",
+     "bg": "#FF0B1626",
+     "frame": 0,
+     "repeat": 4,
+     "repeat_bind": "party.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      46,
+      966,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFFFF8E6",
+     "text": "HP",
+     "text_center_h": 36,
+     "repeat": 4,
+     "repeat_bind": "party.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      279,
+      966,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFF8E6",
+     "align": "right",
+     "bind_text": "m{i}.hpt",
+     "text_center_h": 36,
+     "repeat": 4,
+     "repeat_bind": "party.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "bar",
+     "rect": [
+      36,
+      1014,
+      253,
+      36
+     ],
+     "bind": "m{i}.mp",
+     "max_bind": "m{i}.mpm",
+     "color": "#FF2F68BE",
+     "bg": "#FF0B1626",
+     "frame": 0,
+     "repeat": 4,
+     "repeat_bind": "party.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      46,
+      1014,
+      0,
+      0
+     ],
+     "text_scale": 3,
+     "color": "#FFFFF8E6",
+     "text": "MP",
+     "text_center_h": 36,
+     "repeat": 4,
+     "repeat_bind": "party.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      279,
+      1014,
+      0,
+      0
+     ],
+     "text_scale": 4,
+     "color": "#FFFFF8E6",
+     "align": "right",
+     "bind_text": "m{i}.mpt",
+     "text_center_h": 36,
+     "repeat": 4,
+     "repeat_bind": "party.n",
+     "repeat_dx": 303
+    },
+    {
+     "type": "label",
+     "rect": [
+      620,
+      470,
+      0,
+      0
+     ],
+     "text_scale": 6,
+     "color": "#FFFFC9C9",
+     "align": "center",
+     "need_bind": "module_error",
+     "bind_text": "module_error_message",
+     "wrap_width": 1000,
+     "max_lines": 5
+    }
+   ]
+  }
+ ]
+}

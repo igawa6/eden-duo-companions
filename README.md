@@ -87,6 +87,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 67 | [Hades](#hades) | `0100535012974000` | Base, v589824 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-1.0.1) | ⭐<br><a href="https://github.com/nathacks"><img src="https://img.shields.io/badge/nathacks-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="nathacks"></a> |
 | 68 | [Rhythm Heaven Groove](#rhythm-heaven-groove) | `0100D9F01D474000` | Base (no update) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/rhythm-heaven-groove-1.0.0) | ⭐<br><a href="https://github.com/yizerah"><img src="https://img.shields.io/badge/yizerah-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="yizerah"></a> |
 | 69 | [Unicorn Overlord](#unicorn-overlord) | `010069401ADB8000` | 1.05 (v262144) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/unicorn-overlord-1.0.0) | ⭐<br><a href="https://github.com/AwsomeFox"><img src="https://img.shields.io/badge/AwsomeFox-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="AwsomeFox"></a> |
+| 70 | [DRAGON QUEST MONSTERS: The Dark Prince](#dragon-quest-monsters-the-dark-prince) | `0100A77018EA0000` | 1.0.6 (v393216) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-monsters-the-dark-prince-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -2164,6 +2165,35 @@ The companion ships no game assets: the map texture, hero portraits, character/c
 - **Compatibility.** Western v1.05 (`010069401ADB8000`, `C841FFE2717FF03A`). Tested by the author on an AYN Thor with Peanuts Native 0.2.3 and on desktop `eden-cli`.
 
 Contributed by [AwsomeFox](https://github.com/AwsomeFox). Code: GPL-3.0-or-later. [Pages, writes and safety](packages/UnicornOverlord/README.md) · [Build and test](tools/unicorn-overlord/README.md)
+
+</details>
+
+---
+
+<a id="dragon-quest-monsters-the-dark-prince"></a>
+
+## DRAGON QUEST MONSTERS: The Dark Prince
+
+<details>
+<summary>Details</summary>
+
+`0100A77018EA0000` · game version 1.0.6 (build `99C5DEFFA2A401BA`) · companion 1.0.0 · runtime 22
+
+| Map | Before a save is loaded |
+|:---:|:---:|
+| <img src="screenshots/dragon-quest-monsters-the-dark-prince/01-map.png" width="300" alt="DRAGON QUEST MONSTERS: The Dark Prince: Map"> | <img src="screenshots/dragon-quest-monsters-the-dark-prince/02-waiting.png" width="300" alt="DRAGON QUEST MONSTERS: The Dark Prince: Waiting page"> |
+
+<sub>Pages drawn by Eden Duo's own renderer with an invented island and invented monsters.</sub>
+
+One page for DRAGON QUEST MONSTERS: The Dark Prince: the map of the area you are in, in the season it is, with your place on it, the season and the time left until it changes, and the name, level, HP and MP of up to four monsters, also in battle.
+
+- **Only what you have explored.** Where the game hides unexplored ground, so does the companion, and the view grows as you uncover more. Parts and places the story has not switched on yet stay hidden too.
+- **Places.** Ways out, inns, vaults, shops, travel points, ladders, and the story's next stop when the game's own map shows one. Pinch to zoom, drag to move; the corner button shows everything again.
+- **How it works.** The map pictures are put together from your own game files, and the rest is read from the running game. It writes nothing to the game or your save.
+- **Compatibility.** Game 1.0.6 only (build `99C5DEFFA2A401BA`). Tested by the author with Peanuts Native 0.2.3 and Eden Duo 1.4.2 on an AYN Thor Max, early in the story, in the first town and the field around it: other areas, areas with several floors, the running season clock and a party of more than one monster have not been seen live yet. Random dungeons and wells have no map picture in the game's files, and the page says so there.
+
+The companion ships no game art or text. Font: Exo 2 (SIL OFL 1.1).
+Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [What was checked, build and test](packages/DragonQuestMonstersTheDarkPrince/README.md)
 
 </details>
 
