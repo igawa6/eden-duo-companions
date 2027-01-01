@@ -87,6 +87,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 67 | [Hades](#hades) | `0100535012974000` | Base, v589824 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-1.0.1) | ⭐<br><a href="https://github.com/nathacks"><img src="https://img.shields.io/badge/nathacks-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="nathacks"></a> |
 | 68 | [Rhythm Heaven Groove](#rhythm-heaven-groove) | `0100D9F01D474000` | Base (no update) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/rhythm-heaven-groove-1.0.0) | ⭐<br><a href="https://github.com/yizerah"><img src="https://img.shields.io/badge/yizerah-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="yizerah"></a> |
 | 69 | [Unicorn Overlord](#unicorn-overlord) | `010069401ADB8000` | 1.05 (v262144) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/unicorn-overlord-1.0.0) | ⭐<br><a href="https://github.com/AwsomeFox"><img src="https://img.shields.io/badge/AwsomeFox-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="AwsomeFox"></a> |
+| 71 | [DRAGON QUEST MONSTERS: The Withered World](#dragon-quest-monsters-the-withered-world) | `01000F1021FB0000` | 1.0.1 (v65536) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dragon-quest-monsters-the-withered-world-1.0.0) | ⭐<br><a href="https://github.com/mrsnicoleahall"><img src="https://img.shields.io/badge/mrsnicoleahall-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="mrsnicoleahall"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -1944,6 +1945,35 @@ The map, your party, items, recipes, quests, bestiary and the battle on the seco
 
 The companion ships no game art or text: pictures, font and texts are read from your own copy of the game. For that reason there are no screenshots here.
 Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall) (1.0.0) and [GeigeeTech](https://github.com/GeigeeTech) (1.1.0). Code: GPL-3.0-or-later. [Build and test](packages/DragonQuestXIS/README.md)
+
+</details>
+
+---
+
+<a id="dragon-quest-monsters-the-withered-world"></a>
+
+## DRAGON QUEST MONSTERS: The Withered World
+
+<details>
+<summary>Details</summary>
+
+`01000F1021FB0000` · game version 1.0.1 (build `0AB1F8E1ADFA5416`) · companion 1.0.0 · runtime 22
+
+| Map | Before a save is loaded |
+|:---:|:---:|
+| <img src="screenshots/dragon-quest-monsters-the-withered-world/01-map.png" width="300" alt="DRAGON QUEST MONSTERS: The Withered World: Map"> | <img src="screenshots/dragon-quest-monsters-the-withered-world/02-waiting.png" width="300" alt="DRAGON QUEST MONSTERS: The Withered World: Waiting page"> |
+
+<sub>Pages drawn by Eden Duo's own renderer with an invented area and invented monsters.</sub>
+
+One page for DRAGON QUEST MONSTERS: The Withered World: the map of the area you are in with your place on it, and the name, level, HP and MP of your four monsters and of up to four in reserve. It stays up during a battle.
+
+- **Only what you have explored.** Where the game covers unexplored ground, so does the companion, and the view grows as you uncover more.
+- **Pins.** Ways out, the goal, and the game's own pins on ground you have uncovered. Pinch to zoom, drag to move; the corner button shows everything again.
+- **How it works.** The map picture is the one the game's minimap is showing, read from the running game like everything else. It writes nothing to the game or your save.
+- **Compatibility.** Game 1.0.1 only (build `0AB1F8E1ADFA5416`). Tested by the author with Peanuts Native 0.2.3 and Eden Duo 1.4.2 on an AYN Thor Max, early in the story, in The Parchland and the castle: other areas, areas with several floors and monsters in reserve have not been seen live yet.
+
+The companion ships no game art or text. Font: Exo 2 (SIL OFL 1.1).
+Contributed by [mrsnicoleahall](https://github.com/mrsnicoleahall). Code: GPL-3.0-or-later. [What was checked, build and test](packages/DragonQuestMonstersTheWitheredWorld/README.md)
 
 </details>
 

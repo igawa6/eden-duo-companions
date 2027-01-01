@@ -1,0 +1,9 @@
+{
+ "format": 1,
+ "type": "dual-screen-mod",
+ "title_id": "01000F1021FB0000",
+ "name": "DRAGON QUEST MONSTERS: The Withered World map",
+ "version": "1.0.0",
+ "requires_module": true,
+ "min_runtime": 22
+}
