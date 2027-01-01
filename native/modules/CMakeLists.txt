@@ -204,6 +204,7 @@ dsmod_add_module(dsmod-mk8d EXCLUDE_FROM_ALL
 # minimap widget) and pictures composed from the player's romfs (Alchemy igArchive/IGZ, raw LZMA,
 # BC3 via the shared BC decoder, the game's bitmap fonts).
 set(CTR_ASSET_SOURCES ctr_lzma.cpp ctr_lzma.h ctr_alchemy.cpp ctr_alchemy.h ctr_art.cpp ctr_art.h
+    ctr_draw.h ctr_hub.cpp ctr_hub.h ctr_hub_art.cpp
     "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp")
 dsmod_add_module(dsmod-ctr EXCLUDE_FROM_ALL
     TITLE 0100F9F00C696000
@@ -569,6 +570,9 @@ if(BUILD_TESTING AND NOT ANDROID)
         INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
     dsmod_add_test(dsmod-ctr-reader KEEP_ASSERTS
         SOURCES ctr_reader_test.cpp ctr_reader.cpp ${CTR_ASSET_SOURCES}
+        INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+    dsmod_add_test(dsmod-ctr-hub KEEP_ASSERTS
+        SOURCES ctr_hub_test.cpp ctr_reader.cpp ${CTR_ASSET_SOURCES}
         INCLUDE_DIRECTORIES "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
     # the console-check diagnostics build (CTR_DSMOD_DIAGNOSTICS) must keep compiling
     dsmod_add_test(dsmod-ctr-reader-diag KEEP_ASSERTS

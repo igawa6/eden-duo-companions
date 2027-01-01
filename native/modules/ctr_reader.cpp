@@ -46,6 +46,10 @@ constexpr int MissesBeforeRaceGone = 20;           // samples a failed racer rea
 constexpr int HudApplyEvery = 10;                  // samples between HUD hide checks (~6/s)
 constexpr int MinimapOptionHold = 60 * 60;          // samples after loading without a race clock
 constexpr int CardSlideSamples = 18;               // a rank card's slide (~0.3 s at 60 samples/s)
+constexpr u64 OffHubMinimapVtable = 0x49089B8;
+constexpr u64 OffHubMapWanted = 0x4D4E5A0;  // CGuiBehaviorHUBMinimap::_wantedVisibility (s32)
+constexpr u64 OffGuiManager = 0x4D517A8;    // CGuiManager::_Instance
+constexpr int HubProgressEvery = 30;               // samples between reads of the save's collectibles
 constexpr float CardBulgePx = 34;                  // how far an overtaking card swings out
 
 /// Fixed published names (built once; Publish runs every sample).
@@ -194,6 +198,48 @@ bool Reader::LearnStaticVariant() {
     return false;
 }
 
+void Reader::ReadLook(Racer& r, u64 kart_handle, u64 driver_handle, u64 outfit_handle) {
+    if (const u64 ent = kart_handle ? Get<u64>(kart_handle + 0x28) : 0) {
+        float xy[2];
+        if (Read(ent + 0x20, xy, sizeof xy) && std::isfinite(xy[0]) && std::isfinite(xy[1]) &&
+            std::abs(xy[0]) < 1e6f && std::abs(xy[1]) < 1e6f) {
+            r.x = xy[0];
+            r.y = xy[1];
+            r.has_pos = true;
+        }
+    }
+    // the equipped outfit's first material package (its skin portrait is named there)
+    if (const u64 outfit = outfit_handle ? Get<u64>(outfit_handle + 0x28) : 0) {
+        auto it = outfits.find(outfit);
+        if (it == outfits.end()) {
+            std::string pkg;
+            if (const u64 list = Get<u64>(outfit + 0x28); list && Get<u32>(list + 0x0C) > 0)
+                if (const u64 items = Get<u64>(list + 0x20))
+                    if (const u64 item = Get<u64>(items))
+                        pkg = String(Get<u64>(item + 0x10));
+            if (pkg.rfind("Driver", 0) != 0 || pkg.size() > 96)
+                pkg.clear();
+            if (outfits.size() > 64)
+                outfits.clear();
+            it = outfits.emplace(outfit, std::move(pkg)).first;
+        }
+        r.outfit = it->second;
+    }
+    if (const u64 data = driver_handle ? Get<u64>(driver_handle + 0x28) : 0) {
+        auto it = names.find(data);
+        if (it == names.end()) {
+            DriverNames dn{String(Get<u64>(data + 0x58)), String(Get<u64>(data + 0x60))};
+            if (dn.name.rfind("Driver", 0) != 0)
+                dn = {};
+            if (names.size() > 64)
+                names.clear();
+            it = names.emplace(data, std::move(dn)).first;
+        }
+        r.driver = it->second.name;
+        r.display = it->second.display;
+    }
+}
+
 bool Reader::ReadRacers(std::array<Racer, MaxRacers>& out, int& found, u64& identity) {
     found = 0;
     identity = 0;
@@ -234,47 +280,9 @@ bool Reader::ReadRacers(std::array<Racer, MaxRacers>& out, int& found, u64& iden
         r.position = pos;
         if (pos < 1 || pos > static_cast<s32>(n))
             continue;
-        if (const u64 ent = kart_handle ? Get<u64>(kart_handle + 0x28) : 0) {
-            float xy[2];
-            if (Read(ent + 0x20, xy, sizeof xy) && std::isfinite(xy[0]) && std::isfinite(xy[1]) &&
-                std::abs(xy[0]) < 1e6f && std::abs(xy[1]) < 1e6f) {
-                r.x = xy[0];
-                r.y = xy[1];
-                r.has_pos = true;
-            }
-        }
-        // the equipped outfit's first material package (its skin portrait is named there)
         u64 outfit_handle;
         std::memcpy(&outfit_handle, block + 0x38 - 0x10, 8);
-        if (const u64 outfit = outfit_handle ? Get<u64>(outfit_handle + 0x28) : 0) {
-            auto it = outfits.find(outfit);
-            if (it == outfits.end()) {
-                std::string pkg;
-                if (const u64 list = Get<u64>(outfit + 0x28); list && Get<u32>(list + 0x0C) > 0)
-                    if (const u64 items = Get<u64>(list + 0x20))
-                        if (const u64 item = Get<u64>(items))
-                            pkg = String(Get<u64>(item + 0x10));
-                if (pkg.rfind("Driver", 0) != 0 || pkg.size() > 96)
-                    pkg.clear();
-                if (outfits.size() > 64)
-                    outfits.clear();
-                it = outfits.emplace(outfit, std::move(pkg)).first;
-            }
-            r.outfit = it->second;
-        }
-        if (const u64 data = driver_handle ? Get<u64>(driver_handle + 0x28) : 0) {
-            auto it = names.find(data);
-            if (it == names.end()) {
-                DriverNames dn{String(Get<u64>(data + 0x58)), String(Get<u64>(data + 0x60))};
-                if (dn.name.rfind("Driver", 0) != 0)
-                    dn = {};
-                if (names.size() > 64)
-                    names.clear();
-                it = names.emplace(data, std::move(dn)).first;
-            }
-            r.driver = it->second.name;
-            r.display = it->second.display;
-        }
+        ReadLook(r, kart_handle, driver_handle, outfit_handle);
         ++found;
     }
     // positions are unique within 1..n (a racer that could not be read leaves a hole); a
@@ -586,7 +594,7 @@ void Reader::ResolveHudNodes() {
 }
 
 void Reader::SetHudHidden(int element, bool hide) {
-    if (element >= 0 && element < HudCount)
+    if (element >= 0 && element < HudSwitches)
         hud_want[element] = hide;
 }
 
@@ -671,7 +679,9 @@ void Reader::SteerMinimapOption() {
     }
     if (minimap_option_off) {
         const bool running = race_timed && race_secs > 0;
-        if (!hud_want[HudMap] || running || (!loading && ++minimap_option_wait > MinimapOptionHold))
+        // (back in the hub after a race: at once, its map is hidden by its own node)
+        const bool hub_done = !loading && hub_live.in_hub;
+        if (!hud_want[HudMap] || running || hub_done || (!loading && ++minimap_option_wait > MinimapOptionHold))
             RestoreMinimapOption();
         else if (loading)
             minimap_option_wait = 0;
@@ -746,6 +756,7 @@ void Reader::RestoreHud() {
             restored += host->write_memory(host->userdata, node + 0x0D, &b, 1) ? 1 : 0;
         }
     }
+    RestoreHubHud();
     if (restored && host->log)
         host->log(host->userdata, EDEN_DSMOD_LOG_INFO,
                   ("CTR DSMod: restored " + std::to_string(restored) + " top-screen HUD part(s)").c_str());
@@ -800,11 +811,15 @@ void Reader::Sample(const EdenDsmodHostApi& h) {
     level_track.clear();
     laps = 0;
     loading = false;
+    u64 client_object = 0;
+    std::string level;
     if (static_variant >= 0)
         if (const u64 client = Static(OffClient)) {
             if (const u64 screen = Get<u64>(client + 0x88)) // CClient._loadingScreen
                 loading = Get<s32>(screen + 0x0C) != 0;     // CLoadingScreen._state: 0 = none
-            level_track = TrackOf(String(Get<u64>(client + 0xC0)));
+            client_object = client;
+            level = String(Get<u64>(client + 0xC0));
+            level_track = TrackOf(level);
         }
     if (static_variant >= 0 && count > 0) {
         track = level_track;
@@ -829,6 +844,8 @@ void Reader::Sample(const EdenDsmodHostApi& h) {
         race_shown = true;
     // the race clock, read once per sample (the minimap option and the stopwatch use it)
     race_timed = race_shown && RaceTime(race_secs);
+    SampleHub(client_object, level);
+    ApplyHubHud();
     SteerMinimapOption();
     TrackMinimapSuppression();
     if (!track.empty() && ++hud_tick >= HudApplyEvery) {
@@ -849,6 +866,232 @@ void Reader::PublishUnsupported(const EdenDsmodHostApi& h, const char* code) {
     h.publish_text(h.userdata, "ctr.wrong", (std::string("module:ctr:wrongpatch:") + code).c_str());
 }
 
+void Reader::SetHubView(int view) {
+    if (view >= 0 && view <= 2)
+        hub_view = view;
+}
+void Reader::ShowHubArea(int area) {
+    if (area < 1 || area > CtrHub::AreaCount)
+        return;
+    hub_area = area;
+    hub_view = 0;
+}
+void Reader::StepHubArea(int step) {
+    constexpr int N = CtrHub::AreaCount;
+    hub_area = (std::max<int>(hub_area, 1) - 1 + (step > 0 ? 1 : N - 1)) % N + 1;
+}
+
+/// The player's kart in the hub: the racer list holds it there too, without race positions.
+bool Reader::ReadHubPlayer(Racer& out) {
+    const u64 mgr = Static(OffRacerManager);
+    const u64 list = mgr ? Get<u64>(mgr + 0x10) : 0;
+    const u32 n = list ? Get<u32>(list + 0x0C) : 0;
+    const u64 items = list ? Get<u64>(list + 0x20) : 0;
+    if (n == 0 || n > MaxRacers || !items)
+        return false;
+    for (u32 i = 0; i < n; ++i) {
+        const u64 address = Get<u64>(items + 8ull * i);
+        if (!address || Get<u8>(address + 0x40, 1))
+            continue;
+        Racer r;
+        r.address = address;
+        ReadLook(r, Get<u64>(address + 0x20), Get<u64>(address + 0x30), Get<u64>(address + 0x38));
+        if (!r.has_pos)
+            continue;
+        out = std::move(r);
+        return true;
+    }
+    return false;
+}
+
+void Reader::FindHubNodes(u64& map, u64& totals) const {
+    // the open UI projects (CGuiManager's contexts): project -> root -> composition ->
+    // Root_placeable, whose children are the map's root (by its behaviour) in Octane_Minimap_HUB
+    // and the counters' group (by its three children's places) in Octane_Adventure_HUD
+    map = totals = 0;
+    const u64 manager = Static(OffGuiManager);
+    if (!manager)
+        return;
+    const u64 hub_map = host->main_base + OffHubMinimapVtable;
+    const auto list = [this](u64 at, u32 most, u64& items) -> u32 {
+        const u32 n = at ? Get<u32>(at + 0x0C) : 0;
+        items = n ? Get<u64>(at + 0x20) : 0;
+        return items && n <= most ? n : 0;
+    };
+    const auto look = [&](u64 parent) {
+        u64 kids = 0, parts = 0;
+        const u32 n = list(Get<u64>(parent + 0x48), 64, kids);
+        for (u32 i = 0; i < n; ++i) {
+            const u64 kid = Get<u64>(kids + 8ull * i);
+            if (!IsPlaceable(kid))
+                continue;
+            const u32 behaviours = map ? 0 : list(Get<u64>(kid + 0xE8), 16, parts);
+            for (u32 k = 0; k < behaviours; ++k) {
+                const u64 b = Get<u64>(parts + 8ull * k), v = b ? Get<u64>(b) : 0;
+                if (v == hub_map || v == hub_map + static_cast<u64>(delta))
+                    map = kid;
+            }
+            if (totals || list(Get<u64>(kid + 0x48), 64, parts) != 3)
+                continue;
+            constexpr float X[3]{-769, -1, 751}; // relics, keys, trophies
+            bool same = true;
+            for (int k = 0; k < 3 && same; ++k) {
+                const u64 p = Get<u64>(parts + 8ull * k);
+                same = IsPlaceable(p) && std::abs(Get<float>(p + 0x60, 1e9f) - X[k]) < 4;
+            }
+            if (same)
+                totals = kid;
+        }
+    };
+    for (u64 c = 0x30; c <= 0x50; c += 8) {
+        const u64 context = Get<u64>(manager + c);
+        u64 projects = 0;
+        const u32 n = context ? list(Get<u64>(context + 0x58), 128, projects) : 0;
+        for (u32 i = 0; i < n && !(map && totals); ++i) {
+            const u64 project = Get<u64>(projects + 8ull * i);
+            const u64 root = project ? Get<u64>(project + 0x10) : 0;
+            if (!IsPlaceable(root))
+                continue;
+            look(root);
+            const u64 composition = HandleObject(Get<u64>(root + 0x38));
+            if (const u64 top = composition ? Get<u64>(composition + 0x20) : 0; IsPlaceable(top))
+                look(top);
+        }
+    }
+}
+
+bool Reader::SetNodeHidden(u64 node, bool hide) const {
+    u8 b = Get<u8>(node + 0x0D);
+    if (((b & 0x04) != 0) == hide)
+        return true;
+    b = static_cast<u8>(hide ? b | 0x14 : (b & ~0x04) | 0x10);
+    return host->write_memory(host->userdata, node + 0x0D, &b, 1);
+}
+
+void Reader::ApplyHubHud() {
+    // every sample: entering another area makes the game show its map again
+    if (!hub_live.in_hub || !host->write_memory)
+        return;
+    u64 map = 0, totals = 0;
+    FindHubNodes(map, totals);
+    if (map) {
+        if (hud_want[HudMap]) {
+            if (SetNodeHidden(map, true))
+                hub_map_ours = map;
+        } else if (Get<s32>(host->main_base + (static_variant == 1 ? static_cast<u64>(delta) : 0) +
+                            OffHubMapWanted) != 0) {
+            // SHOW: wherever the game itself wants its map up (not in its cutscenes), also when
+            // it was built hidden
+            SetNodeHidden(map, false);
+            hub_map_ours = 0;
+        }
+    }
+    if (totals && hub_totals_ours != totals)
+        hub_totals_ours = 0; // rebuilt (one not found this time stays ours)
+    if (totals) {
+        if (hud_want[HudTotals]) {
+            if (!(Get<u8>(totals + 0x0D) & 0x04) && SetNodeHidden(totals, true))
+                hub_totals_ours = totals;
+        } else if (hub_totals_ours && SetNodeHidden(totals, false)) {
+            hub_totals_ours = 0;
+        }
+    }
+}
+
+void Reader::RestoreHubHud() {
+    if (!hub_map_ours && !hub_totals_ours)
+        return;
+    u64 map = 0, totals = 0;
+    FindHubNodes(map, totals); // only parts still on screen
+    if (const u64 node = std::exchange(hub_map_ours, 0); node && node == map)
+        SetNodeHidden(node, false);
+    if (const u64 node = std::exchange(hub_totals_ours, 0); node && node == totals)
+        SetNodeHidden(node, false);
+}
+
+void Reader::SampleHub(u64 client, const std::string& level) {
+    const bool was_in_hub = hub_live.in_hub;
+    hub_live = {};
+    if (client) {
+        const u64 statics = host->main_base + (static_variant == 1 ? static_cast<u64>(delta) : 0);
+        hub_live = hub_reader.ReadLive(*host, statics, client, level);
+        if (hub_live.in_hub && !was_in_hub) {
+            // the hub's objects are new: freed driver data may be reused at the old addresses
+            names.clear();
+            outfits.clear();
+            hub_wait = 0;
+        }
+        if (!hub_live.adventure) {
+            hub_known = false; // another save may be loaded next
+            hub_wait = 0;
+        } else if (--hub_wait <= 0) {
+            hub_wait = HubProgressEvery;
+            CtrHub::Progress fresh;
+            if (hub_reader.ReadProgress(*host, statics, fresh)) {
+                if (!hub_known || !(fresh == hub_progress)) {
+                    hub_progress = std::move(fresh);
+                    auto shared = std::make_shared<const CtrHub::Progress>(hub_progress);
+                    char text[24];
+                    std::snprintf(text, sizeof text, "%llx", static_cast<unsigned long long>(shared->Hash()));
+                    hub_hash = text;
+                    art.SetHub(std::move(shared));
+                }
+                hub_known = true;
+            }
+            if (hub_logged != hub_reader.Problem() && host->log) { // once per change
+                hub_logged = hub_reader.Problem();
+                host->log(host->userdata, *hub_logged ? EDEN_DSMOD_LOG_WARNING : EDEN_DSMOD_LOG_INFO,
+                          (*hub_logged ? std::string("CTR DSMod: adventure progress not read: ") + hub_logged
+                                       : "CTR DSMod: adventure progress read: " + std::to_string(hub_progress.trophies) +
+                                             " trophies, " + std::to_string(hub_progress.keys) + " keys, area " +
+                                             std::to_string(hub_live.area))
+                              .c_str());
+            }
+        }
+    }
+    hub_shown = hub_known && !race_shown;
+    hub_player_known = hub_shown && hub_live.in_hub && !loading && ReadHubPlayer(hub_player);
+    // the page follows the player from area to area; between moves any area can be looked at
+    if (hub_live.area && hub_live.area != hub_followed) {
+        hub_followed = hub_live.area;
+        hub_area = hub_live.area;
+    }
+}
+
+void Reader::PublishHub() {
+    const auto pi = [this](const char* n, s64 v) { host->publish_i64(host->userdata, n, v); };
+    const auto pt = [this](const char* n, const std::string& v) { host->publish_text(host->userdata, n, v.c_str()); };
+    pi("hub.on", hub_shown ? 1 : 0);
+    const int view = hub_view, area = std::clamp<int>(hub_area, 1, CtrHub::AreaCount);
+    for (int v = 0; v < 3; ++v) {
+        static constexpr const char* Keys[]{"hub.v0", "hub.v1", "hub.v2"};
+        pi(Keys[v], hub_shown && view == v ? 1 : 0);
+    }
+    float x = 0, y = 0;
+    bool marker = false;
+    if (hub_shown) {
+        pt("hub.bar", "module:ctr:hub:bar:" + hub_hash);
+        pt("hub.tabs", "module:ctr:hub:tabs:" + std::to_string(view));
+        pt("hub.pic", view == 0   ? "module:ctr:hub:area:" + std::to_string(area) + ":" + hub_hash
+                      : view == 1 ? "module:ctr:hub:world:" + hub_hash
+                                  : "module:ctr:hub:list:" + hub_hash);
+        if (hub_player_known && KeySafe(hub_player.driver)) {
+            if (view == 0)
+                marker = area == hub_live.area && art.HubAreaPoint(area, hub_player.x, hub_player.y, x, y);
+            else if (view == 1)
+                CtrArt::HubWorldPoint(hub_player.x, hub_player.y, x, y), marker = true;
+        }
+    }
+    pi("hub.m0", marker && view == 0 ? 1 : 0);
+    pi("hub.m1", marker && view == 1 ? 1 : 0);
+    if (marker) {
+        const int size = view == 0 ? CtrArt::HubMarkerPx : CtrArt::HubWorldMarkerPx;
+        host->publish_f64(host->userdata, "hub.x", x - size / 2.0f);
+        host->publish_f64(host->userdata, "hub.y", y - size / 2.0f);
+        pt("hub.h", RacerArtKey(hub_head_key, "module:ctr:headp:", hub_player.driver, hub_player.outfit));
+    }
+}
+
 void Reader::Publish() {
     const auto pi = [this](const std::string& n, s64 v) { host->publish_i64(host->userdata, n.c_str(), v); };
     const auto pf = [this](const std::string& n, double v) { host->publish_f64(host->userdata, n.c_str(), v); };
@@ -859,6 +1102,8 @@ void Reader::Publish() {
         return;
     const bool race = race_shown && count > 0 && !track.empty();
     pi("ctr.race", race ? 1 : 0);
+    pi("ctr.wait", race || hub_shown ? 0 : 1);
+    PublishHub();
 #ifdef CTR_DSMOD_DIAGNOSTICS
     pi("ctr.page", race ? 2 : 1);
     pi("ctr.hud", (hud_nodes.node[HudMap] ? 1 : 0) | (hud_nodes.node[HudLeaders] ? 2 : 0) |

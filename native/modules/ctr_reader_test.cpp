@@ -25,14 +25,14 @@ struct ReaderTestAccess {
                 if (!m.bytes.contains(at + i)) return EDEN_DSMOD_FALSE;
             return EDEN_DSMOD_TRUE;
         }
-        static EdenDsmodBool Read(void* p, std::uint64_t at, void* out, std::uint64_t size) {
+        static EdenDsmodBool Read(void* p, std::uint64_t at, void* out, std::size_t size) {
             auto& m = *static_cast<Memory*>(p);
             if (!Mapped(p, at, size)) return EDEN_DSMOD_FALSE;
             for (std::uint64_t i = 0; i < size; ++i)
                 static_cast<std::uint8_t*>(out)[i] = m.bytes.at(at + i);
             return EDEN_DSMOD_TRUE;
         }
-        static EdenDsmodBool Write(void* p, std::uint64_t at, const void* in, std::uint64_t size) {
+        static EdenDsmodBool Write(void* p, std::uint64_t at, const void* in, std::size_t size) {
             auto& m = *static_cast<Memory*>(p);
             ++m.writes;
             if (m.fail_write || !Mapped(p, at, size)) return EDEN_DSMOD_FALSE;

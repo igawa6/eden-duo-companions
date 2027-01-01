@@ -25,12 +25,16 @@
 // [+0x10] list item[0] [+0x40]; timer/lap/position = player's CRacerHudComponent (vptr
 // main+0x494D5A0) [+0x38] project -> [+0x10] root -> [+0x38] composition -> [+0x20]
 // Root_placeable children [0]/[3]/[4] (layout y 138/93/961 checked).
+// Adventure hub HUD: [main+0x4D517A8] CGuiManager +0x30..+0x50 contexts -> +0x58 open projects.
+// Octane_Minimap_HUB: the child holding CGuiBehaviorHUBMinimap (vptr main+0x49089B8, behaviours
+// +0xE8); Octane_Adventure_HUD: Null_Asset_TopItems (relic, key and trophy counters).
 // Data-segment addresses are tried at main+off and at main+off+__relocation_delta (NCE).
 
 #pragma once
 
 #include "ctr_alchemy.h"
 #include "ctr_art.h"
+#include "ctr_hub.h"
 
 #include "core/mods/dsmod_module_abi.h"
 
@@ -46,7 +50,8 @@ namespace CtrReader {
 
 inline constexpr int MaxRacers = 8;
 /// Top-screen HUD elements the companion can hide (owner settings, default hidden).
-enum HudElement { HudLeaders, HudPosition, HudMap, HudLap, HudTime, HudCount };
+/// HudMap covers the race's minimap and the Adventure hub's; HudTotals is the hub's own counters.
+enum HudElement { HudLeaders, HudPosition, HudMap, HudLap, HudTime, HudCount, HudTotals = HudCount, HudSwitches };
 inline constexpr int TimeSlots = 8; ///< "MM:SS:CC", right aligned
 
 /// A published picture key, rebuilt only when its inputs change (Publish runs every sample).
@@ -75,6 +80,12 @@ public:
     void PublishUnsupported(const EdenDsmodHostApi& host, const char* code);
     /// Owner setting: hide (true) or show one top-screen HUD element; applied while racing.
     void SetHudHidden(int element, bool hide);
+    /// The Adventure pages (from taps): 0 area, 1 world, 2 collection.
+    void SetHubView(int view);
+    /// Shows one area's page (1..5).
+    void ShowHubArea(int area);
+    /// The next (+1) or previous (-1) area.
+    void StepHubArea(int step);
 
 private:
     friend struct ReaderTestAccess;
@@ -103,6 +114,8 @@ private:
     std::string String(std::uint64_t at, std::size_t max = 128) const;
     std::uint64_t Static(std::uint64_t off) const; ///< main+off (or +delta) holding a heap pointer
     bool LearnStaticVariant();
+    /// The racer's map position, character and equipped skin.
+    void ReadLook(Racer& r, std::uint64_t kart_handle, std::uint64_t driver_handle, std::uint64_t outfit_handle);
     bool ReadRacers(std::array<Racer, MaxRacers>& out, int& found, std::uint64_t& identity);
     void ScanForWidget();
     bool RaceTime(double& seconds) const;
@@ -127,11 +140,34 @@ private:
     /// false while the current race's HUD was built with the minimap option off by us
     bool MinimapExpected() const;
     void Publish();
+    void SampleHub(std::uint64_t client, const std::string& level);
+    /// The hub's own minimap and its counters on the top screen (0: not open).
+    void FindHubNodes(std::uint64_t& map, std::uint64_t& totals) const;
+    bool SetNodeHidden(std::uint64_t node, bool hide) const;
+    void ApplyHubHud();
+    void RestoreHubHud();
+    bool ReadHubPlayer(Racer& out);
+    void PublishHub();
 
     CtrArt::Library& art;
     const EdenDsmodHostApi* host{};
     std::int64_t delta{};
     int static_variant{-1}; ///< 0 = main+off, 1 = main+off+delta, -1 = unknown
+    // the Adventure pages
+    CtrHub::HubReader hub_reader;
+    CtrHub::HubReader::Live hub_live;
+    CtrHub::Progress hub_progress;
+    bool hub_known{};  ///< hub_progress was read from the save being played
+    bool hub_shown{};  ///< the pages are up (an adventure, outside its races)
+    const char* hub_logged{}; ///< the last reading problem written to the log ("": read)
+    int hub_wait{};    ///< samples until the progress is read again
+    int hub_followed{}; ///< the area the page last followed the player into
+    std::string hub_hash;
+    Racer hub_player;
+    bool hub_player_known{};
+    ArtKey hub_head_key;
+    std::uint64_t hub_map_ours{}, hub_totals_ours{}; ///< top-screen hub nodes we keep hidden (0: none)
+    std::atomic<int> hub_view{0}, hub_area{0}; ///< set from actions
     std::array<Racer, MaxRacers> racers{};
     int count{};
     int laps{};
@@ -192,7 +228,7 @@ private:
     bool hud_found{};
     int extra_passes{};
     int hud_tick{};
-    std::atomic<bool> hud_want[HudCount]{true, true, true, true, true}; ///< set from actions
+    std::atomic<bool> hud_want[HudSwitches]{true, true, true, true, true, true}; ///< set from actions
     std::uint64_t hud_ours[HudCount]{};
     std::uint64_t hud_release[HudCount]{}; ///< replaced nodes still hidden by us (write failed)
 };

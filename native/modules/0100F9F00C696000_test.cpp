@@ -234,7 +234,7 @@ int main() {
           "module:ctr:tab", "module:ctr:loading", "module:ctr:wrongpatch:base",
           "module:ctr:wrongpatch:old", "module:ctr:timer", "module:ctr:tdigit:0",
           "module:ctr:tdigit:colon", "module:ctr:set:bg",
-          "module:ctr:set:row:0:1", "module:ctr:set:row:2:0", "module:ctr:cog"}) {
+          "module:ctr:set:row:0:1", "module:ctr:set:row:2:0", "module:ctr:set:row:5:1", "module:ctr:cog"}) {
         const auto img = lib.Load(host, key);
         Check(img && img->width && img->rgba.size() == std::size_t{img->width} * img->height * 4, key);
         if (img && out_dir) {
@@ -247,6 +247,34 @@ int main() {
             std::ofstream(std::string(out_dir) + "/" + name + ".txt") << img->width << " " << img->height << "\n";
         }
     }
+    // the Adventure pages, from the hub's own maps and icons
+    float hub_x, hub_y;
+    Check(!lib.HubAreaPoint(3, 9259, -12019, hub_x, hub_y), "no hub map view before it is composed");
+    const auto progress = std::make_shared<CtrHub::Progress>();
+    progress->trophies = 1;
+    progress->rewarded[0] = CtrHub::Trophy | CtrHub::RelicGold;
+    lib.SetHub(progress);
+    char hash[24];
+    std::snprintf(hash, sizeof hash, "%llx", static_cast<unsigned long long>(progress->Hash()));
+    for (const std::string key : {std::string("bg"), std::string("tabs:1"), std::string("bar:") + hash,
+                                  std::string("area:1:") + hash, std::string("area:2:") + hash,
+                                  std::string("area:3:") + hash, std::string("area:4:") + hash,
+                                  std::string("area:5:") + hash, std::string("world:") + hash,
+                                  std::string("list:") + hash}) {
+        const auto img = lib.Load(host, "module:ctr:hub:" + key);
+        const auto tall = key == "bg" ? CtrArt::CanvasH
+                          : key.starts_with("tabs") ? CtrArt::HubTabsH
+                          : key.starts_with("bar") ? CtrArt::HubBarH
+                                                   : CtrArt::HubPicH;
+        Check(img && img->width == CtrArt::CanvasW && static_cast<int>(img->height) == tall, ("hub:" + key).c_str());
+    }
+    for (const char* key : {"module:ctr:hub:area:0:0", "module:ctr:hub:area:6:0", "module:ctr:hub:world:1",
+                            "module:ctr:hub:none", "module:ctr:hub:"})
+        Check(!lib.Load(host, key), key);
+    Check(lib.HubAreaPoint(3, 9259, -12019, hub_x, hub_y) && hub_x > CtrArt::HubMapX &&
+              hub_x < CtrArt::HubMapX + CtrArt::HubMapW && hub_y > CtrArt::HubMapY &&
+              hub_y < CtrArt::HubMapY + CtrArt::HubMapH,
+          "the player lands on the hub map");
     const auto view = lib.View("t111_crash_cove");
     Check(view.has_value() && view->scale > 0, "map view published");
     if (view) {

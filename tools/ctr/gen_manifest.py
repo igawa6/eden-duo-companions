@@ -5,9 +5,12 @@ track-theme background). Picture sizes come from native/modules/ctr_art.h, which
 
 Pages:
 - "main": the race page, with layers over it instead of page binds (binds fire only on edges, and
-  a race starting while @settings is open must still show on BACK): "Waiting for Race" with the
-  settings cog outside races, the module's "update required" picture on a known older release,
+  a race starting while @settings is open must still show on BACK): the Adventure pages while an
+  adventure is played outside its races, "Waiting for Race" with the settings cog elsewhere, the module's "update required" picture on a known older release,
   and a host-font notice when no module instance runs (an unknown build or a load error).
+  The Adventure layer has three tabs, whose pictures, state and taps the module handles: AREA (one
+  hub area's map with its warp pads and what each gives), WORLD (the five areas joined, tap one to
+  open it) and COLLECTION (everything there is to collect).
 - "@settings" (the package's own, in the game's Options look): five SHOW/HIDE switches for the
   game's own top-screen HUD parts, default HIDE, persisted. Opened by holding the screen or the
   cog; flag-gated enforce entries re-send each switch to the module twice a second."""
@@ -85,15 +88,54 @@ race = [
      "need_bind": "ctr.lapv"},
 ] + timer()
 
+# the Adventure pages (ctr_hub_art.cpp draws them; positions from ctr_art.h)
+AREAS = 5
+hub = [
+    {"type": "image", "rect": [0, 0, W, H], "src": "module:ctr:hub:bg", "need_bind": "hub.on"},
+    {"type": "image", "rect": [0, C["HubPicY"], W, C["HubPicH"]], "src_bind": "hub.pic", "need_bind": "hub.on"},
+    {"type": "image", "rect": [0, 0, W, C["HubBarH"]], "src_bind": "hub.bar", "need_bind": "hub.on"},
+    {"type": "image", "rect": [0, C["HubTabsY"], W, C["HubTabsH"]], "src_bind": "hub.tabs", "need_bind": "hub.on"},
+]
+for v, px in enumerate((C["HubMarkerPx"], C["HubWorldMarkerPx"])):  # the player
+    hub.append({"type": "image", "rect": [0, 0, px, px], "x_bind": "hub.x", "y_bind": "hub.y", "src_bind": "hub.h",
+                "need_bind": f"hub.m{v}"})
+
+
+def hub_tap(wid, rect, action, need):
+    return {"id": wid, "type": "rect", "rect": rect, "color": "#00000000", "on_tap": action, "need_bind": need}
+
+
+TAB_W = W // 3
+hub += [hub_tap(f"hub_tab_{v}", [v * TAB_W, C["HubTabsY"], TAB_W, C["HubTabsH"]], f"hub_view_{v}", "hub.on")
+        for v in range(3)]
+hub += [hub_tap("hub_prev", [0, C["HubPicY"], C["HubArrowW"] * 2, C["HubTitleH"]], "hub_prev", "hub.v0"),
+        hub_tap("hub_next", [W - C["HubArrowW"] * 2, C["HubPicY"], C["HubArrowW"] * 2, C["HubTitleH"]], "hub_next", "hub.v0")]
+# the world map's areas (canvas boxes around each one's own ground), then their cards
+WORLD = {1: [18, 320, 300, 250], 2: [130, 570, 320, 390], 4: [320, 340, 390, 320], 3: [450, 662, 260, 290],
+         5: [396, 112, 314, 280]}
+hub += [hub_tap(f"hub_map_{a}", box, f"hub_area_{a}", "hub.v1") for a, box in WORLD.items()]
+hub += [hub_tap(f"hub_card_{a}", [C["HubCardX"], C["HubCardY"] + (a - 1) * C["HubCardDy"], C["HubCardW"], C["HubCardH"]],
+                f"hub_area_{a}", "hub.v1") for a in range(1, AREAS + 1)]
+# the collection's panels, in reading order
+PANELS = {a: [C["HubPanelX"] + (i % 2) * C["HubPanelDx"], C["HubPanelY"] + (i // 2) * C["HubPanelDy"], C["HubPanelW"],
+              C["HubPanelH"]] for i, a in enumerate((1, 3, 4, 5))}
+PANELS[2] = [C["HubPanelX"], C["HubWideY"], C["HubPanelDx"] + C["HubPanelW"], C["HubWideH"]]
+hub += [hub_tap(f"hub_panel_{a}", PANELS[a], f"hub_area_{a}", "hub.v2") for a in (1, 3, 4, 5, 2)]
+hub.append({"id": "hub_cog", "type": "image", "rect": [W - 96, 6, 84, 84], "src": "module:ctr:cog", "need_bind": "hub.on",
+            "on_tap": "open_settings"})
+HUB_NAV = ([f"hub_tab_{v}" for v in range(3)] + ["hub_prev", "hub_next"] + [f"hub_card_{a}" for a in range(1, AREAS + 1)]
+           + [f"hub_panel_{a}" for a in (1, 3, 4, 5, 2)] + ["hub_cog"])
+
 # the whole canvas holds for the settings (drawn first: no picture covers a hold target)
 hold = {"type": "rect", "rect": [0, 0, W, H], "color": "#00000000", "on_hold": "open_settings", "hold_ms": 700}
 cog = C["CogPx"]
 not_ready = "!module_ready"
 main = [hold] + race + [
-    {"type": "image", "rect": [0, 0, W, H], "src": "module:ctr:loading", "need_bind": "!ctr.race"},
+    {"type": "image", "rect": [0, 0, W, H], "src": "module:ctr:loading", "need_bind": "ctr.wait"},
     # outside races: the settings button (also the controller's focus target on this page)
     {"id": "cog", "type": "image", "rect": [W - cog - 34, 34, cog, cog], "src": "module:ctr:cog",
-     "need_bind": "!ctr.race", "on_tap": "open_settings"},
+     "need_bind": "ctr.wait", "on_tap": "open_settings"},
+] + hub + [
     {"type": "image", "rect": [0, 0, W, H], "src_bind": "ctr.wrong", "need_bind": "ctr.wrongv", "input_block": True},
     {"type": "rect", "rect": [0, 0, W, H], "bg": "#FF0A46A0", "color": "#00000000", "need_bind": not_ready,
      "input_block": True},
@@ -108,15 +150,16 @@ main = [hold] + race + [
 # owner settings: the game's top-screen HUD parts (module action, flag), hidden by default.
 # Order = the module's set:row:<i> labels (ctr_art.cpp).
 HUD = [("hud_lead", "hud.lead"), ("hud_pos", "hud.pos"), ("hud_map", "hud.map"), ("hud_lap", "hud.lap"),
-       ("hud_time", "hud.time")]
-SET_X, SET_Y, SET_DY = 170, 100, 165
+       ("hud_time", "hud.time"), ("hud_total", "hud.total")]
+SET_X, SET_Y, SET_DX, SET_DY = 20, 150, 600, 265  # two columns of three
 settings_page = [{"type": "image", "rect": [0, 0, W, H], "src": "module:ctr:set:bg"}]
 for i, (_, f) in enumerate(HUD):
-    rect = [SET_X, SET_Y + i * SET_DY, C["SetRowW"], C["SetRowH"]]
+    x, y = SET_X + i // 3 * SET_DX, SET_Y + i % 3 * SET_DY
+    rect = [x, y, C["SetRowW"], C["SetRowH"]]
     settings_page += [
         {"type": "image", "rect": rect, "src": f"module:ctr:set:row:{i}:1", "need_bind": f"@flag:{f}"},
         {"type": "image", "rect": rect, "src": f"module:ctr:set:row:{i}:0", "need_bind": f"!@flag:{f}"},
-        {"id": f"set_{i}", "type": "rect", "rect": [SET_X + 100, SET_Y + i * SET_DY + 30, 680, 165],
+        {"id": f"set_{i}", "type": "rect", "rect": rect,
          "color": "#00000000", "on_tap": f"toggle_{f}"},
     ]
 # BACK: the footer's right end (and the title row)
@@ -128,6 +171,12 @@ settings_page += [
 
 actions = {"open_settings": {"kind": "page", "page": "@settings", "transition": "fade", "duration_ms": 200},
            "close_settings": {"kind": "page", "page": "main", "transition": "fade", "duration_ms": 200}}
+for v in range(3):
+    actions[f"hub_view_{v}"] = {"kind": "module", "action": "hub_view", "argument": v}
+for a in range(1, AREAS + 1):
+    actions[f"hub_area_{a}"] = {"kind": "module", "action": "hub_area", "argument": a}
+actions["hub_prev"] = {"kind": "module", "action": "hub_step", "argument": -1}
+actions["hub_next"] = {"kind": "module", "action": "hub_step", "argument": 1}
 enforce = []
 for a, f in HUD:
     actions[f"toggle_{f}"] = {"kind": "flag", "flag": f}
@@ -157,7 +206,7 @@ manifest = {
     "actions": actions,
     "enforce": enforce,
     "pages": [
-        {"id": "main", "nav_order": ["cog"], "widgets": main},
+        {"id": "main", "nav_order": ["cog"] + HUB_NAV, "widgets": main},
         {"id": "@settings", "nav_order": [f"set_{i}" for i in range(len(HUD))] + ["set_back"],
          "widgets": settings_page},
     ],
