@@ -87,6 +87,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 67 | [Hades](#hades) | `0100535012974000` | Base, v589824 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-1.0.1) | ⭐<br><a href="https://github.com/nathacks"><img src="https://img.shields.io/badge/nathacks-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="nathacks"></a> |
 | 68 | [Rhythm Heaven Groove](#rhythm-heaven-groove) | `0100D9F01D474000` | Base (no update) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/rhythm-heaven-groove-1.0.0) | ⭐<br><a href="https://github.com/yizerah"><img src="https://img.shields.io/badge/yizerah-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="yizerah"></a> |
 | 69 | [Unicorn Overlord](#unicorn-overlord) | `010069401ADB8000` | 1.05 (v262144) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/unicorn-overlord-1.0.0) | ⭐<br><a href="https://github.com/AwsomeFox"><img src="https://img.shields.io/badge/AwsomeFox-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="AwsomeFox"></a> |
+| 70 | [Bayonetta 3](#bayonetta-3) | `01004A4010FEA000` | 1.2.0 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/bayonetta-3-1.0.1) | ⭐<br><a href="https://github.com/Dramastuntz"><img src="https://img.shields.io/badge/Dramastuntz-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Dramastuntz"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -2164,6 +2165,38 @@ The companion ships no game assets: the map texture, hero portraits, character/c
 - **Compatibility.** Western v1.05 (`010069401ADB8000`, `C841FFE2717FF03A`). Tested by the author on an AYN Thor with Peanuts Native 0.2.3 and on desktop `eden-cli`.
 
 Contributed by [AwsomeFox](https://github.com/AwsomeFox). Code: GPL-3.0-or-later. [Pages, writes and safety](packages/UnicornOverlord/README.md) · [Build and test](tools/unicorn-overlord/README.md)
+
+</details>
+
+---
+
+<a id="bayonetta-3"></a>
+
+## Bayonetta 3
+
+<details>
+<summary>Screenshots and details</summary>
+
+`01004A4010FEA000` · game version 1.2.0 (`B47CC79B88B7091E`) · companion 1.0.1 · runtime 22
+
+| Battle | Chapter | Arsenal | Records |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/bayonetta-3/01-battle.png" width="220" alt="Bayonetta 3: Battle"> | <img src="screenshots/bayonetta-3/02-chapter.png" width="220" alt="Bayonetta 3: Chapter"> | <img src="screenshots/bayonetta-3/03-arsenal.png" width="220" alt="Bayonetta 3: Arsenal"> | <img src="screenshots/bayonetta-3/04-records.png" width="220" alt="Bayonetta 3: Records"> |
+
+*The screenshots show sample values.*
+
+Live verse pacing, chapter records, Umbran Tears and your arsenal, drawn with the game's own art and lettering.
+
+- **Battle.** Health, magic, lollipop timers and loadout. During a verse, combo, time and damage against the Platinum targets, and whether Pure Platinum is still possible.
+- **Chapter.** The Umbran Tears found, and the medal, time, combo and damage of every verse. Results of the current run appear as soon as a verse ends.
+- **Arsenal.** Weapons, Infernal Demons, accessories and lollipops. Tap one for the game's own description.
+- **Records.** Awards, tears and Pure Platinum verses of every chapter on each difficulty. Chapters not reached yet stay hidden.
+
+The companion is read-only and ships no game assets: pictures, lettering and texts are decoded at run time from your own game files. Text and art are US English only.
+
+- **Compatibility.** Game version 1.2.0 only. Tested by the author on an AYN Thor with Eden Duo 1.4.2 and Peanuts Native 0.2.3.
+
+Contributed by [Dramastuntz](https://github.com/Dramastuntz). Code: GPL-3.0-or-later. [Pages and limits](packages/Bayonetta3/README.md) · [Build and test](tools/bayonetta-3/README.md)
 
 </details>
 

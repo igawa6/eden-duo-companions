@@ -45,6 +45,7 @@
 #   0100D9F01D474000-RhythmHeavenGroove-<ver>.dsmod.zip (no module, opt-in GAMES=rhg)
 #   010057D006492000-OctopathTraveler-<ver>.dsmod.zip (opt-in GAMES=ot1)
 #   010069401ADB8000-UnicornOverlord-<ver>.dsmod.zip (opt-in GAMES=uo)
+#   01004A4010FEA000-Bayonetta3-<ver>.dsmod.zip (opt-in GAMES=b3)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -101,6 +102,8 @@
 #   HADES_LINUX_SO / HADES_ANDROID_SO   Hades (dsmod-hades, opt-in GAMES=hades)
 #   OT1_LINUX_SO / OT1_ANDROID_SO       OCTOPATH TRAVELER (dsmod-octopath-traveler, opt-in GAMES=ot1)
 #   UO_LINUX_SO / UO_ANDROID_SO         Unicorn Overlord (dsmod-uo, opt-in GAMES=uo)
+#   B3_LINUX_SO / B3_ANDROID_SO         Bayonetta 3 (dsmod-b3, opt-in GAMES=b3)
+#   B3_VERSION defaults to 1.0.1.
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.2
@@ -255,6 +258,9 @@ if want hades; then
 fi
 if want uo; then
   : "${UO_LINUX_SO:?set UO_LINUX_SO}" "${UO_ANDROID_SO:?set UO_ANDROID_SO}"
+fi
+if want b3; then
+  : "${B3_LINUX_SO:?set B3_LINUX_SO}" "${B3_ANDROID_SO:?set B3_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -633,5 +639,12 @@ if want uo; then
   pkg UnicornOverlord UnicornOverlord "${UO_VERSION:-1.0.0}" --min-runtime 18 \
     --module "linux-x86_64=$UO_LINUX_SO" --module "android-arm64-v8a=$UO_ANDROID_SO" \
     $(build_ids UnicornOverlord)
+fi
+if want b3; then
+  # 1.2.0 (B47CC79B88B7091E). Read-only; art, lettering and texts come from the player's RomFS.
+  # shellcheck disable=SC2046
+  pkg Bayonetta3 Bayonetta3 "${B3_VERSION:-1.0.1}" --min-runtime 22 \
+    --module "linux-x86_64=$B3_LINUX_SO" --module "android-arm64-v8a=$B3_ANDROID_SO" \
+    $(build_ids Bayonetta3)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

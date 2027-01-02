@@ -2625,3 +2625,32 @@ if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/unicorn-overlord/gen_manifest.py" --check)
 endif()
 # --- end dsmod-uo ---
+
+# --- Bayonetta 3 (dsmod-b3) ---
+# 1.2.0 (B47CC79B88B7091E). Read-only. Art, lettering and texts come from the player's RomFS: pinned
+# members only, Oodle via the vendored ooz (its compile options are set with dsmod-za above).
+set(B3_MODULE_SOURCES
+    01004A4010FEA000.cpp
+    b3_assets.cpp
+    b3_assets.h
+    b3_draw.h
+    b3_state.h
+    b3_pins.inc
+    ${DQ3_OOZ_SOURCES}
+    "${EDEN_SOURCE_ROOT}/externals/bc_decoder/bc_decoder.cpp")
+set(B3_INCLUDES "${CMAKE_CURRENT_LIST_DIR}/third_party/ooz" "${EDEN_SOURCE_ROOT}/externals/bc_decoder")
+dsmod_add_module(dsmod-b3 EXCLUDE_FROM_ALL
+    TITLE 01004A4010FEA000
+    SOURCES ${B3_MODULE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions
+    INCLUDE_DIRECTORIES ${B3_INCLUDES})
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-b3-module KEEP_ASSERTS
+        SOURCES b3_module_test.cpp ${B3_MODULE_SOURCES}
+        INCLUDE_DIRECTORIES ${B3_INCLUDES})
+endif()
+if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
+    add_test(NAME dsmod-b3-manifest
+        COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/bayonetta-3/gen_manifest.py" --check)
+endif()
+# --- end dsmod-b3 ---
