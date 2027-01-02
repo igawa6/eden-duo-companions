@@ -1,0 +1,15 @@
+{
+ "format": 1,
+ "type": "dual-screen-mod",
+ "title_id": "01004A4010FEA000",
+ "name": "Bayonetta 3 companion",
+ "version": "1.0.1",
+ "requires_module": true,
+ "module": {
+  "abi": 1,
+  "build_ids": [
+   "B47CC79B88B7091EA514B2B725C50AE01C6F00DF000000000000000000000000"
+  ]
+ },
+ "min_runtime": 22
+}
