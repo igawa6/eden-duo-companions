@@ -8,7 +8,7 @@ with the help of an AI assistant.
 | Title ID | `0100751007ADA000` |
 | Game version | 1.0.10 (update `v655360`), main build `5649325AFA6F4F47ABF8DA03FF7BA678`; any other build is refused |
 | Package | companion 1.6.0, `min_runtime` 25, native module (Android arm64), format-2 guest helper |
-| Tested on | AYN Thor Max with Peanuts Native 0.2.3. Not tested on Eden Duo |
+| Tested on | AYN Thor Max with Peanuts Native 0.2.3. The Crock Pot page was only checked on a simulated game. Not tested on Eden Duo |
 
 ## What the second screen shows
 

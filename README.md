@@ -2192,7 +2192,7 @@ Your items, crafting, the map, the Crock Pot and a guide on the second screen.
 - **Map.** The explored map with the game's ground, roads and icons, and your position.
 - **Crock Pot.** Near a pot, the dishes you can cook with what you carry, then Cook and Collect.
 - **Guide.** Dishes, a pot calculator, recipes and creatures (base game and Reign of Giants).
-- **Limits.** Game version 1.0.10 only; other builds are refused. Tested by the author on Peanuts Native 0.2.3 on an AYN Thor Max; not tested on Eden Duo.
+- **Limits.** Game version 1.0.10 only; other builds are refused. Tested by the author on Peanuts Native 0.2.3 on an AYN Thor Max, except the Crock Pot page (checked on a simulated game only); not tested on Eden Duo.
 
 The companion ships no game art: icons, map pictures and the title font are read from your own copy of the game.
 
