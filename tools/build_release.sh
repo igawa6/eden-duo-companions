@@ -45,6 +45,7 @@
 #   0100D9F01D474000-RhythmHeavenGroove-<ver>.dsmod.zip (no module, opt-in GAMES=rhg)
 #   010057D006492000-OctopathTraveler-<ver>.dsmod.zip (opt-in GAMES=ot1)
 #   010069401ADB8000-UnicornOverlord-<ver>.dsmod.zip (opt-in GAMES=uo)
+#   0100751007ADA000-DontStarve-<ver>.dsmod.zip (opt-in GAMES=dstarve)
 #
 # usage: tools/build_release.sh [out dir]            (default: dist)
 #
@@ -101,6 +102,7 @@
 #   HADES_LINUX_SO / HADES_ANDROID_SO   Hades (dsmod-hades, opt-in GAMES=hades)
 #   OT1_LINUX_SO / OT1_ANDROID_SO       OCTOPATH TRAVELER (dsmod-octopath-traveler, opt-in GAMES=ot1)
 #   UO_LINUX_SO / UO_ANDROID_SO         Unicorn Overlord (dsmod-uo, opt-in GAMES=uo)
+#   DSTARVE_ANDROID_SO                  Don't Starve (dsmod-dont-starve, opt-in GAMES=dstarve); DSTARVE_VERSION defaults to 1.6.0
 # Versions default to each package's current release; override with P5R_VERSION, DREAD_VERSION,
 # LA_VERSION, MK8D_VERSION, WONDER_VERSION, LP_VERSION, LP_PEARL_VERSION, CTR_VERSION, DQ3_VERSION,
 # CE_VERSION, P3P_VERSION, ECHOES_VERSION; OT0_VERSION defaults to 1.0.0, COTL_VERSION to 1.1.2
@@ -255,6 +257,9 @@ if want hades; then
 fi
 if want uo; then
   : "${UO_LINUX_SO:?set UO_LINUX_SO}" "${UO_ANDROID_SO:?set UO_ANDROID_SO}"
+fi
+if want dstarve; then
+  : "${DSTARVE_ANDROID_SO:?set DSTARVE_ANDROID_SO}"
 fi
 PY=${PYTHON:-python3}
 export PYTHONDONTWRITEBYTECODE=1
@@ -633,5 +638,13 @@ if want uo; then
   pkg UnicornOverlord UnicornOverlord "${UO_VERSION:-1.0.0}" --min-runtime 18 \
     --module "linux-x86_64=$UO_LINUX_SO" --module "android-arm64-v8a=$UO_ANDROID_SO" \
     $(build_ids UnicornOverlord)
+fi
+if want dstarve; then
+  # Game 1.0.10 (main build 5649325AFA6F4F47). Icons, map art and the title font are read at run time from the player's own
+  # romfs. The load plan (dualscreen/guest/<build>/load-plan.json) is for crafting, item actions and cooking by touch.
+  # shellcheck disable=SC2046
+  pkg DontStarve DontStarve "${DSTARVE_VERSION:-1.6.0}" --min-runtime 25 \
+    --module "android-arm64-v8a=$DSTARVE_ANDROID_SO" \
+    $(build_ids DontStarve)
 fi
 (cd "$OUT" && sha256sum ./*.dsmod.zip)

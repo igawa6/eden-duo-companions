@@ -22,6 +22,7 @@
 | `ffpr/` | FINAL FANTASY I-V (Pixel Remaster): build, test and packaging script, page generator and offset generators. See [`ffpr/README.md`](ffpr/README.md). |
 | `sea-of-stars/` | Sea of Stars: page generator, module build and test, guest load-plan builder, and the tools that make the player's user folder from their own game files. See [`sea-of-stars/README.md`](sea-of-stars/README.md). |
 | `fantasy-life-i/` | FANTASY LIFE i: The Girl Who Steals Time page generator (`gen_manifest.py`, standard library only). See [`packages/FantasyLifeI/README.md`](../packages/FantasyLifeI/README.md). |
+| `dont-starve/` | Don't Starve page generator, guest load-plan builder and pot calculator check. See [`dont-starve/README.md`](dont-starve/README.md). |
 
 ## Requirements
 

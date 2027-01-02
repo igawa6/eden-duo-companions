@@ -87,6 +87,7 @@ This repository holds the companion source code, packages, documentation and scr
 | 67 | [Hades](#hades) | `0100535012974000` | Base, v589824 | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/hades-1.0.1) | ⭐<br><a href="https://github.com/nathacks"><img src="https://img.shields.io/badge/nathacks-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="nathacks"></a> |
 | 68 | [Rhythm Heaven Groove](#rhythm-heaven-groove) | `0100D9F01D474000` | Base (no update) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/rhythm-heaven-groove-1.0.0) | ⭐<br><a href="https://github.com/yizerah"><img src="https://img.shields.io/badge/yizerah-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="yizerah"></a> |
 | 69 | [Unicorn Overlord](#unicorn-overlord) | `010069401ADB8000` | 1.05 (v262144) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/unicorn-overlord-1.0.0) | ⭐<br><a href="https://github.com/AwsomeFox"><img src="https://img.shields.io/badge/AwsomeFox-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="AwsomeFox"></a> |
+| 70 | [Don't Starve](#dont-starve) | `0100751007ADA000` | 1.0.10 (v655360) | [.dsmod.zip](https://github.com/igawa6/eden-duo-companions/releases/tag/dont-starve-1.6.0) | ⭐<br><a href="https://github.com/Shimirus"><img src="https://img.shields.io/badge/Shimirus-181717?style=flat-square&logo=github&logoColor=white" style="vertical-align: middle;" alt="Shimirus"></a> |
 
 ⭐ Companion contributor. Big thanks for your mods creation!
 
@@ -2164,6 +2165,38 @@ The companion ships no game assets: the map texture, hero portraits, character/c
 - **Compatibility.** Western v1.05 (`010069401ADB8000`, `C841FFE2717FF03A`). Tested by the author on an AYN Thor with Peanuts Native 0.2.3 and on desktop `eden-cli`.
 
 Contributed by [AwsomeFox](https://github.com/AwsomeFox). Code: GPL-3.0-or-later. [Pages, writes and safety](packages/UnicornOverlord/README.md) · [Build and test](tools/unicorn-overlord/README.md)
+
+</details>
+
+---
+
+<a id="dont-starve"></a>
+
+## Don't Starve
+
+<details>
+<summary>Screenshots and details</summary>
+
+`0100751007ADA000` · game version 1.0.10 (`5649325AFA6F4F47`) · companion 1.6.0 · runtime 25
+
+| Items | Crafting | Map | Guide |
+|:---:|:---:|:---:|:---:|
+| <img src="screenshots/dont-starve/01-items.png" width="220" alt="Don't Starve: Items"> | <img src="screenshots/dont-starve/02-crafting.png" width="220" alt="Don't Starve: Crafting"> | <img src="screenshots/dont-starve/03-map.png" width="220" alt="Don't Starve: Map"> | <img src="screenshots/dont-starve/04-guide.png" width="220" alt="Don't Starve: Guide"> |
+
+Your items, crafting, the map, the Crock Pot and a guide on the second screen.
+
+**This companion changes your game.** It asks the game to act: a helper hooked in `cGame::Update` (`main+0x10A10`) runs a short Lua text on the game's own thread, and only after a tap does it craft, use, eat, equip, drop, cook or collect, through the functions the game itself uses. What changes that way (items used, dropped or cooked) is in your save the next time the game saves. Keep a backup of your save.
+
+- **Items.** What you carry, wear and have in the backpack, with durability and freshness. Tap an item for the actions the game allows at that moment.
+- **Crafting.** What you can craft now and what you lack ingredients for, in the game's own categories.
+- **Map.** The explored map with the game's ground, roads and icons, and your position.
+- **Crock Pot.** Near a pot, the dishes you can cook with what you carry, then Cook and Collect.
+- **Guide.** Dishes, a pot calculator, recipes and creatures (base game and Reign of Giants).
+- **Limits.** Game version 1.0.10 only; other builds are refused. Tested by the author on Peanuts Native 0.2.3 on an AYN Thor Max; not tested on Eden Duo.
+
+The companion ships no game art: icons, map pictures and the title font are read from your own copy of the game.
+
+Contributed by [Shimirus](https://github.com/Shimirus). Code: GPL-3.0-or-later. [Pages, actions and safety](packages/DontStarve/README.md) · [Build and test](tools/dont-starve/README.md)
 
 </details>
 
