@@ -2625,3 +2625,19 @@ if(BUILD_TESTING AND NOT ANDROID AND Python3_Interpreter_FOUND)
         COMMAND "${Python3_EXECUTABLE}" "${CMAKE_CURRENT_LIST_DIR}/../../tools/unicorn-overlord/gen_manifest.py" --check)
 endif()
 # --- end dsmod-uo ---
+
+# --- Don't Starve (dsmod-dont-starve) ---
+# Game 1.0.10 (5649325AFA6F4F47). Reads the game's Lua state; icons, map art and the title font are decoded at run time
+# from the player's own romfs. dstarve_agent.inc and dstarve_letters.inc come from tools/dont-starve/gen_manifest.py.
+set(DSTARVE_MODULE_SOURCES 0100751007ADA000.cpp dstarve_luajit.h dstarve_map.inc dstarve_textures.inc dstarve_paths.inc
+    dstarve_font.inc dstarve_letters.inc dstarve_agent.inc)
+dsmod_add_module(dsmod-dont-starve EXCLUDE_FROM_ALL
+    TITLE 0100751007ADA000
+    SOURCES ${DSTARVE_MODULE_SOURCES}
+    EXPORTS eden_dsmod_get_module eden_dsmod_get_extensions eden_dsmod_get_font_extensions)
+target_compile_options(dsmod-dont-starve PRIVATE -Wall -Wextra)
+if(BUILD_TESTING AND NOT ANDROID)
+    dsmod_add_test(dsmod-dont-starve-module KEEP_ASSERTS
+        SOURCES dstarve_module_test.cpp ${DSTARVE_MODULE_SOURCES})
+endif()
+# --- end dsmod-dont-starve ---

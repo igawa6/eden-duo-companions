@@ -1,0 +1,15 @@
+{
+ "format": 1,
+ "type": "dual-screen-mod",
+ "title_id": "0100751007ADA000",
+ "name": "Don't Starve Companion",
+ "version": "1.6.0",
+ "requires_module": false,
+ "module": {
+  "abi": 1,
+  "build_ids": [
+   "5649325AFA6F4F47"
+  ]
+ },
+ "min_runtime": 25
+}
